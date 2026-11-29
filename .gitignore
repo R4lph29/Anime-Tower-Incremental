@@ -1,0 +1,7 @@
+Packages/
+ServerPackages/
+DevPackages/
+*.rbxlx
+*.rbxlx.lock
+sourcemap.json
+.claude/settings.local.json
