@@ -76,6 +76,9 @@ local QuaisTuning = {
 			costGrowth = 1.22,
 		},
 		baseMaxAlive = 5, -- crates alive at once, before the tree bonus
+		-- studs from the character's root part to a crate it may pick up, before
+		-- the tree's pickupRange bonus (world feel, not simulated)
+		basePickupRange = 8,
 		-- a golden crate (share set by the tree's goldenShare) is worth this
 		-- many normal crates; the simulator never buys that node
 		goldenMultiplier = 5,
@@ -131,6 +134,24 @@ local QuaisTuning = {
 			titles = { "maitre_de_quai", "docker" },
 			contraband = { commune = 50, rare = 0, epique = 0, legendaire = 0 },
 		},
+		-- Ground attacks of the greybox (BossAttacks). World-feel placeholders,
+		-- NOT simulated: the simulator only knows touchChance above.
+		attackInterval = 2.5, -- seconds between two attacks
+		telegraph = 1.2, -- seconds an attack is shown before it lands
+		circleShare = 0.5, -- share of circles; the rest are rectangles
+		circleRadius = 10, -- studs
+		rectSize = { x = 40, z = 8 }, -- studs, long side along the local x
+		aimJitter = 4, -- studs: the most an attack is aimed off the player
+		hitRange = 12, -- studs from the root part to the boss centre for a sword hit
+	},
+
+	-- The server glue of the zone (QuaisServerLogic / QuaisService).
+	Server = {
+		snapshotInterval = 0.2, -- seconds between two snapshots (5 Hz)
+		requestsPerSecond = 20, -- per player, all client methods together
+		requestBurst = 30,
+		baseWalkSpeed = 16, -- Humanoid.WalkSpeed at Registre vitesse level 0
+		maxCatchUp = 5, -- seconds: a longer server frame counts as this long
 	},
 
 	-- Income of the zone.

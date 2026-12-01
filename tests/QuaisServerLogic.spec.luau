@@ -1,0 +1,519 @@
+--!strict
+local QuaisServerLogic = require("../src/shared/Core/QuaisServerLogic")
+local QuaisSession = require("../src/shared/Core/QuaisSession")
+local QuaisWorld = require("../src/shared/Core/QuaisWorld")
+local BigNum = require("../src/shared/Core/BigNum")
+local Registre = require("../src/shared/Core/Registre")
+local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+
+type Pos = QuaisWorld.Pos
+type Context = QuaisServerLogic.Context
+
+local Boss = QuaisTuning.Boss
+local Server = QuaisTuning.Server
+local NAN = 0 / 0
+
+local function newRng(seed: number)
+	local state = seed % 4294967296
+	return {
+		NextNumber = function(_self: any): number
+			state = (state * 1664525 + 1013904223) % 4294967296
+			return state / 4294967296
+		end,
+	}
+end
+
+local function newContext(): Context
+	return QuaisServerLogic.newContext(newRng(1), newRng(2))
+end
+
+local function room(id: string): QuaisWorld.Room
+	for _, r in QuaisWorld.rooms() do
+		if r.id == id then
+			return r
+		end
+	end
+	error("no room " .. id)
+end
+
+-- Where a character's root part is when it stands in a room (dx, dz from the
+-- room centre).
+local function standIn(id: string, dx: number?, dz: number?): Pos
+	local r = room(id)
+	return { x = r.center.x + (dx or 0), y = r.floorY + 3, z = r.center.z + (dz or 0) }
+end
+
+local function rich(ctx: Context)
+	ctx.session.money = BigNum.new(1e40)
+	ctx.session.jetons = 1e9
+	ctx.session.stairs = QuaisSession.TOTAL_STAIRS
+end
+
+local function deepEqual(a: any, b: any): boolean
+	if type(a) ~= type(b) then
+		return false
+	end
+	if type(a) ~= "table" then
+		return a == b or (a ~= a and b ~= b)
+	end
+	for k, v in a do
+		if not deepEqual(v, b[k]) then
+			return false
+		end
+	end
+	for k in b do
+		if a[k] == nil then
+			return false
+		end
+	end
+	return true
+end
+
+-- What a RemoteEvent carries intact: strings, finite numbers, booleans, and
+-- tables that are either arrays or string-keyed.
+local function assertPlain(value: any, path: string)
+	local t = type(value)
+	if t == "number" then
+		assert(value == value and value ~= math.huge and value ~= -math.huge, path .. " not finite")
+	elseif t == "table" then
+		local n = #value
+		for k, v in value do
+			if type(k) == "number" then
+				assert(k >= 1 and k <= n and k % 1 == 0, path .. " sparse array")
+			else
+				assert(type(k) == "string" and n == 0, path .. " mixed table")
+			end
+			assertPlain(v, `{path}.{k}`)
+		end
+	else
+		assert(t == "string" or t == "boolean", `{path} is a {t}`)
+	end
+end
+
+local HOSTILE: { any } =
+	{ NAN, math.huge, -math.huge, {}, { 1 }, true, "", string.rep("x", 100000), -1, 1.5 }
+
+-- Method -> a builder of hostile argument lists.
+local BAD_ARGS: { [string]: { { any } } } = {
+	Buy = {
+		{},
+		{ "rendement" },
+		{ "rendement", NAN },
+		{ "rendement", 1.5 },
+		{ "rendement", 0 },
+		{ "rendement", 31 },
+		{ "nope", 1 },
+		{ 1, 1 },
+		{ {}, {} },
+	},
+	BuyNode = {},
+	CollectCrate = {},
+	SetAutoRoll = { {}, { "true" }, { 1 }, { NAN } },
+	EquipTitle = {},
+	UnequipTitle = {},
+}
+for _, method in { "BuyNode", "CollectCrate", "EquipTitle", "UnequipTitle" } do
+	local list = { {} }
+	for _, value in HOSTILE do
+		table.insert(list, { value })
+	end
+	BAD_ARGS[method] = list
+end
+table.insert(BAD_ARGS.BuyNode, { "nope" })
+table.insert(BAD_ARGS.EquipTitle, { "nope" })
+table.insert(BAD_ARGS.CollectCrate, { 0 })
+
+return {
+	["advance: dt above 1 s is split, broken dt does nothing, long gaps capped"] = function()
+		local ctx = newContext()
+		local manual = QuaisSession.new()
+		ctx.session.state.registre.rendement = 5
+		manual.state.registre.rendement = 5
+		QuaisServerLogic.advance(ctx.session, 3.5, newRng(9))
+		for _, d in { 1, 1, 1, 0.5 } do
+			QuaisSession.tick(manual, d, newRng(9))
+		end
+		assert(deepEqual(ctx.session.money, manual.money), "3.5 s = 1 + 1 + 1 + 0.5")
+
+		local before = table.clone(ctx.session.money)
+		for _, bad in { NAN, -1, 0, math.huge, -math.huge, "2" } :: { any } do
+			QuaisServerLogic.advance(ctx.session, bad, newRng(1))
+		end
+		assert(deepEqual(ctx.session.money, before))
+
+		local capped = QuaisSession.new()
+		local exact = QuaisSession.new()
+		QuaisServerLogic.advance(capped, 1e9, newRng(1))
+		QuaisServerLogic.advance(exact, Server.maxCatchUp, newRng(1))
+		assert(deepEqual(capped.money, exact.money), "a huge dt counts as maxCatchUp")
+	end,
+
+	["syncRoom: the world decides the room, a locked room gives walking"] = function()
+		local s = QuaisSession.new()
+		QuaisServerLogic.syncRoom(s, standIn("registre"))
+		assert(s.room == "registre")
+		QuaisServerLogic.syncRoom(s, standIn("cale"))
+		assert(s.room == nil, "the cale is locked at stair 0")
+		s.stairs = QuaisSession.roomUnlockStairs("cale") :: number
+		QuaisServerLogic.syncRoom(s, standIn("cale"))
+		assert(s.room == "cale")
+		local step = assert(QuaisWorld.step(3))
+		QuaisServerLogic.syncRoom(s, step.center)
+		assert(s.room == nil, "on the stairs")
+		QuaisServerLogic.syncRoom(s, standIn("cale"))
+		QuaisServerLogic.syncRoom(s, nil)
+		assert(s.room == nil, "no character")
+		QuaisServerLogic.syncRoom(s, { x = NAN, y = NAN, z = NAN })
+		assert(s.room == nil)
+	end,
+
+	["syncRoom: staying in the room keeps the crates; leaving the boss loses the fight"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = standIn("caisses")
+		QuaisServerLogic.step(ctx, 4, pos)
+		local n = #ctx.session.crates
+		assert(n > 0)
+		QuaisServerLogic.step(ctx, 0.01, standIn("caisses", 5, 5))
+		assert(#ctx.session.crates >= n, "moving inside the room keeps the crates")
+
+		QuaisServerLogic.syncRoom(ctx.session, standIn("boss"))
+		assert(QuaisSession.startBoss(ctx.session))
+		QuaisServerLogic.syncRoom(ctx.session, standIn("titres"))
+		assert(ctx.session.fight == nil and ctx.session.restartIn > 0)
+	end,
+
+	["syncCrates: a position per alive crate, stable, dropped when gone"] = function()
+		local positions: { [number]: Pos } = {}
+		local rng = newRng(4)
+		local crates = { { id = 1, golden = false }, { id = 2, golden = true } }
+		QuaisServerLogic.syncCrates(positions, crates, rng)
+		local p1, p2 = positions[1], positions[2]
+		assert(p1 and p2)
+		for _, p in { p1, p2 } do
+			local found = QuaisWorld.roomAt(p)
+			assert(found and found.id == "caisses")
+		end
+		QuaisServerLogic.syncCrates(positions, { crates[2], { id = 3, golden = false } }, rng)
+		assert(positions[1] == nil, "a picked crate loses its position")
+		assert(positions[2] == p2, "a crate does not move")
+		assert(positions[3] ~= nil)
+		QuaisServerLogic.syncCrates(positions, {}, rng)
+		assert(next(positions) == nil)
+	end,
+
+	["updateBoss: an attack every interval, landing after its telegraph"] = function()
+		local boss = QuaisServerLogic.newBoss()
+		local rng = newRng(3)
+		local pos = standIn("boss", 10, 10)
+		assert(QuaisServerLogic.updateBoss(boss, 10, false, rng, pos) == 0)
+		assert(#boss.attacks == 0)
+		assert(QuaisServerLogic.updateBoss(boss, Boss.attackInterval - 0.1, true, rng, pos) == 0)
+		assert(#boss.attacks == 0, "nothing before the first interval")
+		assert(QuaisServerLogic.updateBoss(boss, 0.1, true, rng, pos) == 0)
+		assert(#boss.attacks == 1)
+		assert(math.abs(boss.attacks[1].landsIn - Boss.telegraph) < 1e-9)
+		assert(QuaisServerLogic.updateBoss(boss, Boss.telegraph - 0.1, true, rng, pos) == 0)
+		assert(#boss.attacks == 1, "still telegraphing")
+		-- a player standing still where it was aimed is hit
+		assert(QuaisServerLogic.updateBoss(boss, 0.1, true, rng, pos) == 1)
+		assert(#boss.attacks == 0)
+	end,
+
+	["updateBoss: a dodged attack does not touch; the end of the fight clears"] = function()
+		local boss = QuaisServerLogic.newBoss()
+		local rng = newRng(3)
+		QuaisServerLogic.updateBoss(boss, Boss.attackInterval, true, rng, standIn("boss", -20, -20))
+		assert(#boss.attacks == 1)
+		-- far from anything aimed at (-20, -20): the far corner
+		local touches =
+			QuaisServerLogic.updateBoss(boss, Boss.telegraph, true, rng, standIn("boss", 28, 28))
+		assert(touches == 0, "dodged")
+		QuaisServerLogic.updateBoss(boss, Boss.attackInterval, true, rng, standIn("boss"))
+		assert(#boss.attacks == 1)
+		assert(QuaisServerLogic.updateBoss(boss, 5, false, rng, standIn("boss")) == 0)
+		assert(#boss.attacks == 0, "no fight, no attack")
+		-- no character: nothing to touch
+		QuaisServerLogic.updateBoss(boss, Boss.attackInterval, true, rng, nil)
+		assert(QuaisServerLogic.updateBoss(boss, Boss.telegraph, true, rng, nil) == 0)
+	end,
+
+	["step: a player who never dodges loses the fight, with a notice"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = standIn("boss", 8, 0)
+		QuaisServerLogic.step(ctx, 0.1, pos)
+		assert(ctx.session.room == "boss")
+		local ok = QuaisServerLogic.request(ctx, 1, pos, "StartBoss")
+		assert(ok)
+		QuaisServerLogic.drainNotices(ctx)
+		local lost = false
+		for _ = 1, 100 do
+			QuaisServerLogic.step(ctx, 0.5, pos)
+			for _, notice in QuaisServerLogic.drainNotices(ctx) do
+				if notice.kind == "boss_lost" then
+					lost = true
+				end
+			end
+			if lost then
+				break
+			end
+		end
+		assert(lost, "three touches lose the fight")
+		assert(ctx.session.fight == nil and not ctx.session.bossDefeated)
+		assert(#ctx.boss.attacks == 0)
+	end,
+
+	["notices: a new title, a won fight"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		QuaisServerLogic.step(ctx, 0.1, standIn("titres"))
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0)
+		local ok, _, title = QuaisServerLogic.request(ctx, 1, standIn("titres"), "RollTitle")
+		assert(ok and type(title) == "string")
+		local notices = QuaisServerLogic.drainNotices(ctx)
+		assert(#notices == 1 and notices[1].kind == "title" and notices[1].id == title)
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "said once")
+
+		local pos = standIn("boss", 8, 0)
+		QuaisServerLogic.step(ctx, 0.1, pos)
+		assert(QuaisServerLogic.request(ctx, 2, pos, "StartBoss"))
+		local fight = assert(ctx.session.fight)
+		fight.hp = BigNum.new(1)
+		assert(QuaisServerLogic.request(ctx, 3, pos, "BossHit"))
+		local won = QuaisServerLogic.drainNotices(ctx)
+		assert(#won == 1 and won[1].kind == "boss_won")
+	end,
+
+	["step: a snapshot is due five times a second"] = function()
+		local ctx = newContext()
+		local due = 0
+		for _ = 1, 100 do
+			if QuaisServerLogic.step(ctx, 0.01, standIn("registre")) then
+				due += 1
+			end
+		end
+		assert(due == math.floor(1 / Server.snapshotInterval), `{due} snapshots in 1 s`)
+	end,
+
+	["request: the burst passes, then rate_limited, and time refills"] = function()
+		local ctx = newContext()
+		local pos = standIn("registre")
+		local refused = 0
+		for _ = 1, Server.requestBurst + 10 do
+			local ok, reason = QuaisServerLogic.request(ctx, 5, pos, "BuyStair")
+			if not ok and reason == "rate_limited" then
+				refused += 1
+			end
+		end
+		assert(refused == 10, `{refused} refused`)
+		local _, reason = QuaisServerLogic.request(ctx, 6, pos, "BuyStair")
+		assert(reason ~= "rate_limited")
+	end,
+
+	["request: hostile arguments are bad_request and change nothing"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = standIn("caisses")
+		QuaisServerLogic.step(ctx, 3, pos)
+		local before = QuaisSession.snapshot(ctx.session)
+		local now = 0
+		for method, lists in BAD_ARGS do
+			for _, args in lists do
+				now += 1
+				local ok, reason =
+					QuaisServerLogic.request(ctx, now, pos, method, table.unpack(args))
+				assert(not ok and reason == "bad_request", `{method} {#args} args: {reason}`)
+			end
+		end
+		for _, method in { "Nope", "", "request", "__index" } do
+			now += 1
+			local ok, reason = QuaisServerLogic.request(ctx, now, pos, method)
+			assert(not ok and reason == "bad_request", method)
+		end
+		local ok, reason = QuaisServerLogic.request(ctx, now + 1, pos, {} :: any)
+		assert(not ok and reason == "bad_request")
+		assert(deepEqual(before, QuaisSession.snapshot(ctx.session)), "nothing changed")
+	end,
+
+	["request: the session's answer comes back unchanged"] = function()
+		local ctx = newContext()
+		local pos = standIn("registre")
+		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "BuyStair")
+		assert(not ok and reason == "not_enough_money")
+		ok, reason = QuaisServerLogic.request(ctx, 2, pos, "Buy", "valeur", 1)
+		assert(not ok and reason == "wrong_room")
+		ok, reason = QuaisServerLogic.request(ctx, 3, pos, "EquipTitle", "docker")
+		assert(not ok and reason == "not_owned")
+		ok, reason = QuaisServerLogic.request(ctx, 4, pos, "SetAutoRoll", true)
+		assert(ok and reason == nil and ctx.session.autoRoll)
+		ok, reason = QuaisServerLogic.request(ctx, 5, pos, "StartBoss")
+		assert(not ok and reason == "wrong_room")
+		ok, reason = QuaisServerLogic.request(ctx, 6, pos, "BossHit")
+		assert(not ok and reason == "not_fighting")
+		ok, reason = QuaisServerLogic.request(ctx, 7, pos, "CollectCrate", 1)
+		assert(not ok and reason == "wrong_room")
+		ctx.session.money = BigNum.new(1e6)
+		ok = QuaisServerLogic.request(ctx, 8, pos, "Buy", "rendement", 1)
+		assert(ok and ctx.session.state.registre.rendement == 1)
+		ok, reason = QuaisServerLogic.request(ctx, 9, pos, "Buy", "rendement", 1)
+		assert(not ok and reason == "stale_level", "a repeated buy pays once")
+	end,
+
+	["request: a crate is collected only from within the pickup range"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = standIn("caisses")
+		QuaisServerLogic.step(ctx, 3, pos)
+		local crate = assert(ctx.session.crates[1])
+		local at = assert(ctx.crates[crate.id])
+		local range = QuaisServerLogic.pickupRange(ctx.session)
+		assert(range == QuaisTuning.Caisses.basePickupRange)
+		-- a point in the room farther than the range from the crate
+		local far = standIn("caisses", if at.x > room("caisses").center.x then -25 else 25, 0)
+		assert(not QuaisWorld.within(far, at, range))
+		local ok, reason = QuaisServerLogic.request(ctx, 1, far, "CollectCrate", crate.id)
+		assert(not ok and reason == "too_far")
+		ok, reason = QuaisServerLogic.request(ctx, 2, nil, "CollectCrate", crate.id)
+		assert(not ok, "no character")
+		local jetons = ctx.session.jetons
+		local near = { x = at.x, y = at.y + 1.5, z = at.z + 2 }
+		ok, reason = QuaisServerLogic.request(ctx, 3, near, "CollectCrate", crate.id)
+		assert(ok and reason == nil, tostring(reason))
+		assert(ctx.session.jetons > jetons)
+		ok, reason = QuaisServerLogic.request(ctx, 4, near, "CollectCrate", crate.id)
+		assert(not ok and reason == "no_crate", "a crate pays once")
+	end,
+
+	["request: a crate the server has not placed cannot be collected"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = standIn("caisses")
+		QuaisServerLogic.step(ctx, 0.1, pos)
+		-- a crate spawned without a server position (never happens through step)
+		table.insert(ctx.session.crates, { id = 999, golden = false })
+		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "CollectCrate", 999)
+		assert(not ok and reason == "too_far")
+	end,
+
+	["request: a tree node is bought standing on its tile"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local tile = assert(QuaisWorld.treeTile("depart_argent"))
+		local onTile = { x = tile.center.x, y = room("arbre").floorY + 3, z = tile.center.z }
+		local corner = standIn("arbre", 28, 28)
+		QuaisServerLogic.step(ctx, 0.1, corner)
+		assert(ctx.session.room == "arbre")
+		local ok, reason = QuaisServerLogic.request(ctx, 1, corner, "BuyNode", "depart_argent")
+		assert(not ok and reason == "too_far")
+		ok, reason = QuaisServerLogic.request(ctx, 2, nil, "BuyNode", "depart_argent")
+		assert(not ok and reason == "too_far")
+		ok, reason = QuaisServerLogic.request(ctx, 3, onTile, "BuyNode", "depart_argent")
+		assert(ok, tostring(reason))
+		assert(ctx.session.state.arbre.depart_argent)
+		-- outside the arbre the session answers first
+		QuaisServerLogic.step(ctx, 0.1, standIn("registre"))
+		ok, reason = QuaisServerLogic.request(ctx, 4, onTile, "BuyNode", "plus_argent_2")
+		assert(not ok and reason == "wrong_room")
+	end,
+
+	["request: the pickup range grows with the tree"] = function()
+		local s = QuaisSession.new()
+		s.state.arbre.portee_ramassage_1 = true
+		assert(QuaisServerLogic.pickupRange(s) == QuaisTuning.Caisses.basePickupRange + 1.5)
+	end,
+
+	["request: a sword hit needs the boss within reach"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local far = standIn("boss", 25, 25)
+		QuaisServerLogic.step(ctx, 0.1, far)
+		assert(QuaisServerLogic.request(ctx, 1, far, "StartBoss"))
+		local ok, reason = QuaisServerLogic.request(ctx, 2, far, "BossHit")
+		assert(not ok and reason == "too_far")
+		ok, reason = QuaisServerLogic.request(ctx, 3, nil, "BossHit")
+		assert(not ok and reason == "too_far")
+		local near = standIn("boss", 8, 0)
+		assert(QuaisWorld.within(near, QuaisWorld.bossCenter(), Boss.hitRange))
+		ok, reason = QuaisServerLogic.request(ctx, 4, near, "BossHit")
+		assert(ok, tostring(reason))
+		ok, reason = QuaisServerLogic.request(ctx, 5, near, "BossHit")
+		assert(not ok and reason == "cooldown")
+	end,
+
+	["request: a bug answers error instead of throwing"] = function()
+		local ctx = newContext()
+		ctx.session = {} :: any
+		local ok, reason = QuaisServerLogic.request(ctx, 1, nil, "BuyStair")
+		assert(not ok and reason == "error")
+	end,
+
+	["snapshot: the session's snapshot plus a plain world table"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = standIn("caisses")
+		QuaisServerLogic.step(ctx, 3, pos)
+		local snap = QuaisServerLogic.snapshot(ctx, pos)
+		assertPlain(snap, "snapshot")
+		assert(snap.room == "caisses" and snap.stairs.count == QuaisSession.TOTAL_STAIRS)
+		local world = snap.world
+		assert(world.inZone == true)
+		assert(#world.crates == #ctx.session.crates and #world.crates > 0)
+		for _, c in world.crates do
+			local at = ctx.crates[c.id]
+			assert(at.x == c.x and at.y == c.y and at.z == c.z and type(c.golden) == "boolean")
+		end
+		assert(#world.attacks == 0)
+
+		local bossPos = standIn("boss", 8, 0)
+		QuaisServerLogic.step(ctx, 0.1, bossPos)
+		assert(QuaisServerLogic.request(ctx, 1, bossPos, "StartBoss"))
+		for _ = 1, 3 do
+			QuaisServerLogic.step(ctx, Boss.attackInterval, standIn("boss", -25, -25))
+		end
+		local snap2 = QuaisServerLogic.snapshot(ctx, bossPos)
+		assertPlain(snap2, "snapshot")
+		assert(#snap2.world.attacks >= 1)
+		for _, a in snap2.world.attacks do
+			assert(type(a.id) == "number" and type(a.x) == "number" and type(a.z) == "number")
+			assert(a.landsIn >= 0 and a.landsIn <= Boss.telegraph)
+			if a.shape == "circle" then
+				assert(a.radius == Boss.circleRadius)
+			else
+				assert(
+					a.shape == "rect" and a.sizeX == Boss.rectSize.x and a.sizeZ == Boss.rectSize.z
+				)
+				assert(type(a.yaw) == "number")
+			end
+		end
+		local outside = QuaisServerLogic.snapshot(ctx, nil)
+		assert(outside.world.inZone == false)
+	end,
+
+	["walk speed: 16 x the Registre vitesse multiplier"] = function()
+		local s = QuaisSession.new()
+		assert(QuaisServerLogic.walkSpeed(s) == Server.baseWalkSpeed)
+		s.state.registre.vitesse = QuaisTuning.Registre.vitesse.maxLevel
+		assert(QuaisServerLogic.walkSpeed(s) == Server.baseWalkSpeed * Registre.speedMultiplier(10))
+		assert(QuaisServerLogic.walkSpeed(s) == 2 * Server.baseWalkSpeed, "x2 cap")
+	end,
+
+	["every client method is listed"] = function()
+		local expected = {
+			"BuyStair",
+			"Buy",
+			"BuyNode",
+			"CollectCrate",
+			"RollTitle",
+			"SetAutoRoll",
+			"EquipTitle",
+			"UnequipTitle",
+			"StartBoss",
+			"BossHit",
+		}
+		assert(#QuaisServerLogic.METHODS == #expected)
+		for i, name in expected do
+			assert(QuaisServerLogic.METHODS[i] == name)
+		end
+	end,
+}

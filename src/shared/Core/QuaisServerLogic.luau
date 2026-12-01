@@ -1,0 +1,473 @@
+--!strict
+-- Every decision of the Les Quais server, pure: one player's context (session,
+-- rngs, rate limiter, crate positions, boss attacks), the per-frame step, the
+-- client requests and the snapshot sent to the client. QuaisService only reads
+-- the character, calls these functions and fires the remotes. No Roblox
+-- service, no engine type; positions are { x, y, z } tables (QuaisWorld).
+--
+-- The server decides everything: the room comes from where the character is
+-- (QuaisWorld.roomAt), never from the client; crate and attack positions are
+-- drawn here; a crate is picked up and the boss is hit only from within range
+-- of the server's own positions.
+-- selene: allow(incorrect_standard_library_use)
+local QuaisSession = require("./QuaisSession")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisRequests = require("./QuaisRequests")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisWorld = require("./QuaisWorld")
+
+-- selene: allow(incorrect_standard_library_use)
+local BossAttacks = require("./BossAttacks")
+
+-- selene: allow(incorrect_standard_library_use)
+local RateLimiter = require("./RateLimiter")
+
+-- selene: allow(incorrect_standard_library_use)
+local Registre = require("./Registre")
+
+-- selene: allow(incorrect_standard_library_use)
+local Arbre = require("./Arbre")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisTuning = require("../Config/QuaisTuning")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
+
+type Session = QuaisSession.Session
+type Pos = QuaisWorld.Pos
+export type Rng = QuaisSession.Rng
+
+--- Reasons added by the server on top of QuaisSession.Reason.
+export type ServerReason =
+	"rate_limited" -- too many requests from this player
+	| "bad_request" -- unknown method, or arguments of the wrong type or range
+	| "too_far" -- the character is out of reach of the crate or the boss
+	| "error" -- a bug: logged on the server
+
+export type Pending = { attack: BossAttacks.Attack, landsIn: number }
+
+export type BossState = {
+	attacks: { Pending },
+	clock: number, -- seconds before the next attack
+	nextId: number,
+}
+
+export type Notice = { kind: "title" | "boss_won" | "boss_lost", id: string? }
+
+type Seen = { titles: { [string]: boolean }, fighting: boolean, defeated: boolean }
+
+export type Context = {
+	session: Session,
+	rng: Rng, -- the session's rng (contraband, golden crates, rolls)
+	worldRng: Rng, -- crate spots and boss attacks
+	limiter: RateLimiter.RateLimiter,
+	crates: { [number]: Pos }, -- crate id -> where the server put it
+	boss: BossState,
+	snapshotClock: number,
+	seen: Seen, -- what the notices have already told
+}
+
+local Boss = QuaisTuning.Boss
+local Server = QuaisTuning.Server
+local TREE_RANGE = QuaisWorldLayout.tree.buyRange
+local MAX_TICK = 1 -- QuaisSession.tick caps one call at 1 s
+local EPS = 1e-9
+
+local QuaisServerLogic = {}
+
+local function isFinite(n: any): boolean
+	return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge
+end
+
+local function bossRoom(): QuaisWorld.Room
+	return QuaisWorld.room("boss") :: QuaisWorld.Room
+end
+
+local function seenOf(s: Session): Seen
+	local titles = {}
+	for _, id in s.ownedTitles do
+		titles[id] = true
+	end
+	return { titles = titles, fighting = s.fight ~= nil, defeated = s.bossDefeated }
+end
+
+function QuaisServerLogic.newBoss(): BossState
+	return { attacks = {}, clock = Boss.attackInterval, nextId = 1 }
+end
+
+--- A fresh context for a player who just joined. No saving (out of scope of
+--- this lot): a session starts from zero and dies with the player.
+function QuaisServerLogic.newContext(rng: Rng, worldRng: Rng): Context
+	local session = QuaisSession.new()
+	return {
+		session = session,
+		rng = rng,
+		worldRng = worldRng,
+		limiter = RateLimiter.new(Server.requestsPerSecond, Server.requestBurst),
+		crates = {},
+		boss = QuaisServerLogic.newBoss(),
+		snapshotClock = 0,
+		seen = seenOf(session),
+	}
+end
+
+-- Seconds of a server frame: 0 for anything broken, at most maxCatchUp.
+local function cleanDt(dt: any): number
+	if not isFinite(dt) or dt <= 0 then
+		return 0
+	end
+	return math.min(dt, Server.maxCatchUp)
+end
+
+--- The room the character stands in becomes the session's room. setRoom is
+--- called only on a change; a room not unlocked yet gives nil (walking: the
+--- player earns nothing of that room). `pos` nil: no character.
+function QuaisServerLogic.syncRoom(s: Session, pos: Pos?)
+	local found = QuaisWorld.roomAt(pos)
+	local derived: QuaisSession.Room? = if found then found.id :: any else nil
+	if derived == s.room then
+		return
+	end
+	if not QuaisSession.setRoom(s, derived) then
+		QuaisSession.setRoom(s, nil)
+	end
+end
+
+--- Moves the session by `dt` seconds, in ticks of at most 1 s.
+function QuaisServerLogic.advance(s: Session, dt: any, rng: Rng)
+	local left = cleanDt(dt)
+	while left > EPS do
+		local step = math.min(left, MAX_TICK)
+		QuaisSession.tick(s, step, rng)
+		left -= step
+	end
+end
+
+--- Gives every alive crate a position (drawn once, kept until the crate goes)
+--- and forgets the positions of crates that are gone.
+function QuaisServerLogic.syncCrates(
+	positions: { [number]: Pos },
+	crates: { QuaisSession.Crate },
+	rng: Rng
+)
+	local alive: { [number]: boolean } = {}
+	for _, crate in crates do
+		alive[crate.id] = true
+		if positions[crate.id] == nil then
+			positions[crate.id] = QuaisWorld.cratePosition(rng, crate.id)
+		end
+	end
+	for id in positions do
+		if not alive[id] then
+			positions[id] = nil
+		end
+	end
+end
+
+--- Moves the boss attacks by `dt`. Out of a fight: no attack, and the first
+--- one comes attackInterval after the fight starts. In a fight: attacks whose
+--- telegraph is over land and are tested against `pos` (the character now);
+--- new attacks are aimed at `pos` and land at the earliest on the next call,
+--- so a telegraph is always shown. Returns how many landed attacks touched.
+function QuaisServerLogic.updateBoss(
+	boss: BossState,
+	dt: any,
+	active: boolean,
+	rng: Rng,
+	pos: Pos?
+): number
+	if not active then
+		boss.attacks = {}
+		boss.clock = Boss.attackInterval
+		return 0
+	end
+	local step = cleanDt(dt)
+	local touches = 0
+	local kept: { Pending } = {}
+	for _, pending in boss.attacks do
+		pending.landsIn -= step
+		if pending.landsIn <= EPS then
+			if pos ~= nil and BossAttacks.hits(pending.attack, pos) then
+				touches += 1
+			end
+		else
+			table.insert(kept, pending)
+		end
+	end
+	boss.attacks = kept
+	boss.clock -= step
+	local room = bossRoom()
+	while boss.clock <= EPS do
+		boss.clock += Boss.attackInterval
+		local attack = BossAttacks.next(rng, QuaisWorld.bossCenter(), room.size, pos, boss.nextId)
+		boss.nextId += 1
+		table.insert(boss.attacks, { attack = attack, landsIn = attack.telegraph })
+	end
+	return touches
+end
+
+--- One server frame for one player: room from the character, session ticks,
+--- crate positions, boss attacks. Returns whether a snapshot is due (every
+--- Server.snapshotInterval).
+function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
+	local s = ctx.session
+	local step = cleanDt(dt)
+	QuaisServerLogic.syncRoom(s, pos)
+	QuaisServerLogic.advance(s, step, ctx.rng)
+	QuaisServerLogic.syncCrates(ctx.crates, s.crates, ctx.worldRng)
+
+	local touches = QuaisServerLogic.updateBoss(ctx.boss, step, s.fight ~= nil, ctx.worldRng, pos)
+	for _ = 1, touches do
+		if s.fight == nil then
+			break
+		end
+		QuaisSession.bossTouched(s)
+	end
+	if s.fight == nil then
+		QuaisServerLogic.updateBoss(ctx.boss, 0, false, ctx.worldRng, pos)
+	end
+
+	ctx.snapshotClock += step
+	if ctx.snapshotClock + EPS >= Server.snapshotInterval then
+		ctx.snapshotClock = math.max(0, ctx.snapshotClock - Server.snapshotInterval)
+		if ctx.snapshotClock >= Server.snapshotInterval then
+			ctx.snapshotClock = 0 -- a long frame does not owe a burst of snapshots
+		end
+		return true
+	end
+	return false
+end
+
+--- What happened since the last call: titles found (by a roll, manual or
+--- automatic), a fight won or lost. Call after every step and request.
+function QuaisServerLogic.drainNotices(ctx: Context): { Notice }
+	local s = ctx.session
+	local before = ctx.seen
+	local now = seenOf(s)
+	local out: { Notice } = {}
+	for _, id in s.ownedTitles do
+		if not before.titles[id] then
+			table.insert(out, { kind = "title", id = id })
+		end
+	end
+	if now.defeated and not before.defeated then
+		table.insert(out, { kind = "boss_won" })
+	elseif before.fighting and not now.fighting and not now.defeated then
+		table.insert(out, { kind = "boss_lost" })
+	end
+	ctx.seen = now
+	return out
+end
+
+function QuaisServerLogic.walkSpeed(s: Session): number
+	return Server.baseWalkSpeed * Registre.speedMultiplier(s.state.registre.vitesse)
+end
+
+function QuaisServerLogic.pickupRange(s: Session): number
+	return QuaisTuning.Caisses.basePickupRange + (Arbre.effectsOf(s.state.arbre).pickupRange or 0)
+end
+
+-- Requests ------------------------------------------------------------------------
+
+type Handler = {
+	valid: (...any) -> boolean,
+	run: (ctx: Context, pos: Pos?, ...any) -> (boolean, string?, any),
+}
+
+local function noArgs(): boolean
+	return true
+end
+
+local function hasCrate(s: Session, id: number): boolean
+	for _, crate in s.crates do
+		if crate.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+local HANDLERS: { [string]: Handler } = {
+	BuyStair = {
+		valid = noArgs,
+		run = function(ctx)
+			return QuaisSession.buyStair(ctx.session)
+		end,
+	},
+	Buy = {
+		valid = QuaisRequests.validateBuy,
+		run = function(ctx, _pos, button, expectedLevel)
+			return QuaisSession.buy(ctx.session, button, expectedLevel)
+		end,
+	},
+	BuyNode = {
+		valid = QuaisRequests.validateNode,
+		run = function(ctx, pos, nodeId)
+			local s = ctx.session
+			local tile = QuaisWorld.treeTile(nodeId)
+			if
+				s.room == "arbre"
+				and (tile == nil or not QuaisWorld.within(pos, tile.center, TREE_RANGE))
+			then
+				return false, "too_far" -- a node is bought standing on its tile
+			end
+			return QuaisSession.buyNode(s, nodeId)
+		end,
+	},
+	CollectCrate = {
+		valid = QuaisRequests.validateCrateId,
+		run = function(ctx, pos, crateId)
+			local s = ctx.session
+			if s.room == "caisses" and hasCrate(s, crateId) then
+				-- a crate is picked from where the server put it, nowhere else
+				local at = ctx.crates[crateId]
+				if at == nil or not QuaisWorld.within(pos, at, QuaisServerLogic.pickupRange(s)) then
+					return false, "too_far"
+				end
+			end
+			return QuaisSession.collectCrate(s, crateId)
+		end,
+	},
+	RollTitle = {
+		valid = noArgs,
+		run = function(ctx)
+			return QuaisSession.rollTitle(ctx.session, ctx.rng)
+		end,
+	},
+	SetAutoRoll = {
+		valid = function(on)
+			return type(on) == "boolean"
+		end,
+		run = function(ctx, _pos, on)
+			return QuaisSession.setAutoRoll(ctx.session, on)
+		end,
+	},
+	EquipTitle = {
+		valid = QuaisRequests.validateTitle,
+		run = function(ctx, _pos, titleId)
+			return QuaisSession.equipTitle(ctx.session, titleId)
+		end,
+	},
+	UnequipTitle = {
+		valid = QuaisRequests.validateTitle,
+		run = function(ctx, _pos, titleId)
+			return QuaisSession.unequipTitle(ctx.session, titleId)
+		end,
+	},
+	StartBoss = {
+		valid = noArgs,
+		run = function(ctx)
+			return QuaisSession.startBoss(ctx.session)
+		end,
+	},
+	BossHit = {
+		valid = noArgs,
+		run = function(ctx, pos)
+			local s = ctx.session
+			if
+				s.fight ~= nil
+				and not QuaisWorld.within(pos, QuaisWorld.bossCenter(), Boss.hitRange)
+			then
+				return false, "too_far"
+			end
+			return QuaisSession.bossHit(s)
+		end,
+	},
+}
+
+--- The client methods, in contract order.
+QuaisServerLogic.METHODS = table.freeze({
+	"BuyStair",
+	"Buy",
+	"BuyNode",
+	"CollectCrate",
+	"RollTitle",
+	"SetAutoRoll",
+	"EquipTitle",
+	"UnequipTitle",
+	"StartBoss",
+	"BossHit",
+})
+
+--- One client request: rate limit, then argument check, then the session.
+--- Returns (ok, reason?, extra?): the session's own answer unchanged, or a
+--- ServerReason. `extra` is the title drawn by RollTitle. `now` is the
+--- server's monotonic clock, `pos` the character's root part (nil: none).
+--- Never throws: a bug answers (false, "error") and warns.
+function QuaisServerLogic.request(
+	ctx: Context,
+	now: number,
+	pos: Pos?,
+	method: any,
+	...: any
+): (boolean, string?, any)
+	local handler = if type(method) == "string" then HANDLERS[method] else nil
+	if not ctx.limiter:allow(now) then
+		return false, "rate_limited"
+	end
+	if handler == nil then
+		return false, "bad_request"
+	end
+	local args = table.pack(...)
+	local ran, ok, reason, extra = pcall(function()
+		if not handler.valid(table.unpack(args, 1, args.n)) then
+			return false, "bad_request", nil
+		end
+		return handler.run(ctx, pos, table.unpack(args, 1, args.n))
+	end)
+	if not ran then
+		warn(`[Quais] {method} failed: {ok}`)
+		return false, "error"
+	end
+	return ok, reason, extra
+end
+
+-- Snapshot -------------------------------------------------------------------------
+
+--- QuaisSession.snapshot plus `world`: whether the character is in the zone,
+--- the alive crates with their server positions, and the boss attacks still
+--- telegraphing (x, z on the boss floor; landsIn in seconds). Plain data.
+function QuaisServerLogic.snapshot(ctx: Context, pos: Pos?): { [string]: any }
+	local snap = QuaisSession.snapshot(ctx.session)
+	local crates = {}
+	for _, crate in ctx.session.crates do
+		local at = ctx.crates[crate.id]
+		if at then
+			table.insert(
+				crates,
+				{ id = crate.id, golden = crate.golden, x = at.x, y = at.y, z = at.z }
+			)
+		end
+	end
+	local attacks = {}
+	for _, pending in ctx.boss.attacks do
+		local a = pending.attack
+		local entry: { [string]: any } = {
+			id = a.id,
+			shape = a.shape,
+			x = a.center.x,
+			z = a.center.z,
+			landsIn = math.max(0, pending.landsIn),
+		}
+		if a.shape == "circle" then
+			entry.radius = a.radius
+		else
+			local size = a.size :: { x: number, z: number }
+			entry.sizeX = size.x
+			entry.sizeZ = size.z
+			entry.yaw = a.yaw
+		end
+		table.insert(attacks, entry)
+	end
+	snap.world = {
+		inZone = QuaisWorld.inZone(pos),
+		crates = crates,
+		attacks = attacks,
+	}
+	return snap
+end
+
+return QuaisServerLogic
