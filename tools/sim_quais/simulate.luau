@@ -1,0 +1,850 @@
+--!strict
+-- Simulator of Les Quais: plays the zone second by second with the pure Core
+-- rules and the numbers of QuaisTuning / ArbreLayout, from the first step to the
+-- boss beaten. Headless (Lune), fully deterministic (seeded LCG streams).
+--
+--   simulate.run("achat le plus rentable", { disable = { "rendement" } }?)
+--
+-- MODEL (1 s steps)
+-- - Rooms in order registre, cale, caisses, arbre, titres, boss; a room opens
+--   when its stair is bought (Stairs.perRoom stairs between two rooms). Stairs
+--   are bought as soon as affordable, from anywhere, in no time.
+-- - The player is in exactly one room, or walking. Changing room takes
+--   Stairs.walkSeconds / Registre.speedMultiplier(vitesse) seconds; the walk
+--   ends inside a second, and the rest of that second counts in the new room.
+-- - The Registre pays everywhere (Income.perSecond(state, nil)); the Cale
+--   chests pay only in "cale" (Income.perSecond(state, "cale")); Jetons only
+--   in "caisses"; title rolls only in "titres" (one per Titres.rollInterval,
+--   each paying Titres.rollCost); chest openings only in "cale" (one per chest
+--   per Income.caleChestInterval; the chest count is 1 + the tree's
+--   caleChests, the same count Income uses for the chest money). Contraband
+--   luck = Titres.luckMultiplier(chance) x tree contrabandLuck.
+-- - A button is bought only while standing in its room.
+--
+-- POLICY "achat le plus rentable" (greedy payback)
+-- - Every purchase gets a payback in seconds:
+--       payback = (cost / rate of its currency) / relative gain
+--   i.e. the seconds of earning needed to pay it, divided by the relative
+--   income gain it brings. Money is earned at M = Income.perSecond in the
+--   best money room (cale once open), Jetons at J = jetons/s in "caisses".
+--   Relative gain: money buttons (rendement, frequence, boost, money tree
+--   nodes, more chests) re-evaluate M with the level + 1; valeur and
+--   apparition re-evaluate J (jetons upgrades are compared on their jetons/s
+--   gain; the boost, paid in jetons, on its money gain). Indirect buttons get a
+--   documented proxy: walking speed = share of time spent walking x time saved;
+--   roulette and contraband luck = expected income gain of INDIRECT_HORIZON
+--   seconds of rolling / chest opening; one title roll = expected gain of one
+--   roll, and its seconds add the roll interval (a roll costs time as well as
+--   money, or the cheap rolls would keep the player in the room forever).
+--   Titles are ranked by moneyMult; a jetonsMult title counts for half.
+--   Tree nodes whose effect Income does not read (maxAliveBonus, pickupRange,
+--   goldenShare) have no gain and are never bought.
+-- - Only purchases with payback <= PAYBACK_HORIZON are worth it. Each second,
+--   in the current room, the affordable worthwhile purchase with the smallest
+--   payback is bought, again and again. Stairs come first: an upgrade cheaper
+--   than the next stair is bought before it (buying the cheaper of two
+--   purchases first is never worse), a dearer one only after it.
+-- - Room choice, when the player may leave (at once from a shop room,
+--   registre or arbre; after MIN_STAY seconds from an earning room, cale,
+--   caisses or titres): all stairs bought -> boss. Else take the best
+--   worthwhile purchase of every open room: affordable -> go to its room;
+--   paid in jetons -> go to caisses to earn them; otherwise (or nothing worth
+--   buying) -> earn money in the cale (the registre before the cale opens).
+-- - Boss: maxHp = BossFight.maxHp(income of the maximal state, in the cale).
+--   One hit per Boss.hitInterval, damage BossFight.damage(current income),
+--   touched with probability Boss.touchChance; a lost fight restarts after
+--   Boss.restartDelay seconds. The run ends when the boss is beaten, or after
+--   MAX_SECONDS (bossWon = false).
+
+-- selene: allow(incorrect_standard_library_use)
+local BigNum = require("../../src/shared/Core/BigNum")
+
+type BigNum = BigNum.BigNum
+
+-- selene: allow(incorrect_standard_library_use)
+local Registre = require("../../src/shared/Core/Registre")
+
+-- selene: allow(incorrect_standard_library_use)
+local Caisses = require("../../src/shared/Core/Caisses")
+
+-- selene: allow(incorrect_standard_library_use)
+local Cale = require("../../src/shared/Core/Cale")
+
+-- selene: allow(incorrect_standard_library_use)
+local Arbre = require("../../src/shared/Core/Arbre")
+
+-- selene: allow(incorrect_standard_library_use)
+local Titres = require("../../src/shared/Core/Titres")
+
+-- selene: allow(incorrect_standard_library_use)
+local BossFight = require("../../src/shared/Core/BossFight")
+
+-- selene: allow(incorrect_standard_library_use)
+local StairPricing = require("../../src/shared/Core/StairPricing")
+
+-- selene: allow(incorrect_standard_library_use)
+local Income = require("../../src/shared/Core/Income")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisTuning = require("../../src/shared/Config/QuaisTuning")
+
+-- selene: allow(incorrect_standard_library_use)
+local ArbreLayout = require("../../src/shared/Config/ArbreLayout")
+
+type State = Income.PlayerQuaisState
+type Room = Income.Room
+
+export type Result = {
+	minutes: number,
+	bossWon: boolean,
+	-- minute of the first arrival in each room; "boss" is the first fight start
+	timeline: { [string]: number },
+	purchases: { [string]: number },
+	bossAttempts: number,
+	-- minute at which each button reached its max level (absent: never)
+	maxedAt: { [string]: number },
+	-- longest stretch (minutes) without an upgrade bought, before the boss
+	longestGap: number,
+	-- share of the boss hp taken by one hit at the first fight
+	bossHitShare: number,
+}
+
+export type Options = {
+	disable: { string }?, -- purchase categories never bought (sensitivity runs)
+	trace: boolean?, -- print one line per stair bought (tuning aid)
+	seed: number?, -- shifts every random stream (robustness checks); default 0
+}
+
+local POLICIES = { ["achat le plus rentable"] = true }
+
+local MIN_STAY = 20 -- seconds in an earning room before leaving it
+local PAYBACK_HORIZON = 600 -- a purchase that pays back slower is not worth it
+local INDIRECT_HORIZON = 60 -- seconds of rolling / chest opening a luck button is worth
+local JETONS_TITLE_WEIGHT = 0.5 -- a jetonsMult title counts for half a moneyMult one
+local MAX_SECONDS = 4 * 3600
+local SEED_CALE, SEED_TITRES, SEED_BOSS = 1234, 5678, 9012
+
+local ROOMS: { Room } = { "registre", "cale", "caisses", "arbre", "titres", "boss" }
+local SHOP_ROOMS = { registre = true, arbre = true }
+
+local Stairs = QuaisTuning.Stairs
+local TitresTuning = QuaisTuning.Titres
+local IncomeTuning = QuaisTuning.Income
+local BossTuning = QuaisTuning.Boss
+local ContrabandEntries = QuaisTuning.Cale.contraband
+
+-- Lune has no global Random: a seeded LCG (Numerical Recipes constants) with
+-- the NextNumber() contract of a Roblox Random, uniform in [0, 1).
+local function newRng(seed: number)
+	local state = seed % 4294967296
+	return {
+		NextNumber = function(_self: any): number
+			state = (state * 1664525 + 1013904223) % 4294967296
+			return state / 4294967296
+		end,
+	}
+end
+
+local function cloneState(q: State): State
+	return {
+		registre = table.clone(q.registre),
+		caisses = table.clone(q.caisses),
+		cale = table.clone(q.cale),
+		arbre = table.clone(q.arbre),
+		titres = {
+			equipped = table.clone(q.titres.equipped),
+			chanceLevel = q.titres.chanceLevel,
+			vitesseLevel = q.titres.vitesseLevel,
+		},
+	}
+end
+
+-- Titles ------------------------------------------------------------------
+
+local function titleScore(id: string): number
+	for _, entry in TitresTuning.list do
+		if entry.id == id then
+			if entry.effect.key == "moneyMult" then
+				return entry.effect.value
+			elseif entry.effect.key == "jetonsMult" then
+				return 1 + (entry.effect.value - 1) * JETONS_TITLE_WEIGHT
+			end
+			return 1
+		end
+	end
+	return 1
+end
+
+-- The (up to) two best owned titles, best first; ties keep the list order.
+local function bestTwo(owned: { string }): { string }
+	local sorted = table.clone(owned)
+	table.sort(sorted, function(a, b)
+		return titleScore(a) > titleScore(b)
+	end)
+	local equipped: { string } = {}
+	for _, id in sorted do
+		equipped = Titres.equip(equipped, id, owned)
+	end
+	return equipped
+end
+
+local function pairScore(owned: { string }): number
+	local product = 1
+	for _, id in bestTwo(owned) do
+		product *= titleScore(id)
+	end
+	return product
+end
+
+-- Probability of each entry of a rarest-first roll (the rules of Cale and
+-- Titres), as a list aligned on `entries`.
+local function rollOdds(entries: { any }, luck: number): { number }
+	local odds = table.create(#entries, 0)
+	local remaining = 1
+	for i = #entries, 1, -1 do
+		local oneIn = entries[i].oneIn
+		local hit = if oneIn > 1 then math.min(1, luck / oneIn) else 1
+		odds[i] = remaining * hit
+		remaining *= 1 - hit
+	end
+	return odds
+end
+
+-- Expected relative income gain of one title roll.
+local function rollGain(owned: { string }, luck: number): number
+	local base = pairScore(owned)
+	local odds = rollOdds(TitresTuning.list, math.clamp(luck, 1, 4))
+	local gain = 0
+	for i, entry in TitresTuning.list do
+		if odds[i] > 0 and table.find(owned, entry.id) == nil then
+			local with = table.clone(owned)
+			table.insert(with, entry.id)
+			gain += odds[i] * (pairScore(with) / base - 1)
+		end
+	end
+	return gain
+end
+
+-- Contraband ----------------------------------------------------------------
+
+local function contrabandMultiplier(counts: { [string]: number }): number
+	local total = 1
+	for id, count in counts do
+		total += count * (IncomeTuning.contrabandBonusPerFind[id] or 0)
+	end
+	return total
+end
+
+local function contrabandLuck(q: State): number
+	return Titres.luckMultiplier(q.titres.chanceLevel)
+		* (Arbre.effectsOf(q.arbre).contrabandLuck or 1)
+end
+
+local function chestCount(q: State): number
+	return 1 + (Arbre.effectsOf(q.arbre).caleChests or 0)
+end
+
+-- Expected relative income gain per second spent in the cale (contraband only).
+local function chestGainRate(q: State): number
+	local odds = rollOdds(ContrabandEntries, math.max(1, contrabandLuck(q)))
+	local mult = contrabandMultiplier(q.cale)
+	local gain = 0
+	for i, entry in ContrabandEntries do
+		if (q.cale[entry.id] or 0) < entry.cap then
+			gain += odds[i] * (IncomeTuning.contrabandBonusPerFind[entry.id] or 0) / mult
+		end
+	end
+	return gain * chestCount(q) / IncomeTuning.caleChestInterval
+end
+
+-- Relative income gain per second spent rolling titles.
+local function rollGainRate(q: State, owned: { string }): number
+	return rollGain(owned, Titres.luckMultiplier(q.titres.chanceLevel))
+		/ Titres.rollInterval(q.titres.vitesseLevel)
+end
+
+-- The maximal state ----------------------------------------------------------
+
+local function maximalIncome(): BigNum
+	local all: { [string]: boolean } = {}
+	for _, node in ArbreLayout do
+		all[node.id] = true
+	end
+	local caps: { [string]: number } = {}
+	for _, entry in ContrabandEntries do
+		caps[entry.id] = entry.cap
+	end
+	local titles: { string } = {}
+	for _, entry in TitresTuning.list do
+		table.insert(titles, entry.id)
+	end
+	local q: State = {
+		registre = {
+			rendement = Registre.maxLevel("rendement"),
+			frequence = Registre.maxLevel("frequence"),
+			vitesse = Registre.maxLevel("vitesse"),
+		},
+		caisses = {
+			valeur = Caisses.maxLevel("valeur"),
+			apparition = Caisses.maxLevel("apparition"),
+			boost = Caisses.maxLevel("boost"),
+		},
+		cale = caps,
+		arbre = all,
+		titres = {
+			equipped = bestTwo(titles),
+			chanceLevel = Titres.maxLevel("chance"),
+			vitesseLevel = Titres.maxLevel("vitesse"),
+		},
+	}
+	return Income.perSecond(q, "cale")
+end
+
+-- Purchases ------------------------------------------------------------------
+
+type Currency = "argent" | "jetons"
+
+type Candidate = {
+	key: string, -- purchase category
+	node: string?, -- tree node id
+	room: Room,
+	currency: Currency,
+	cost: number, -- jetons
+	costMoney: BigNum, -- money
+	payback: number,
+}
+
+local function upgradeCost(cfg: any, level: number): number
+	return cfg.baseCost * cfg.costGrowth ^ level
+end
+
+local function moneyCost(cfg: any, level: number): BigNum
+	return BigNum.pow(BigNum.new(cfg.baseCost), cfg.costGrowth, level)
+end
+
+local function run(policy: string, options: Options?): Result
+	if not POLICIES[policy] then
+		error(`unknown policy: {policy}`)
+	end
+	local disabled: { [string]: boolean } = {}
+	if options and options.disable then
+		for _, key in options.disable do
+			disabled[key] = true
+		end
+	end
+
+	local maxHp = BossFight.maxHp(maximalIncome())
+	local stairBase = BigNum.new(Stairs.base)
+	local totalStairs = Stairs.perRoom * (#ROOMS - 1)
+
+	local q: State = {
+		registre = { rendement = 0, frequence = 0, vitesse = 0 },
+		caisses = { valeur = 0, apparition = 0, boost = 0 },
+		cale = {},
+		arbre = {},
+		titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
+	}
+	local owned: { string } = {}
+	local money = BigNum.new(0)
+	local jetons = 0
+	local stairs = 0
+	local t = 0
+	local room: Room = "registre"
+	local walking = false
+	local target: Room = "registre"
+	local walkLeft = 0
+	local walked = 0
+	local enteredAt = 0
+	local chestClock, rollClock, hitClock = 0, 0, 0
+	local fight: BossFight.State? = nil
+	local restartAt = 0
+	local bossAttempts = 0
+	local bossWon = false
+	local lastUpgrade = 0
+	local longestGap = 0
+	local bossStarted = false
+	local bossHitShare = 0
+
+	local shift = if options and options.seed then options.seed else 0
+	local rngCale = newRng(SEED_CALE + shift)
+	local rngTitres = newRng(SEED_TITRES + shift)
+	local rngBoss = newRng(SEED_BOSS + shift)
+
+	local purchases: { [string]: number } = {
+		rendement = 0,
+		frequence = 0,
+		vitesse = 0,
+		valeur = 0,
+		apparition = 0,
+		boost = 0,
+		arbre = 0,
+		titresChance = 0,
+		titresVitesse = 0,
+		titleRolls = 0,
+		stairs = 0,
+	}
+	local timeline: { [string]: number } = { registre = 0 }
+	local maxedAt: { [string]: number } = {}
+
+	-- cached incomes, recomputed when the state changes
+	local dirty = true
+	local incNil: BigNum = BigNum.ZERO
+	local incCale: BigNum = BigNum.ZERO
+	local jetonsRate = 0
+	local candidates: { Candidate } = {}
+	local candidatesAt = -math.huge
+
+	local function isOpen(r: Room): boolean
+		local index = table.find(ROOMS, r) :: number
+		return stairs >= (index - 1) * Stairs.perRoom
+	end
+
+	local function moneyRoom(): Room
+		return if isOpen("cale") then "cale" else "registre"
+	end
+
+	local function refIncome(s: State): BigNum
+		return Income.perSecond(s, if isOpen("cale") then "cale" else nil)
+	end
+
+	local function refresh()
+		if not dirty then
+			return
+		end
+		dirty = false
+		incNil = Income.perSecond(q, nil)
+		incCale = Income.perSecond(q, "cale")
+		jetonsRate = BigNum.toNumber(Income.jetonsPerSecond(q, "caisses"))
+		candidatesAt = -math.huge
+	end
+
+	-- payback = seconds of earning needed / relative gain
+	local function payback(seconds: number, gain: number): number
+		if gain <= 0 or gain ~= gain then
+			return math.huge
+		end
+		return seconds / gain
+	end
+
+	local function buildCandidates(): { Candidate }
+		local list: { Candidate } = {}
+		local m = refIncome(q)
+		local function moneyGain(s: State): number
+			return BigNum.ratio(refIncome(s), m) - 1
+		end
+		local function add(c: Candidate)
+			if c.payback <= PAYBACK_HORIZON then
+				table.insert(list, c)
+			end
+		end
+		local function addMoney(key: string, r: Room, cost: BigNum, gain: number, node: string?)
+			add({
+				key = key,
+				node = node,
+				room = r,
+				currency = "argent",
+				cost = 0,
+				costMoney = cost,
+				payback = payback(BigNum.ratio(cost, m), gain),
+			})
+		end
+		local function addJetons(key: string, cost: number, gain: number, node: string?)
+			add({
+				key = key,
+				node = node,
+				room = if node then "arbre" else "caisses",
+				currency = "jetons",
+				cost = cost,
+				costMoney = BigNum.ZERO,
+				payback = payback(cost / math.max(jetonsRate, 1e-9), gain),
+			})
+		end
+
+		-- Registre
+		for _, key in { "rendement", "frequence" } do
+			local level = (q.registre :: any)[key]
+			if not disabled[key] and level < Registre.maxLevel(key :: any) then
+				local s = cloneState(q);
+				(s.registre :: any)[key] = level + 1
+				addMoney(key, "registre", moneyCost(QuaisTuning.Registre[key], level), moneyGain(s))
+			end
+		end
+		do
+			local level = q.registre.vitesse
+			if not disabled.vitesse and level < Registre.maxLevel("vitesse") then
+				local share = math.max(0.05, walked / math.max(1, t))
+				local gain = share
+					* (1 - Registre.speedMultiplier(level) / Registre.speedMultiplier(level + 1))
+				addMoney(
+					"vitesse",
+					"registre",
+					moneyCost(QuaisTuning.Registre.vitesse, level),
+					gain
+				)
+			end
+		end
+
+		-- Caisses
+		if isOpen("caisses") then
+			for _, key in { "valeur", "apparition" } do
+				local level = (q.caisses :: any)[key]
+				if not disabled[key] and level < Caisses.maxLevel(key :: any) then
+					local s = cloneState(q);
+					(s.caisses :: any)[key] = level + 1
+					local after = BigNum.toNumber(Income.jetonsPerSecond(s, "caisses"))
+					addJetons(
+						key,
+						upgradeCost(QuaisTuning.Caisses[key], level),
+						after / jetonsRate - 1
+					)
+				end
+			end
+			local level = q.caisses.boost
+			if not disabled.boost and level < Caisses.maxLevel("boost") then
+				local s = cloneState(q)
+				s.caisses.boost = level + 1
+				addJetons("boost", upgradeCost(QuaisTuning.Caisses.boost, level), moneyGain(s))
+			end
+		end
+
+		-- Arbre
+		if isOpen("arbre") and not disabled.arbre then
+			for _, node in ArbreLayout do
+				if Arbre.canBuy(q.arbre, node.id) then
+					local s = cloneState(q)
+					s.arbre[node.id] = true
+					local gain = 0
+					local key = node.effect.key
+					if key == "moneyMult" or key == "caleChests" then
+						gain = moneyGain(s)
+					elseif key == "contrabandLuck" then
+						gain = (chestGainRate(s) - chestGainRate(q)) * INDIRECT_HORIZON
+					end
+					if node.currency == "jetons" then
+						addJetons("arbre", node.cost, gain, node.id)
+					else
+						addMoney("arbre", "arbre", BigNum.new(node.cost), gain, node.id)
+					end
+				end
+			end
+		end
+
+		-- Titres
+		if isOpen("titres") then
+			local level = q.titres.chanceLevel
+			if not disabled.titresChance and level < Titres.maxLevel("chance") then
+				local s = cloneState(q)
+				s.titres.chanceLevel = level + 1
+				local gain = (rollGainRate(s, owned) - rollGainRate(q, owned))
+					+ (chestGainRate(s) - chestGainRate(q))
+				addMoney(
+					"titresChance",
+					"titres",
+					moneyCost(TitresTuning.chance, level),
+					gain * INDIRECT_HORIZON
+				)
+			end
+			level = q.titres.vitesseLevel
+			if not disabled.titresVitesse and level < Titres.maxLevel("vitesse") then
+				local s = cloneState(q)
+				s.titres.vitesseLevel = level + 1
+				local gain = (rollGainRate(s, owned) - rollGainRate(q, owned)) * INDIRECT_HORIZON
+				addMoney("titresVitesse", "titres", moneyCost(TitresTuning.vitesse, level), gain)
+			end
+			if not disabled.titleRolls then
+				-- a roll also costs its time: one roll per interval in the room
+				local cost = BigNum.new(TitresTuning.rollCost)
+				local gain = rollGain(owned, Titres.luckMultiplier(q.titres.chanceLevel))
+				local seconds = BigNum.ratio(cost, m) + Titres.rollInterval(q.titres.vitesseLevel)
+				add({
+					key = "titleRolls",
+					room = "titres",
+					currency = "argent",
+					cost = 0,
+					costMoney = cost,
+					payback = payback(seconds, gain),
+				})
+			end
+		end
+
+		table.sort(list, function(a, b)
+			return a.payback < b.payback
+		end)
+		return list
+	end
+
+	local function getCandidates(): { Candidate }
+		refresh()
+		-- the walking share drifts slowly: refresh every 10 s even if unchanged
+		if t - candidatesAt >= 10 then
+			candidates = buildCandidates()
+			candidatesAt = t
+		end
+		return candidates
+	end
+
+	local function affordable(c: Candidate): boolean
+		if c.currency == "jetons" then
+			return jetons >= c.cost
+		end
+		return BigNum.gte(money, c.costMoney)
+	end
+
+	local function markMax(key: string, level: number, maxLevel: number)
+		if level >= maxLevel and maxedAt[key] == nil then
+			maxedAt[key] = t / 60
+		end
+	end
+
+	local function apply(c: Candidate)
+		if c.currency == "jetons" then
+			jetons -= c.cost
+		else
+			money = BigNum.sub(money, c.costMoney)
+		end
+		local key = c.key
+		purchases[key] += 1
+		if key == "rendement" or key == "frequence" or key == "vitesse" then
+			local r = q.registre :: any
+			r[key] += 1
+			markMax(key, r[key], Registre.maxLevel(key :: any))
+		elseif key == "valeur" or key == "apparition" or key == "boost" then
+			local c2 = q.caisses :: any
+			c2[key] += 1
+			markMax(key, c2[key], Caisses.maxLevel(key :: any))
+		elseif key == "arbre" then
+			q.arbre[c.node :: string] = true
+		elseif key == "titresChance" then
+			q.titres.chanceLevel += 1
+			markMax(key, q.titres.chanceLevel, Titres.maxLevel("chance"))
+		elseif key == "titresVitesse" then
+			q.titres.vitesseLevel += 1
+			markMax(key, q.titres.vitesseLevel, Titres.maxLevel("vitesse"))
+		end
+		if key ~= "titleRolls" then
+			longestGap = math.max(longestGap, (t - lastUpgrade) / 60)
+			lastUpgrade = t
+		end
+		dirty = true
+	end
+
+	local function buyStairs()
+		while stairs < totalStairs do
+			local cost = StairPricing.cost(stairs + 1, stairBase, Stairs.growth)
+			if not BigNum.gte(money, cost) then
+				return
+			end
+			money = BigNum.sub(money, cost)
+			stairs += 1
+			purchases.stairs += 1
+			if options and options.trace then
+				print(
+					string.format(
+						"%6.1f min  stair %2d  income %s/s  jetons %.0f  levels R%d F%d V%d | v%d a%d b%d | c%d v%d | titles %s",
+						t / 60,
+						stairs,
+						BigNum.format(incNil),
+						jetons,
+						q.registre.rendement,
+						q.registre.frequence,
+						q.registre.vitesse,
+						q.caisses.valeur,
+						q.caisses.apparition,
+						q.caisses.boost,
+						q.titres.chanceLevel,
+						q.titres.vitesseLevel,
+						table.concat(q.titres.equipped, "+")
+					)
+				)
+				local best = ""
+				for i, c in candidates do
+					if i > 4 then
+						break
+					end
+					best ..= string.format(" %s=%.0fs", c.key, c.payback)
+				end
+				print(`           in {if walking then "walking" else room}, best:{best}`)
+			end
+			candidatesAt = -math.huge
+		end
+	end
+
+	-- Buys, in the current room, the best affordable worthwhile purchase,
+	-- again and again (title rolls are bought by the roulette clock).
+	local function shop()
+		while true do
+			buyStairs()
+			local bought = false
+			for _, c in getCandidates() do
+				if c.room == room and c.key ~= "titleRolls" and affordable(c) then
+					apply(c)
+					bought = true
+					break
+				end
+			end
+			if not bought then
+				return
+			end
+		end
+	end
+
+	local function rollWorthwhile(): boolean
+		for _, c in getCandidates() do
+			if c.key == "titleRolls" then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function chooseRoom(): Room
+		if stairs >= totalStairs then
+			return "boss"
+		end
+		local best = getCandidates()[1]
+		if best == nil then
+			return moneyRoom()
+		elseif affordable(best) then
+			return best.room
+		elseif best.currency == "jetons" then
+			return "caisses"
+		end
+		return moneyRoom()
+	end
+
+	local function startFight()
+		fight = BossFight.newFight(maxHp)
+		hitClock = 0
+		bossAttempts += 1
+		if not bossStarted then
+			bossStarted = true
+			timeline.boss = t / 60
+			bossHitShare = BigNum.ratio(BossFight.damage(incNil, maxHp), maxHp)
+			longestGap = math.max(longestGap, (t - lastUpgrade) / 60)
+		end
+	end
+
+	while t < MAX_SECONDS and not bossWon do
+		t += 1
+		refresh()
+
+		-- walking, and the part of this second spent in the room
+		local inRoom = 1
+		if walking then
+			walkLeft -= 1
+			if walkLeft <= 0 then
+				walking = false
+				room = target
+				inRoom = -walkLeft
+				walked += 1 - inRoom
+				enteredAt = t
+				if timeline[room] == nil and room ~= "boss" then
+					timeline[room] = t / 60
+				end
+			else
+				inRoom = 0
+				walked += 1
+			end
+		end
+
+		-- income
+		if inRoom > 0 and room == "cale" then
+			money = BigNum.add(money, BigNum.mulN(incNil, 1 - inRoom))
+			money = BigNum.add(money, BigNum.mulN(incCale, inRoom))
+		else
+			money = BigNum.add(money, incNil)
+		end
+		if inRoom > 0 and room == "caisses" then
+			jetons += jetonsRate * inRoom
+		end
+
+		-- room loops
+		if inRoom > 0 and room == "cale" then
+			chestClock += inRoom
+			while chestClock >= IncomeTuning.caleChestInterval do
+				chestClock -= IncomeTuning.caleChestInterval
+				local luck = contrabandLuck(q)
+				for _ = 1, chestCount(q) do
+					local id = Cale.rollContraband(rngCale, luck)
+					if id then
+						local after = Cale.applyFind(q.cale, id)
+						if after[id] ~= q.cale[id] then
+							q.cale = after
+							dirty = true
+						end
+					end
+				end
+			end
+		elseif inRoom > 0 and room == "titres" then
+			rollClock += inRoom
+			local interval = Titres.rollInterval(q.titres.vitesseLevel)
+			while rollClock >= interval do
+				rollClock -= interval
+				local cost = BigNum.new(TitresTuning.rollCost)
+				if rollWorthwhile() and BigNum.gte(money, cost) then
+					money = BigNum.sub(money, cost)
+					purchases.titleRolls += 1
+					local luck = Titres.luckMultiplier(q.titres.chanceLevel)
+					local id = Titres.roll(rngTitres, luck)
+					if table.find(owned, id) == nil then
+						table.insert(owned, id)
+						q.titres.equipped = bestTwo(owned)
+						dirty = true
+					end
+				end
+			end
+		elseif inRoom > 0 and room == "boss" then
+			if fight == nil and t >= restartAt then
+				startFight()
+			end
+			if fight then
+				hitClock += inRoom
+				while fight and hitClock >= BossTuning.hitInterval do
+					hitClock -= BossTuning.hitInterval
+					local touched = rngBoss:NextNumber() < BossTuning.touchChance
+					local result = BossFight.hit(fight, BossFight.damage(incNil, maxHp), touched)
+					if result.outcome == "won" then
+						bossWon = true
+						fight = nil
+					elseif result.outcome == "lost" then
+						fight = nil
+						restartAt = t + BossTuning.restartDelay
+					else
+						fight = { lives = result.lives, hp = result.hp }
+					end
+				end
+			end
+		end
+
+		-- purchases and room choice
+		if walking then
+			buyStairs()
+		elseif room ~= "boss" then
+			shop()
+			local free = SHOP_ROOMS[room] or t - enteredAt >= MIN_STAY
+			if free then
+				local nextRoom = chooseRoom()
+				if nextRoom ~= room then
+					walking = true
+					target = nextRoom
+					walkLeft = Stairs.walkSeconds / Registre.speedMultiplier(q.registre.vitesse)
+				end
+			end
+		end
+	end
+
+	return {
+		minutes = t / 60,
+		bossWon = bossWon,
+		timeline = timeline,
+		purchases = purchases,
+		bossAttempts = bossAttempts,
+		maxedAt = maxedAt,
+		longestGap = longestGap,
+		bossHitShare = bossHitShare,
+	}
+end
+
+return {
+	run = run,
+}

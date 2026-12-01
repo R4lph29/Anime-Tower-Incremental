@@ -1,30 +1,43 @@
 --!strict
--- Tuning of the zone "Les Quais": one sub-table per stage. Every number here
--- is a placeholder, tuned in the simulator (Task 9). Pure data.
+-- Tuning of the zone "Les Quais": one sub-table per stage. Pure data. Prices
+-- (stairs, button costs, roll cost, tree costs in ArbreLayout) are tuned with
+-- the simulator tools/sim_quais/simulate.luau (record at the end of the file);
+-- effect values are still the first draft.
 
 local QuaisTuning = {
-	-- Stage 1, the Registre: three buttons paid in money.
+	-- The stairs of the zone, paid in money: stair n costs base x growth^(n - 1).
+	-- `perRoom` stairs lead from one room to the next (registre at stair 0,
+	-- boss at stair 5 x 5 = 25). `walkSeconds` is the walk between two rooms at
+	-- walking speed x1 (the Registre vitesse button divides it).
+	Stairs = {
+		base = 15,
+		growth = 1.74,
+		perRoom = 5,
+		walkSeconds = 8,
+	},
+	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
+	-- costs baseCost x costGrowth^n (money).
 	Registre = {
 		rendement = {
 			maxLevel = 30,
 			growth = 1.25, -- payout per tick = base x growth^level
-			baseCost = 50,
-			costGrowth = 1.35,
+			baseCost = 10,
+			costGrowth = 1.65,
 		},
 		frequence = {
 			maxLevel = 8,
 			startInterval = 1, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.2, -- floor, avoids one payout per frame
-			baseCost = 200,
-			costGrowth = 1.9,
+			baseCost = 40,
+			costGrowth = 6.5,
 		},
 		vitesse = {
 			maxLevel = 10,
 			stepPerLevel = 0.1, -- multiplier = 1 + level x step
 			cap = 2,
-			baseCost = 150,
-			costGrowth = 1.6,
+			baseCost = 40,
+			costGrowth = 3,
 		},
 	},
 	-- Stage 2, la Cale: chests that may hold one contraband each. Entries are
@@ -39,35 +52,35 @@ local QuaisTuning = {
 		},
 	},
 	-- Stage 3, les Caisses: crates to click, three buttons paid in Jetons de
-	-- quai. baseCost/costGrowth are not used yet.
+	-- quai. Level n of a button costs baseCost x costGrowth^n (jetons).
 	Caisses = {
 		valeur = {
 			maxLevel = 30,
 			baseJetons = 1, -- jetons per crate = baseJetons x growth^level
 			growth = 1.15,
-			baseCost = 10,
-			costGrowth = 1.4,
+			baseCost = 8,
+			costGrowth = 1.29,
 		},
 		apparition = {
 			maxLevel = 12,
 			startInterval = 1.5, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.3, -- floor
-			baseCost = 25,
-			costGrowth = 1.8,
+			baseCost = 15,
+			costGrowth = 1.75,
 		},
 		boost = {
 			maxLevel = 30,
 			maxMultiplier = 7, -- money multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 40,
-			costGrowth = 1.5,
+			baseCost = 10,
+			costGrowth = 1.21,
 		},
 		baseMaxAlive = 5, -- crates alive at once, before the tree bonus
 	},
-	-- Stage 5, les Titres: a roulette of titles, two buttons paid in money.
-	-- `list` is ordered from the most common to the rarest; `oneIn` is the base
-	-- odds per roll. Effect values are placeholders. baseCost/costGrowth are not
-	-- used yet.
+	-- Stage 5, les Titres: a roulette of titles, two buttons paid in money
+	-- (level n costs baseCost x costGrowth^n). `list` is ordered from the most
+	-- common to the rarest; `oneIn` is the base odds per roll. Effect values are
+	-- placeholders.
 	Titres = {
 		list = {
 			{ id = "docker", oneIn = 1, effect = { key = "moneyMult", value = 1.1 } },
@@ -84,28 +97,32 @@ local QuaisTuning = {
 		chance = {
 			maxLevel = 20,
 			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 100,
-			costGrowth = 1.5,
+			baseCost = 3000,
+			costGrowth = 1.6,
 		},
 		vitesse = {
 			maxLevel = 8,
 			startInterval = 2.4, -- seconds between rolls at level 0
 			step = 0.2, -- seconds removed per level
 			minInterval = 0.8, -- floor
-			baseCost = 150,
-			costGrowth = 1.8,
+			baseCost = 5000,
+			costGrowth = 3,
 		},
+		rollCost = 500, -- money paid for one roll of the roulette
 	},
 
-	-- Stage 6, Capitaine Ronce (placeholders, tuned in Task 9).
+	-- Stage 6, Capitaine Ronce.
 	Boss = {
 		incomeSeconds = 30, -- max hp = this many seconds of the maximum income
 		damageFloorFraction = 0.02, -- smallest hit, as a fraction of max hp
 		fullHitFraction = 0.15, -- hit at full income, as a fraction of max hp
 		lives = 3,
+		hitInterval = 4, -- seconds between two sword hits of the player
+		touchChance = 0.08, -- chance the boss touches the player, per hit
+		restartDelay = 20, -- seconds before a lost fight starts again
 	},
 
-	-- Income of the zone (placeholders, tuned in Task 9).
+	-- Income of the zone.
 	Income = {
 		baseTickMoney = 1, -- money per Registre tick at rendement level 0
 		caleChestInterval = 1.0, -- seconds between two chest openings in the Cale
@@ -116,3 +133,23 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Tuned in Task 9, run of 2026-12-01
+Simulator: tools/sim_quais/simulate.luau, policy "achat le plus rentable"
+(greedy payback), seed 0. Changed: Stairs (new), every baseCost/costGrowth of
+Registre, Caisses and Titres, Titres.rollCost (new), Boss.hitInterval /
+touchChance / restartDelay (new), the tree costs in ArbreLayout. Effect values
+and level caps are unchanged.
+
+Result: boss beaten at 69.2 min, 3 boss attempts (first fight at 61.4 min).
+Over 30 other seeds: median 69.3 min, p10 64.5, p90 76.8 (boss luck alone
+spreads the end: every hit lands on the 2 % damage floor, see the report).
+Timeline (minute of the first arrival): registre 0, cale 4.2, caisses 12.3,
+arbre 27.1, titres 40.6, boss 61.4, won 69.2.
+Purchases: stairs 25, rendement 25/30, frequence 6/8, vitesse 8/10, valeur
+27/30, apparition 11/12, boost 29/30, arbre 4 nodes, titres chance 8/20,
+titres vitesse 4/8, title rolls 23. No button reaches its maximum; the
+longest stretch without an upgrade is 4.5 min.
+Sensitivity: rendement frozen at 0 -> no win in 4 h; boost frozen -> 122 min;
+frequence frozen -> 82.7 min.
+]]
