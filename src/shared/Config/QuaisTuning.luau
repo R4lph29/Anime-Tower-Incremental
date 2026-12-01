@@ -64,6 +64,38 @@ local QuaisTuning = {
 		},
 		baseMaxAlive = 5, -- crates alive at once, before the tree bonus
 	},
+	-- Stage 5, les Titres: a roulette of titles, two buttons paid in money.
+	-- `list` is ordered from the most common to the rarest; `oneIn` is the base
+	-- odds per roll. Effect values are placeholders. baseCost/costGrowth are not
+	-- used yet.
+	Titres = {
+		list = {
+			{ id = "docker", oneIn = 1, effect = { key = "moneyMult", value = 1.1 } },
+			{ id = "arrimeur", oneIn = 50, effect = { key = "jetonsMult", value = 1.25 } },
+			{ id = "calfat", oneIn = 400, effect = { key = "pickupSpeedMult", value = 1.5 } },
+			{ id = "maitre_de_quai", oneIn = 600, effect = { key = "moneyMult", value = 2 } },
+			{
+				id = "capitaine_de_port",
+				oneIn = 5000,
+				effect = { key = "jetonsMult", value = 2.5 },
+			},
+			{ id = "amiral_des_marees", oneIn = 100000, effect = { key = "moneyMult", value = 3 } },
+		},
+		chance = {
+			maxLevel = 20,
+			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
+			baseCost = 100,
+			costGrowth = 1.5,
+		},
+		vitesse = {
+			maxLevel = 8,
+			startInterval = 2.4, -- seconds between rolls at level 0
+			step = 0.2, -- seconds removed per level
+			minInterval = 0.8, -- floor
+			baseCost = 150,
+			costGrowth = 1.8,
+		},
+	},
 }
 
 return QuaisTuning
