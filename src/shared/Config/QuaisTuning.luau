@@ -27,6 +27,17 @@ local QuaisTuning = {
 			costGrowth = 1.6,
 		},
 	},
+	-- Stage 2, la Cale: chests that may hold one contraband each. Entries are
+	-- ordered from the most common to the rarest; `oneIn` is the base odds
+	-- (1/oneIn per opening) and `cap` the most a player can ever hold.
+	Cale = {
+		contraband = {
+			{ id = "commune", oneIn = 1, cap = 50 },
+			{ id = "rare", oneIn = 400, cap = 30 },
+			{ id = "epique", oneIn = 6000, cap = 10 },
+			{ id = "legendaire", oneIn = 100000, cap = 3 },
+		},
+	},
 }
 
 return QuaisTuning
