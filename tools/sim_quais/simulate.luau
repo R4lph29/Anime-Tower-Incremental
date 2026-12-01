@@ -17,8 +17,9 @@
 --   in "caisses"; title rolls only in "titres" (one per Titres.rollInterval,
 --   each paying Titres.rollCost); chest openings only in "cale" (one per chest
 --   per Income.caleChestInterval; the chest count is 1 + the tree's
---   caleChests, the same count Income uses for the chest money). Contraband
---   luck = Titres.luckMultiplier(chance) x tree contrabandLuck.
+--   caleChests, the same count Income uses for the chest money). The two
+--   lucks are separate: contraband luck = tree contrabandLuck only; the Titres
+--   chance button feeds the title roll only.
 -- - A button is bought only while standing in its room.
 --
 -- POLICY "achat le plus rentable" (greedy payback)
@@ -50,8 +51,11 @@
 --   worthwhile purchase of every open room: affordable -> go to its room;
 --   paid in jetons -> go to caisses to earn them; otherwise (or nothing worth
 --   buying) -> earn money in the cale (the registre before the cale opens).
--- - Boss: maxHp = BossFight.maxHp(income of the maximal state, in the cale).
---   One hit per Boss.hitInterval, damage BossFight.damage(current income),
+-- - Boss: maxHp = BossFight.maxHp(reference income), the reference being the
+--   most a player can reach (Boss.reference: every button and node at max, the
+--   two reference titles, the reference contraband counts, Registre income
+--   only, room nil). One hit per Boss.hitInterval, damage
+--   BossFight.damage(Income.perSecond(state, "boss")),
 --   touched with probability Boss.touchChance; a lost fight restarts after
 --   Boss.restartDelay seconds. The run ends when the boss is beaten, or after
 --   MAX_SECONDS (bossWon = false).
@@ -107,6 +111,11 @@ export type Result = {
 	longestGap: number,
 	-- share of the boss hp taken by one hit at the first fight
 	bossHitShare: number,
+	-- hits dealt over every fight
+	bossHits: number,
+	-- share of the boss hp one hit would take with the income at each stair
+	-- bought (index = stair): shows how late upgrades shorten the fight
+	stairHitShares: { number },
 }
 
 export type Options = {
@@ -235,9 +244,9 @@ local function contrabandMultiplier(counts: { [string]: number }): number
 	return total
 end
 
+-- Separate from the Titres luck: only the tree raises it.
 local function contrabandLuck(q: State): number
-	return Titres.luckMultiplier(q.titres.chanceLevel)
-		* (Arbre.effectsOf(q.arbre).contrabandLuck or 1)
+	return Arbre.effectsOf(q.arbre).contrabandLuck or 1
 end
 
 local function chestCount(q: State): number
@@ -263,20 +272,18 @@ local function rollGainRate(q: State, owned: { string }): number
 		/ Titres.rollInterval(q.titres.vitesseLevel)
 end
 
--- The maximal state ----------------------------------------------------------
+-- The boss reference ---------------------------------------------------------
 
-local function maximalIncome(): BigNum
+-- Income of the most a player can reach (Boss.reference), Registre only.
+local function referenceIncome(): BigNum
 	local all: { [string]: boolean } = {}
 	for _, node in ArbreLayout do
 		all[node.id] = true
 	end
-	local caps: { [string]: number } = {}
-	for _, entry in ContrabandEntries do
-		caps[entry.id] = entry.cap
-	end
-	local titles: { string } = {}
-	for _, entry in TitresTuning.list do
-		table.insert(titles, entry.id)
+	local reference = BossTuning.reference
+	local equipped: { string } = {}
+	for _, id in reference.titles do
+		equipped = Titres.equip(equipped, id, reference.titles)
 	end
 	local q: State = {
 		registre = {
@@ -289,15 +296,15 @@ local function maximalIncome(): BigNum
 			apparition = Caisses.maxLevel("apparition"),
 			boost = Caisses.maxLevel("boost"),
 		},
-		cale = caps,
+		cale = table.clone(reference.contraband),
 		arbre = all,
 		titres = {
-			equipped = bestTwo(titles),
+			equipped = equipped,
 			chanceLevel = Titres.maxLevel("chance"),
 			vitesseLevel = Titres.maxLevel("vitesse"),
 		},
 	}
-	return Income.perSecond(q, "cale")
+	return Income.perSecond(q, nil)
 end
 
 -- Purchases ------------------------------------------------------------------
@@ -333,7 +340,7 @@ local function run(policy: string, options: Options?): Result
 		end
 	end
 
-	local maxHp = BossFight.maxHp(maximalIncome())
+	local maxHp = BossFight.maxHp(referenceIncome())
 	local stairBase = BigNum.new(Stairs.base)
 	local totalStairs = Stairs.perRoom * (#ROOMS - 1)
 
@@ -364,6 +371,8 @@ local function run(policy: string, options: Options?): Result
 	local longestGap = 0
 	local bossStarted = false
 	local bossHitShare = 0
+	local bossHits = 0
+	local stairHitShares: { number } = {}
 
 	local shift = if options and options.seed then options.seed else 0
 	local rngCale = newRng(SEED_CALE + shift)
@@ -535,8 +544,7 @@ local function run(policy: string, options: Options?): Result
 			if not disabled.titresChance and level < Titres.maxLevel("chance") then
 				local s = cloneState(q)
 				s.titres.chanceLevel = level + 1
-				local gain = (rollGainRate(s, owned) - rollGainRate(q, owned))
-					+ (chestGainRate(s) - chestGainRate(q))
+				local gain = rollGainRate(s, owned) - rollGainRate(q, owned)
 				addMoney(
 					"titresChance",
 					"titres",
@@ -637,6 +645,8 @@ local function run(policy: string, options: Options?): Result
 			money = BigNum.sub(money, cost)
 			stairs += 1
 			purchases.stairs += 1
+			stairHitShares[stairs] =
+				BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
 			if options and options.trace then
 				print(
 					string.format(
@@ -719,7 +729,7 @@ local function run(policy: string, options: Options?): Result
 		if not bossStarted then
 			bossStarted = true
 			timeline.boss = t / 60
-			bossHitShare = BigNum.ratio(BossFight.damage(incNil, maxHp), maxHp)
+			bossHitShare = BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
 			longestGap = math.max(longestGap, (t - lastUpgrade) / 60)
 		end
 	end
@@ -802,7 +812,9 @@ local function run(policy: string, options: Options?): Result
 				while fight and hitClock >= BossTuning.hitInterval do
 					hitClock -= BossTuning.hitInterval
 					local touched = rngBoss:NextNumber() < BossTuning.touchChance
-					local result = BossFight.hit(fight, BossFight.damage(incNil, maxHp), touched)
+					local dmg = BossFight.damage(Income.perSecond(q, "boss"), maxHp)
+					local result = BossFight.hit(fight, dmg, touched)
+					bossHits += 1
 					if result.outcome == "won" then
 						bossWon = true
 						fight = nil
@@ -842,6 +854,8 @@ local function run(policy: string, options: Options?): Result
 		maxedAt = maxedAt,
 		longestGap = longestGap,
 		bossHitShare = bossHitShare,
+		bossHits = bossHits,
+		stairHitShares = stairHitShares,
 	}
 end
 

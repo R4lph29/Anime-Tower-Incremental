@@ -11,7 +11,7 @@ local QuaisTuning = {
 	-- walking speed x1 (the Registre vitesse button divides it).
 	Stairs = {
 		base = 15,
-		growth = 1.74,
+		growth = 1.78,
 		perRoom = 5,
 		walkSeconds = 8,
 	},
@@ -22,7 +22,7 @@ local QuaisTuning = {
 			maxLevel = 30,
 			growth = 1.25, -- payout per tick = base x growth^level
 			baseCost = 10,
-			costGrowth = 1.65,
+			costGrowth = 1.63,
 		},
 		frequence = {
 			maxLevel = 8,
@@ -120,6 +120,14 @@ local QuaisTuning = {
 		hitInterval = 4, -- seconds between two sword hits of the player
 		touchChance = 0.08, -- chance the boss touches the player, per hit
 		restartDelay = 20, -- seconds before a lost fight starts again
+		-- The most a player can REACH in the zone, which sets the boss hp: every
+		-- button and tree node at its max, these two titles equipped (the best
+		-- moneyMult among titles with oneIn <= 600) and these contraband counts,
+		-- income of the Registre alone (only the Registre pays in the boss room).
+		reference = {
+			titles = { "maitre_de_quai", "docker" },
+			contraband = { commune = 50, rare = 0, epique = 0, legendaire = 0 },
+		},
 	},
 
 	-- Income of the zone.
@@ -134,22 +142,28 @@ local QuaisTuning = {
 
 return QuaisTuning
 
---[[ Tuned in Task 9, run of 2026-12-01
+--[[ Tuned in Task 9, run of 2026-12-01 (retuned after the fix: reachable boss
+reference, contraband luck from the tree only)
 Simulator: tools/sim_quais/simulate.luau, policy "achat le plus rentable"
 (greedy payback), seed 0. Changed: Stairs (new), every baseCost/costGrowth of
 Registre, Caisses and Titres, Titres.rollCost (new), Boss.hitInterval /
-touchChance / restartDelay (new), the tree costs in ArbreLayout. Effect values
-and level caps are unchanged.
+touchChance / restartDelay / reference (new), the tree costs in ArbreLayout.
+Effect values and level caps are unchanged.
 
-Result: boss beaten at 69.2 min, 3 boss attempts (first fight at 61.4 min).
-Over 30 other seeds: median 69.3 min, p10 64.5, p90 76.8 (boss luck alone
-spreads the end: every hit lands on the 2 % damage floor, see the report).
-Timeline (minute of the first arrival): registre 0, cale 4.2, caisses 12.3,
-arbre 27.1, titres 40.6, boss 61.4, won 69.2.
-Purchases: stairs 25, rendement 25/30, frequence 6/8, vitesse 8/10, valeur
-27/30, apparition 11/12, boost 29/30, arbre 4 nodes, titres chance 8/20,
-titres vitesse 4/8, title rolls 23. No button reaches its maximum; the
-longest stretch without an upgrade is 4.5 min.
-Sensitivity: rendement frozen at 0 -> no win in 4 h; boost frozen -> 122 min;
-frequence frozen -> 82.7 min.
+Boss reference income (Registre only, everything at max, maitre_de_quai +
+docker, 50 communes): about 2.8e5 per second, so the boss hp is about 8.4e6.
+
+Result: boss beaten at 68.7 min in 1 attempt and 11 hits (9.2 % of the hp per
+hit; first fight at 67.9 min). At stair 24 (59.8 min) a hit was still on the
+2 % floor: the last upgrades and the maitre_de_quai title shorten the fight.
+Over 30 other seeds: median 71.2 min, p10 58.6, p90 74.1; attempts median 1,
+max 2; hits median 16, p90 29; hit share p10 3.6 %, median 6.6 %, p90 9.0 %.
+Timeline (minute of the first arrival): registre 0, cale 4.3, caisses 13.2,
+arbre 28.6, titres 45.0, boss 67.9, won 68.7.
+Purchases: stairs 25, rendement 29/30, frequence 7/8, vitesse 9/10, valeur
+29/30, apparition 12/12 (max at 62.5), boost 30/30 (max at 63.8), arbre 4
+nodes, titres chance 12/20, titres vitesse 6/8, title rolls 30. Longest
+stretch without an upgrade: 5.9 min.
+Sensitivity: rendement frozen at 0 -> no win in 4 h; boost frozen -> 127.4
+min; frequence frozen -> 83.9 min.
 ]]

@@ -1,5 +1,6 @@
 --!strict
 local QuaisSim = require("../tools/sim_quais/simulate")
+local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
 local POLICY = "achat le plus rentable"
 
@@ -109,5 +110,36 @@ return {
 		local r = reference()
 		assert(r.bossWon)
 		assert(r.bossAttempts >= 1)
+	end,
+
+	["the free player hits the boss above the damage floor"] = function()
+		local r = reference()
+		assert(r.bossHitShare > 0.03, "hit share at boss start: " .. tostring(r.bossHitShare))
+		assert(r.bossAttempts <= 3, "attempts: " .. tostring(r.bossAttempts))
+	end,
+
+	["late upgrades shorten the fight"] = function()
+		local r = reference()
+		local atTitres = r.stairHitShares[20]
+		assert(atTitres ~= nil)
+		assert(
+			r.bossHitShare > atTitres,
+			`hit share {r.bossHitShare} at the boss vs {atTitres} at the Titres stair`
+		)
+	end,
+
+	["the boss reference titles exist and are reachable"] = function()
+		local reference = QuaisTuning.Boss.reference
+		assert(#reference.titles == 2)
+		for _, id in reference.titles do
+			local found = nil
+			for _, entry in QuaisTuning.Titres.list do
+				if entry.id == id then
+					found = entry
+				end
+			end
+			assert(found ~= nil, id .. " is not a title")
+			assert(found.oneIn <= 600, id .. " is too rare for the reference")
+		end
 	end,
 }
