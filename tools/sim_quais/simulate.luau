@@ -28,23 +28,33 @@
 --   i.e. the seconds of earning needed to pay it, divided by the relative
 --   income gain it brings. Money is earned at M = Income.perSecond in the
 --   best money room (cale once open), Jetons at J = jetons/s in "caisses".
---   Relative gain: money buttons (rendement, frequence, boost, money tree
---   nodes, more chests) re-evaluate M with the level + 1; valeur and
---   apparition re-evaluate J (jetons upgrades are compared on their jetons/s
---   gain; the boost, paid in jetons, on its money gain). Indirect buttons get a
---   documented proxy: walking speed = share of time spent walking x time saved;
---   roulette and contraband luck = expected income gain of INDIRECT_HORIZON
---   seconds of rolling / chest opening; one title roll = expected gain of one
---   roll, and its seconds add the roll interval (a roll costs time as well as
---   money, or the cheap rolls would keep the player in the room forever).
+--   The relative gain is always a gain of MONEY income:
+--   * money buttons (rendement, frequence, boost, money tree nodes, more
+--     chests) re-evaluate M with the level + 1;
+--   * jetons have no value of their own, only what they buy. A jetons
+--     producer (valeur, apparition) is worth the money its extra jetons buy:
+--     extra jetons/s x PAYBACK_HORIZON x share of time spent in the caisses,
+--     each jeton worth the money gain per jeton of the best jetons sink (the
+--     boost or a jetons tree node: relative money gain / jetons cost). With no
+--     sink left, a producer is worth nothing;
+--   * a roulette button (titres chance, titres vitesse) is worth the extra
+--     expected title gain of the rolling done within PAYBACK_HORIZON at the
+--     observed share of time spent in the titres; the contraband-luck node
+--     likewise with the chest openings and the time share of the cale;
+--   * walking speed = share of time spent walking x walking time saved;
+--   * one title roll = expected gain of one roll, and its seconds add the roll
+--     interval (a roll costs time as well as money, or the cheap rolls would
+--     keep the player in the room forever).
+--   A time share is measured since the room opened, floored at SHARE_FLOOR.
 --   Titles are ranked by moneyMult; a jetonsMult title counts for half.
 --   Tree nodes whose effect Income does not read (maxAliveBonus, pickupRange,
 --   goldenShare) have no gain and are never bought.
--- - Only purchases with payback <= PAYBACK_HORIZON are worth it. Each second,
---   in the current room, the affordable worthwhile purchase with the smallest
---   payback is bought, again and again. Stairs come first: an upgrade cheaper
---   than the next stair is bought before it (buying the cheaper of two
---   purchases first is never worse), a dearer one only after it.
+-- - Only purchases with payback <= PAYBACK_HORIZON are worth it. Each second
+--   the next stair is bought first whenever it is affordable (from anywhere);
+--   then, in the current room, the affordable worthwhile purchase with the
+--   smallest payback is bought, again and again. So an upgrade is only bought
+--   while the next stair is not affordable: in practice the upgrades cheaper
+--   than the next stair get bought while saving for it.
 -- - Room choice, when the player may leave (at once from a shop room,
 --   registre or arbre; after MIN_STAY seconds from an earning room, cale,
 --   caisses or titres): all stairs bought -> boss. Else take the best
@@ -128,7 +138,7 @@ local POLICIES = { ["achat le plus rentable"] = true }
 
 local MIN_STAY = 20 -- seconds in an earning room before leaving it
 local PAYBACK_HORIZON = 600 -- a purchase that pays back slower is not worth it
-local INDIRECT_HORIZON = 60 -- seconds of rolling / chest opening a luck button is worth
+local SHARE_FLOOR = 0.1 -- smallest time share assumed for a room (or for walking)
 local JETONS_TITLE_WEIGHT = 0.5 -- a jetonsMult title counts for half a moneyMult one
 local MAX_SECONDS = 4 * 3600
 local SEED_CALE, SEED_TITRES, SEED_BOSS = 1234, 5678, 9012
@@ -361,6 +371,9 @@ local function run(policy: string, options: Options?): Result
 	local target: Room = "registre"
 	local walkLeft = 0
 	local walked = 0
+	-- seconds spent in each earning room, and when it opened (time shares)
+	local timeIn: { [string]: number } = { cale = 0, caisses = 0, titres = 0 }
+	local openedAt: { [string]: number } = {}
 	local enteredAt = 0
 	local chestClock, rollClock, hitClock = 0, 0, 0
 	local fight: BossFight.State? = nil
@@ -406,6 +419,15 @@ local function run(policy: string, options: Options?): Result
 	local function isOpen(r: Room): boolean
 		local index = table.find(ROOMS, r) :: number
 		return stairs >= (index - 1) * Stairs.perRoom
+	end
+
+	-- Share of the time spent in `r` since it opened, floored at SHARE_FLOOR.
+	local function shareOf(r: string): number
+		local since = openedAt[r]
+		if since == nil then
+			return SHARE_FLOOR
+		end
+		return math.max(SHARE_FLOOR, timeIn[r] / math.max(1, t - since))
 	end
 
 	local function moneyRoom(): Room
@@ -481,7 +503,7 @@ local function run(policy: string, options: Options?): Result
 		do
 			local level = q.registre.vitesse
 			if not disabled.vitesse and level < Registre.maxLevel("vitesse") then
-				local share = math.max(0.05, walked / math.max(1, t))
+				local share = math.max(SHARE_FLOOR, walked / math.max(1, t))
 				local gain = share
 					* (1 - Registre.speedMultiplier(level) / Registre.speedMultiplier(level + 1))
 				addMoney(
@@ -493,26 +515,23 @@ local function run(policy: string, options: Options?): Result
 			end
 		end
 
-		-- Caisses
-		if isOpen("caisses") then
-			for _, key in { "valeur", "apparition" } do
-				local level = (q.caisses :: any)[key]
-				if not disabled[key] and level < Caisses.maxLevel(key :: any) then
-					local s = cloneState(q);
-					(s.caisses :: any)[key] = level + 1
-					local after = BigNum.toNumber(Income.jetonsPerSecond(s, "caisses"))
-					addJetons(
-						key,
-						upgradeCost(QuaisTuning.Caisses[key], level),
-						after / jetonsRate - 1
-					)
-				end
+		-- Jetons sinks first (boost, jetons tree nodes): their money gain per
+		-- jeton prices the jetons producers below.
+		local bestPerJeton = 0
+		local function addSink(key: string, cost: number, gain: number, node: string?)
+			addJetons(key, cost, gain, node)
+			if gain > 0 and cost > 0 then
+				bestPerJeton = math.max(bestPerJeton, gain / cost)
 			end
+		end
+
+		-- Caisses: the boost
+		if isOpen("caisses") then
 			local level = q.caisses.boost
 			if not disabled.boost and level < Caisses.maxLevel("boost") then
 				local s = cloneState(q)
 				s.caisses.boost = level + 1
-				addJetons("boost", upgradeCost(QuaisTuning.Caisses.boost, level), moneyGain(s))
+				addSink("boost", upgradeCost(QuaisTuning.Caisses.boost, level), moneyGain(s))
 			end
 		end
 
@@ -527,10 +546,12 @@ local function run(policy: string, options: Options?): Result
 					if key == "moneyMult" or key == "caleChests" then
 						gain = moneyGain(s)
 					elseif key == "contrabandLuck" then
-						gain = (chestGainRate(s) - chestGainRate(q)) * INDIRECT_HORIZON
+						gain = (chestGainRate(s) - chestGainRate(q))
+							* PAYBACK_HORIZON
+							* shareOf("cale")
 					end
 					if node.currency == "jetons" then
-						addJetons("arbre", node.cost, gain, node.id)
+						addSink("arbre", node.cost, gain, node.id)
 					else
 						addMoney("arbre", "arbre", BigNum.new(node.cost), gain, node.id)
 					end
@@ -538,25 +559,41 @@ local function run(policy: string, options: Options?): Result
 			end
 		end
 
-		-- Titres
+		-- Caisses: the jetons producers, worth the money their extra jetons buy
+		if isOpen("caisses") then
+			local caissesSeconds = PAYBACK_HORIZON * shareOf("caisses")
+			for _, key in { "valeur", "apparition" } do
+				local level = (q.caisses :: any)[key]
+				if not disabled[key] and level < Caisses.maxLevel(key :: any) then
+					local s = cloneState(q);
+					(s.caisses :: any)[key] = level + 1
+					local after = BigNum.toNumber(Income.jetonsPerSecond(s, "caisses"))
+					local extraJetons = (after - jetonsRate) * caissesSeconds
+					addJetons(
+						key,
+						upgradeCost(QuaisTuning.Caisses[key], level),
+						extraJetons * bestPerJeton
+					)
+				end
+			end
+		end
+
+		-- Titres: the roulette buttons, worth the extra expected title gain of
+		-- the rolling done within the horizon
 		if isOpen("titres") then
+			local rollingSeconds = PAYBACK_HORIZON * shareOf("titres")
 			local level = q.titres.chanceLevel
 			if not disabled.titresChance and level < Titres.maxLevel("chance") then
 				local s = cloneState(q)
 				s.titres.chanceLevel = level + 1
-				local gain = rollGainRate(s, owned) - rollGainRate(q, owned)
-				addMoney(
-					"titresChance",
-					"titres",
-					moneyCost(TitresTuning.chance, level),
-					gain * INDIRECT_HORIZON
-				)
+				local gain = (rollGainRate(s, owned) - rollGainRate(q, owned)) * rollingSeconds
+				addMoney("titresChance", "titres", moneyCost(TitresTuning.chance, level), gain)
 			end
 			level = q.titres.vitesseLevel
 			if not disabled.titresVitesse and level < Titres.maxLevel("vitesse") then
 				local s = cloneState(q)
 				s.titres.vitesseLevel = level + 1
-				local gain = (rollGainRate(s, owned) - rollGainRate(q, owned)) * INDIRECT_HORIZON
+				local gain = (rollGainRate(s, owned) - rollGainRate(q, owned)) * rollingSeconds
 				addMoney("titresVitesse", "titres", moneyCost(TitresTuning.vitesse, level), gain)
 			end
 			if not disabled.titleRolls then
@@ -645,6 +682,11 @@ local function run(policy: string, options: Options?): Result
 			money = BigNum.sub(money, cost)
 			stairs += 1
 			purchases.stairs += 1
+			for index, r in ROOMS do
+				if openedAt[r] == nil and stairs >= (index - 1) * Stairs.perRoom then
+					openedAt[r] = t
+				end
+			end
 			stairHitShares[stairs] =
 				BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
 			if options and options.trace then
@@ -766,6 +808,10 @@ local function run(policy: string, options: Options?): Result
 		end
 		if inRoom > 0 and room == "caisses" then
 			jetons += jetonsRate * inRoom
+		end
+
+		if inRoom > 0 and timeIn[room] ~= nil then
+			timeIn[room] += inRoom
 		end
 
 		-- room loops

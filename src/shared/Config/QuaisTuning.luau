@@ -10,10 +10,10 @@ local QuaisTuning = {
 	-- boss at stair 5 x 5 = 25). `walkSeconds` is the walk between two rooms at
 	-- walking speed x1 (the Registre vitesse button divides it).
 	Stairs = {
-		base = 15,
+		base = 18,
 		growth = 1.78,
 		perRoom = 5,
-		walkSeconds = 8,
+		walkSeconds = 20,
 	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
 	-- costs baseCost x costGrowth^n (money).
@@ -36,8 +36,8 @@ local QuaisTuning = {
 			maxLevel = 10,
 			stepPerLevel = 0.1, -- multiplier = 1 + level x step
 			cap = 2,
-			baseCost = 40,
-			costGrowth = 3,
+			baseCost = 20,
+			costGrowth = 3.1,
 		},
 	},
 	-- Stage 2, la Cale: chests that may hold one contraband each. Entries are
@@ -58,22 +58,22 @@ local QuaisTuning = {
 			maxLevel = 30,
 			baseJetons = 1, -- jetons per crate = baseJetons x growth^level
 			growth = 1.15,
-			baseCost = 8,
-			costGrowth = 1.29,
+			baseCost = 5,
+			costGrowth = 1.35,
 		},
 		apparition = {
 			maxLevel = 12,
 			startInterval = 1.5, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.3, -- floor
-			baseCost = 15,
-			costGrowth = 1.75,
+			baseCost = 20,
+			costGrowth = 1.77,
 		},
 		boost = {
 			maxLevel = 30,
 			maxMultiplier = 7, -- money multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 10,
-			costGrowth = 1.21,
+			baseCost = 14,
+			costGrowth = 1.22,
 		},
 		baseMaxAlive = 5, -- crates alive at once, before the tree bonus
 	},
@@ -97,18 +97,18 @@ local QuaisTuning = {
 		chance = {
 			maxLevel = 20,
 			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 3000,
-			costGrowth = 1.6,
+			baseCost = 3200,
+			costGrowth = 1.48,
 		},
 		vitesse = {
 			maxLevel = 8,
 			startInterval = 2.4, -- seconds between rolls at level 0
 			step = 0.2, -- seconds removed per level
 			minInterval = 0.8, -- floor
-			baseCost = 5000,
-			costGrowth = 3,
+			baseCost = 3900,
+			costGrowth = 2.37,
 		},
-		rollCost = 500, -- money paid for one roll of the roulette
+		rollCost = 950, -- money paid for one roll of the roulette
 	},
 
 	-- Stage 6, Capitaine Ronce.
@@ -142,28 +142,46 @@ local QuaisTuning = {
 
 return QuaisTuning
 
---[[ Tuned in Task 9, run of 2026-12-01 (retuned after the fix: reachable boss
-reference, contraband luck from the tree only)
+--[[ Tuned in Task 9, run of 2026-12-02 (fix round 1: jetons valued by the
+money they buy, roulette buttons valued over the horizon, all eight buttons
+proven useful over 10 seeds)
 Simulator: tools/sim_quais/simulate.luau, policy "achat le plus rentable"
-(greedy payback), seed 0. Changed: Stairs (new), every baseCost/costGrowth of
-Registre, Caisses and Titres, Titres.rollCost (new), Boss.hitInterval /
+(greedy payback). Changed in Task 9: Stairs (new), every baseCost/costGrowth
+of Registre, Caisses and Titres, Titres.rollCost (new), Boss.hitInterval /
 touchChance / restartDelay / reference (new), the tree costs in ArbreLayout.
-Effect values and level caps are unchanged.
+Effect values and level caps are unchanged, except Stairs.walkSeconds (an
+effect of the Registre vitesse button): 8 -> 20 s, because with 8 s walks the
+speed button saved too little to be worth anything.
 
-Boss reference income (Registre only, everything at max, maitre_de_quai +
-docker, 50 communes): about 2.8e5 per second, so the boss hp is about 8.4e6.
+Final values:
+- Stairs: base 18, growth 1.78, perRoom 5, walkSeconds 20.
+- Registre: rendement 10 x 1.63^n, frequence 40 x 6.5^n, vitesse 20 x 3.1^n.
+- Caisses (jetons): valeur 5 x 1.35^n, apparition 20 x 1.77^n, boost 14 x
+  1.22^n.
+- Titres: chance 3200 x 1.48^n, vitesse 3900 x 2.37^n, rollCost 950.
+- Tree: depart_argent 20000 and plus_argent_2 200000 argent; plus_coffres_1
+  150, chance_contrebande_1 60, plus_caisses_1 200, portee_ramassage_1 400,
+  caisses_dorees_1 600 jetons.
 
-Result: boss beaten at 68.7 min in 1 attempt and 11 hits (9.2 % of the hp per
-hit; first fight at 67.9 min). At stair 24 (59.8 min) a hit was still on the
-2 % floor: the last upgrades and the maitre_de_quai title shorten the fight.
-Over 30 other seeds: median 71.2 min, p10 58.6, p90 74.1; attempts median 1,
-max 2; hits median 16, p90 29; hit share p10 3.6 %, median 6.6 %, p90 9.0 %.
-Timeline (minute of the first arrival): registre 0, cale 4.3, caisses 13.2,
-arbre 28.6, titres 45.0, boss 67.9, won 68.7.
-Purchases: stairs 25, rendement 29/30, frequence 7/8, vitesse 9/10, valeur
-29/30, apparition 12/12 (max at 62.5), boost 30/30 (max at 63.8), arbre 4
-nodes, titres chance 12/20, titres vitesse 6/8, title rolls 30. Longest
-stretch without an upgrade: 5.9 min.
-Sensitivity: rendement frozen at 0 -> no win in 4 h; boost frozen -> 127.4
-min; frequence frozen -> 83.9 min.
+Seed 0: boss beaten at 68.9 min, 1 attempt, 20 hits (5.1 % of the hp per hit).
+Timeline (minute of the first arrival): registre 0, cale 4.8, caisses 15.6,
+arbre 33.5, titres 51.0, boss 67.6, won 68.9.
+Purchases: stairs 25, rendement 29/30, frequence 7/8, vitesse 10/10 (max at
+58.8 min, 85 % of the run), valeur 13/30, apparition 4/12, boost 13/30, tree
+4 nodes, titres chance 11/20, titres vitesse 6/8, title rolls 30. Longest
+stretch without an upgrade: 4.1 min.
+
+Seeds 0..9: median 70.3 min, min 63.2, max 74.8; every seed wins in 1 attempt;
+boss hit share min 5.1 %, median 5.6 %, max 6.1 % (17 to 20 hits). Hits at
+stair 23 vs at boss start: 26-34 vs 17-20.
+
+Each button frozen at level 0, median minutes over the same seeds (base 70.3):
+rendement no win in 4 h, frequence 90.5, vitesse 74.3, valeur 95.1,
+apparition 77.9, boost 192.0, titres chance 76.3, titres vitesse 74.7.
+
+Safe band observed for Stairs.growth (everything else fixed): 1.75 to 1.81
+keeps every button useful (each frozen median above the base) and every seed
+winning; 1.75 to 1.79 also keeps every button from maxing before 75 % of the
+run. At 1.79 and above the player maxes the Registre before the boss, and the
+hit share jumps from about 5-6 % to about 10-12 %.
 ]]

@@ -31,6 +31,49 @@ local function sameMap(a: { [string]: number }, b: { [string]: number }): boolea
 	return true
 end
 
+-- Multi-seed checks: seeds 0..9, runs cached per frozen button ("" = none).
+local SEEDS = 10
+local NO_WIN = math.huge
+local seedRuns: { [string]: { any } } = {}
+local function runsWithout(button: string): { any }
+	if seedRuns[button] == nil then
+		local runs = {}
+		for seed = 0, SEEDS - 1 do
+			local options = if button == ""
+				then { seed = seed }
+				else { seed = seed, disable = { button } }
+			table.insert(runs, QuaisSim.run(POLICY, options))
+		end
+		seedRuns[button] = runs
+	end
+	return seedRuns[button]
+end
+
+local function median(values: { number }): number
+	local sorted = table.clone(values)
+	table.sort(sorted)
+	local n = #sorted
+	return if n % 2 == 1 then sorted[(n + 1) / 2] else (sorted[n / 2] + sorted[n / 2 + 1]) / 2
+end
+
+-- Median minutes over the seeds; a run without a win counts as infinitely long.
+local function medianMinutes(button: string): number
+	local minutes = {}
+	for _, r in runsWithout(button) do
+		table.insert(minutes, if r.bossWon then r.minutes else NO_WIN)
+	end
+	return median(minutes)
+end
+
+local function usefulOverSeeds(button: string)
+	local base = medianMinutes("")
+	local frozen = medianMinutes(button)
+	assert(
+		frozen > base,
+		`{button} frozen at 0: median {frozen} min vs {base} min with it (over {SEEDS} seeds)`
+	)
+end
+
 local function slowerWithout(button: string)
 	local base = reference()
 	local r = QuaisSim.run(POLICY, { disable = { button } })
@@ -118,14 +161,66 @@ return {
 		assert(r.bossAttempts <= 3, "attempts: " .. tostring(r.bossAttempts))
 	end,
 
-	["late upgrades shorten the fight"] = function()
-		local r = reference()
-		local atTitres = r.stairHitShares[20]
-		assert(atTitres ~= nil)
-		assert(
-			r.bossHitShare > atTitres,
-			`hit share {r.bossHitShare} at the boss vs {atTitres} at the Titres stair`
-		)
+	-- Between stair 23 and the boss (the last ~10 minutes, mostly spent saving
+	-- for stairs 24 and 25) the upgrades bought must cut the hits clearly.
+	["over 10 seeds late upgrades cut the hits the boss needs"] = function()
+		for i, r in runsWithout("") do
+			local hitsThen = math.ceil(1 / r.stairHitShares[23])
+			local hitsNow = math.ceil(1 / r.bossHitShare)
+			assert(
+				hitsThen >= hitsNow + 5,
+				`seed {i - 1}: {hitsThen} hits at stair 23 vs {hitsNow} at boss start`
+			)
+		end
+	end,
+
+	["over 10 seeds every run wins in 62 to 78 minutes on the median"] = function()
+		for i, r in runsWithout("") do
+			assert(r.bossWon, `seed {i - 1} never beats the boss`)
+		end
+		local m = medianMinutes("")
+		assert(m >= 62 and m <= 78, "median minutes: " .. tostring(m))
+	end,
+
+	["over 10 seeds no boss fight is stuck on the damage floor"] = function()
+		local shares = {}
+		for i, r in runsWithout("") do
+			assert(r.bossHitShare > 0.02, `seed {i - 1}: hit share {r.bossHitShare}`)
+			table.insert(shares, r.bossHitShare)
+		end
+		assert(median(shares) > 0.04, "median hit share: " .. tostring(median(shares)))
+	end,
+
+	["over 10 seeds rendement is useful"] = function()
+		usefulOverSeeds("rendement")
+	end,
+
+	["over 10 seeds frequence is useful"] = function()
+		usefulOverSeeds("frequence")
+	end,
+
+	["over 10 seeds vitesse is useful"] = function()
+		usefulOverSeeds("vitesse")
+	end,
+
+	["over 10 seeds valeur is useful"] = function()
+		usefulOverSeeds("valeur")
+	end,
+
+	["over 10 seeds apparition is useful"] = function()
+		usefulOverSeeds("apparition")
+	end,
+
+	["over 10 seeds boost is useful"] = function()
+		usefulOverSeeds("boost")
+	end,
+
+	["over 10 seeds titres chance is useful"] = function()
+		usefulOverSeeds("titresChance")
+	end,
+
+	["over 10 seeds titres vitesse is useful"] = function()
+		usefulOverSeeds("titresVitesse")
 	end,
 
 	["the boss reference titles exist and are reachable"] = function()

@@ -42,14 +42,14 @@ local layout: { Node } = {
 	{
 		id = "plus_coffres_1",
 		neighbours = { "depart_argent", "chance_contrebande_1" },
-		cost = 300,
+		cost = 150,
 		currency = "jetons",
 		effect = { key = "caleChests", kind = "add", value = 1 },
 	},
 	{
 		id = "chance_contrebande_1",
 		neighbours = { "plus_coffres_1" },
-		cost = 100,
+		cost = 60,
 		currency = "jetons",
 		effect = { key = "contrabandLuck", kind = "mul", value = 1.5 },
 	},
