@@ -61,10 +61,10 @@
 --   worthwhile purchase of every open room: affordable -> go to its room;
 --   paid in jetons -> go to caisses to earn them; otherwise (or nothing worth
 --   buying) -> earn money in the cale (the registre before the cale opens).
--- - Boss: maxHp = BossFight.maxHp(reference income), the reference being the
---   most a player can reach (Boss.reference: every button and node at max, the
---   two reference titles, the reference contraband counts, Registre income
---   only, room nil). One hit per Boss.hitInterval, damage
+-- - Boss: maxHp = BossReference.maxHp() (shared with the game session), the
+--   reference being the most a player can reach (Boss.reference: every button
+--   and node at max, the two reference titles, the reference contraband
+--   counts, Registre income only, room nil). One hit per Boss.hitInterval, damage
 --   BossFight.damage(Income.perSecond(state, "boss")),
 --   touched with probability Boss.touchChance; a lost fight restarts after
 --   Boss.restartDelay seconds. The run ends when the boss is beaten, or after
@@ -98,6 +98,12 @@ local StairPricing = require("../../src/shared/Core/StairPricing")
 
 -- selene: allow(incorrect_standard_library_use)
 local Income = require("../../src/shared/Core/Income")
+
+-- selene: allow(incorrect_standard_library_use)
+local Pricing = require("../../src/shared/Core/Pricing")
+
+-- selene: allow(incorrect_standard_library_use)
+local BossReference = require("../../src/shared/Core/BossReference")
 
 -- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../../src/shared/Config/QuaisTuning")
@@ -282,41 +288,6 @@ local function rollGainRate(q: State, owned: { string }): number
 		/ Titres.rollInterval(q.titres.vitesseLevel)
 end
 
--- The boss reference ---------------------------------------------------------
-
--- Income of the most a player can reach (Boss.reference), Registre only.
-local function referenceIncome(): BigNum
-	local all: { [string]: boolean } = {}
-	for _, node in ArbreLayout do
-		all[node.id] = true
-	end
-	local reference = BossTuning.reference
-	local equipped: { string } = {}
-	for _, id in reference.titles do
-		equipped = Titres.equip(equipped, id, reference.titles)
-	end
-	local q: State = {
-		registre = {
-			rendement = Registre.maxLevel("rendement"),
-			frequence = Registre.maxLevel("frequence"),
-			vitesse = Registre.maxLevel("vitesse"),
-		},
-		caisses = {
-			valeur = Caisses.maxLevel("valeur"),
-			apparition = Caisses.maxLevel("apparition"),
-			boost = Caisses.maxLevel("boost"),
-		},
-		cale = table.clone(reference.contraband),
-		arbre = all,
-		titres = {
-			equipped = equipped,
-			chanceLevel = Titres.maxLevel("chance"),
-			vitesseLevel = Titres.maxLevel("vitesse"),
-		},
-	}
-	return Income.perSecond(q, nil)
-end
-
 -- Purchases ------------------------------------------------------------------
 
 type Currency = "argent" | "jetons"
@@ -331,12 +302,13 @@ type Candidate = {
 	payback: number,
 }
 
-local function upgradeCost(cfg: any, level: number): number
-	return cfg.baseCost * cfg.costGrowth ^ level
+-- Prices come from Pricing.upgradeCost, the formula of the game session.
+local function moneyCost(cfg: any, level: number): BigNum
+	return Pricing.upgradeCost(cfg.baseCost, cfg.costGrowth, level)
 end
 
-local function moneyCost(cfg: any, level: number): BigNum
-	return BigNum.pow(BigNum.new(cfg.baseCost), cfg.costGrowth, level)
+local function upgradeCost(cfg: any, level: number): number
+	return BigNum.toNumber(moneyCost(cfg, level))
 end
 
 local function run(policy: string, options: Options?): Result
@@ -350,7 +322,7 @@ local function run(policy: string, options: Options?): Result
 		end
 	end
 
-	local maxHp = BossFight.maxHp(referenceIncome())
+	local maxHp = BossReference.maxHp()
 	local stairBase = BigNum.new(Stairs.base)
 	local totalStairs = Stairs.perRoom * (#ROOMS - 1)
 
