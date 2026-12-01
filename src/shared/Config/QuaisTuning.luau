@@ -104,6 +104,15 @@ local QuaisTuning = {
 		fullHitFraction = 0.15, -- hit at full income, as a fraction of max hp
 		lives = 3,
 	},
+
+	-- Income of the zone (placeholders, tuned in Task 9).
+	Income = {
+		baseTickMoney = 1, -- money per Registre tick at rendement level 0
+		caleChestInterval = 1.0, -- seconds between two chest openings in the Cale
+		caleChestMoneyFraction = 0.5, -- money of one chest, as a fraction of one Registre payout
+		-- Each find adds this to the contraband money multiplier (additive).
+		contrabandBonusPerFind = { commune = 0.01, rare = 0.05, epique = 0.2, legendaire = 0.5 },
+	},
 }
 
 return QuaisTuning
