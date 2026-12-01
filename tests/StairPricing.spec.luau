@@ -14,19 +14,22 @@ return {
 		assert(BigNum.cmp(c, BigNum.new(10)) == 0, "cost(1) must equal base")
 	end,
 
-	["affordableCount stops exactly at the money"] = function()
+	["affordableCount adds each stair's price in turn"] = function()
 		local base = BigNum.new(10)
-		local money = BigNum.new(100)
-		local n = StairPricing.affordableCount(money, 1, base, 1.15)
-		assert(n >= 0)
+		local exact = BigNum.add(StairPricing.cost(2, base, 1.15), StairPricing.cost(3, base, 1.15))
 		assert(
-			BigNum.gte(money, StairPricing.cost(1 + n, base, 1.15)),
-			"stair 1+n must be affordable"
+			StairPricing.affordableCount(exact, 1, base, 1.15) == 2,
+			"exact money pays two stairs"
 		)
+		local short = BigNum.sub(exact, BigNum.new(1))
 		assert(
-			not BigNum.gte(money, StairPricing.cost(2 + n, base, 1.15)),
-			"stair 2+n must not be affordable"
+			StairPricing.affordableCount(short, 1, base, 1.15) == 1,
+			"one unit less pays one stair"
 		)
+	end,
+
+	["affordableCount is zero with no money"] = function()
+		assert(StairPricing.affordableCount(BigNum.new(0), 1, BigNum.new(10), 1.15) == 0)
 	end,
 
 	["affordableCount is zero when nothing is affordable"] = function()
