@@ -96,6 +96,14 @@ local QuaisTuning = {
 			costGrowth = 1.8,
 		},
 	},
+
+	-- Stage 6, Capitaine Ronce (placeholders, tuned in Task 9).
+	Boss = {
+		incomeSeconds = 30, -- max hp = this many seconds of the maximum income
+		damageFloorFraction = 0.02, -- smallest hit, as a fraction of max hp
+		fullHitFraction = 0.15, -- hit at full income, as a fraction of max hp
+		lives = 3,
+	},
 }
 
 return QuaisTuning
