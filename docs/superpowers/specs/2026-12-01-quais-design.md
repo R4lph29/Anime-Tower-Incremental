@@ -169,7 +169,7 @@ l'argent et les titres.
 - La « chance » de la contrebande et la « chance » des titres sont deux
   valeurs séparées.
 
-## Où tournent les boucles (à confirmer)
+## Où tournent les boucles (décidé le 2026-12-01)
 
 - Le revenu du Registre tombe partout, y compris dans l'escalier.
 - La Cale n'ouvre des coffres que si le joueur est dans la salle.
@@ -198,6 +198,6 @@ l'argent et les titres.
 - L'implémentation de l'arbre, le placement des cases.
 - Le comportement exact du boss (positions des attaques, délais).
 
-## Question ouverte
+## Questions ouvertes
 
-- Où tournent les boucles : voir la section du même nom.
+Aucune.
