@@ -38,6 +38,32 @@ local QuaisTuning = {
 			{ id = "legendaire", oneIn = 100000, cap = 3 },
 		},
 	},
+	-- Stage 3, les Caisses: crates to click, three buttons paid in Jetons de
+	-- quai. baseCost/costGrowth are not used yet.
+	Caisses = {
+		valeur = {
+			maxLevel = 30,
+			baseJetons = 1, -- jetons per crate = baseJetons x growth^level
+			growth = 1.15,
+			baseCost = 10,
+			costGrowth = 1.4,
+		},
+		apparition = {
+			maxLevel = 12,
+			startInterval = 1.5, -- seconds at level 0
+			step = 0.1, -- seconds removed per level
+			minInterval = 0.3, -- floor
+			baseCost = 25,
+			costGrowth = 1.8,
+		},
+		boost = {
+			maxLevel = 30,
+			maxMultiplier = 7, -- money multiplier = 1 + (max - 1) x level / maxLevel
+			baseCost = 40,
+			costGrowth = 1.5,
+		},
+		baseMaxAlive = 5, -- crates alive at once, before the tree bonus
+	},
 }
 
 return QuaisTuning
