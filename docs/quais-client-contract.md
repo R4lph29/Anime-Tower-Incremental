@@ -1,0 +1,167 @@
+# Les Quais: client contract (server Task 10b, for the client Task 10c)
+
+The server decides everything. The client shows the last snapshot and asks;
+it never sends a position, a room, an amount or a time. Server side:
+`src/server/Services/QuaisService.luau` (glue) over
+`src/shared/Core/QuaisServerLogic.luau` and `QuaisSession.luau` (rules).
+
+## Getting the service
+
+```lua
+local Knit = require(ReplicatedStorage.Packages.Knit)
+local QuaisService = Knit.GetService("QuaisService") -- after Knit.Start()
+```
+
+The client boot calls `Knit.Start()` with the default options, so
+`ServicePromises` is on: every method returns a Promise that resolves with the
+values listed below (`:andThen(function(ok, reason, extra) ... end)`).
+
+## Methods (RemoteFunctions)
+
+Every method answers `(ok: boolean, reason: string?)`; `ok == true` means it
+was done (reason is nil). Nothing is ever thrown back to the client. Checks run
+in this order, and a refusal changes nothing:
+
+1. rate limit, per player, all methods together: 20 per second, burst 30
+   (`QuaisTuning.Server`) -> `"rate_limited"`;
+2. argument types and ranges (QuaisRequests) -> `"bad_request"` (also for an
+   unknown method name);
+3. reach checks done by the server from its own positions -> `"too_far"`;
+4. the session's own answer, returned unchanged.
+
+`"error"` means a server bug (logged there); treat it like a refusal.
+
+| Method | Arguments | Refusal reasons (besides rate_limited, error) |
+|---|---|---|
+| `BuyStair()` | none | `max_level` (all 25 bought), `not_enough_money` |
+| `Buy(button, expectedLevel)` | `button`: a button id (below); `expectedLevel`: whole number, `buttons[button].level + 1` | `bad_request` (unknown button, level not a whole number in 1..maxLevel), `wrong_room`, `max_level`, `stale_level` (level is not current + 1: a repeated click pays once), `not_enough_money`, `not_enough_jetons` |
+| `BuyNode(nodeId)` | a node id of `ArbreLayout` | `bad_request`, `wrong_room` (not in the arbre), `too_far` (root part more than `QuaisWorldLayout.tree.buyRange` = 12 studs from that node's tile centre), `already_owned`, `locked` (no owned neighbour), `not_enough_money`, `not_enough_jetons` |
+| `CollectCrate(crateId)` | a crate id from `snapshot.world.crates` | `bad_request` (not a whole number >= 1), `wrong_room`, `no_crate` (gone: picked, or cleared by a room change), `too_far` (root part farther than the pickup range from the crate's server position) |
+| `RollTitle()` | none | `wrong_room`, `cooldown`, `not_enough_money`. On success a third value is the title id drawn (a Notice also comes when it is new). |
+| `SetAutoRoll(on)` | boolean | `bad_request` |
+| `EquipTitle(titleId)` | a title id of `QuaisTuning.Titres.list` | `bad_request`, `not_owned`, `already_equipped`, `full` (two equipped) |
+| `UnequipTitle(titleId)` | a title id | `bad_request`, `not_equipped` |
+| `StartBoss()` | none | `wrong_room`, `defeated` (beaten for good), `fighting`, `cooldown` (restart delay after a lost fight: `boss.restartIn`) |
+| `BossHit()` | none | `not_fighting`, `too_far` (root part more than `QuaisTuning.Boss.hitRange` = 12 studs from `QuaisWorld.bossCenter()`), `cooldown` (`boss.hitCooldown`) |
+
+Button ids: `rendement`, `frequence`, `vitesse` (registre, money);
+`valeur`, `apparition`, `boost` (caisses, jetons); `titresChance`,
+`titresVitesse` (titres, money). A button is bought only in its room.
+
+The pickup range is `QuaisTuning.Caisses.basePickupRange` (8) plus the tree's
+`pickupRange` bonus (+1.5 with `portee_ramassage_1`), 3D from the character's
+HumanoidRootPart to the crate's centre. The client may show a crate as
+"in reach" with the same numbers, but the server decides.
+
+There is no remote for the room: the server reads the HumanoidRootPart every
+frame and the room is the `QuaisWorld.roomAt` of it, if unlocked
+(`snapshot.room`). Standing in a room not reached yet counts as walking.
+
+Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
+ObjectText = node id); triggering it is the same as `BuyNode(nodeId)`. The
+client may set the prompt's text locally (price, owned, locked) from the
+snapshot.
+
+## Signals
+
+### `Snapshot` (server -> client, 5 Hz)
+
+`QuaisService.Snapshot:Connect(function(snap) ... end)`. The first one arrives
+within 0.2 s of joining. Plain data: strings, finite numbers, booleans, arrays
+and string-keyed tables. A field marked "absent" is nil, not `false`.
+
+Number parts: a big number is sent as `{ m, e, text }` meaning `m x 10^e`
+with `1 <= m < 10`, or `m = 0, e = 0` for zero (`BigNum` format, so
+`BigNum.gte(a, b)` works on it directly); `text` is the formatted string for
+display only. Jetons values also carry `amount`, the exact plain number.
+
+**Compare prices with the exact fields, never with `text`:** money with
+`BigNum.gte(snap.money, price)`, jetons with `snap.jetons.amount >=
+price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
+`maxed` first.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `money` | parts | money held |
+| `jetons` | parts + `amount` | Jetons de quai held |
+| `incomePerSecond` | parts | money per second in the current room |
+| `jetonsPerSecond` | parts | jetons per second (estimate) in the current room |
+| `stairs.count` | number | stairs bought (0..25) |
+| `stairs.total` | number | 25 |
+| `stairs.maxed` | boolean | all bought |
+| `stairs.price` | parts | price of the next stair (MAX when maxed) |
+| `room` | string, absent while walking | the server's room: `registre`, `cale`, `caisses`, `arbre`, `titres`, `boss` |
+| `walking` | boolean | true when `room` is absent (on the stairs, outside, locked room, no character) |
+| `unlockedRooms` | {string} | rooms reached, bottom to top |
+| `nextRoom` | string, absent when all open | the next room to unlock |
+| `stairsToNextRoom` | number | stairs still to buy for it (0 when all open) |
+| `buttons[id]` | table | for each of the eight button ids: |
+| `.level`, `.maxLevel` | number | current level, cap |
+| `.maxed` | boolean | at the cap |
+| `.currency` | `"argent"` or `"jetons"` | what it costs |
+| `.room` | string | where it can be bought |
+| `.price` | parts (+ `amount` for jetons) | price of the next level (MAX when maxed) |
+| `roll.price` | parts | money per roll |
+| `roll.cooldown` | number | seconds before the next roll |
+| `roll.interval` | number | seconds between rolls |
+| `roll.luck` | number | roulette luck multiplier |
+| `autoRoll` | boolean | automatic roll on (rolls only in the titres) |
+| `contraband[id]` | `{ count, cap }` | for `commune`, `rare`, `epique`, `legendaire` |
+| `tree.owned` | {string} | owned node ids |
+| `tree.buyable` | {string} | node ids buyable now (linked to an owned one) |
+| `tree.prices[nodeId]` | parts + `currency` (+ `amount` for jetons) | price of each node |
+| `titles.owned` | {string} | titles ever drawn |
+| `titles.equipped` | {string} | at most two |
+| `crates` | {`{ id, golden }`} | the session's alive crates (use `world.crates`, which has positions) |
+| `boss.active` | boolean | a fight is on |
+| `boss.hpFraction` | number 0..1 | boss hp left |
+| `boss.lives` | number | player lives left (3 out of a fight) |
+| `boss.defeated` | boolean | beaten for good |
+| `boss.restartIn` | number | seconds before StartBoss is allowed again |
+| `boss.hitCooldown` | number | seconds before the next BossHit |
+| `world.inZone` | boolean | character inside the tower's box (show the jetons HUD only then, spec "Affichage") |
+| `world.crates` | {`{ id, golden, x, y, z }`} | alive crates with the server's position (crate centre, studs) |
+| `world.attacks` | {attack} | boss attacks still telegraphing: |
+| `.id` | number | unique per player, increasing |
+| `.shape` | `"circle"` or `"rect"` | |
+| `.x`, `.z` | number | centre on the boss floor (`QuaisWorld.room("boss").floorY`) |
+| `.radius` | number, circle only | studs |
+| `.sizeX`, `.sizeZ` | number, rect only | length along its local x, width |
+| `.yaw` | number, rect only | radians; the rect is `CFrame.new(x, floorY, z) * CFrame.Angles(0, yaw, 0)` with Size `(sizeX, h, sizeZ)` |
+| `.landsIn` | number | seconds before it lands, as of this snapshot (count down locally) |
+
+### `Notice` (server -> client, events)
+
+`QuaisService.Notice:Connect(function(notice) ... end)`, `notice = { kind, id? }`:
+
+- `{ kind = "title", id = titleId }`: a title drawn for the first time (manual
+  or automatic roll);
+- `{ kind = "boss_won" }`: Capitaine Ronce beaten;
+- `{ kind = "boss_lost" }`: the fight is lost (three touches, leaving the boss
+  room, or dying).
+
+The text shown is the client's choice.
+
+## What the client renders itself
+
+The server builds only the shared greybox under `Workspace.Quais` (room
+floors with their names, the ground, the spawn, the boss dummy
+`CapitaineRonce`, the tree tiles under `Workspace.Quais.Arbre`). The client
+requires `ReplicatedStorage.Shared.Core.QuaisWorld` and draws, locally:
+
+- **the steps**: one anchored part per bought step, `i = 1 .. snap.stairs.count`,
+  from `QuaisWorld.step(i)` (`center`, `size`, axis-aligned). They are per
+  player: other players' steps are not shown. Without them the next room
+  cannot be reached on foot; flying there earns nothing (the room is locked).
+- **the crates**: one part per `snap.world.crates` entry at `(x, y, z)` (size
+  `QuaisWorldLayout.crate.size`), gold when `golden`; remove the ones that
+  disappear from the list. Clicking or touching one calls `CollectCrate(id)`;
+  crates appear up to 0.2 s after they spawn (snapshot rate).
+- **the attack telegraphs**: a red circle or rectangle on the boss floor per
+  `snap.world.attacks` entry, shown until `landsIn` reaches 0. The server tests
+  the hit itself, at landing, against the character's position at that frame.
+- **the HUD**: money and its per second, jetons only when `world.inZone`,
+  stair counter, button panels with prices, roulette, tree prices, boss bar.
+
+Walking speed is set by the server (`Humanoid.WalkSpeed = 16 x` the Registre
+vitesse multiplier, x2 at most); the client does not touch it.
