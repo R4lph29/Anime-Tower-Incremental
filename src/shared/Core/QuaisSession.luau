@@ -1,0 +1,662 @@
+--!strict
+-- One player's game of Les Quais, headless: every rule and every check of
+-- the zone, so the server service only forwards calls and the client only
+-- shows a snapshot. Pure rules, no Roblox service, no engine type; numbers in
+-- QuaisTuning and ArbreLayout. A session is a plain table.
+--
+-- Every action mutates the session in place and returns (ok, reason?). A
+-- refused action changes nothing at all. Time only moves through `tick`.
+--
+-- Where the loops run (spec, "Où tournent les boucles"): the Registre pays
+-- everywhere, walking included (room nil); chests open only in "cale"; crates
+-- spawn only in "caisses"; the roulette turns only in "titres".
+-- selene: allow(incorrect_standard_library_use)
+local BigNum = require("./BigNum")
+
+type BigNum = BigNum.BigNum
+
+-- selene: allow(incorrect_standard_library_use)
+local Registre = require("./Registre")
+
+-- selene: allow(incorrect_standard_library_use)
+local Cale = require("./Cale")
+
+-- selene: allow(incorrect_standard_library_use)
+local Caisses = require("./Caisses")
+
+-- selene: allow(incorrect_standard_library_use)
+local Arbre = require("./Arbre")
+
+-- selene: allow(incorrect_standard_library_use)
+local Titres = require("./Titres")
+
+-- selene: allow(incorrect_standard_library_use)
+local BossFight = require("./BossFight")
+
+-- selene: allow(incorrect_standard_library_use)
+local StairPricing = require("./StairPricing")
+
+-- selene: allow(incorrect_standard_library_use)
+local Income = require("./Income")
+
+-- selene: allow(incorrect_standard_library_use)
+local Pricing = require("./Pricing")
+
+-- selene: allow(incorrect_standard_library_use)
+local BossReference = require("./BossReference")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisRequests = require("./QuaisRequests")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisTuning = require("../Config/QuaisTuning")
+
+-- selene: allow(incorrect_standard_library_use)
+local ArbreLayout = require("../Config/ArbreLayout")
+
+export type Room = Income.Room
+export type Rng = { NextNumber: (self: any) -> number }
+
+--- Why an action was refused. Short, stable, ASCII: the client maps them to
+--- messages.
+export type Reason =
+	"unknown" -- id, room, button or argument not recognised
+	| "wrong_room" -- the player is not in the room this action belongs to
+	| "locked" -- room not reached yet, or tree node not linked to an owned one
+	| "max_level" -- button at its max level, or every stair bought
+	| "stale_level" -- the level asked for is not the next one (repeat request)
+	| "not_enough_money"
+	| "not_enough_jetons"
+	| "cooldown" -- roll, hit or fight restart not ready yet
+	| "already_owned" -- tree node
+	| "not_owned" -- title
+	| "already_equipped"
+	| "not_equipped"
+	| "full" -- two titles equipped already
+	| "no_crate" -- no alive crate has this id (picked already, or cleared)
+	| "fighting" -- a fight is already on
+	| "not_fighting"
+	| "defeated" -- the boss is beaten for good
+
+export type Crate = { id: number, golden: boolean }
+
+--- Everything of a boss fight lives here, and only here.
+export type Fight = { lives: number, hp: BigNum, hitCooldown: number }
+
+export type Session = {
+	state: Income.PlayerQuaisState,
+	money: BigNum,
+	jetons: number,
+	stairs: number,
+	room: Room?, -- nil: walking, on the stairs
+	ownedTitles: { string },
+	autoRoll: boolean,
+	crates: { Crate },
+	nextCrateId: number,
+	registreClock: number, -- seconds towards the next Registre payout
+	chestClock: number, -- seconds towards the next chest opening
+	spawnClock: number, -- seconds towards the next crate
+	rollCooldown: number, -- seconds before the next roll
+	fight: Fight?,
+	restartIn: number, -- seconds before a lost fight can start again
+	bossDefeated: boolean,
+}
+
+local Stairs = QuaisTuning.Stairs
+local IncomeTuning = QuaisTuning.Income
+local BossTuning = QuaisTuning.Boss
+local TitresTuning = QuaisTuning.Titres
+
+local ROOMS = QuaisRequests.ROOMS
+local TOTAL_STAIRS = Stairs.perRoom * (#ROOMS - 1)
+local MAX_DT = 1
+-- clocks add float steps: 0.1 x 7 is a hair under 0.7
+local EPS = 1e-9
+local MAXED_PRICE = table.freeze({ m = 0, e = 0, text = "MAX" })
+
+local QuaisSession = {}
+
+QuaisSession.TOTAL_STAIRS = TOTAL_STAIRS
+
+--- Max hp of Capitaine Ronce (the simulator uses the same function).
+QuaisSession.bossMaxHp = BossReference.maxHp
+
+--- A brand new session: nothing owned, in the registre.
+function QuaisSession.new(): Session
+	return {
+		state = {
+			registre = { rendement = 0, frequence = 0, vitesse = 0 },
+			caisses = { valeur = 0, apparition = 0, boost = 0 },
+			cale = {},
+			arbre = {},
+			titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
+		},
+		money = BigNum.new(0),
+		jetons = 0,
+		stairs = 0,
+		room = "registre",
+		ownedTitles = {},
+		autoRoll = false,
+		crates = {},
+		nextCrateId = 1,
+		registreClock = 0,
+		chestClock = 0,
+		spawnClock = 0,
+		rollCooldown = 0,
+		fight = nil,
+		restartIn = 0,
+		bossDefeated = false,
+	}
+end
+
+--- Stairs needed to enter a room (perRoom per room above the registre); nil
+--- for anything that is not a room.
+function QuaisSession.roomUnlockStairs(room: any): number?
+	if not QuaisRequests.validateRoom(room) then
+		return nil
+	end
+	return ((table.find(ROOMS, room) :: number) - 1) * Stairs.perRoom
+end
+
+local function isUnlocked(s: Session, room: string): boolean
+	local needed = QuaisSession.roomUnlockStairs(room)
+	return needed ~= nil and s.stairs >= needed
+end
+
+local function stairCost(index: number): BigNum
+	return StairPricing.cost(index, BigNum.new(Stairs.base), Stairs.growth)
+end
+
+local function registrePayout(s: Session): BigNum
+	return Registre.payoutPerTick(
+		s.state.registre.rendement,
+		BigNum.new(IncomeTuning.baseTickMoney)
+	)
+end
+
+local function levelOf(s: Session, button: QuaisRequests.ButtonId): number
+	if button == "titresChance" then
+		return s.state.titres.chanceLevel
+	elseif button == "titresVitesse" then
+		return s.state.titres.vitesseLevel
+	elseif button == "valeur" or button == "apparition" or button == "boost" then
+		return (s.state.caisses :: any)[button]
+	end
+	return (s.state.registre :: any)[button]
+end
+
+local function setLevel(s: Session, button: QuaisRequests.ButtonId, level: number)
+	if button == "titresChance" then
+		s.state.titres.chanceLevel = level
+	elseif button == "titresVitesse" then
+		s.state.titres.vitesseLevel = level
+	elseif button == "valeur" or button == "apparition" or button == "boost" then
+		(s.state.caisses :: any)[button] = level
+	else
+		(s.state.registre :: any)[button] = level
+	end
+end
+
+local function rollPrice(): BigNum
+	return BigNum.new(TitresTuning.rollCost)
+end
+
+-- Time --------------------------------------------------------------------------
+
+-- Seconds of one tick: NaN, negatives and non-numbers give 0, capped at 1 s.
+local function cleanDt(dt: any): number
+	if type(dt) ~= "number" or dt ~= dt or dt <= 0 then
+		return 0
+	end
+	return math.min(dt, MAX_DT)
+end
+
+local function openChests(s: Session, rng: Rng)
+	local fx = Arbre.effectsOf(s.state.arbre)
+	local chests = 1 + (fx.caleChests or 0)
+	local luck = fx.contrabandLuck or 1
+	local perChest = BigNum.mulN(registrePayout(s), IncomeTuning.caleChestMoneyFraction)
+	for _ = 1, chests do
+		s.money = BigNum.add(s.money, BigNum.mulN(perChest, Income.moneyMultiplier(s.state)))
+		local id = Cale.rollContraband(rng, luck)
+		if id then
+			s.state.cale = Cale.applyFind(s.state.cale, id)
+		end
+	end
+end
+
+local function spawnCrates(s: Session, rng: Rng, step: number)
+	local fx = Arbre.effectsOf(s.state.arbre)
+	local maxAlive = Caisses.maxAlive(fx.maxAliveBonus or 0)
+	if #s.crates >= maxAlive then
+		-- the spawn clock waits while the ground is full
+		s.spawnClock = 0
+		return
+	end
+	local interval = Caisses.spawnInterval(s.state.caisses.apparition)
+	local goldenShare = fx.goldenShare or 0
+	s.spawnClock += step
+	while #s.crates < maxAlive and s.spawnClock + EPS >= interval do
+		s.spawnClock = math.max(0, s.spawnClock - interval)
+		local golden = goldenShare > 0 and rng:NextNumber() < goldenShare
+		table.insert(s.crates, { id = s.nextCrateId, golden = golden })
+		s.nextCrateId += 1
+	end
+	if #s.crates >= maxAlive then
+		s.spawnClock = 0
+	end
+end
+
+-- Pays one roll, starts the cooldown and keeps the title. Checks are done by
+-- the caller. A new title goes into a free slot, never over an equipped one.
+local function doRoll(s: Session, rng: Rng): string
+	s.money = BigNum.sub(s.money, rollPrice())
+	s.rollCooldown += Titres.rollInterval(s.state.titres.vitesseLevel)
+	local id = Titres.roll(rng, Titres.luckMultiplier(s.state.titres.chanceLevel))
+	if table.find(s.ownedTitles, id) == nil then
+		table.insert(s.ownedTitles, id)
+		s.state.titres.equipped = Titres.equip(s.state.titres.equipped, id, s.ownedTitles)
+	end
+	return id
+end
+
+--- Advances the session by `dt` seconds (clamped to [0, 1]; NaN -> 0).
+--- `rng` draws the contraband, the golden crates and the auto rolls.
+function QuaisSession.tick(s: Session, dt: number, rng: Rng)
+	local step = cleanDt(dt)
+	if step <= 0 then
+		return
+	end
+
+	-- Registre: whole payouts, everywhere
+	local interval = Registre.interval(s.state.registre.frequence)
+	s.registreClock += step
+	local payouts = math.floor(s.registreClock / interval + EPS)
+	if payouts > 0 then
+		s.registreClock = math.max(0, s.registreClock - payouts * interval)
+		local gain = BigNum.mulN(registrePayout(s), payouts * Income.moneyMultiplier(s.state))
+		s.money = BigNum.add(s.money, gain)
+	end
+
+	if s.room == "cale" then
+		s.chestClock += step
+		while s.chestClock + EPS >= IncomeTuning.caleChestInterval do
+			s.chestClock = math.max(0, s.chestClock - IncomeTuning.caleChestInterval)
+			openChests(s, rng)
+		end
+	elseif s.room == "caisses" then
+		spawnCrates(s, rng, step)
+	end
+
+	-- the roulette cooldown runs everywhere; auto rolls only in the titres
+	s.rollCooldown -= step
+	if s.autoRoll and s.room == "titres" then
+		while s.rollCooldown <= EPS and BigNum.gte(s.money, rollPrice()) do
+			doRoll(s, rng)
+		end
+	end
+	s.rollCooldown = math.max(0, s.rollCooldown)
+
+	if s.restartIn > 0 then
+		s.restartIn = math.max(0, s.restartIn - step)
+	end
+	local fight = s.fight
+	if fight then
+		fight.hitCooldown = math.max(0, fight.hitCooldown - step)
+	end
+end
+
+-- Stairs and rooms --------------------------------------------------------------
+
+--- Buys the next stair (index stairs + 1), from anywhere.
+function QuaisSession.buyStair(s: Session): (boolean, Reason?)
+	if s.stairs >= TOTAL_STAIRS then
+		return false, "max_level"
+	end
+	local cost = stairCost(s.stairs + 1)
+	if not BigNum.gte(s.money, cost) then
+		return false, "not_enough_money"
+	end
+	s.money = BigNum.sub(s.money, cost)
+	s.stairs += 1
+	return true
+end
+
+--- Moves the player to `room` (nil: walking). A room must be reached first.
+--- Any change of room drops a boss fight (no reward) and the crates.
+function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
+	if room ~= nil then
+		if not QuaisRequests.validateRoom(room) then
+			return false, "unknown"
+		elseif not isUnlocked(s, room) then
+			return false, "locked"
+		end
+	end
+	if room == s.room then
+		return true
+	end
+	s.room = room
+	s.fight = nil
+	s.crates = {}
+	s.spawnClock = 0
+	s.chestClock = 0
+	return true
+end
+
+-- Buttons and tree --------------------------------------------------------------
+
+--- Buys one level of `button`. `expectedLevel` is the level the client expects
+--- to reach: only current + 1 is accepted, so a repeated request pays once.
+function QuaisSession.buy(s: Session, button: any, expectedLevel: any): (boolean, Reason?)
+	local info = QuaisRequests.buttonInfo(button)
+	if info == nil then
+		return false, "unknown"
+	elseif s.room ~= info.room then
+		return false, "wrong_room"
+	end
+	local level = levelOf(s, info.id)
+	if level >= info.maxLevel then
+		return false, "max_level"
+	elseif expectedLevel ~= level + 1 or not QuaisRequests.validateBuy(button, expectedLevel) then
+		return false, "stale_level"
+	end
+	local cost = Pricing.upgradeCost(info.baseCost, info.costGrowth, level)
+	if info.currency == "jetons" then
+		local price = BigNum.toNumber(cost)
+		if s.jetons < price then
+			return false, "not_enough_jetons"
+		end
+		s.jetons = math.max(0, s.jetons - price)
+	else
+		if not BigNum.gte(s.money, cost) then
+			return false, "not_enough_money"
+		end
+		s.money = BigNum.sub(s.money, cost)
+	end
+	setLevel(s, info.id, level + 1)
+	return true
+end
+
+--- Buys a tree node, standing in the arbre, in the node's own currency.
+function QuaisSession.buyNode(s: Session, nodeId: any): (boolean, Reason?)
+	if not QuaisRequests.validateNode(nodeId) then
+		return false, "unknown"
+	elseif s.room ~= "arbre" then
+		return false, "wrong_room"
+	elseif s.state.arbre[nodeId] then
+		return false, "already_owned"
+	elseif not Arbre.canBuy(s.state.arbre, nodeId) then
+		return false, "locked"
+	end
+	local cost, currency = Arbre.cost(nodeId)
+	local price = cost :: number
+	if currency == "jetons" then
+		if s.jetons < price then
+			return false, "not_enough_jetons"
+		end
+		s.jetons = math.max(0, s.jetons - price)
+	else
+		local money = BigNum.new(price)
+		if not BigNum.gte(s.money, money) then
+			return false, "not_enough_money"
+		end
+		s.money = BigNum.sub(s.money, money)
+	end
+	s.state.arbre[nodeId] = true
+	return true
+end
+
+-- Crates --------------------------------------------------------------------------
+
+--- Picks up an alive crate: jetons per crate x the titles' jetons multiplier
+--- (x goldenMultiplier for a golden one). A crate pays once.
+function QuaisSession.collectCrate(s: Session, crateId: any): (boolean, Reason?)
+	if not QuaisRequests.validateCrateId(crateId) then
+		return false, "unknown"
+	elseif s.room ~= "caisses" then
+		return false, "wrong_room"
+	end
+	local index = nil
+	for i, crate in s.crates do
+		if crate.id == crateId then
+			index = i
+			break
+		end
+	end
+	if index == nil then
+		return false, "no_crate"
+	end
+	local crate = table.remove(s.crates, index) :: Crate
+	local value = Caisses.jetonsPerCrate(s.state.caisses.valeur)
+		* Income.multiplier({ Titres.effectsOf(s.state.titres.equipped).jetonsMult })
+	if crate.golden then
+		value *= QuaisTuning.Caisses.goldenMultiplier
+	end
+	s.jetons += value
+	return true
+end
+
+-- Titres --------------------------------------------------------------------------
+
+--- One roll of the roulette, in the titres, once per roll interval, for
+--- rollCost money. Returns the title drawn (kept once, however often drawn).
+function QuaisSession.rollTitle(s: Session, rng: Rng): (boolean, Reason?, string?)
+	if s.room ~= "titres" then
+		return false, "wrong_room"
+	elseif s.rollCooldown > EPS then
+		return false, "cooldown"
+	elseif not BigNum.gte(s.money, rollPrice()) then
+		return false, "not_enough_money"
+	end
+	return true, nil, doRoll(s, rng)
+end
+
+--- Turns the automatic roll on or off (it rolls only in the titres).
+function QuaisSession.setAutoRoll(s: Session, on: any): (boolean, Reason?)
+	if type(on) ~= "boolean" then
+		return false, "unknown"
+	end
+	s.autoRoll = on
+	return true
+end
+
+--- Equips an owned title; at most two at once.
+function QuaisSession.equipTitle(s: Session, titleId: any): (boolean, Reason?)
+	if not QuaisRequests.validateTitle(titleId) then
+		return false, "unknown"
+	elseif table.find(s.ownedTitles, titleId) == nil then
+		return false, "not_owned"
+	elseif table.find(s.state.titres.equipped, titleId) ~= nil then
+		return false, "already_equipped"
+	end
+	local after = Titres.equip(s.state.titres.equipped, titleId, s.ownedTitles)
+	if #after == #s.state.titres.equipped then
+		return false, "full"
+	end
+	s.state.titres.equipped = after
+	return true
+end
+
+function QuaisSession.unequipTitle(s: Session, titleId: any): (boolean, Reason?)
+	if not QuaisRequests.validateTitle(titleId) then
+		return false, "unknown"
+	end
+	local index = table.find(s.state.titres.equipped, titleId)
+	if index == nil then
+		return false, "not_equipped"
+	end
+	local after = table.clone(s.state.titres.equipped)
+	table.remove(after, index)
+	s.state.titres.equipped = after
+	return true
+end
+
+-- Boss ------------------------------------------------------------------------------
+
+local function settle(s: Session, fight: Fight, result: BossFight.Result)
+	if result.outcome == "won" then
+		s.bossDefeated = true
+		s.fight = nil
+	elseif result.outcome == "lost" then
+		s.fight = nil
+		s.restartIn = BossTuning.restartDelay
+	else
+		fight.lives = result.lives
+		fight.hp = result.hp
+	end
+end
+
+--- Starts a fight: in the boss room, not fighting, boss not beaten, and the
+--- restart delay of a lost fight over.
+function QuaisSession.startBoss(s: Session): (boolean, Reason?)
+	if s.room ~= "boss" then
+		return false, "wrong_room"
+	elseif s.bossDefeated then
+		return false, "defeated"
+	elseif s.fight ~= nil then
+		return false, "fighting"
+	elseif s.restartIn > 0 then
+		return false, "cooldown"
+	end
+	local fresh = BossFight.newFight(BossReference.maxHp())
+	s.fight = { lives = fresh.lives, hp = fresh.hp, hitCooldown = 0 }
+	return true
+end
+
+--- A sword hit, at most one per Boss.hitInterval: damage from the income per
+--- second in the boss room.
+function QuaisSession.bossHit(s: Session): (boolean, Reason?)
+	local fight = s.fight
+	if fight == nil then
+		return false, "not_fighting"
+	elseif fight.hitCooldown > EPS then
+		return false, "cooldown"
+	end
+	local dmg = BossFight.damage(Income.perSecond(s.state, "boss"), BossReference.maxHp())
+	local result = BossFight.hit({ lives = fight.lives, hp = fight.hp }, dmg, false)
+	fight.hitCooldown = BossTuning.hitInterval
+	settle(s, fight, result)
+	return true
+end
+
+--- The boss touched the player: one life lost; the last one loses the fight.
+function QuaisSession.bossTouched(s: Session): (boolean, Reason?)
+	local fight = s.fight
+	if fight == nil then
+		return false, "not_fighting"
+	end
+	local result = BossFight.hit({ lives = fight.lives, hp = fight.hp }, BigNum.new(0), true)
+	settle(s, fight, result)
+	return true
+end
+
+-- Snapshot --------------------------------------------------------------------------
+
+local function finite(n: number): number
+	if n ~= n or n == math.huge or n == -math.huge then
+		return 0
+	end
+	return n
+end
+
+local function parts(value: BigNum): { m: number, e: number, text: string }
+	return { m = finite(value.m), e = finite(value.e), text = BigNum.format(value) }
+end
+
+--- Everything the client shows, as plain data safe for a RemoteEvent: strings,
+--- finite numbers, booleans, arrays and string-keyed tables, no function.
+--- `room` is absent while walking (`walking` is then true).
+function QuaisSession.snapshot(s: Session): { [string]: any }
+	local state = s.state
+
+	local buttons: { [string]: any } = {}
+	for _, info in QuaisRequests.BUTTONS do
+		local level = levelOf(s, info.id)
+		local maxed = level >= info.maxLevel
+		buttons[info.id] = {
+			level = level,
+			maxLevel = info.maxLevel,
+			maxed = maxed,
+			currency = info.currency,
+			room = info.room,
+			price = if maxed
+				then table.clone(MAXED_PRICE)
+				else parts(Pricing.upgradeCost(info.baseCost, info.costGrowth, level)),
+		}
+	end
+
+	local unlocked: { string } = {}
+	for _, room in ROOMS do
+		if isUnlocked(s, room) then
+			table.insert(unlocked, room)
+		end
+	end
+
+	local contraband: { [string]: any } = {}
+	for _, entry in QuaisTuning.Cale.contraband do
+		contraband[entry.id] = { count = finite(state.cale[entry.id] or 0), cap = entry.cap }
+	end
+
+	local owned: { string } = {}
+	local buyable: { string } = {}
+	for _, node in ArbreLayout do
+		if state.arbre[node.id] then
+			table.insert(owned, node.id)
+		elseif Arbre.canBuy(state.arbre, node.id) then
+			table.insert(buyable, node.id)
+		end
+	end
+
+	local crates: { any } = {}
+	for _, crate in s.crates do
+		table.insert(crates, { id = crate.id, golden = crate.golden })
+	end
+
+	local fight = s.fight
+	local maxHp = BossReference.maxHp()
+	local stairsMaxed = s.stairs >= TOTAL_STAIRS
+
+	return {
+		money = parts(s.money),
+		jetons = parts(BigNum.new(finite(s.jetons))),
+		incomePerSecond = parts(Income.perSecond(state, s.room)),
+		jetonsPerSecond = parts(Income.jetonsPerSecond(state, s.room)),
+		stairs = {
+			count = s.stairs,
+			total = TOTAL_STAIRS,
+			maxed = stairsMaxed,
+			price = if stairsMaxed
+				then table.clone(MAXED_PRICE)
+				else parts(stairCost(s.stairs + 1)),
+		},
+		room = s.room,
+		walking = s.room == nil,
+		unlockedRooms = unlocked,
+		buttons = buttons,
+		roll = {
+			price = parts(rollPrice()),
+			cooldown = finite(s.rollCooldown),
+			interval = Titres.rollInterval(state.titres.vitesseLevel),
+			luck = Titres.luckMultiplier(state.titres.chanceLevel),
+		},
+		autoRoll = s.autoRoll,
+		contraband = contraband,
+		tree = { owned = owned, buyable = buyable },
+		titles = {
+			owned = table.clone(s.ownedTitles),
+			equipped = table.clone(state.titres.equipped),
+		},
+		crates = crates,
+		boss = {
+			active = fight ~= nil,
+			hpFraction = if fight
+				then math.clamp(finite(BigNum.ratio(fight.hp, maxHp)), 0, 1)
+				else if s.bossDefeated then 0 else 1,
+			lives = if fight then fight.lives else BossTuning.lives,
+			defeated = s.bossDefeated,
+			restartIn = finite(s.restartIn),
+		},
+	}
+end
+
+return QuaisSession

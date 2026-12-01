@@ -76,6 +76,9 @@ local QuaisTuning = {
 			costGrowth = 1.22,
 		},
 		baseMaxAlive = 5, -- crates alive at once, before the tree bonus
+		-- a golden crate (share set by the tree's goldenShare) is worth this
+		-- many normal crates; the simulator never buys that node
+		goldenMultiplier = 5,
 	},
 	-- Stage 5, les Titres: a roulette of titles, two buttons paid in money
 	-- (level n costs baseCost x costGrowth^n). `list` is ordered from the most
