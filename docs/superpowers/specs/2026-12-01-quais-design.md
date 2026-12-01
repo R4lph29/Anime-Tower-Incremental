@@ -20,9 +20,43 @@ jouable de bout en bout avant qu'on touche aux zones suivantes.
 
 ## Hors périmètre (lots suivants)
 
-Marchands, rebirth, titres globaux, boutique Robux, salles de collection
-autres que celle des Quais, sauvegarde, zones 2 à 10. La sauvegarde est juste
-après ce lot ; sans elle une partie est perdue en quittant.
+Marchands, rebirth, boutique Robux, sauvegarde, téléportation entre salles,
+zones 2 à 10, décor, effets et sons finis. La sauvegarde est juste après ce
+lot ; sans elle une partie est perdue en quittant.
+
+La salle de collection de la zone, c'est la Cale (étage 2) : elle fait partie
+de ce lot.
+
+## Niveau de finition de ce lot
+
+Blocs gris et interface fonctionnelle. La zone doit se jouer du bas jusqu'au
+boss vaincu ; l'habillage vient dans un lot à part.
+
+## La tour et les marches
+
+- L'escalier monte le long des murs de la salle de la tour (`work/map/`).
+  Chaque marche s'achète une par une, en argent, et le prix monte à chaque
+  marche.
+- Une salle s'ouvre quand le joueur atteint son palier. Pour entrer chez le
+  boss, il faut avoir payé toutes les marches jusqu'à son palier.
+- Le joueur peut redescendre librement dans les salles déjà atteintes.
+- Le nombre de marches entre deux paliers et la courbe des prix sont réglés
+  au simulateur. Un compteur affiche la hauteur atteinte.
+
+## Par joueur ou partagé (mon choix)
+
+Tout est par joueur : son argent, ses Jetons, ses marches, ses caisses au sol
+(un joueur ne voit et ne ramasse que les siennes) et son combat de boss. Les
+joueurs se voient dans la tour mais ne se gênent pas. Le serveur décide de
+tout ; le client ne fait qu'afficher et demander.
+
+## Ce que le joueur garde en changeant de zone
+
+L'argent est commun à tout le jeu et continue de s'accumuler. Les Jetons de
+quai et les améliorations des étages 1 à 4 appartiennent aux Quais : ils ne
+sont pas remis à zéro, mais la zone suivante se joue à la puissance de 10
+au-dessus, donc ils ne pèsent plus. L'état se range donc par zone, sauf
+l'argent et les titres.
 
 ## Contraintes
 
@@ -77,7 +111,11 @@ après ce lot ; sans elle une partie est perdue en quittant.
   - **Valeur des caisses** : plus de Jetons par caisse ;
   - **Apparition** : les caisses arrivent plus vite ;
   - **Boost d'argent** : multiplicateur d'argent (plafond ×7 au départ).
+- Point de départ des niveaux, repris de la référence et à régler : 30 pour
+  la valeur, 12 pour l'apparition (jusqu'à 0,3 s), 30 pour le boost (×7).
 - Les Jetons gagnés ici paient les améliorations de cet étage et le boost.
+- Il y a un nombre maximum de caisses au sol en même temps ; l'arbre
+  l'augmente, ainsi que la portée de ramassage et la part de caisses dorées.
 
 ### Étage 4 : L'Arbre
 
@@ -86,15 +124,20 @@ après ce lot ; sans elle une partie est perdue en quittant.
 - Effets : ×1,5 puis ×2 d'argent, plus de coffres à la Cale, plus de caisses
   au sol, une meilleure chance de contrebande, une portée de ramassage plus
   grande.
-- Achat en Jetons ou en argent (à arbitrer au simulateur).
+- Le joueur choisit lui-même la case qu'il achète, en marchant dessus.
+- Chaque case a son prix dans une seule monnaie : Jetons pour les cases qui
+  touchent aux caisses et à la Cale, argent pour les cases « plus d'argent »
+  (mon choix, à régler au simulateur).
 
 ### Étage 5 : Les Titres
 
 - Une roulette de titres, avec des chances du type 1 sur 400 ou 1 sur 600.
 - Deux boutons : **chance** (×4 au maximum au départ) et **vitesse de
   roulement** (0,8 s au plus rapide au départ). Payés en argent.
-- Un titre donne un multiplicateur d'argent. Garder les titres reste une
-  décision du lot marchands/rebirth, hors périmètre.
+- Un titre donne des multiplicateurs (argent, Jetons, vitesse de ramassage).
+- Le joueur garde tous les titres tirés et en équipe 2 ; seuls les titres
+  équipés comptent.
+- Un tirage automatique peut être activé.
 
 ### Étage 6 : Le Boss, Capitaine Ronce
 
@@ -105,7 +148,12 @@ après ce lot ; sans elle une partie est perdue en quittant.
   zone : environ 30 s de revenu.
 - Coup d'épée : dégâts liés à l'argent par seconde. Joueur au maximum : environ
   15 % des PV par coup, donc 7 coups.
-- Le boss reste battable sans être au maximum, seulement plus long.
+- Le boss reste battable sans être au maximum, seulement plus long. Les PV
+  sont fixes pour la zone ; les dégâts suivent le revenu actuel du joueur,
+  avec un plancher de 2 % des PV par coup (50 coups au pire, mon choix).
+- La cadence des coups et le rythme des attaques du boss sont laissés au
+  constructeur ; les 30 s de revenu servent à fixer les PV, pas la durée du
+  combat.
 
 ## Économie
 
@@ -116,9 +164,23 @@ après ce lot ; sans elle une partie est perdue en quittant.
   Jetons, le joueur n'a rien à dépenser au début.
 - Les prix sont réglés par un simulateur, pour que chaque bouton reste
   rentable jusqu'à la fin de la zone.
+- Tous les multiplicateurs d'argent se multiplient entre eux : Registre,
+  contrebande, boost des caisses, arbre, titres équipés (mon choix).
+- La « chance » de la contrebande et la « chance » des titres sont deux
+  valeurs séparées.
+
+## Où tournent les boucles (à confirmer)
+
+- Le revenu du Registre tombe partout, y compris dans l'escalier.
+- La Cale n'ouvre des coffres que si le joueur est dans la salle.
+- Les caisses n'apparaissent que si le joueur est dans leur salle.
+- La roulette ne tourne que si le joueur est dans la salle des Titres.
 
 ## Cibles de test
 
+- La cible de 1 h 10 est celle d'un joueur gratuit qui joue bien, du premier
+  pas dans la zone au boss vaincu, sans attendre d'être au maximum. Le
+  simulateur joue avec la règle « acheter ce qui rembourse le plus vite ».
 - Une zone complète en environ 1 h 10 pour un joueur gratuit.
 - Au moins un bouton rentable à chaque moment de la zone.
 - Le boss tombé en 7 coups au maximum, 30 s de revenu.
@@ -136,7 +198,6 @@ après ce lot ; sans elle une partie est perdue en quittant.
 - L'implémentation de l'arbre, le placement des cases.
 - Le comportement exact du boss (positions des attaques, délais).
 
-## Questions ouvertes
+## Question ouverte
 
-- Les étages 4 et 5 se paient-ils avec la même ressource que le 3 ?
-- Le joueur choisit-il sa cible sur l'arbre, ou l'arbre se remplit-il seul ?
+- Où tournent les boucles : voir la section du même nom.
