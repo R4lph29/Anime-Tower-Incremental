@@ -213,8 +213,8 @@ local function playthrough(seed: number): (Session, number, { any })
 		return QuaisSession.snapshot(s)
 	end
 
-	local function unlocked(room: string): boolean
-		return table.find(snap().unlockedRooms, room) ~= nil
+	local function unlocked(view: any, room: string): boolean
+		return table.find(view.unlockedRooms, room) ~= nil
 	end
 
 	local function buyStairs()
@@ -283,8 +283,8 @@ local function playthrough(seed: number): (Session, number, { any })
 		end
 	end
 
-	local function goTo(room: string)
-		if snap().room ~= room then
+	local function goTo(view: any, room: string)
+		if view.room ~= room then
 			enter(s, room)
 		end
 	end
@@ -296,11 +296,12 @@ local function playthrough(seed: number): (Session, number, { any })
 		buyStairs()
 		local view = snap()
 		if view.stairs.maxed and view.boss.restartIn <= 0 and not view.boss.active then
-			goTo("boss")
+			goTo(view, "boss")
 			assert(QuaisSession.startBoss(s))
 			table.insert(snapshots, snap())
+			view = snap()
 		end
-		if snap().boss.active then
+		if view.boss.active then
 			if QuaisSession.bossHit(s) then
 				local after = snap().boss
 				beaten = after.defeated
@@ -311,17 +312,17 @@ local function playthrough(seed: number): (Session, number, { any })
 			continue
 		end
 		local phase = t % 120
-		local room = if unlocked("cale") then "cale" else "registre"
-		if phase < 30 and unlocked("caisses") then
+		local room = if unlocked(view, "cale") then "cale" else "registre"
+		if phase < 30 and unlocked(view, "caisses") then
 			room = "caisses"
-		elseif phase < 32 and unlocked("arbre") then
+		elseif phase < 32 and unlocked(view, "arbre") then
 			room = "arbre"
 		elseif phase < 34 then
 			room = "registre"
-		elseif phase < 50 and unlocked("titres") then
+		elseif phase < 50 and unlocked(view, "titres") then
 			room = "titres"
 		end
-		goTo(room)
+		goTo(view, room)
 		if room == "caisses" then
 			for _, crate in snap().crates do
 				assert(QuaisSession.collectCrate(s, crate.id))
@@ -1002,7 +1003,7 @@ return {
 		assertRefused(s, "fight after the win", QuaisSession.startBoss)
 	end,
 
-	["leaving the boss room drops the fight without reward"] = function()
+	["leaving the boss room mid-fight loses it and starts the restart delay"] = function()
 		local s = rich()
 		enter(s, "boss")
 		assert(QuaisSession.startBoss(s))
@@ -1010,11 +1011,150 @@ return {
 		assert(QuaisSession.bossTouched(s))
 		enter(s, nil)
 		assert(s.fight == nil and not s.bossDefeated)
+		assert(s.restartIn == QuaisTuning.Boss.restartDelay)
 		enter(s, "boss")
-		assert(QuaisSession.startBoss(s), "no restart delay after leaving")
+		assertRefused(s, "restart at once after leaving", QuaisSession.startBoss)
+		local _, reason = QuaisSession.startBoss(s)
+		assert(reason == "cooldown", tostring(reason))
+		advance(s, QuaisTuning.Boss.restartDelay - 1)
+		assertRefused(s, "restart one second early", QuaisSession.startBoss)
+		advance(s, 1)
+		assert(QuaisSession.startBoss(s))
 		local fight = s.fight :: any
 		assert(fight.lives == QuaisTuning.Boss.lives)
 		assert(BigNum.cmp(fight.hp, QuaisSession.bossMaxHp()) == 0)
+	end,
+
+	["leaving the boss room without a fight changes nothing of the boss"] = function()
+		local s = rich()
+		enter(s, "boss")
+		enter(s, "registre")
+		assert(s.restartIn == 0)
+		enter(s, "boss")
+		assert(QuaisSession.startBoss(s))
+	end,
+
+	-- prices shown == prices charged ---------------------------------------
+	["five one-jeton crates buy the first valeur level"] = function()
+		local s = QuaisSession.new()
+		s.stairs = 10
+		enter(s, "caisses")
+		local rng = newRng(1)
+		local picked = 0
+		while picked < 5 do
+			QuaisSession.tick(s, 0.5, rng)
+			for _, crate in table.clone(s.crates) do
+				if picked < 5 then
+					assert(QuaisSession.collectCrate(s, crate.id))
+					picked += 1
+				end
+			end
+		end
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.jetons.text == "5", snap.jetons.text)
+		assert(snap.buttons.valeur.price.text == "5", snap.buttons.valeur.price.text)
+		local ok, reason = QuaisSession.buy(s, "valeur", 1)
+		assert(ok, reason)
+		assert(s.jetons == 0, tostring(s.jetons))
+	end,
+
+	["every jetons button level is bought with exactly its shown price"] = function()
+		local s = QuaisSession.new()
+		s.stairs = 10
+		enter(s, "caisses")
+		for _, button in { "valeur", "apparition", "boost" } do
+			local maxLevel = QuaisTuning.Caisses[button].maxLevel
+			for level = 0, maxLevel - 1 do
+				local price = QuaisSession.snapshot(s).buttons[button].price
+				s.jetons = price.amount
+				assert(s.jetons == math.floor(s.jetons), `{button} {level}: {s.jetons}`)
+				assert(price.text == BigNum.format(BigNum.new(price.amount)))
+				local ok, reason = QuaisSession.buy(s, button, level + 1)
+				assert(ok, `{button} {level}: {reason}`)
+				assert(s.jetons == 0, `{button} {level}: {s.jetons} left`)
+			end
+		end
+	end,
+
+	["every money button level is bought with exactly its shown price"] = function()
+		local s = rich()
+		for _, case in
+			{
+				{ "registre", "rendement" },
+				{ "registre", "frequence" },
+				{ "registre", "vitesse" },
+				{ "titres", "titresChance" },
+				{ "titres", "titresVitesse" },
+			}
+		do
+			enter(s, case[1])
+			local button = case[2]
+			local maxLevel = QuaisSession.snapshot(s).buttons[button].maxLevel
+			for level = 0, maxLevel - 1 do
+				local price = QuaisSession.snapshot(s).buttons[button].price
+				s.money = BigNum.fromParts(price.m, price.e)
+				local ok, reason = QuaisSession.buy(s, button, level + 1)
+				assert(ok, `{button} {level}: {reason}`)
+				assert(BigNum.isZero(s.money), `{button} {level}: {BigNum.format(s.money)} left`)
+			end
+		end
+	end,
+
+	["every stair is bought with exactly its shown price"] = function()
+		local s = QuaisSession.new()
+		for index = 1, QuaisSession.TOTAL_STAIRS do
+			local price = QuaisSession.snapshot(s).stairs.price
+			s.money = BigNum.fromParts(price.m, price.e)
+			local ok, reason = QuaisSession.buyStair(s)
+			assert(ok, `stair {index}: {reason}`)
+			assert(BigNum.isZero(s.money), `stair {index}: {BigNum.format(s.money)} left`)
+		end
+	end,
+
+	["every tree node is bought with exactly its shown price"] = function()
+		local s = QuaisSession.new()
+		s.stairs = 15
+		enter(s, "arbre")
+		while true do
+			local snap = QuaisSession.snapshot(s)
+			local id = snap.tree.buyable[1]
+			if id == nil then
+				break
+			end
+			local price = snap.tree.prices[id]
+			if price.currency == "jetons" then
+				s.jetons = price.amount
+			else
+				s.money = BigNum.fromParts(price.m, price.e)
+			end
+			local ok, reason = QuaisSession.buyNode(s, id)
+			assert(ok, `{id}: {reason}`)
+			assert(s.jetons == 0 and BigNum.isZero(s.money), id .. " left a balance")
+		end
+		assert(#QuaisSession.snapshot(s).tree.owned == 7)
+	end,
+
+	["the snapshot shows the next room and the hit cooldown"] = function()
+		local s = QuaisSession.new()
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.nextRoom == "cale" and snap.stairsToNextRoom == 5)
+		s.stairs = 7
+		snap = QuaisSession.snapshot(s)
+		assert(snap.nextRoom == "caisses" and snap.stairsToNextRoom == 3)
+		s.stairs = 25
+		snap = QuaisSession.snapshot(s)
+		assert(snap.nextRoom == nil and snap.stairsToNextRoom == 0)
+		assert(snap.boss.hitCooldown == 0)
+		enter(s, "boss")
+		assert(QuaisSession.startBoss(s))
+		assert(QuaisSession.snapshot(s).boss.hitCooldown == 0, "ready at the start")
+		assert(QuaisSession.bossHit(s))
+		snap = QuaisSession.snapshot(s)
+		assert(snap.boss.hitCooldown == QuaisTuning.Boss.hitInterval)
+		QuaisSession.tick(s, 1, newRng(1))
+		snap = QuaisSession.snapshot(s)
+		assert(snap.boss.hitCooldown == QuaisTuning.Boss.hitInterval - 1)
+		assertSerialisable(snap, "boss snapshot")
 	end,
 
 	["nothing of a fight lives outside the fight table"] = function()

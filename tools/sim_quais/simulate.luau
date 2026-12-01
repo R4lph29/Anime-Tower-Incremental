@@ -94,9 +94,6 @@ local Titres = require("../../src/shared/Core/Titres")
 local BossFight = require("../../src/shared/Core/BossFight")
 
 -- selene: allow(incorrect_standard_library_use)
-local StairPricing = require("../../src/shared/Core/StairPricing")
-
--- selene: allow(incorrect_standard_library_use)
 local Income = require("../../src/shared/Core/Income")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -302,13 +299,14 @@ type Candidate = {
 	payback: number,
 }
 
--- Prices come from Pricing.upgradeCost, the formula of the game session.
+-- Prices come from Pricing, the formulas of the game session (jetons prices
+-- are whole numbers).
 local function moneyCost(cfg: any, level: number): BigNum
 	return Pricing.upgradeCost(cfg.baseCost, cfg.costGrowth, level)
 end
 
 local function upgradeCost(cfg: any, level: number): number
-	return BigNum.toNumber(moneyCost(cfg, level))
+	return Pricing.jetonsCost(cfg.baseCost, cfg.costGrowth, level)
 end
 
 local function run(policy: string, options: Options?): Result
@@ -323,7 +321,6 @@ local function run(policy: string, options: Options?): Result
 	end
 
 	local maxHp = BossReference.maxHp()
-	local stairBase = BigNum.new(Stairs.base)
 	local totalStairs = Stairs.perRoom * (#ROOMS - 1)
 
 	local q: State = {
@@ -647,7 +644,7 @@ local function run(policy: string, options: Options?): Result
 
 	local function buyStairs()
 		while stairs < totalStairs do
-			local cost = StairPricing.cost(stairs + 1, stairBase, Stairs.growth)
+			local cost = Pricing.stairCost(stairs + 1, Stairs.base, Stairs.growth)
 			if not BigNum.gte(money, cost) then
 				return
 			end

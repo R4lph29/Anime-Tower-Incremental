@@ -34,9 +34,6 @@ local Titres = require("./Titres")
 local BossFight = require("./BossFight")
 
 -- selene: allow(incorrect_standard_library_use)
-local StairPricing = require("./StairPricing")
-
--- selene: allow(incorrect_standard_library_use)
 local Income = require("./Income")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -164,7 +161,7 @@ local function isUnlocked(s: Session, room: string): boolean
 end
 
 local function stairCost(index: number): BigNum
-	return StairPricing.cost(index, BigNum.new(Stairs.base), Stairs.growth)
+	return Pricing.stairCost(index, Stairs.base, Stairs.growth)
 end
 
 local function registrePayout(s: Session): BigNum
@@ -323,7 +320,8 @@ function QuaisSession.buyStair(s: Session): (boolean, Reason?)
 end
 
 --- Moves the player to `room` (nil: walking). A room must be reached first.
---- Any change of room drops a boss fight (no reward) and the crates.
+--- Any change of room clears the crates. Leaving during a boss fight loses
+--- it: the fight ends (no reward) and the restart delay starts.
 function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 	if room ~= nil then
 		if not QuaisRequests.validateRoom(room) then
@@ -336,7 +334,10 @@ function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 		return true
 	end
 	s.room = room
-	s.fight = nil
+	if s.fight ~= nil then
+		s.fight = nil
+		s.restartIn = BossTuning.restartDelay
+	end
 	s.crates = {}
 	s.spawnClock = 0
 	s.chestClock = 0
@@ -360,14 +361,14 @@ function QuaisSession.buy(s: Session, button: any, expectedLevel: any): (boolean
 	elseif expectedLevel ~= level + 1 or not QuaisRequests.validateBuy(button, expectedLevel) then
 		return false, "stale_level"
 	end
-	local cost = Pricing.upgradeCost(info.baseCost, info.costGrowth, level)
 	if info.currency == "jetons" then
-		local price = BigNum.toNumber(cost)
+		local price = Pricing.jetonsCost(info.baseCost, info.costGrowth, level)
 		if s.jetons < price then
 			return false, "not_enough_jetons"
 		end
 		s.jetons = math.max(0, s.jetons - price)
 	else
+		local cost = Pricing.upgradeCost(info.baseCost, info.costGrowth, level)
 		if not BigNum.gte(s.money, cost) then
 			return false, "not_enough_money"
 		end
@@ -559,8 +560,16 @@ local function finite(n: number): number
 	return n
 end
 
-local function parts(value: BigNum): { m: number, e: number, text: string }
+local function parts(value: BigNum): { [string]: any }
 	return { m = finite(value.m), e = finite(value.e), text = BigNum.format(value) }
+end
+
+-- Jetons are plain numbers: m x 10^e does not always give them back exactly
+-- (8.22 x 100 is 822.0000000000001), so `amount` carries the exact value.
+local function jetonsParts(amount: number): { [string]: any }
+	local out = parts(BigNum.new(finite(amount)))
+	out.amount = finite(amount)
+	return out
 end
 
 --- Everything the client shows, as plain data safe for a RemoteEvent: strings,
@@ -573,24 +582,34 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 	for _, info in QuaisRequests.BUTTONS do
 		local level = levelOf(s, info.id)
 		local maxed = level >= info.maxLevel
+		local price = if maxed
+			then table.clone(MAXED_PRICE)
+			elseif info.currency == "jetons" then jetonsParts(
+				Pricing.jetonsCost(info.baseCost, info.costGrowth, level)
+			)
+			else parts(Pricing.upgradeCost(info.baseCost, info.costGrowth, level))
 		buttons[info.id] = {
 			level = level,
 			maxLevel = info.maxLevel,
 			maxed = maxed,
 			currency = info.currency,
 			room = info.room,
-			price = if maxed
-				then table.clone(MAXED_PRICE)
-				else parts(Pricing.upgradeCost(info.baseCost, info.costGrowth, level)),
+			price = price,
 		}
 	end
 
 	local unlocked: { string } = {}
+	local nextRoom: string? = nil
 	for _, room in ROOMS do
 		if isUnlocked(s, room) then
 			table.insert(unlocked, room)
+		elseif nextRoom == nil then
+			nextRoom = room
 		end
 	end
+	local stairsToNextRoom = if nextRoom
+		then (QuaisSession.roomUnlockStairs(nextRoom) :: number) - s.stairs
+		else 0
 
 	local contraband: { [string]: any } = {}
 	for _, entry in QuaisTuning.Cale.contraband do
@@ -599,7 +618,13 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 
 	local owned: { string } = {}
 	local buyable: { string } = {}
+	local nodePrices: { [string]: any } = {}
 	for _, node in ArbreLayout do
+		local price = if node.currency == "jetons"
+			then jetonsParts(node.cost)
+			else parts(BigNum.new(node.cost))
+		price.currency = node.currency
+		nodePrices[node.id] = price
 		if state.arbre[node.id] then
 			table.insert(owned, node.id)
 		elseif Arbre.canBuy(state.arbre, node.id) then
@@ -618,7 +643,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 
 	return {
 		money = parts(s.money),
-		jetons = parts(BigNum.new(finite(s.jetons))),
+		jetons = jetonsParts(s.jetons),
 		incomePerSecond = parts(Income.perSecond(state, s.room)),
 		jetonsPerSecond = parts(Income.jetonsPerSecond(state, s.room)),
 		stairs = {
@@ -632,6 +657,8 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		room = s.room,
 		walking = s.room == nil,
 		unlockedRooms = unlocked,
+		nextRoom = nextRoom, -- absent once every room is open
+		stairsToNextRoom = stairsToNextRoom,
 		buttons = buttons,
 		roll = {
 			price = parts(rollPrice()),
@@ -641,7 +668,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		},
 		autoRoll = s.autoRoll,
 		contraband = contraband,
-		tree = { owned = owned, buyable = buyable },
+		tree = { owned = owned, buyable = buyable, prices = nodePrices },
 		titles = {
 			owned = table.clone(s.ownedTitles),
 			equipped = table.clone(state.titres.equipped),
@@ -655,6 +682,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			lives = if fight then fight.lives else BossTuning.lives,
 			defeated = s.bossDefeated,
 			restartIn = finite(s.restartIn),
+			hitCooldown = if fight then finite(fight.hitCooldown) else 0,
 		},
 	}
 end
