@@ -198,6 +198,15 @@ l'argent et les titres.
 - L'implémentation de l'arbre, le placement des cases.
 - Le comportement exact du boss (positions des attaques, délais).
 
+## Affichage (HUD)
+
+- En haut à droite, comme sur la capture : l'argent avec son gain par seconde.
+- En dessous, la monnaie de la zone (Jetons de quai) avec sa barre, **affichée
+  seulement quand le joueur est dans la zone des Quais**. Hors de la zone, elle
+  disparaît du HUD.
+- La monnaie de chaque zone a donc son propre affichage, qui n'apparaît qu'en
+  zone.
+
 ## Questions ouvertes
 
 Aucune.
