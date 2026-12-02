@@ -663,7 +663,7 @@ return {
 		s.money = BigNum.new(QuaisTuning.Doors.cale + 50)
 		local ok, reason, target = QuaisServerLogic.enterRoom(ctx, 1, at, "cale")
 		assert(ok and reason == nil, tostring(reason))
-		assert(s.doors.cale and BigNum.toNumber(s.money) == 50, "door bought")
+		assert(s.doors.cale and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "door bought")
 		local entry = assert(QuaisWorld.roomEntry("cale"))
 		assert(target and target.x == entry.x and target.y == entry.y and target.z == entry.z)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "no notice on success")
@@ -671,7 +671,7 @@ return {
 		assert(s.room == "cale", "standing at the entry is being in the room")
 		-- through the open door again: nothing more to pay
 		ok = QuaisServerLogic.enterRoom(ctx, 2, at, "cale")
-		assert(ok and BigNum.toNumber(s.money) == 50, "bought once")
+		assert(ok and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "bought once")
 	end,
 
 	["enter and exit prompts: none for the registre, entered through its grille"] = function()
@@ -786,7 +786,7 @@ return {
 		local s = QuaisSession.new()
 		s.money = BigNum.new(1000)
 		local ok, message = QuaisServerLogic.towerAction(s, "BuyDoor")
-		assert(ok == false and type(message) == "string", "locked before stair 10")
+		assert(ok == false and type(message) == "string", "locked before its landing")
 		assert(not s.doors.registre)
 		s.stairs = QuaisSession.roomUnlockStairs("registre") :: number
 		ok, message = QuaisServerLogic.towerAction(s, "BuyDoor")
@@ -805,7 +805,7 @@ return {
 		assert(not s.doors.cale)
 
 		local poor = QuaisSession.new()
-		poor.stairs = 10
+		poor.stairs = QuaisSession.roomUnlockStairs("registre") :: number
 		ok, message = QuaisServerLogic.towerAction(poor, "BuyDoor")
 		assert(ok == false and message == "Pas assez d'argent", tostring(message))
 	end,

@@ -2,6 +2,7 @@
 local BigNum = require("../src/shared/Core/BigNum")
 local Income = require("../src/shared/Core/Income")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local BossReference = require("../src/shared/Core/BossReference")
 
 local function newState(): Income.PlayerQuaisState
 	return {
@@ -35,6 +36,36 @@ return {
 		assert(Income.multiplier({ 2, math.huge, 3 }) == 6)
 		assert(Income.multiplier({ 2, -math.huge, 3 }) == 6)
 		assert(Income.multiplier({ 0, -1 }) == 1)
+	end,
+	["a rebirth multiplies the money by Rebirth.moneyMultiplier, once per rebirth"] = function()
+		local x = QuaisTuning.Rebirth.moneyMultiplier
+		assert(x == 10, tostring(x))
+		assert(Income.rebirthMultiplier(nil) == 1)
+		assert(Income.rebirthMultiplier(0) == 1)
+		assert(Income.rebirthMultiplier(1) == x)
+		assert(Income.rebirthMultiplier(2) == x * x)
+		assert(Income.rebirthMultiplier(1.7) == x, "whole rebirths only")
+		for _, bad in { -1, 0 / 0, math.huge, -math.huge, "2", {} } :: { any } do
+			assert(Income.rebirthMultiplier(bad) == 1, tostring(bad))
+		end
+		local state = newState()
+		local before = num(Income.perSecond(state, "cale"))
+		state.rebirths = 1
+		assert(close(num(Income.perSecond(state, "cale")), before * x))
+		assert(Income.moneyMultiplier(state) == x)
+	end,
+	-- Target of zone 1 (2026-12-02): the zone at its max (the boss reference:
+	-- every button and node at max, Registre income only) pays at least 1 M/s,
+	-- and at least 10 M/s once maxed again after one rebirth.
+	["the zone at its max pays 1 M/s, and 10 M/s after one rebirth"] = function()
+		local maxed = BossReference.state()
+		local income = num(Income.perSecond(maxed, nil))
+		assert(income >= 1e6, `max income {income}/s`)
+		local reborn = table.clone(maxed)
+		reborn.rebirths = 1
+		local after = num(Income.perSecond(reborn, nil))
+		assert(after >= 1e7, `max income after one rebirth {after}/s`)
+		assert(maxed.rebirths == nil, "the boss reference has no rebirth")
 	end,
 	["empty state gives the exact base income"] = function()
 		local state = newState()

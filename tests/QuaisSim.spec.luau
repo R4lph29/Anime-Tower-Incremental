@@ -114,7 +114,7 @@ return {
 		assert((p.arbre or 0) >= 3, "arbre: " .. tostring(p.arbre))
 		assert((p.titleRolls or 0) >= 1, "no title roll")
 		assert(p.stairs == QuaisTuning.Stairs.total, "stairs: " .. tostring(p.stairs))
-		assert(p.stairs == 170)
+		assert(p.stairs == QuaisTuning.Stairs.roomSteps.boss, "the boss's landing is the last step")
 	end,
 
 	-- Simulator assumption: steps between two landings are worth nothing on
@@ -246,6 +246,14 @@ return {
 		end
 		local m = medianMinutes("")
 		assert(m >= 62 and m <= 78, "median minutes: " .. tostring(m))
+	end,
+
+	-- Target of zone 1 (2026-12-02): when the player reaches the boss, the
+	-- money per second (Registre income, anywhere) is at least 1 M, on every seed.
+	["over 10 seeds the money per second at the boss is at least 1 M"] = function()
+		for i, r in runsWithout("") do
+			assert(r.bossIncome >= 1e6, `seed {i - 1}: {r.bossIncome}/s at the boss`)
+		end
 	end,
 
 	["over 10 seeds no boss fight is stuck on the damage floor"] = function()

@@ -325,7 +325,7 @@ local function playthrough(seed: number): (Session, number, { any })
 		QuaisSession.tick(s, 1, rng)
 		buyStairs()
 		local view = snap()
-		if view.stairs.maxed and view.boss.restartIn <= 0 and not view.boss.active then
+		if unlocked(view, "boss") and view.boss.restartIn <= 0 and not view.boss.active then
 			goTo(view, "boss")
 			assert(QuaisSession.startBoss(s))
 			table.insert(snapshots, snap())
@@ -637,14 +637,15 @@ return {
 		assertRefused(s, "stair without money", QuaisSession.buyStair)
 	end,
 
-	["stairs stop at 170"] = function()
+	["stairs stop at the boss's landing, the last step"] = function()
 		local s = rich()
 		s.stairs = 0
 		for _ = 1, 400 do
 			QuaisSession.buyStair(s)
 		end
-		assert(TOTAL == 170 and QuaisSession.TOTAL_STAIRS == 170)
-		assert(s.stairs == 170, tostring(s.stairs))
+		assert(TOTAL == QuaisTuning.Stairs.total and QuaisSession.TOTAL_STAIRS == TOTAL)
+		assert(STEPS.boss == TOTAL, "the boss door is on the last step")
+		assert(s.stairs == TOTAL, tostring(s.stairs))
 		assertRefused(s, "stair past the boss", QuaisSession.buyStair)
 	end,
 
@@ -659,11 +660,13 @@ return {
 	end,
 
 	-- rooms -------------------------------------------------------------------
-	["rooms unlock exactly at 10, 50, 90, 130, 150, 170 and not one step before"] = function()
+	-- every 11th step is a landing (10 steps, then the landing); a door stands
+	-- on the landing of its floor, which must be bought like any step
+	["rooms unlock exactly at their landing, 11, 55, 99, 143, 165, 187, not one step before"] = function()
 		local expected =
-			{ registre = 10, cale = 50, caisses = 90, arbre = 130, titres = 150, boss = 170 }
+			{ registre = 11, cale = 55, caisses = 99, arbre = 143, titres = 165, boss = 187 }
 		local s = QuaisSession.new()
-		s.money = BigNum.new(1e6)
+		s.money = BigNum.new(1e12)
 		for _, room in ALL_ROOMS do
 			local needed = expected[room]
 			assert(QuaisSession.roomUnlockStairs(room) == needed, room)
@@ -683,11 +686,13 @@ return {
 	end,
 
 	-- doors -------------------------------------------------------------------
-	["the door prices are the tuning's: only the registre door costs money"] = function()
+	["every door costs money, more at each floor; the registre's is the Studio's 100"] = function()
 		local Doors = QuaisTuning.Doors
 		assert(Doors.registre == 100, tostring(Doors.registre))
-		for _, room in { "cale", "caisses", "arbre", "titres", "boss" } do
-			assert(Doors[room] == 0, room)
+		local previous = 0
+		for _, room in ALL_ROOMS do
+			assert(Doors[room] > previous, room)
+			previous = Doors[room]
 		end
 		local count = 0
 		for _ in Doors do
@@ -768,15 +773,15 @@ return {
 		assert(snap.nextRoom == "registre" and snap.stairsToNextRoom == 0)
 	end,
 
-	["free doors still need buyDoor"] = function()
+	["owning the landing is not enough: the door must be bought"] = function()
 		local s = QuaisSession.new()
 		s.stairs = STEPS.cale
-		assert(QuaisTuning.Doors.cale == 0)
-		assertRefused(s, "cale before its free door", function(x)
+		s.money = BigNum.new(QuaisTuning.Doors.cale)
+		assertRefused(s, "cale before its door", function(x)
 			return QuaisSession.setRoom(x, "cale")
 		end)
 		assert(QuaisSession.buyDoor(s, "cale"))
-		assert(BigNum.isZero(s.money), "a free door costs nothing")
+		assert(BigNum.isZero(s.money), "the door costs its price")
 		enter(s, "cale")
 		-- the registre door is not implied by the cale's
 		assertRefused(s, "registre without its door", function(x)
@@ -814,7 +819,7 @@ return {
 			assert(price.text == BigNum.format(BigNum.new(QuaisTuning.Doors[room])), room)
 		end
 		s.stairs = STEPS.caisses
-		s.money = BigNum.new(1000)
+		s.money = BigNum.new(QuaisTuning.Doors.registre + QuaisTuning.Doors.caisses)
 		assert(QuaisSession.buyDoor(s, "registre"))
 		assert(QuaisSession.buyDoor(s, "caisses"))
 		snap = QuaisSession.snapshot(s)
@@ -1442,16 +1447,18 @@ return {
 	["the snapshot shows the next room and the hit cooldown"] = function()
 		local s = QuaisSession.new()
 		local snap = QuaisSession.snapshot(s)
-		assert(snap.nextRoom == "registre" and snap.stairsToNextRoom == 10)
-		s.stairs = 10
+		assert(snap.nextRoom == "registre" and snap.stairsToNextRoom == STEPS.registre)
+		s.stairs = STEPS.registre
 		snap = QuaisSession.snapshot(s)
 		assert(snap.nextRoom == "registre" and snap.stairsToNextRoom == 0, "its door is shut")
-		reach(s, 10)
+		reach(s, STEPS.registre)
 		snap = QuaisSession.snapshot(s)
-		assert(snap.nextRoom == "cale" and snap.stairsToNextRoom == 40)
-		reach(s, 60)
+		assert(snap.nextRoom == "cale" and snap.stairsToNextRoom == STEPS.cale - STEPS.registre)
+		reach(s, STEPS.cale + 5)
 		snap = QuaisSession.snapshot(s)
-		assert(snap.nextRoom == "caisses" and snap.stairsToNextRoom == 30)
+		assert(
+			snap.nextRoom == "caisses" and snap.stairsToNextRoom == STEPS.caisses - STEPS.cale - 5
+		)
 		reach(s, TOTAL)
 		snap = QuaisSession.snapshot(s)
 		assert(snap.nextRoom == nil and snap.stairsToNextRoom == 0)
@@ -1593,7 +1600,7 @@ return {
 			snap.buttons.rendement.price.text
 				== BigNum.format(Pricing.upgradeCost(rendement.baseCost, rendement.costGrowth, 0))
 		)
-		assert(snap.stairs.count == 90 and snap.stairs.total == 170)
+		assert(snap.stairs.count == STEPS.caisses and snap.stairs.total == TOTAL)
 		assert(snap.contraband.commune.cap == 50)
 		assert(table.find(snap.tree.buyable, "depart_argent"))
 		assert(type(snap.incomePerSecond.text) == "string")

@@ -32,6 +32,8 @@ export type PlayerQuaisState = {
 	cale: { [string]: number },
 	arbre: { [string]: boolean },
 	titres: { equipped: { string }, chanceLevel: number, vitesseLevel: number },
+	-- rebirths done (none yet in the game: absent counts as 0)
+	rebirths: number?,
 }
 
 export type Room = "registre" | "cale" | "caisses" | "arbre" | "titres" | "boss"
@@ -68,14 +70,26 @@ local function contrabandMultiplier(counts: { [string]: number }): number
 	return total
 end
 
+--- Money multiplier of `rebirths` rebirths: Rebirth.moneyMultiplier per
+--- whole rebirth; 1 for none (or a bad count: not a number, nan, negative,
+--- infinite).
+function Income.rebirthMultiplier(rebirths: number?): number
+	local n = rebirths or 0
+	if type(n) ~= "number" or n ~= n or n <= 0 or n == math.huge then
+		return 1
+	end
+	return QuaisTuning.Rebirth.moneyMultiplier ^ math.floor(n)
+end
+
 --- Multiplier applied to every money income: Caisses boost x tree x titles x
---- contraband.
+--- contraband x rebirths.
 function Income.moneyMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
 		Caisses.moneyBoost(state.caisses.boost),
 		Arbre.effectsOf(state.arbre).moneyMult or 1,
 		Titres.effectsOf(state.titres.equipped).moneyMult,
 		contrabandMultiplier(state.cale),
+		Income.rebirthMultiplier(state.rebirths),
 	})
 end
 

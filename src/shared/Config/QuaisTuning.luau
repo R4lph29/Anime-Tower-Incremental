@@ -5,23 +5,26 @@
 -- effect values are still the first draft.
 
 local QuaisTuning = {
-	-- The stairs of the zone: the 170 steps of the existing tower, bought one
+	-- The stairs of the zone: the 187 steps of the existing tower, bought one
 	-- by one in money; stair n costs base x growth^(n - 1) (Pricing.stairCost).
-	-- `roomSteps` is the number of steps a player must own to enter each room.
+	-- Every 11th step is a landing block in a corner of the tower (steps 11,
+	-- 22, ... 187): bought like any step, at the next price of the sequence.
+	-- `roomSteps` is the number of steps a player must own to enter each room:
+	-- the landing in front of its door.
 	-- Climbing a flight lasts (its steps) x walkSecondsPerStep at walking speed
 	-- x1 (the Registre vitesse button divides it); a room already reached is
 	-- gone back to by teleport (the simulator's model, see its header).
 	Stairs = {
 		base = 10,
-		growth = 1.094,
-		total = 170,
+		growth = 1.0832,
+		total = 187,
 		roomSteps = {
-			registre = 10,
-			cale = 50,
-			caisses = 90,
-			arbre = 130,
-			titres = 150,
-			boss = 170,
+			registre = 11,
+			cale = 55,
+			caisses = 99,
+			arbre = 143,
+			titres = 165,
+			boss = 187,
 		},
 		walkSecondsPerStep = 0.5,
 		-- A player who falls off the stairs is put back on the step he fell
@@ -37,15 +40,21 @@ local QuaisTuning = {
 	},
 	-- The door of each room, on its landing: money paid once, after the room's
 	-- steps (Stairs.roomSteps) are owned. A room is entered only through its
-	-- open door, even a free one (QuaisSession.buyDoor). The registre door is
-	-- the tower's door of the Studio place (DoorConfig reads it).
+	-- open door (QuaisSession.buyDoor). Every door has a price, shown on it.
+	-- DoorConfig reads the registre's.
 	Doors = {
 		registre = 100,
-		cale = 0,
-		caisses = 0,
-		arbre = 0,
-		titres = 0,
-		boss = 0,
+		cale = 2500,
+		caisses = 90000,
+		arbre = 3200000,
+		titres = 20000000,
+		boss = 120000000,
+	},
+	-- Rebirth (not in the game yet: its own plan). Each rebirth multiplies
+	-- every money income by moneyMultiplier (Income.moneyMultiplier), so that
+	-- the zone redone to the max after one rebirth pays 10 times as much.
+	Rebirth = {
+		moneyMultiplier = 10,
 	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
 	-- costs baseCost x costGrowth^n (money): a first level bought within a
@@ -203,6 +212,55 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-02, 187 STEPS, EVERY LANDING A STEP, EVERY DOOR PRICED
+(decided after a playtest: the landing block in front of each door is bought
+like a step, at the next price of the sequence; every floor has a closed door
+with its price; a player must stay a while on each floor. Target of zone 1:
+at least 1 M/s of money at the end of the zone, and 10 M/s once the zone is
+maxed again after one rebirth).
+
+Changed (old -> new):
+- Stairs: 170 -> 187 steps (the 17 landings, every 11th step, are steps);
+  roomSteps 10/50/90/130/150/170 -> 11/55/99/143/165/187 (the landing in
+  front of each door); growth 1.094 -> 1.0832 (base 10). Flights: 1..11 170,
+  12..55 9.46K, 56..99 318K, 100..143 10.7M, 144..165 53.0M, 166..187 307M.
+  Landing steps: 11 costs 22, 55 749, 99 25.2K, 143 848K, 165 4.92M, 187
+  28.6M.
+- Doors: cale 0 -> 2.5K, caisses 0 -> 90K, arbre 0 -> 3.2M, titres 0 -> 20M,
+  boss 0 -> 120M (registre 100, the Studio copy in DoorConfig). Each is about
+  a third of its flight.
+- Rebirth.moneyMultiplier = 10, read by Income.moneyMultiplier through
+  state.rebirths (absent in the game for now: no effect yet).
+- Simulator: the bot goes to the boss once the boss door is open (it used to
+  go as soon as every step was owned, with the door still shut). It reports
+  the money per second when the boss is reached (bossIncome, Registre income
+  anywhere; bossIncomeCale in the cale) and the zone at its max with and
+  without one rebirth. The session test bot (tests/QuaisSession.spec.luau)
+  does the same.
+- Unchanged: Registre, Caisses, Titres, tree, Income, Boss.
+
+Seed 0: boss beaten at 74.0 min, 1 attempt, 13 hits. Per floor: opens (min),
+stay before the next floor opens (min), entries after the next floor opened,
+last purchase (min):
+  registre  0.6   4.7  20 returns  last buy 69.5
+  cale      5.3  12.1  14 returns  (money room, no button)
+  caisses  17.4  25.8   3 returns  last buy 69.4
+  arbre    43.2  17.6   -          last buy 55.2
+  titres   60.9  12.3   -          last buy 62.0
+  boss     73.2
+Vitesse maxed at 69.5 min; longest stretch without an upgrade 6.2 min.
+
+Seeds 0..9: median 76.7 min (min 69.6, max 80.8), boss hit share median
+8.1 %. Median stay per floor: registre 4.7, cale 11.9, caisses 27.4, arbre
+17.5, titres 14.3 min.
+Money per second when the boss is reached: median 1.51M, lowest 1.33M (every
+seed above the 1 M target), 1.97M in the cale. Zone at its max (boss
+reference): 2.79M/s; after one rebirth 27.9M/s (target 10M/s).
+Tried: growth 1.083 put one seed under 1 M/s at the boss (967K); 1.0835 gave
+a median of 77.6 min with the boss door fix; boss door 60M or 90M and titres
+door 12M changed the median by less than a minute.
+]]
 
 --[[ Run of 2026-12-02, CHEAP START, STAIRS PRICED ON THE COMBINED INCOME
 (decided after a playtest: the first upgrades cost too much; the stairs must

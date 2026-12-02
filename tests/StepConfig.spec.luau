@@ -96,17 +96,17 @@ return {
 
 	["DoorConfig is the Studio copy"] = function()
 		assert(DoorConfig.Price == 100)
-		assert(DoorConfig.StepsNeeded == 10)
+		assert(DoorConfig.StepsNeeded == 11)
 	end,
 
 	["every stair costs strictly more than the one before, and the first costs 10"] = function()
-		assert(Stairs.total == 170)
+		assert(Stairs.total == 187)
 		assert(charged(1) == 10 and StepConfig.price(1) == 10, `stair 1: {charged(1)}`)
 		for n = 1, Stairs.total - 1 do
 			local a, b = charged(n), charged(n + 1)
 			assert(b > a, `stair {n + 1} costs {b}, not more than stair {n} ({a})`)
 		end
-		-- 1..169 is every n whose successor exists
-		assert(charged(170) > charged(169))
+		-- 1..total-1 is every n whose successor exists
+		assert(charged(Stairs.total) > charged(Stairs.total - 1))
 	end,
 }

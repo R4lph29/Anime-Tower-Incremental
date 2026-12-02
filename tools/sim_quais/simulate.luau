@@ -76,7 +76,7 @@
 --   flight plays the part one stair played on the 25-step staircase).
 -- - Room choice, when the player may leave (at once from a shop room,
 --   registre or arbre; after MIN_STAY seconds from an earning room, cale,
---   caisses or titres): all stairs bought -> boss. Else take the best
+--   caisses or titres): boss door open -> boss. Else take the best
 --   worthwhile purchase of every open room: affordable -> go to its room;
 --   paid in jetons -> go to caisses to earn them; otherwise (or nothing worth
 --   buying) -> earn money in the cale (the registre before the cale opens).
@@ -164,12 +164,17 @@ export type Result = {
 	lastBuy: { [string]: number },
 	-- seconds spent in each room, before the boss
 	roomSeconds: { [string]: number },
+	-- money per second when the first fight starts: anywhere (the Registre)
+	-- and in the cale (the best money room)
+	bossIncome: number,
+	bossIncomeCale: number,
 }
 
 export type Options = {
 	disable: { string }?, -- purchase categories never bought (sensitivity runs)
 	trace: boolean?, -- print one line per stair bought (tuning aid)
 	seed: number?, -- shifts every random stream (robustness checks); default 0
+	rebirths: number?, -- rebirths done before this run (Income.rebirthMultiplier)
 }
 
 local POLICIES = { ["achat le plus rentable"] = true }
@@ -215,6 +220,7 @@ local function cloneState(q: State): State
 			chanceLevel = q.titres.chanceLevel,
 			vitesseLevel = q.titres.vitesseLevel,
 		},
+		rebirths = q.rebirths,
 	}
 end
 
@@ -366,6 +372,7 @@ local function run(policy: string, options: Options?): Result
 		cale = {},
 		arbre = {},
 		titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
+		rebirths = if options and options.rebirths then options.rebirths else 0,
 	}
 	local owned: { string } = {}
 	local money = BigNum.new(0)
@@ -395,6 +402,7 @@ local function run(policy: string, options: Options?): Result
 	local longestGap = 0
 	local bossStarted = false
 	local bossHitShare = 0
+	local bossIncome, bossIncomeCale = 0, 0
 	local bossHits = 0
 	local stairHitShares: { number } = {}
 	local stairMinutes: { number } = {}
@@ -842,7 +850,7 @@ local function run(policy: string, options: Options?): Result
 	end
 
 	local function chooseRoom(): Room?
-		if stairs >= totalStairs then
+		if isOpen("boss") then
 			return "boss"
 		end
 		local best = getCandidates()[1]
@@ -864,6 +872,8 @@ local function run(policy: string, options: Options?): Result
 			bossStarted = true
 			timeline.boss = t / 60
 			bossHitShare = BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
+			bossIncome = BigNum.toNumber(Income.perSecond(q, nil))
+			bossIncomeCale = BigNum.toNumber(Income.perSecond(q, "cale"))
 			longestGap = math.max(longestGap, (t - lastUpgrade) / 60)
 		end
 	end
@@ -1022,6 +1032,8 @@ local function run(policy: string, options: Options?): Result
 		returns = returns,
 		lastBuy = lastBuy,
 		roomSeconds = roomSeconds,
+		bossIncome = bossIncome,
+		bossIncomeCale = bossIncomeCale,
 	}
 end
 

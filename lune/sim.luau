@@ -15,6 +15,8 @@ local ArbreLayout = require("../src/shared/Config/ArbreLayout")
 local BigNum = require("../src/shared/Core/BigNum")
 local Pricing = require("../src/shared/Core/Pricing")
 local QuaisSim = require("../tools/sim_quais/simulate")
+local Income = require("../src/shared/Core/Income")
+local BossReference = require("../src/shared/Core/BossReference")
 
 local POLICY = "achat le plus rentable"
 local SEEDS = 10
@@ -134,12 +136,14 @@ end
 print("maxed at: " .. (if #maxed > 0 then table.concat(maxed, ", ") else "none"))
 print(string.format("longest stretch without an upgrade: %.1f min", r0.longestGap))
 
-local minutes, shares, firsts = {}, {}, {}
+local minutes, shares, firsts, incomes, incomesCale = {}, {}, {}, {}, {}
 local stays: { [string]: { number } } = {}
 local backs: { [string]: { number } } = {}
 for _, r in runs do
 	table.insert(minutes, if r.bossWon then r.minutes else math.huge)
 	table.insert(shares, r.bossHitShare)
+	table.insert(incomes, r.bossIncome)
+	table.insert(incomesCale, r.bossIncomeCale)
 	table.insert(firsts, (r.firstUpgrade or 0) - (r.timeline.registre or 0))
 	for i, room in ROOMS do
 		local nextRoom = ROOMS[i + 1]
@@ -183,15 +187,50 @@ for i, room in ROOMS do
 	end
 end
 print("median stay per floor: " .. table.concat(line, ", "))
-local Stairs = QuaisTuning.Stairs
+table.sort(incomes)
 print(
 	string.format(
-		"stairs 1..10: %s; stair 50 %s, 90 %s, 130 %s, 150 %s, 170 %s",
-		flight(1, 10),
-		BigNum.format(Pricing.stairCost(50, Stairs.base, Stairs.growth)),
-		BigNum.format(Pricing.stairCost(90, Stairs.base, Stairs.growth)),
-		BigNum.format(Pricing.stairCost(130, Stairs.base, Stairs.growth)),
-		BigNum.format(Pricing.stairCost(150, Stairs.base, Stairs.growth)),
-		BigNum.format(Pricing.stairCost(170, Stairs.base, Stairs.growth))
+		"money per second at the boss: anywhere median %s (lowest %s), in the cale median %s",
+		BigNum.format(BigNum.new(median(incomes))),
+		BigNum.format(BigNum.new(incomes[1])),
+		BigNum.format(BigNum.new(median(incomesCale)))
 	)
 )
+local maxState = BossReference.state()
+local reborn = table.clone(maxState)
+reborn.rebirths = 1
+print(
+	string.format(
+		"zone at its max (boss reference, anywhere): %s/s; after 1 rebirth: %s/s",
+		BigNum.format(Income.perSecond(maxState, nil)),
+		BigNum.format(Income.perSecond(reborn, nil))
+	)
+)
+local Stairs = QuaisTuning.Stairs
+local cuts = {}
+for _, room in ROOMS do
+	local n = (Stairs.roomSteps :: any)[room]
+	table.insert(
+		cuts,
+		string.format(
+			"%s %s",
+			tostring(n),
+			BigNum.format(Pricing.stairCost(n, Stairs.base, Stairs.growth))
+		)
+	)
+end
+print(
+	string.format(
+		"first flight %s; landing steps (door of each floor): %s",
+		flight(1, (Stairs.roomSteps :: any).registre),
+		table.concat(cuts, ", ")
+	)
+)
+local doors = {}
+for _, room in ROOMS do
+	table.insert(
+		doors,
+		string.format("%s %s", room, BigNum.format(BigNum.new((QuaisTuning.Doors :: any)[room])))
+	)
+end
+print("doors: " .. table.concat(doors, ", "))

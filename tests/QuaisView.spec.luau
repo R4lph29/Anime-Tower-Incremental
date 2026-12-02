@@ -165,25 +165,28 @@ return {
 		assert(jetons.perSecond == `+{inside.jetonsPerSecond.text}/s`, jetons.perSecond)
 	end,
 
-	["hud: the stair counter at 0, 12 and 170"] = function()
+	["hud: the stair counter at 0, 12 and the last step"] = function()
+		local total = QuaisTuning.Stairs.total
 		local s = QuaisSession.new()
-		assert(QuaisView.hud(snap(s)).stairs == "Marche 0 / 170")
+		assert(QuaisView.hud(snap(s)).stairs == `Marche 0 / {total}`)
 		s.stairs = 12
-		assert(QuaisView.hud(snap(s)).stairs == "Marche 12 / 170")
-		s.stairs = 170
-		assert(QuaisView.hud(snap(s)).stairs == "Marche 170 / 170")
+		assert(QuaisView.hud(snap(s)).stairs == `Marche 12 / {total}`)
+		s.stairs = total
+		assert(QuaisView.hud(snap(s)).stairs == `Marche {total} / {total}`)
 	end,
 
 	["hud: the next room, steps missing, door to buy, all open"] = function()
+		local steps = QuaisTuning.Stairs.roomSteps
 		local s = QuaisSession.new()
-		s.stairs = 12
+		s.stairs = steps.registre + 1
 		local hud = QuaisView.hud(snap(s))
 		assert(hud.nextRoom == "Le Registre : acheter la porte", hud.nextRoom)
 		assert(hud.room == nil, "walking")
 		s.doors.registre = true
 		hud = QuaisView.hud(snap(s))
-		assert(hud.nextRoom == "La Cale : encore 38 marches", hud.nextRoom)
-		s.stairs = 49
+		local missing = steps.cale - steps.registre - 1
+		assert(hud.nextRoom == `La Cale : encore {missing} marches`, hud.nextRoom)
+		s.stairs = steps.cale - 1
 		assert(QuaisView.hud(snap(s)).nextRoom == "La Cale : encore 1 marche")
 		local open = sessionIn("cale")
 		hud = QuaisView.hud(snap(open))
@@ -542,7 +545,7 @@ return {
 	["robustness: empty snapshots give well-formed tables"] = function()
 		local hud = QuaisView.hud({})
 		assert(hud.money == "0" and hud.moneyPerSecond == "+0/s")
-		assert(hud.stairs == "Marche 0 / 170" and hud.jetons == nil)
+		assert(hud.stairs == `Marche 0 / {QuaisTuning.Stairs.total}` and hud.jetons == nil)
 		local panel = QuaisView.panel({})
 		assert(type(panel.title) == "string" and #panel.rows == 0)
 		local list = QuaisView.teleport({})
