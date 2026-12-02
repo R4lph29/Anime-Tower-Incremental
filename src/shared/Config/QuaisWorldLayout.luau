@@ -60,8 +60,8 @@ local QuaisWorldLayout = {
 	landings = {
 		registre = { x = 5024.04, y = 188.33, z = -121.05 }, -- step 11
 		den = { x = 5024.04, y = 287.33, z = -121.05 }, -- step 55
-		caisses = { x = 5024.04, y = 386.33, z = -121.05 }, -- step 99
-		arbre = { x = 5024.04, y = 485.33, z = -121.05 }, -- step 143
+		caisses = { x = 4951.81, y = 435.83, z = -53.36 }, -- step 121
+		arbre = { x = 5021.76, y = 460.58, z = -51.10 }, -- step 132
 		titres = { x = 4951.81, y = 534.83, z = -53.36 }, -- step 165
 		boss = { x = 5024.04, y = 584.33, z = -121.05 }, -- step 187
 	},
@@ -80,8 +80,8 @@ local QuaisWorldLayout = {
 	-- den), the plaster (Enduit) of the wall for the others (`solid`: no
 	-- opening, a dark passage is drawn behind the leaves). y = landing top + 8.
 	-- Where the wall is solid, an indigo pillar of the place (Piliers_bois,
-	-- Pilier_05_E10 / E14 / E18, Pilier_12_E16) fills the corner: 2 x 2,
-	-- its inner face 5.34 studs from the landing's middle along the wall. The
+	-- Pilier_12_E12, Pilier_03_E13, Pilier_12_E16, Pilier_05_E18) fills the
+	-- corner: 2 x 2, its inner face 5.34 studs from the landing's middle along the wall. The
 	-- door stops against it (`width` 12.3, its middle 0.85 studs off the
 	-- landing's, away from the corner): its other edge stays on the landing's.
 	doors = {
@@ -99,14 +99,14 @@ local QuaisWorldLayout = {
 				solid = false,
 			},
 			caisses = {
-				center = { x = 5023.408, y = 394.333, z = -127.776 },
-				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				center = { x = 4952.446, y = 443.833, z = -46.634 },
+				facing = { x = 0.03242, y = 0, z = -0.99947 },
 				solid = true,
 				width = 12.3,
 			},
 			arbre = {
-				center = { x = 5023.408, y = 493.333, z = -127.776 },
-				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				center = { x = 5028.498, y = 468.583, z = -51.732 },
+				facing = { x = -0.99947, y = 0, z = -0.03242 },
 				solid = true,
 				width = 12.3,
 			},

@@ -48,8 +48,8 @@ local QuaisTuning = {
 		roomSteps = {
 			registre = 11,
 			den = 55,
-			caisses = 99,
-			arbre = 143,
+			caisses = 121,
+			arbre = 132,
 			titres = 165,
 			boss = 187,
 		},
@@ -260,6 +260,15 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Change of 2026-12-03, CAISSES AND ARBRE HIGHER (no new run yet)
+roomSteps caisses 99 -> 121, arbre 143 -> 132 (the user's choice: the
+Caisses two landings higher, the Arbre on the very next landing after it;
+the landing at 99 keeps a plain wall). Total, prices and the
+other rooms unchanged. The run below still has the old steps: the simulator
+must be run again (Smugglers' Den plan, Task 7) before the prices are
+trusted.
+]]
 
 --[[ Run of 2026-12-02, 187 STEPS, EVERY LANDING A STEP, EVERY DOOR PRICED
 (decided after a playtest: the landing block in front of each door is bought

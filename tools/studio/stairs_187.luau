@@ -315,7 +315,7 @@ local lines = {
 		depths[17]
 	)}`,
 }
-for _, j in { 11, 55, 99, 143, 165, 187 } do
+for _, j in { 11, 55, 121, 132, 165, 187 } do
 	local top = landingTops[j]
 	table.insert(
 		lines,
