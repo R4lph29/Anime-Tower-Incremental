@@ -6,6 +6,7 @@ local QuaisRequests = require("../src/shared/Core/QuaisRequests")
 local BigNum = require("../src/shared/Core/BigNum")
 local Registre = require("../src/shared/Core/Registre")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local StepConfig = require("../src/shared/Config/StepConfig")
 
 type Pos = QuaisWorld.Pos
 type Context = QuaisServerLogic.Context
@@ -676,6 +677,37 @@ return {
 			count += 1
 		end
 		assert(count == 3)
+	end,
+
+	["towerAttributes: Cash covers every stair price the server would accept"] = function()
+		local s = QuaisSession.new()
+		for n = 1, QuaisSession.TOTAL_STAIRS do
+			local price = StepConfig.price(n)
+			s.money = BigNum.new(price)
+			local cash = QuaisServerLogic.towerAttributes(s).Cash
+			assert(cash >= price, `stair {n}: Cash {cash} below its price {price}`)
+			assert(cash == price, `stair {n}: Cash {cash} is not the whole {price}`)
+			s.money = BigNum.new(price - 0.5)
+			cash = QuaisServerLogic.towerAttributes(s).Cash
+			assert(cash < price, `stair {n}: Cash {cash} at price - 0.5 reads as enough`)
+			-- the server agrees: it buys at the price, refuses below it
+			s.stairs = n - 1
+			s.money = BigNum.new(price)
+			assert(QuaisSession.buyStair(s), `stair {n} refused at its price`)
+		end
+	end,
+
+	["towerAttributes: Cash keeps real fractions and is never above the money"] = function()
+		local s = QuaisSession.new()
+		for _, x in { 0.5, 99.5, 1234.25, 1e6 + 0.75 } do
+			s.money = BigNum.new(x)
+			local cash = QuaisServerLogic.towerAttributes(s).Cash
+			assert(math.abs(cash - x) <= 1e-6 * x, `{x} -> {cash}`)
+			assert(cash ~= math.floor(x + 0.5), `{x} rounded to a whole`)
+		end
+		-- a sum of payouts that lands a hair off a whole number reads as it
+		s.money = BigNum.add(BigNum.new(112.4), BigNum.new(0.6))
+		assert(QuaisServerLogic.towerAttributes(s).Cash == 113)
 	end,
 
 	["attributeChanges: only what changed since the last write"] = function()

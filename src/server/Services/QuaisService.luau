@@ -117,21 +117,36 @@ local function trySyncTower(player: Player, ctx: Context)
 	end
 end
 
+local ACTION_PATH = { "UIPack", "Remotes", "Action" }
+
+local function asAction(node: Instance?): RemoteFunction?
+	if node and node:IsA("RemoteFunction") then
+		return node
+	end
+	return nil
+end
+
+-- UIPack.Remotes.Action if it is already there (no wait).
+local function actionNow(): RemoteFunction?
+	local node: Instance? = ReplicatedStorage
+	for _, name in ACTION_PATH do
+		node = if node then node:FindFirstChild(name) else nil
+	end
+	return asAction(node)
+end
+
 -- UIPack.Remotes.Action, found with a bounded wait (it belongs to the place).
-local function findAction(): RemoteFunction?
+local function waitAction(): RemoteFunction?
 	local deadline = os.clock() + ACTION_WAIT
 	local node: Instance? = ReplicatedStorage
-	for _, name in { "UIPack", "Remotes", "Action" } do
+	for _, name in ACTION_PATH do
 		local left = deadline - os.clock()
 		node = if node and left > 0 then node:WaitForChild(name, left) else nil
 		if node == nil then
 			return nil
 		end
 	end
-	if node and node:IsA("RemoteFunction") then
-		return node
-	end
-	return nil
+	return asAction(node)
 end
 
 local function onTowerAction(player: Player, name: any): (boolean, string?)
@@ -145,13 +160,26 @@ local function onTowerAction(player: Player, name: any): (boolean, string?)
 	return ok, message
 end
 
-local function bindTower()
-	local action = findAction()
+local function bind(action: RemoteFunction?)
 	if action == nil then
 		warn("[Quais] ReplicatedStorage.UIPack.Remotes.Action not found: tower actions unbound")
 		return
 	end
 	action.OnServerInvoke = onTowerAction
+end
+
+-- Bound at once when the remote is already in the place (no client invoke
+-- can wait on an unbound remote); otherwise after a bounded wait, off the
+-- start thread.
+local function bindTower()
+	local action = actionNow()
+	if action then
+		bind(action)
+	else
+		task.spawn(function()
+			bind(waitAction())
+		end)
+	end
 end
 
 local function applyWalkSpeed(player: Player, ctx: Context)
@@ -268,7 +296,7 @@ function QuaisService:KnitStart()
 	worldService = Knit.GetService("QuaisWorldService")
 	ownsTower = not uiPackServerRunning()
 	if ownsTower then
-		task.spawn(bindTower)
+		bindTower()
 	else
 		warn(
 			"[Quais] UIPackServer is still enabled: tower money, steps and door left to it"

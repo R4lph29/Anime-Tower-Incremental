@@ -508,11 +508,30 @@ function QuaisServerLogic.towerRequest(ctx: Context, now: number, name: any): (b
 	return ok, message
 end
 
+-- relative gap under which a plain number is a whole number read through
+-- m x 10^e (113 can come back as 112.99999999999999)
+local WHOLE_NOISE = 1e-9
+
+--- The money as the tower scripts compare it with whole prices: the nearest
+--- whole number when the money is within floating-point noise of it (never
+--- more than that noise above what the session holds), else the plain value.
+function QuaisServerLogic.cashOf(money: BigNum.BigNum): number
+	local x = BigNum.toNumber(money)
+	if not isFinite(x) then
+		return x
+	end
+	local whole = math.floor(x + 0.5)
+	if math.abs(x - whole) <= WHOLE_NOISE * math.max(1, math.abs(x)) then
+		return whole
+	end
+	return x
+end
+
 --- The attributes the tower scripts read: Cash (the session's money as a plain
---- number), Steps (stairs owned), DoorOpen (the registre door).
+--- number, cashOf), Steps (stairs owned), DoorOpen (the registre door).
 function QuaisServerLogic.towerAttributes(s: Session): TowerAttributes
 	return {
-		Cash = BigNum.toNumber(s.money),
+		Cash = QuaisServerLogic.cashOf(s.money),
 		Steps = s.stairs,
 		DoorOpen = s.doors[TOWER_DOOR] == true,
 	}

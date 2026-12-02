@@ -197,7 +197,7 @@ and call.
 
 | Attribute | Type | Value |
 |---|---|---|
-| `Cash` | number | the session's money, `BigNum.toNumber(money)` (`math.huge` past 1e300; may carry decimals) |
+| `Cash` | number | the session's money (`QuaisServerLogic.cashOf`): the exact whole number when the money is within floating-point noise of one (so `Cash >= StepConfig.price(n)` exactly when the server would sell stair n), else the plain value, which may carry real decimals; `math.huge` past 1e300 |
 | `Steps` | number | stairs owned, 0..170 (= `snapshot.stairs.count`) |
 | `DoorOpen` | boolean | the registre door is open (= `snapshot.doors.registre`) |
 
