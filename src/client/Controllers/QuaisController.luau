@@ -171,20 +171,23 @@ end
 
 function QuaisController:KnitStart()
 	service = Knit.GetService("QuaisService")
-	-- the two signals first: the server fires nothing before Ready()
-	trove:Connect(service.Snapshot, function(snap: any)
+	-- the two signals first: the server fires nothing before Ready().
+	-- A Knit remote signal has Connect but no Once, so Trove:Connect refuses
+	-- it ("did not receive a signal"): connect directly and track the
+	-- connection.
+	trove:Add(service.Snapshot:Connect(function(snap: any)
 		if type(snap) ~= "table" then
 			return
 		end
 		snapshot = snap
 		QuaisController.Changed:Fire(snap)
-	end)
-	trove:Connect(service.Notice, function(notice: any)
+	end))
+	trove:Add(service.Notice:Connect(function(notice: any)
 		local text = QuaisView.notice(notice)
 		if text then
 			QuaisController.Toast:Fire(text)
 		end
-	end)
+	end))
 	ready(1)
 end
 
