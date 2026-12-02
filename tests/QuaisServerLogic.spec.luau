@@ -25,8 +25,16 @@ local function newRng(seed: number)
 	}
 end
 
-local function newContext(): Context
+-- A context as a player who just joined: the client has not called Ready.
+local function joinedContext(): Context
 	return QuaisServerLogic.newContext(newRng(1), newRng(2))
+end
+
+-- A context whose client is listening (Ready called): what most tests need.
+local function newContext(): Context
+	local ctx = joinedContext()
+	ctx.ready = true
+	return ctx
 end
 
 local function room(id: string): QuaisWorld.Room
@@ -542,6 +550,7 @@ return {
 			"BossHit",
 			"BuyDoor",
 			"Teleport",
+			"Ready",
 		}
 		assert(#QuaisServerLogic.METHODS == #expected)
 		for i, name in expected do
@@ -872,5 +881,97 @@ return {
 		local some =
 			QuaisServerLogic.attributeChanges(last, { Cash = 5, Steps = 0, DoorOpen = true })
 		assert(some.Cash == 5 and some.DoorOpen == true and some.Steps == nil)
+	end,
+
+	-- the "ready" handshake -------------------------------------------------------
+	["ready: a context that just joined sends no snapshot and no notice"] = function()
+		local ctx = joinedContext()
+		assert(ctx.ready == false)
+		local sent = 0
+		for _ = 1, 50 do
+			local due = QuaisServerLogic.step(ctx, 0.1, standIn("registre"))
+			if QuaisServerLogic.snapshotDue(ctx, due) then
+				sent += 1
+			end
+		end
+		assert(sent == 0, `{sent} snapshots before Ready`)
+		-- a refused prompt queues a notice, kept for later
+		QuaisServerLogic.enterRoom(ctx, 1, nil, "registre")
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "nothing goes out before Ready")
+		assert(#ctx.pending == 1, "the notice is kept")
+	end,
+
+	["ready: Ready answers true and yields exactly one snapshot at once"] = function()
+		local ctx = joinedContext()
+		local pos = standIn("registre")
+		QuaisServerLogic.step(ctx, 0.05, pos)
+		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "Ready")
+		assert(ok == true and reason == nil)
+		assert(ctx.ready)
+		assert(QuaisServerLogic.snapshotDue(ctx, false), "one snapshot right away")
+		assert(not QuaisServerLogic.snapshotDue(ctx, false), "only one")
+		-- then the regular rhythm
+		local sent = 0
+		for _ = 1, 100 do
+			local due = QuaisServerLogic.step(ctx, 0.01, pos)
+			if QuaisServerLogic.snapshotDue(ctx, due) then
+				sent += 1
+			end
+		end
+		assert(sent == math.floor(1 / Server.snapshotInterval), `{sent} snapshots in 1 s`)
+		-- calling it again is harmless: one more snapshot, nothing else changes
+		local before = QuaisSession.snapshot(ctx.session)
+		assert(QuaisServerLogic.request(ctx, 2, pos, "Ready"))
+		assert(QuaisServerLogic.snapshotDue(ctx, false))
+		assert(not QuaisServerLogic.snapshotDue(ctx, false))
+		assert(deepEqual(before, QuaisSession.snapshot(ctx.session)))
+	end,
+
+	["ready: Ready is rate limited like the other methods"] = function()
+		local ctx = joinedContext()
+		for _ = 1, Server.requestBurst do
+			QuaisServerLogic.request(ctx, 5, nil, "BuyStair")
+		end
+		local ok, reason = QuaisServerLogic.request(ctx, 5, nil, "Ready")
+		assert(not ok and reason == "rate_limited")
+		assert(not ctx.ready and not QuaisServerLogic.snapshotDue(ctx, true))
+	end,
+
+	["ready: notices queued before Ready arrive after it, in order"] = function()
+		local ctx = joinedContext()
+		rich(ctx)
+		QuaisServerLogic.step(ctx, 0.1, standIn("titres"))
+		QuaisServerLogic.enterRoom(ctx, 1, nil, "cale") -- refused: no character
+		local ok, _, title = QuaisServerLogic.request(ctx, 2, standIn("titres"), "RollTitle")
+		assert(ok)
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0)
+		assert(QuaisServerLogic.request(ctx, 3, standIn("titres"), "Ready"))
+		local notices = QuaisServerLogic.drainNotices(ctx)
+		assert(#notices == 2, `{#notices} notices`)
+		assert(notices[1].kind == "refused" and notices[1].id == "cale")
+		assert(notices[2].kind == "title" and notices[2].id == title)
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "said once")
+	end,
+
+	["ready: the notice queue keeps the 50 newest"] = function()
+		local ctx = joinedContext()
+		local rooms = QuaisRequests.ROOMS
+		local function roomOf(i: number): string
+			return rooms[(i - 1) % #rooms + 1]
+		end
+		for i = 1, 70 do
+			-- one a second: never rate limited, always refused (no character)
+			QuaisServerLogic.enterRoom(ctx, i, nil, roomOf(i))
+			QuaisServerLogic.drainNotices(ctx)
+		end
+		assert(#ctx.pending == 50, `{#ctx.pending} queued`)
+		assert(QuaisServerLogic.NOTICE_QUEUE == 50)
+		ctx.ready = true
+		local notices = QuaisServerLogic.drainNotices(ctx)
+		assert(#notices == 50)
+		-- the 20 oldest were dropped, the order kept
+		assert(notices[1].id == roomOf(21), tostring(notices[1].id))
+		assert(notices[50].id == roomOf(70), tostring(notices[50].id))
+		assert(#ctx.pending == 0)
 	end,
 }

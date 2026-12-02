@@ -45,6 +45,7 @@ in this order, and a refusal changes nothing:
 | `StartBoss()` | none | `wrong_room`, `defeated` (beaten for good), `fighting`, `cooldown` (restart delay after a lost fight: `boss.restartIn`) |
 | `BossHit()` | none | `not_fighting`, `too_far` (root part more than `QuaisTuning.Boss.hitRange` = 12 studs from `QuaisWorld.bossCenter()`), `cooldown` (`boss.hitCooldown`) |
 | `Teleport(room)` | a room id | `bad_request` (not one of the six rooms), `no_character`, `fighting` (a boss fight is on), `locked` (`teleport[room]` is false: the room's steps or its door are missing; one rule, `QuaisSession.canTeleport`). On success the server moves the character onto that room's tower landing (`QuaisWorld.landing(room)`); only `(ok, reason)` come back, never a position. |
+| `Ready()` | none | none of its own. Tells the server the client listens: answers `(true)`, delivers the queued notices, then sends one snapshot at once. Calling it again is harmless (one more snapshot). See "The ready handshake" below. |
 
 Button ids: `rendement`, `frequence`, `vitesse` (registre, money);
 `valeur`, `apparition`, `boost` (caisses, jetons); `titresChance`,
@@ -83,10 +84,29 @@ collision group `QuaisPlayers`, which does not collide with itself).
 
 ## Signals
 
+### The ready handshake
+
+The server fires `Snapshot` and `Notice` only to a client that called
+`Ready()`. A client connects its two signals first, then calls
+`QuaisService:Ready()`; nothing is fired at it before that, so a late client
+never receives a backlog. The first snapshot arrives right after `Ready()`
+(fired in the same call), then every 0.2 s.
+
+Notices produced before `Ready()` (refused prompts, titles drawn, fights won
+or lost) are not lost: they wait in the session's queue and are delivered
+right after `Ready()`, oldest first. The queue keeps the 50 newest
+(`QuaisServerLogic.NOTICE_QUEUE`); older ones are dropped, so a client that
+never calls `Ready()` cannot grow it forever.
+
+Everything else runs whether the client is ready or not: the session (income,
+tower), the methods, the prompts, Teleport, and the player attributes `Cash`,
+`Steps`, `DoorOpen` and `leaderstats.Cash` (the Studio stair scripts read
+them).
+
 ### `Snapshot` (server -> client, 5 Hz)
 
 `QuaisService.Snapshot:Connect(function(snap) ... end)`. The first one arrives
-within 0.2 s of joining. Plain data: strings, finite numbers, booleans, arrays
+right after `Ready()` (see above). Plain data: strings, finite numbers, booleans, arrays
 and string-keyed tables. A field marked "absent" is nil, not `false`.
 
 Number parts: a big number is sent as `{ m, e, text }` meaning `m x 10^e`
@@ -155,7 +175,8 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 
 ### `Notice` (server -> client, events)
 
-`QuaisService.Notice:Connect(function(notice) ... end)`, `notice = { kind, id? }`:
+`QuaisService.Notice:Connect(function(notice) ... end)`, `notice = { kind, id? }`
+(only after `Ready()`; the ones before are queued, see "The ready handshake"):
 
 - `{ kind = "title", id = titleId }`: a title drawn for the first time (manual
   or automatic roll);
@@ -169,7 +190,17 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
   (`QuaisServerLogic.promptMessage`: "Marches manquantes (50 nécessaires)",
   "Pas assez d'argent", "Trop loin", "Trop de demandes", "Indisponible").
 
-For the other kinds the text shown is the client's choice.
+For the other kinds the text shown is the client's choice:
+`QuaisView.notice(notice)` gives it (French texts in
+`src/shared/Config/QuaisText.luau`).
+
+### The view of the snapshot
+
+`src/shared/Core/QuaisView.luau` (pure, tested in `tests/QuaisView.spec.luau`)
+turns a snapshot into what the interface shows: `hud`, `panel`, `teleport`,
+`caleIndex`, `boss`, `titles`, `treeLabel(snap, nodeId)` and `notice`. Every
+text comes from `QuaisText`; affordability is decided with the exact fields
+as above. The GUI draws what these return and decides nothing itself.
 
 ## Rooms, landings and door prompts
 

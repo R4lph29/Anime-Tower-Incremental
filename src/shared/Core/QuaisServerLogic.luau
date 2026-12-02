@@ -80,7 +80,13 @@ export type Context = {
 	boss: BossState,
 	snapshotClock: number,
 	seen: Seen, -- what the notices have already told
-	pending: { Notice }, -- notices queued by the prompts, sent by drainNotices
+	-- notices not sent yet (prompts, titles, fights), oldest first, at most
+	-- NOTICE_QUEUE; sent by drainNotices once the client is ready
+	pending: { Notice },
+	-- the client called Ready: snapshots and notices go out only then
+	ready: boolean,
+	-- Ready asked for one snapshot at once (taken by snapshotDue)
+	sendNow: boolean,
 }
 
 local Boss = QuaisTuning.Boss
@@ -90,6 +96,10 @@ local MAX_TICK = 1 -- QuaisSession.tick caps one call at 1 s
 local EPS = 1e-9
 
 local QuaisServerLogic = {}
+
+--- Most notices kept for a client that is not listening yet: beyond it the
+--- oldest are dropped, so an absent client cannot grow the queue forever.
+QuaisServerLogic.NOTICE_QUEUE = 50
 
 local function isFinite(n: any): boolean
 	return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge
@@ -125,7 +135,30 @@ function QuaisServerLogic.newContext(rng: Rng, worldRng: Rng): Context
 		snapshotClock = 0,
 		seen = seenOf(session),
 		pending = {},
+		ready = false,
+		sendNow = false,
 	}
+end
+
+-- Queues a notice; past NOTICE_QUEUE the oldest goes.
+local function queueNotice(ctx: Context, notice: Notice)
+	table.insert(ctx.pending, notice)
+	while #ctx.pending > QuaisServerLogic.NOTICE_QUEUE do
+		table.remove(ctx.pending, 1)
+	end
+end
+
+--- Whether a snapshot goes out now: never before the client is ready; then on
+--- the regular rhythm (`due`, from step) or once right after Ready. Takes the
+--- "right after Ready" request, so it yields one snapshot, not more.
+function QuaisServerLogic.snapshotDue(ctx: Context, due: boolean): boolean
+	if not ctx.ready then
+		ctx.sendNow = false
+		return false
+	end
+	local now = ctx.sendNow
+	ctx.sendNow = false
+	return due or now
 end
 
 -- Seconds of a server frame: 0 for anything broken, at most maxCatchUp.
@@ -257,24 +290,29 @@ end
 
 --- What happened since the last call: door prompts refused, titles found (by
 --- a roll, manual or automatic), a fight won or lost. Call after every step,
---- request and prompt.
+--- request and prompt. Before the client is ready nothing is returned: the
+--- notices stay queued (at most NOTICE_QUEUE, the oldest dropped) and come out
+--- on the first call after Ready, oldest first.
 function QuaisServerLogic.drainNotices(ctx: Context): { Notice }
 	local s = ctx.session
 	local before = ctx.seen
 	local now = seenOf(s)
-	local out: { Notice } = ctx.pending
-	ctx.pending = {}
 	for _, id in s.ownedTitles do
 		if not before.titles[id] then
-			table.insert(out, { kind = "title", id = id })
+			queueNotice(ctx, { kind = "title", id = id })
 		end
 	end
 	if now.defeated and not before.defeated then
-		table.insert(out, { kind = "boss_won" })
+		queueNotice(ctx, { kind = "boss_won" })
 	elseif before.fighting and not now.fighting and not now.defeated then
-		table.insert(out, { kind = "boss_lost" })
+		queueNotice(ctx, { kind = "boss_lost" })
 	end
 	ctx.seen = now
+	if not ctx.ready then
+		return {}
+	end
+	local out = ctx.pending
+	ctx.pending = {}
 	return out
 end
 
@@ -425,6 +463,16 @@ local HANDLERS: { [string]: Handler } = {
 			return true, nil, QuaisWorld.landing(room)
 		end,
 	},
+	-- the client listens now: snapshots and notices go out from here, and one
+	-- snapshot at once (snapshotDue); calling it again only sends one more
+	Ready = {
+		valid = noArgs,
+		run = function(ctx)
+			ctx.ready = true
+			ctx.sendNow = true
+			return true, nil, nil
+		end,
+	},
 }
 
 --- The client methods, in contract order.
@@ -441,6 +489,7 @@ QuaisServerLogic.METHODS = table.freeze({
 	"BossHit",
 	"BuyDoor",
 	"Teleport",
+	"Ready",
 })
 
 --- One client request: rate limit, then argument check, then the session.
@@ -534,7 +583,7 @@ local function prompt(
 	end
 	if not ok then
 		local id = if type(room) == "string" then room else nil
-		table.insert(ctx.pending, {
+		queueNotice(ctx, {
 			kind = "refused",
 			id = id,
 			reason = reason,

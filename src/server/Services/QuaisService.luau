@@ -265,8 +265,12 @@ local function stepPlayer(player: Player, ctx: Context, dt: number)
 	local due = QuaisServerLogic.step(ctx, dt, pos)
 	fireNotices(player, ctx)
 	applyWalkSpeed(player, ctx)
-	if due then
+	-- only to a client that called Ready
+	if QuaisServerLogic.snapshotDue(ctx, due) then
 		QuaisService.Client.Snapshot:Fire(player, QuaisServerLogic.snapshot(ctx, pos))
+	end
+	-- the tower attributes, ready or not (the Studio stair scripts read them)
+	if due then
 		trySyncTower(player, ctx)
 	end
 end
@@ -406,6 +410,20 @@ end
 
 function QuaisService.Client:BuyDoor(player: Player, ...: any)
 	return handle(player, "BuyDoor", ...)
+end
+
+-- The client listens: from now on snapshots and notices go to it. The notices
+-- queued before go out at once (handle), then one snapshot.
+function QuaisService.Client:Ready(player: Player, ...: any)
+	local ok, reason = handle(player, "Ready", ...)
+	local ctx = contexts[player]
+	if ctx and QuaisServerLogic.snapshotDue(ctx, false) then
+		QuaisService.Client.Snapshot:Fire(
+			player,
+			QuaisServerLogic.snapshot(ctx, positionOf(player))
+		)
+	end
+	return ok, reason
 end
 
 -- Only (ok, reason) go back: the landing position stays on the server.
