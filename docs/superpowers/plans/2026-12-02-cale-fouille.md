@@ -1,0 +1,151 @@
+# La Cale, étage de fouille : plan d'implémentation
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** Remplacer les coffres passifs de La Cale par une fouille automatique dans un carré de lest, avec 10 objets à taux, plafonds, version brillante et multiplicateurs sur l'argent, les jetons et la chance des Titres, joués dans la vraie salle de la tour, sur un modèle réutilisable par les Cales des autres zones.
+
+**Architecture:** Toute la règle est pure et testée en headless : une **définition** de Cale (données) lue par `Cale.luau` (tirage, compte, multiplicateurs), branchée dans `QuaisSession.tick` à la place de `openChests` et dans `Income`. Le serveur sait si le joueur est dans le carré (boîte de `QuaisWorld`, même chemin que `roomAt`). Le client ne fait que montrer : panneau, index, animation de pelle, objet qui jaillit, à partir de l'instantané.
+
+**Tech Stack:** Luau `--!strict`, Knit, Rojo, tests `lune run test`, `selene src`, `stylua --check src tests tools lune`, `rojo build -o build.rbxlx`, simulateur `lune run sim`, Studio MCP pour mesurer et vérifier.
+
+**Spec:** `docs/superpowers/specs/2026-12-02-cale-design.md`
+
+## Global Constraints
+
+- 10 objets pour la Cale de zone 1, ids et noms : `clou` Clou rouillé, `piece` Pièce de cuivre, `bouteille` Bouteille à message, `dent` Dent de requin, `boussole` Boussole cassée, `longuevue` Longue-vue, `epices` Coffret d'épices, `boussole_or` Boussole dorée, `carte` Carte au trésor, `perle` Perle noire. Taux de départ 1, 5, 20, 80, 300, 1000, 5000, 25000, 100000, 1000000 ; plafonds 50, 40, 30, 25, 20, 15, 10, 6, 4, 3 (provisoires, simulateur).
+- Monnaies touchées : `money`, `jetons`, `luck` (chance des Titres). Total par monnaie = 1 + somme des bonus ; bonus d'un objet = `bonus × min(compte, plafond) / plafond`.
+- Un objet au MAX est sauté au tirage ; si tout est au MAX, la fouille ne donne que de l'argent.
+- Chance des Titres = `min(4, bouton) × bonus Cale luck` (le plafond 4 reste sur le bouton seul).
+- La Cale n'a pas de monnaie propre. Pas de sauvegarde (le jeu n'en a pas encore).
+- Le kit est décoratif : ne pas ajouter ses mécaniques ; ne jamais supprimer ni modifier les scripts du kit ou de la place (StepsClient, UIPackClient…) sans décision de l'utilisateur.
+- Ne pas toucher `work/`, `studio-snapshot/` (lecture seule), ni les fichiers non suivis qui ne sont pas les nôtres (`.claude/`, `tools/critic/`, `docs/superpowers/specs/2026-12-02-boucle-critique-design.md`).
+- Interface dans le style `stud-ui-clean-roblox`, construite avec l'outil `roblox-ui` quand c'est un écran.
+- Commits locaux seulement, jamais sur `main`, rien de poussé. Sauvegarde de la place Studio seulement avec l'accord de l'utilisateur, à chaque fois. Tout upload d'asset Roblox (animation) seulement avec son accord.
+- Commits finis par `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Objectifs d'économie inchangés : ≥ 1 M/s à l'arrivée au boss (10 graines), ≥ 10 M/s zone max après un rebirth.
+
+## Review Focus
+
+1. Joueur qui sort du carré au milieu d'un intervalle puis revient : pas de fouille gratuite, l'horloge repart de zéro (test Task 3).
+2. Tous les objets au MAX : la fouille paie l'argent, ne trouve rien, ne boucle pas, les brillants continuent (test Task 2).
+3. Chance hostile (0, négative, NaN, énorme) : tirage valide, jamais un objet au-delà de son plafond (test Task 2).
+4. Brillant d'un objet jamais trouvé : impossible (test Task 2).
+5. Téléport ou mort dans le carré : la fouille s'arrête le tick suivant, l'animation s'arrête côté client (tests Task 3 et vérification Task 7).
+
+---
+
+### Task 1: Définition de la Cale (données et textes)
+
+**Files:**
+- Modify: `src/shared/Config/QuaisTuning.luau` (remplacer `Cale.contraband` ; retirer `Income.caleChestInterval`, `caleChestMoneyFraction`, `contrabandBonusPerFind`)
+- Modify: `src/shared/Config/QuaisText.luau` (noms des 10 objets, textes du panneau et de l'index)
+- Test: `tests/QuaisTuning.spec.luau` (créer si absent)
+
+**Interfaces:**
+- Produces: type `CaleItem = { id: string, oneIn: number, cap: number, bonus: { money: number?, jetons: number?, luck: number? } }` ; type `CaleDef = { id: string, digInterval: number, moneyFraction: number, items: { CaleItem }, shiny: { oneIn: number, factor: number } }` ; `QuaisTuning.Cale: CaleDef` (id `"quais"`). Textes : `QuaisText.caleItems[id] = string`, `QuaisText.ui.cale.*`.
+
+- [ ] **Step 1: Tests** : 10 objets, ids uniques, `oneIn` strictement croissant en partant de 1, plafonds > 0 décroissants, chaque objet a au moins un bonus > 0, le bonus total au MAX croît avec la rareté pour `money`, `digInterval > 0`, `shiny.oneIn > 1`, `shiny.factor > 1`, chaque id a un nom dans `QuaisText.caleItems`.
+- [ ] **Step 2:** `lune run test`, voir échouer.
+- [ ] **Step 3:** Écrire la définition (valeurs de la Global Constraints, bonus de départ du tableau du design, `digInterval = 1`, `moneyFraction = 0.5`, `shiny = { oneIn = 200, factor = 2 }`) et les textes.
+- [ ] **Step 4:** `lune run test` : les nouveaux tests passent ; les anciens tests qui lisent `contraband` cassent, c'est attendu, Task 2 et 3 les remplacent. Noter la liste dans le rapport.
+- [ ] **Step 5: Commit** — `feat(cale): dig definition of zone 1, 10 items`.
+
+### Task 2: Règles pures de la fouille
+
+**Files:**
+- Modify: `src/shared/Core/Cale.luau` (réécrit)
+- Test: `tests/Cale.spec.luau` (réécrit)
+
+**Interfaces:**
+- Consumes: `CaleDef` (Task 1).
+- Produces:
+  - `export type Finds = { counts: { [string]: number }, shiny: { [string]: number } }`
+  - `Cale.rollDig(def: CaleDef, rng: Rng, luck: number, finds: Finds): string?` : du plus rare au plus commun, saute les objets au plafond, probabilité `min(1, luck / oneIn)` (luck ≤ 0 ou NaN = 1) ; `nil` si tout est au MAX.
+  - `Cale.rollShiny(def, rng, finds): { string }` : pour chaque objet trouvé au moins une fois et dont le brillant n'est pas au plafond, chance `1 / shiny.oneIn`.
+  - `Cale.applyFind(def, finds, id, shiny: boolean): Finds` : copie, plafonnée, ids inconnus ignorés.
+  - `Cale.multipliers(def, finds): { money: number, jetons: number, luck: number }` : 1 + somme des bonus (brillant = bonus × `shiny.factor`), comptes négatifs ou NaN = 0.
+  - `Cale.maxed(def, finds): number` (objets au MAX) pour la vue.
+
+- [ ] **Step 1: Tests** : jamais au-delà du plafond sur 10 000 tirages ; objet au MAX jamais tiré et le suivant plus commun le remplace ; tout au MAX → `nil` ; chance 0, -5, NaN = chance 1 ; plus de chance → plus de rares ; brillant jamais pour un objet à 0 ; `applyFind` ne modifie pas l'entrée ; `multipliers` : vide = {1,1,1}, un objet au MAX = 1 + son bonus, moitié = 1 + bonus/2, comptes hostiles (négatif, NaN, énorme) bornés.
+- [ ] **Step 2:** voir échouer. **Step 3:** implémenter. **Step 4:** voir passer.
+- [ ] **Step 5: Commit** — `feat(cale): dig roll, shiny roll and multipliers`.
+
+### Task 3: Session et revenus
+
+**Files:**
+- Modify: `src/shared/Core/QuaisSession.luau` (`openChests` → `dig`, `chestClock` → `digClock`, état `cale: Finds` + `digs: number`, champ `digging: boolean`, `QuaisSession.setDigging(s, on)`, instantané)
+- Modify: `src/shared/Core/Income.luau` (`moneyMultiplier` lit `Cale.multipliers(...).money` ; `jetonsPerSecond` et le gain de jetons par caisse lisent `.jetons` ; `perSecond` dans la cale = argent par fouille / `digInterval` seulement quand `digging`)
+- Modify: `src/shared/Core/Titres.luau` ou l'appel dans `doRoll` (chance = `min(4, bouton) × .luck`), et `roll.luck` de l'instantané
+- Modify: `src/shared/Config/ArbreLayout.luau` (`plus_coffres_1` → effet `digSpeed` mul 1.25 ; `chance_contrebande_1` → `digLuck` mul 1.5) et `src/shared/Config/QuaisText.luau` (leurs noms : « Vitesse de fouille », « Chance de fouille »)
+- Modify: `src/shared/Core/BossReference.luau` et `QuaisTuning.Boss.reference` (comptes atteignables de la Cale)
+- Test: `tests/QuaisSession.spec.luau`, `tests/Income.spec.luau`, `tests/Arbre.spec.luau`, `tests/Titres.spec.luau`
+
+**Interfaces:**
+- Consumes: Task 2.
+- Produces: instantané `snap.cale = { name, digging: boolean, digs: number, moneyPerDig: number, items: { { id, oneIn, count, cap, shiny, shinyCap } }, lastFinds: { seq: number, id: string, shiny: boolean }?, mult: { money, jetons, luck } }`. `QuaisSession.setDigging(s, on: boolean)`.
+
+- [ ] **Step 1: Tests** : pas de fouille hors du carré même dans la salle ; une fouille par `digInterval` (÷ `digSpeed`) dans le carré ; sortir puis revenir remet l'horloge à 0 ; changer de salle coupe `digging` ; l'argent par fouille suit `moneyFraction × payout du Registre × moneyMultiplier` ; un objet trouvé monte `snap.cale.items` et `lastFinds.seq` ; multiplicateur Cale money, jetons (par caisse et par seconde) et luck (au-delà de 4) appliqués ; `Income.perSecond` égale l'argent mesuré dans le carré ; les tests de l'ancien chemin (coffres, contrebande) sont réécrits sur la fouille.
+- [ ] **Step 2:** voir échouer. **Step 3:** implémenter (réutiliser `Cale.luau`, aucune règle dupliquée). **Step 4:** `lune run test` tout vert.
+- [ ] **Step 5: Commit** — `feat(cale): digging in the session, cale multipliers on money, jetons and luck`.
+
+### Task 4: La vraie salle et le carré (monde)
+
+**Files:**
+- Modify: `src/shared/Config/QuaisWorldLayout.luau` (`realRooms.cale`, `digSquares.cale = { center, size }`, `signs.cale` dans la vraie salle, `boards.cale` pour le panneau)
+- Modify: `src/shared/Core/QuaisWorld.luau` (`QuaisWorld.digSquareAt(p): string?`)
+- Modify: `src/server/Services/QuaisWorldService.luau` (plus de dalle grise, de `Sortir_cale` ni de prompt pour la cale ; construit le carré de lest : sable, bordure, et le support du panneau)
+- Test: `tests/QuaisWorld.spec.luau`, `tests/QuaisServerLogic.spec.luau`
+
+**Interfaces:**
+- Produces: `QuaisWorld.digSquareAt(p: Pos): string?` (id de la Cale), `QuaisWorldLayout.boards.cale: { center, facing, size }`.
+
+- [ ] **Step 1: Mesurer dans Studio** (Edit, `execute_luau` en lecture) la salle derrière la porte de la cale (porte au centre 5024.268, 295.333, -128.048) : sol, murs, hauteur, place libre pour un carré d'environ 12 × 12 et un mur pour le panneau. Noter les mesures dans le rapport.
+- [ ] **Step 2: Tests** : `roomAt` renvoie `cale` dans la vraie salle ; `digSquareAt` vrai au centre du carré, faux à 1 stud dehors et dans le reste de la salle ; la porte de la cale fait entrer à pied (plus de téléport vers x 12090) ; le carré est dans la salle.
+- [ ] **Step 3:** voir échouer. **Step 4:** implémenter ; `QuaisServerLogic.step` appelle `QuaisSession.setDigging(s, QuaisWorld.digSquareAt(pos) ~= nil)`. **Step 5:** voir passer.
+- [ ] **Step 6: Commit** — `feat(cale): the cale in its real tower room, with its dig square`.
+
+### Task 5: Vue et textes (panneau et index)
+
+**Files:**
+- Modify: `src/shared/Core/QuaisView.luau` (`caleRows` → `QuaisView.caleBoard(snap)` ; `QuaisView.caleIndex(snap)` avec bonus et brillant ; `roomPercent` sur les nouveaux comptes)
+- Test: `tests/QuaisView.spec.luau`, `tests/QuaisClientLogic.spec.luau`
+
+**Interfaces:**
+- Produces: `QuaisView.caleBoard(snap): { title, digs: string, rows: { { name, odds: string, state: string, maxed: boolean, color } }, moneyPerDig: string }?` ; `QuaisView.caleIndex(snap): { { name, odds, progress: string, bonuses: { string }, maxed, shiny: string } }`.
+
+- [ ] **Step 1: Tests** : 10 lignes dans l'ordre ; « 1/20 », « 1/1K », « 1/1M » ; commun affiché « Commun » ; « 7/30 » puis « MAX » ; « 5.2K fouilles » ; « 1.2K argent par fouille » ; index : bonus en texte (« Argent : ×1.5 ») ; objet jamais trouvé caché comme aujourd'hui ; pas d'instantané → `nil`.
+- [ ] **Step 2–4:** échouer, implémenter, passer.
+- [ ] **Step 5: Commit** — `feat(cale): board and index views`.
+
+### Task 6: Client (panneau, index, pelle, objet qui jaillit)
+
+**Files:**
+- Create: `src/client/Controllers/QuaisCaleController.luau` (panneau SurfaceGui sur `boards.cale`, animation de pelle quand `snap.cale.digging`, éclats de sable à chaque fouille, objet qui jaillit à chaque nouveau `lastFinds.seq`)
+- Modify: `src/client/Controllers/QuaisIndexController.luau` (cartes : nom, taux, bonus, barre MAX x/y, brillant)
+- Modify: `src/client/Controllers/QuaisPanelController.luau` (la cale n'utilise plus les lignes « coffres »)
+- Create si besoin: `ui/CaleBoard.json` (+ modèle construit par `roblox-ui`)
+
+- [ ] **Step 1: Animation de pelle** : en faire une R15 en boucle (agent `roblox-asset-anim` ou `generate_animation` de Studio) ; **demander l'accord de l'utilisateur avant tout upload** ; en attendant, la pelle (outil ou pièce soudée à la main) se balance par un tween côté client, que l'animation remplacera.
+- [ ] **Step 2:** Panneau et index construits et branchés ; `selene`, `stylua`, `rojo build` verts.
+- [ ] **Step 3: Vérifier en Play** (Studio MCP) : entrer dans le carré → la pelle bouge, les fouilles montent ; sortir → arrêt ; un objet trouvé jaillit et monte au panneau ; captures d'écran.
+- [ ] **Step 4: Commit** — `feat(cale): dig board, index cards and shovel on the client`.
+
+### Task 7: Simulateur, réglage, contrat
+
+**Files:**
+- Modify: `tools/sim_quais/simulate.luau` (coffres → fouille ; multiplicateurs Cale money, jetons, luck ; temps passé dans le carré), `lune/sim.luau`
+- Modify: `src/shared/Config/QuaisTuning.luau` (taux, plafonds, bonus, `digInterval`, `moneyFraction`, brillant, `Boss.reference`) et le journal en fin de fichier
+- Modify: `docs/quais-client-contract.md` (instantané `cale`)
+- Test: `tests/QuaisSim.spec.luau`
+
+- [ ] **Step 1:** Porter la fouille dans le simulateur (réutiliser `Cale.luau`, pas de copie de règles).
+- [ ] **Step 2:** `lune run sim` ; régler jusqu'à : ≥ 1 M/s au boss sur les 10 graines, ≥ 10 M/s zone max après un rebirth, ~12 min dans la Cale au premier passage, au moins les 5 premiers objets au MAX avant le boss, les 3 derniers rares pour les retours.
+- [ ] **Step 3:** Noter le run dans le journal de `QuaisTuning` ; mettre à jour le contrat.
+- [ ] **Step 4:** `lune run test`, `selene src`, `stylua --check src tests tools lune`, `rojo build -o build.rbxlx` verts.
+- [ ] **Step 5: Commit** — `tune(cale): dig numbers from the simulator`.
+
+## Vérification
+
+- Les quatre gates vertes et `lune run sim` dans les objectifs.
+- En Play (Studio) : porte de la cale → vraie salle à pied ; carré : pelle, fouilles, objets qui jaillissent, panneau à jour ; sortir : arrêt ; index : cartes et MAX ; multiplicateurs visibles sur l'argent par seconde et les jetons ; captures d'écran à chaque étape.
+- Rien poussé ; place sauvegardée seulement avec l'accord de l'utilisateur.
