@@ -303,6 +303,17 @@ return {
 			for _, c in entry.fallback do
 				assert(c >= 0 and c <= 255 and c == math.floor(c), info.id)
 			end
+			-- an uploaded image, when one is set, is a whole asset id
+			local assetId = entry.assetId
+			assert(
+				assetId == nil
+					or (
+						type(assetId) == "number"
+						and assetId >= 1
+						and assetId == math.floor(assetId)
+					),
+				info.id
+			)
 			count += 1
 		end
 		assert(count == 8, tostring(count))

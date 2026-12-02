@@ -43,75 +43,16 @@ function QuaisHudController:KnitStart()
 
 	-- Money ------------------------------------------------------------------------
 
-	local moneyBlock: Frame = Gui.make("Frame", {
-		Name = "Money",
+	local moneyBar = Gui.moneyBar(frame, BAR_HEIGHT, PILL_HEIGHT, 34, 15, {
 		LayoutOrder = 1,
-		BackgroundTransparency = 1,
 		Size = UDim2.new(1, 0, 0, BAR_HEIGHT + PILL_HEIGHT / 2),
-	}, frame)
-
-	local bar: Frame = Gui.make("Frame", {
-		Name = "Bar",
-		BackgroundColor3 = Gui.colors.hudBar,
-		BackgroundTransparency = 0.05,
-		BorderSizePixel = 0,
-		Position = UDim2.new(0, 0, 0, PILL_HEIGHT / 2),
-		Size = UDim2.new(1, 0, 0, BAR_HEIGHT),
-	}, moneyBlock)
-	Gui.corner(bar, 14)
-	Gui.stroke(bar, Gui.colors.outline, 2)
-
-	local iconSlot: Frame = Gui.make("Frame", {
-		Name = "Icon",
-		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 6, 0.5, 0),
-		Size = UDim2.new(0, BAR_HEIGHT - 6, 0, BAR_HEIGHT - 6),
-		ZIndex = 2,
-	}, bar)
-
-	local money = Gui.label(bar, {
-		Name = "Amount",
-		Font = Gui.FONT_TITLE,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		TextWrapped = false,
-		-- below the half of the pill that overlaps the bar
-		Position = UDim2.new(0, BAR_HEIGHT + 4, 0, PILL_HEIGHT / 2),
-		Size = UDim2.new(1, -(BAR_HEIGHT + 16), 1, -(PILL_HEIGHT / 2 + 4)),
-		ZIndex = 2,
 	})
-	Gui.scaleText(money, 34, 12)
-	Gui.textStroke(money, 2.5)
+	local iconSlot = moneyBar.iconSlot
+	local money = moneyBar.amount
+	local perSecond = moneyBar.perSecond
 
-	local pill: Frame = Gui.make("Frame", {
-		Name = "PerSecond",
-		BackgroundColor3 = Gui.colors.pill,
-		BorderSizePixel = 0,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -14, 0, 0),
-		Size = UDim2.new(0, 0, 0, PILL_HEIGHT),
-		AutomaticSize = Enum.AutomaticSize.X,
-		ZIndex = 3,
-	}, moneyBlock)
-	Gui.corner(pill, PILL_HEIGHT // 2)
-	Gui.stroke(pill, Gui.colors.outline, 2)
-	Gui.make("UIPadding", {
-		PaddingLeft = UDim.new(0, 10),
-		PaddingRight = UDim.new(0, 10),
-	}, pill)
-	local perSecond = Gui.label(pill, {
-		Font = Gui.FONT_TITLE,
-		TextSize = 15,
-		TextXAlignment = Enum.TextXAlignment.Center,
-		TextWrapped = false,
-		AutomaticSize = Enum.AutomaticSize.X,
-		Size = UDim2.new(0, 0, 1, 0),
-		ZIndex = 3,
-	})
-	Gui.textStroke(perSecond, 1.5)
-
-	-- the banknote: the kit's own icon when it shows up in time, else a plain
-	-- image of it
+	-- the banknote: the kit's own icon when it shows up in time, else the
+	-- plain image of it that Gui.moneyBar put there
 	local function placeIcon(icon: GuiObject)
 		for _, child in iconSlot:GetChildren() do
 			child:Destroy()
@@ -119,13 +60,6 @@ function QuaisHudController:KnitStart()
 		icon.ZIndex = 2
 		icon.Parent = iconSlot
 	end
-	placeIcon(Gui.make("ImageLabel", {
-		Name = "Banknote",
-		BackgroundTransparency = 1,
-		Image = Kit.MONEY_ICON,
-		ScaleType = Enum.ScaleType.Fit,
-		Size = UDim2.fromScale(1, 1),
-	}))
 	trove:Add(task.spawn(function()
 		-- bounded wait; then the search looks at every HUD "Frame" for the
 		-- banknote, so a wrong first "Frame" costs only the wait
@@ -142,14 +76,14 @@ function QuaisHudController:KnitStart()
 	local info: Frame = Gui.make("Frame", {
 		Name = "Info",
 		LayoutOrder = 2,
-		BackgroundColor3 = Gui.colors.hudBar,
-		BackgroundTransparency = 0.15,
+		BackgroundColor3 = Gui.colors.body,
+		BackgroundTransparency = 0.3,
 		BorderSizePixel = 0,
 		Size = UDim2.new(1, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 	}, frame)
 	Gui.corner(info, 10)
-	Gui.stroke(info, Gui.colors.outline, 2)
+	Gui.stroke(info, Gui.colors.edge, 2)
 	Gui.make("UIPadding", {
 		PaddingTop = UDim.new(0, 5),
 		PaddingBottom = UDim.new(0, 5),
@@ -162,7 +96,7 @@ function QuaisHudController:KnitStart()
 	local function line(order: number, props: { [string]: any }?): TextLabel
 		local label = Gui.label(info, {
 			LayoutOrder = order,
-			Font = Enum.Font.GothamBold,
+			FontFace = Gui.fontHud,
 			TextSize = 14,
 			Size = UDim2.new(1, 0, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,

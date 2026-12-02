@@ -43,10 +43,10 @@ function QuaisIndexController:KnitStart()
 		local frame = Gui.row(w.body, ROW_HEIGHT)
 		Gui.padding(frame, 6)
 		local name = Gui.label(frame, {
-			Font = Enum.Font.GothamBold,
 			Size = UDim2.new(0.5, 0, 0, 20),
 		})
 		local odds = Gui.label(frame, {
+			FontFace = Gui.fontBold,
 			TextSize = 13,
 			TextColor3 = Gui.colors.muted,
 			TextXAlignment = Enum.TextXAlignment.Right,

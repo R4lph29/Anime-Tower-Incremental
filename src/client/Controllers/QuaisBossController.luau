@@ -21,7 +21,7 @@ function QuaisBossController:KnitStart()
 	local trove = quais.Trove
 
 	local w = Gui.window(quais.Root, "Boss", QuaisText.panel.boss, {
-		-- 184 px: the navy title bar is 44 px (was 28), the body keeps its room
+		-- 184 px: the gold title bar is 44 px (was 28), the body keeps its room
 		size = UDim2.new(0.36, 0, 0, 184),
 		position = UDim2.new(0.5, 0, 0, 10),
 		anchor = Vector2.new(0.5, 0),
@@ -64,7 +64,7 @@ function QuaisBossController:KnitStart()
 	end, { LayoutOrder = 1, Size = half })
 	local hit = Gui.button(buttons, T.hit, function()
 		quais:Request("BossHit", nil, "BossHit")
-	end, { LayoutOrder = 2, Size = half, BackgroundColor3 = Gui.colors.close })
+	end, { LayoutOrder = 2, Size = half }, "red")
 
 	local wasVisible = false
 	local function render(snap: any)
@@ -81,7 +81,7 @@ function QuaisBossController:KnitStart()
 		Gui.setText(lives, string.format(T.lives, view.lives))
 		Gui.setText(status, view.status)
 		Gui.setEnabled(start, view.canStart)
-		Gui.setEnabled(hit, view.canHit, Gui.colors.close)
+		Gui.setEnabled(hit, view.canHit, "red")
 	end
 
 	render(quais:GetSnapshot())

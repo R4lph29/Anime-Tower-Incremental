@@ -1,15 +1,21 @@
 --!strict
--- Small helpers that build the Quais interface in code, in the navy look of
--- the user's UI kit (every colour in Gui.colors): rounded outlined panels,
--- labels, buttons, closable windows with a title bar and a scrolling list,
--- and keyed lists
+-- Small helpers that build the Quais interface in code, in the look of the
+-- user's UI kit ("Stud UI Clean": every font in Gui.font*, every colour in
+-- Gui.colors, every button look in Gui.themes): dark glass windows with a
+-- gold title bar, outlined heavy texts, square glossy buttons with a lip,
+-- closable windows with a scrolling list, the money bar, and keyed lists
 -- whose rows are created once and then only updated (a rebuilt button would
 -- eat clicks at 5 Hz). No rule here: the controllers pass texts and states
 -- that come from QuaisView. Not a controller (it lives outside Controllers).
+--
+-- An object carries at most one UIStroke: a text gets its outline from a
+-- Contextual stroke on itself (Gui.textStroke), and a text object that also
+-- needs a border gets it from a transparent child frame (Gui.outline).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local QuaisClientLogic = require(ReplicatedStorage.Shared.Core.QuaisClientLogic)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
+local Kit = require(script.Parent.Kit)
 
 type Key = QuaisClientLogic.Key
 
@@ -30,37 +36,115 @@ export type KeyedList = {
 	rows: { [Key]: any },
 }
 
-local Gui = {}
+-- The look of a button: its face gradient (keys at 0..1), its lip (the
+-- darker strip at its foot, top to bottom), border, text and text outline.
+export type Theme = {
+	face: { { number | Color3 } },
+	lip: { Color3 },
+	border: Color3,
+	text: Color3,
+	textOutline: Color3,
+}
+export type ThemeName = "cash" | "gray" | "red" | "gold" | "glass"
 
--- Every colour of the Quais interface (the navy look of the user's UI kit).
-Gui.colors = {
-	panel = Color3.fromRGB(14, 32, 66), -- windows and panels
-	titleBar = Color3.fromRGB(22, 46, 92), -- the band behind a window title
-	row = Color3.fromRGB(24, 50, 96), -- a line or a column inside a panel
-	stroke = Color3.fromRGB(78, 140, 230), -- the thin lighter outline of panels
-	rowStroke = Color3.fromRGB(46, 86, 150), -- the outline of rows and columns
-	outline = Color3.fromRGB(8, 14, 28), -- dark outline of buttons and big texts
-	text = Color3.fromRGB(255, 255, 255),
-	muted = Color3.fromRGB(170, 190, 220),
-	level = Color3.fromRGB(120, 235, 90), -- "3/30" under a column name
-	button = Color3.fromRGB(62, 190, 78), -- green: can be bought or clicked
-	maxed = Color3.fromRGB(128, 132, 142), -- grey "AU MAXIMUM"
-	disabled = Color3.fromRGB(58, 62, 74), -- dark grey: cannot be clicked
-	close = Color3.fromRGB(215, 60, 60),
-	alert = Color3.fromRGB(225, 40, 40),
-	gold = Color3.fromRGB(240, 190, 50),
-	bar = Color3.fromRGB(200, 50, 50),
-	barBack = Color3.fromRGB(60, 30, 30),
-	hudBar = Color3.fromRGB(18, 24, 40), -- the dark money bar, top right
-	pill = Color3.fromRGB(70, 200, 80), -- the green "+10/s" pill
+-- The money bar (HUD and sign): the block holds the bar and the pill.
+export type MoneyBar = {
+	block: Frame,
+	bar: Frame,
+	iconSlot: Frame,
+	amount: TextLabel,
+	perSecond: TextLabel,
 }
 
-local FONT = Enum.Font.GothamMedium
-local FONT_BOLD = Enum.Font.GothamBold
-local FONT_TITLE = Enum.Font.GothamBlack
-Gui.FONT_TITLE = FONT_TITLE
+local Gui = {}
 
-local WINDOW_CORNER = 18
+-- Fonts of the kit, measured on its labels. Never Enum.Font.
+local MONTSERRAT = "rbxasset://fonts/families/Montserrat.json"
+local GOTHAM_SSM = "rbxasset://fonts/families/GothamSSm.json"
+Gui.font = Font.new(MONTSERRAT, Enum.FontWeight.Heavy) -- titles, names, prices, levels, buttons
+Gui.fontBold = Font.new(MONTSERRAT, Enum.FontWeight.Bold) -- descriptions only
+Gui.fontHud = Font.new(GOTHAM_SSM, Enum.FontWeight.Heavy) -- HUD lines and menu labels
+
+local function rgb(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+
+-- Every colour of the Quais interface.
+Gui.colors = {
+	body = rgb(12, 20, 26), -- #0C141A, the dark glass of windows and the sign
+	row = rgb(26, 38, 48), -- a line or a column inside a panel, lighter glass
+	rowStroke = rgb(44, 60, 74), -- the thin outline of rows and columns
+	edge = rgb(5, 8, 12), -- the thin dark outline of windows and the sign
+	textOutline = rgb(12, 20, 26), -- #0C141A, outline of texts on the glass
+	headerOutline = rgb(10, 22, 40), -- #0A1628, outline of texts on gold
+	moneyOutline = rgb(15, 51, 0), -- #0F3300, outline of the money and the pill
+	text = rgb(255, 255, 255),
+	price = rgb(255, 255, 255),
+	muted = rgb(184, 196, 208), -- descriptions, hints
+	disabledText = rgb(226, 230, 236), -- #E2E6EC
+	level = rgb(255, 210, 63), -- #FFD23F, "3/30" under a column name
+	gold = rgb(255, 210, 63),
+	alert = rgb(245, 15, 34), -- the red "!"
+	bar = rgb(245, 15, 34), -- boss hp
+	barBack = rgb(40, 16, 20),
+	pill = rgb(96, 232, 122), -- #60E87A, the "+10/s" pill
+	header = { rgb(255, 222, 80), rgb(255, 170, 30), rgb(245, 120, 10) }, -- gold bar, top to bottom
+}
+
+Gui.GLASS = 0.5 -- BackgroundTransparency of the dark glass of windows
+Gui.TEXT_STROKE = 2.4 -- thickness of the outline of every text
+Gui.LIP = 4 -- pixels, the lip at a button's foot
+
+Gui.themes = {
+	-- green: money and confirm
+	cash = {
+		face = {
+			{ 0, rgb(238, 251, 58) },
+			{ 0.35, rgb(198, 251, 32) },
+			{ 0.7, rgb(146, 247, 22) },
+			{ 1, rgb(98, 236, 18) },
+		},
+		lip = { rgb(63, 164, 10), rgb(28, 98, 6) },
+		border = rgb(43, 52, 0),
+		text = rgb(20, 23, 13),
+		textOutline = rgb(26, 36, 2),
+	},
+	-- "AU MAXIMUM", not affordable, disabled
+	gray = {
+		face = { { 0, rgb(230, 234, 240) }, { 1, rgb(150, 160, 176) } },
+		lip = { rgb(122, 132, 148), rgb(85, 93, 107) },
+		border = rgb(40, 44, 52),
+		text = rgb(226, 230, 236),
+		textOutline = rgb(40, 44, 52),
+	},
+	-- close X, hit, unequip
+	red = {
+		face = { { 0, rgb(249, 106, 172) }, { 1, rgb(245, 15, 34) } },
+		lip = { rgb(179, 10, 58), rgb(122, 6, 20) },
+		border = rgb(20, 6, 10),
+		text = rgb(255, 255, 255),
+		textOutline = rgb(20, 6, 10),
+	},
+	-- a toggle that is on (auto roll)
+	gold = {
+		face = { { 0, rgb(255, 222, 80) }, { 0.5, rgb(255, 170, 30) }, { 1, rgb(245, 120, 10) } },
+		lip = { rgb(192, 90, 8), rgb(126, 58, 4) },
+		border = rgb(10, 22, 40),
+		text = rgb(255, 255, 255),
+		textOutline = rgb(10, 22, 40),
+	},
+	-- a row that is a button (teleport entries): dark glass
+	glass = {
+		face = { { 0, rgb(34, 48, 60) }, { 1, rgb(20, 30, 38) } },
+		lip = { rgb(10, 16, 22), rgb(5, 8, 12) },
+		border = rgb(5, 8, 12),
+		text = rgb(255, 255, 255),
+		textOutline = rgb(12, 20, 26),
+	},
+} :: { [ThemeName]: Theme }
+
+local BUTTON_GRADIENT_ROTATION = 28
+local WINDOW_CORNER = 22
 local TITLE_HEIGHT = 44
 
 --- An instance of `className` with `props` set, parented last.
@@ -79,27 +163,86 @@ function Gui.corner(parent: Instance, radius: number?)
 	Gui.make("UICorner", { CornerRadius = UDim.new(0, radius or 6) }, parent)
 end
 
---- An outline around the object's border (not its text).
+--- A colour gradient of `keys` ({ position 0..1, Color3 }, or plain Color3s
+--- spread evenly).
+function Gui.sequence(keys: { any }): ColorSequence
+	local points = {}
+	for i, key in keys do
+		if typeof(key) == "Color3" then
+			local t = if #keys > 1 then (i - 1) / (#keys - 1) else 0
+			table.insert(points, ColorSequenceKeypoint.new(t, key))
+		else
+			table.insert(points, ColorSequenceKeypoint.new(key[1], key[2]))
+		end
+	end
+	if #points == 1 then
+		table.insert(points, ColorSequenceKeypoint.new(1, points[1].Value))
+	end
+	return ColorSequence.new(points)
+end
+
+--- A gradient on `parent` (its background, and its text if it has one);
+--- `rotation` 90 runs top to bottom.
+function Gui.gradient(parent: Instance, keys: { any }, rotation: number?): UIGradient
+	return Gui.make("UIGradient", {
+		Color = Gui.sequence(keys),
+		Rotation = rotation or 90,
+	}, parent)
+end
+
+--- An outline around the object's border (not its text). For objects
+--- without text only: a text object uses Gui.outline.
 function Gui.stroke(parent: Instance, color: Color3?, thickness: number?): UIStroke
 	return Gui.make("UIStroke", {
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-		Color = color or Gui.colors.stroke,
+		LineJoinMode = Enum.LineJoinMode.Round,
+		Color = color or Gui.colors.edge,
 		Thickness = thickness or 1,
 	}, parent)
 end
 
---- A dark outline around the text of a label (the big white texts).
-function Gui.textStroke(parent: Instance, thickness: number?): UIStroke
-	return Gui.make("UIStroke", {
-		ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
-		Color = Gui.colors.outline,
-		Thickness = thickness or 1.5,
+--- A border for a text object, which keeps its own UIStroke for its text:
+--- a transparent child frame filling it, with a Border stroke (and the same
+--- corner radius, if any). It takes no input: clicks reach the object.
+function Gui.outline(
+	parent: GuiObject,
+	color: Color3?,
+	thickness: number?,
+	radius: number?
+): (Frame, UIStroke)
+	local frame: Frame = Gui.make("Frame", {
+		Name = "Outline",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Active = false,
+		Size = UDim2.fromScale(1, 1),
 	}, parent)
+	if radius then
+		Gui.corner(frame, radius)
+	end
+	return frame, Gui.stroke(frame, color, thickness)
+end
+
+--- The outline of a text (Contextual stroke, round joins): set on the
+--- object's stroke "TextStroke", made if missing.
+function Gui.textStroke(parent: Instance, thickness: number?, color: Color3?): UIStroke
+	local stroke: any = parent:FindFirstChild("TextStroke")
+	if stroke == nil or not stroke:IsA("UIStroke") then
+		stroke = Gui.make("UIStroke", {
+			Name = "TextStroke",
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+			LineJoinMode = Enum.LineJoinMode.Round,
+		}, parent)
+	end
+	stroke.Color = color or Gui.colors.textOutline
+	stroke.Thickness = thickness or Gui.TEXT_STROKE
+	return stroke
 end
 
 --- Text scaled to its box, between `min` and `max` points: it shrinks
---- instead of being cut.
-function Gui.scaleText(label: TextLabel | TextButton, max: number, min: number?)
+--- instead of being cut (a button's: its Label's).
+function Gui.scaleText(object: TextLabel | TextButton, max: number, min: number?)
+	local label = Gui.textOf(object)
 	label.TextScaled = true
 	Gui.make("UITextSizeConstraint", { MaxTextSize = max, MinTextSize = min or 8 }, label)
 end
@@ -131,11 +274,12 @@ function Gui.sizeLimits(parent: Instance, min: Vector2, max: Vector2?)
 	}, parent)
 end
 
---- A text label, transparent, left aligned, wrapped.
+--- A text label, transparent, left aligned, wrapped, in the kit's heavy
+--- font with a dark outline (Gui.textStroke to change it).
 function Gui.label(parent: Instance, props: { [string]: any }?): TextLabel
 	local label = Gui.make("TextLabel", {
 		BackgroundTransparency = 1,
-		Font = FONT,
+		FontFace = Gui.font,
 		TextSize = 15,
 		TextColor3 = Gui.colors.text,
 		TextXAlignment = Enum.TextXAlignment.Left,
@@ -149,33 +293,110 @@ function Gui.label(parent: Instance, props: { [string]: any }?): TextLabel
 			(label :: any)[key] = value
 		end
 	end
+	Gui.textStroke(label)
 	return label
 end
 
---- A text button that calls `onClick` only while it is enabled (Gui.setEnabled).
+-- The pieces of each button that a theme recolours (weak keys). A button's
+-- text is its child TextLabel `Label`: a UIGradient on a text object tints
+-- its text too, so the face gradient sits on the button's background while
+-- the text lives in a child that the gradient does not reach.
+type ButtonParts = {
+	face: UIGradient,
+	lip: UIGradient,
+	border: UIStroke,
+	label: TextLabel,
+	textStroke: UIStroke,
+}
+local buttonParts: { [GuiObject]: ButtonParts } = setmetatable({}, { __mode = "k" }) :: any
+
+local function applyTheme(button: TextButton, theme: Theme)
+	local parts = buttonParts[button]
+	if parts == nil then
+		return
+	end
+	parts.face.Color = Gui.sequence(theme.face)
+	parts.lip.Color = Gui.sequence(theme.lip)
+	parts.border.Color = theme.border
+	parts.textStroke.Color = theme.textOutline
+	parts.label.TextColor3 = theme.text
+end
+
+--- The object that shows the text of `object`: a button's `Label`, else
+--- the object itself.
+function Gui.textOf(object: TextLabel | TextButton): TextLabel | TextButton
+	local parts = buttonParts[object :: any]
+	return if parts then parts.label else object
+end
+
+-- the properties of a button that belong to its text label
+local function isTextProp(key: string): boolean
+	return string.sub(key, 1, 4) == "Text" or key == "FontFace" or key == "RichText"
+end
+
+--- A square glossy button (face gradient, lip, border, outlined text) that
+--- calls `onClick` only while it is enabled (Gui.setEnabled). `theme`
+--- defaults to "cash" (green). Text properties in `props` (Text*, FontFace)
+--- go to its `Label`; Gui.setText and Gui.scaleText reach it too.
 function Gui.button(
 	parent: Instance,
 	text: string,
 	onClick: () -> (),
-	props: { [string]: any }?
+	props: { [string]: any }?,
+	theme: ThemeName?
 ): TextButton
+	local look = Gui.themes[theme or "cash"]
 	local button: TextButton = Gui.make("TextButton", {
-		BackgroundColor3 = Gui.colors.button,
+		BackgroundColor3 = Color3.new(1, 1, 1), -- the face gradient gives the colour
 		AutoButtonColor = true,
-		Font = FONT_BOLD,
-		TextSize = 15,
-		TextColor3 = Gui.colors.text,
-		TextWrapped = true,
-		Text = text,
+		Text = "",
 		Size = UDim2.new(0, 100, 0, 30),
 		BorderSizePixel = 0,
 	}, parent)
-	Gui.corner(button, 8)
-	Gui.stroke(button, Gui.colors.outline, 2)
+	local face = Gui.gradient(button, look.face, BUTTON_GRADIENT_ROTATION)
+	face.Name = "Face"
+	local lipFrame: Frame = Gui.make("Frame", {
+		Name = "Lip",
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+		Active = false,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, Gui.LIP),
+		ZIndex = 1,
+	}, button)
+	local lip = Gui.gradient(lipFrame, look.lip, 90)
+	local outline, border = Gui.outline(button, look.border, 2)
+	outline.ZIndex = 1
+	local label = Gui.label(button, {
+		Name = "Label",
+		Active = false,
+		FontFace = Gui.font,
+		TextSize = 15,
+		TextColor3 = look.text,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		Text = text,
+		-- above the lip
+		Size = UDim2.new(1, -6, 1, -Gui.LIP),
+		Position = UDim2.new(0, 3, 0, 0),
+		ZIndex = 2,
+	})
+	local textStroke = Gui.textStroke(label, Gui.TEXT_STROKE, look.textOutline)
+	buttonParts[button] = {
+		face = face,
+		lip = lip,
+		border = border,
+		label = label,
+		textStroke = textStroke,
+	}
 	button:SetAttribute("Enabled", true)
 	if props then
 		for key, value in props do
-			(button :: any)[key] = value
+			if isTextProp(key) then
+				(label :: any)[key] = value
+			else
+				(button :: any)[key] = value
+			end
 		end
 	end
 	button.Activated:Connect(function()
@@ -187,45 +408,37 @@ function Gui.button(
 end
 
 -- The look last applied by setEnabled to each button (weak keys: a destroyed
--- button is forgotten). Compared instead of the properties, whose floats
--- (TextTransparency is a float32) never equal the Lua number written.
-local appliedLook: { [TextButton]: { enabled: boolean, color: Color3?, disabledColor: Color3? } } = setmetatable(
+-- button is forgotten): the properties are written only on a change.
+local appliedLook: { [TextButton]: { enabled: boolean, theme: ThemeName? } } = setmetatable(
 	{},
 	{ __mode = "k" }
 ) :: any
 
---- Greys out a button and stops its clicks (or the reverse). `color` is the
---- background while enabled (default green), `disabledColor` while disabled
---- (default dark grey). Writes the properties only when the state or a
---- colour asked for changed.
+--- Greys out a button and stops its clicks (or the reverse). `theme` is its
+--- look while enabled (default "cash"), `disabledTheme` while disabled
+--- (default "gray"). Writes the properties only when something changed.
 function Gui.setEnabled(
 	button: TextButton,
 	enabled: boolean,
-	color: Color3?,
-	disabledColor: Color3?
+	theme: ThemeName?,
+	disabledTheme: ThemeName?
 )
 	if button:GetAttribute("Enabled") ~= enabled then
 		button:SetAttribute("Enabled", enabled)
 	end
+	local name: ThemeName = if enabled then theme or "cash" else disabledTheme or "gray"
 	local applied = appliedLook[button]
-	if
-		applied
-		and applied.enabled == enabled
-		and applied.color == color
-		and applied.disabledColor == disabledColor
-	then
+	if applied and applied.enabled == enabled and applied.theme == name then
 		return
 	end
-	appliedLook[button] = { enabled = enabled, color = color, disabledColor = disabledColor }
-	button.BackgroundColor3 = if enabled
-		then color or Gui.colors.button
-		else disabledColor or Gui.colors.disabled
+	appliedLook[button] = { enabled = enabled, theme = name }
+	applyTheme(button, Gui.themes[name])
 	button.AutoButtonColor = enabled
-	button.TextTransparency = if enabled then 0 else 0.35
 end
 
---- Sets a text only when it changed.
-function Gui.setText(label: TextLabel | TextButton, text: string)
+--- Sets a text (a button's: its Label's) only when it changed.
+function Gui.setText(object: TextLabel | TextButton, text: string)
+	local label = Gui.textOf(object)
 	if label.Text ~= text then
 		label.Text = text
 	end
@@ -237,8 +450,58 @@ function Gui.setVisible(object: GuiObject, visible: boolean)
 	end
 end
 
---- A window: a titled panel with a close button and a scrolling list body,
---- closed by default.
+--- The gold title band of a window or the sign: the header gradient top to
+--- bottom, rounded on top only when `squareBottom` (a filler carrying the
+--- lower half of the gradient squares its bottom corners).
+function Gui.headerBand(
+	parent: Instance,
+	props: { [string]: any },
+	radius: number,
+	squareBottom: boolean
+): Frame
+	local band: Frame = Gui.make("Frame", {
+		Name = "TitleBar",
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+	}, parent)
+	for key, value in props do
+		(band :: any)[key] = value
+	end
+	Gui.corner(band, radius)
+	local h = Gui.colors.header
+	Gui.gradient(band, h, 90)
+	if squareBottom then
+		local filler: Frame = Gui.make("Frame", {
+			Name = "Filler",
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 0, 1, 0),
+			Size = UDim2.new(1, 0, 0.5, 0),
+		}, band)
+		-- the lower half of the band's gradient: middle to bottom colour
+		Gui.gradient(filler, { h[2], h[3] }, 90)
+	end
+	return band
+end
+
+--- A title text on the gold band: white, heavy, outlined in the header tint.
+function Gui.headerTitle(parent: Instance, props: { [string]: any }): TextLabel
+	local title = Gui.label(parent, {
+		Name = "Title",
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = false,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+	})
+	for key, value in props do
+		(title :: any)[key] = value
+	end
+	Gui.textStroke(title, 4, Gui.colors.headerOutline)
+	return title
+end
+
+--- A window: a titled dark glass panel with a close button and a scrolling
+--- list body, closed by default.
 function Gui.window(
 	root: Instance,
 	name: string,
@@ -253,8 +516,8 @@ function Gui.window(
 ): Window
 	local frame: Frame = Gui.make("Frame", {
 		Name = name,
-		BackgroundColor3 = Gui.colors.panel,
-		BackgroundTransparency = 0,
+		BackgroundColor3 = Gui.colors.body,
+		BackgroundTransparency = Gui.GLASS,
 		BorderSizePixel = 0,
 		Size = layout.size,
 		Position = layout.position,
@@ -262,30 +525,17 @@ function Gui.window(
 		Visible = false,
 	}, root)
 	Gui.corner(frame, WINDOW_CORNER)
-	Gui.stroke(frame, Gui.colors.stroke, 3)
+	Gui.stroke(frame, Gui.colors.edge, 2)
 	Gui.sizeLimits(frame, layout.min, layout.max)
 
-	-- the title bar: a lighter band, rounded on top only (a filler squares
-	-- its bottom corners), the title centred between two small diamonds
-	local bar: Frame = Gui.make("Frame", {
-		Name = "TitleBar",
-		BackgroundColor3 = Gui.colors.titleBar,
-		BorderSizePixel = 0,
+	-- the title bar: the gold band, the title centred between two small
+	-- white diamonds
+	local bar = Gui.headerBand(frame, {
 		Size = UDim2.new(1, 0, 0, TITLE_HEIGHT),
-	}, frame)
-	Gui.corner(bar, WINDOW_CORNER)
-	Gui.make("Frame", {
-		Name = "Filler",
-		BackgroundColor3 = Gui.colors.titleBar,
-		BorderSizePixel = 0,
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(1, 0, 0, WINDOW_CORNER),
-	}, bar)
+	}, WINDOW_CORNER, true)
 	Gui.make("Frame", {
 		Name = "Line",
-		BackgroundColor3 = Gui.colors.stroke,
-		BackgroundTransparency = 0.4,
+		BackgroundColor3 = Gui.colors.edge,
 		BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, 0),
@@ -310,30 +560,24 @@ function Gui.window(
 		local d: Frame = Gui.make("Frame", {
 			Name = "Icon",
 			LayoutOrder = order,
-			BackgroundColor3 = Gui.colors.gold,
+			BackgroundColor3 = Gui.colors.text,
 			BorderSizePixel = 0,
 			Rotation = 45,
 			Size = UDim2.new(0, 10, 0, 10),
 			ZIndex = 2,
 		}, heading)
 		Gui.corner(d, 2)
-		Gui.stroke(d, Gui.colors.outline, 1)
+		Gui.stroke(d, Gui.colors.headerOutline, 1.5)
 	end
 	diamond(1)
-	local titleLabel = Gui.label(heading, {
-		Name = "Title",
+	local titleLabel = Gui.headerTitle(heading, {
 		LayoutOrder = 2,
-		Font = FONT_TITLE,
-		TextSize = 19,
+		TextSize = 22,
 		Text = title,
-		TextXAlignment = Enum.TextXAlignment.Center,
 		AutomaticSize = Enum.AutomaticSize.X,
 		Size = UDim2.new(0, 0, 1, 0),
-		TextWrapped = false,
-		TextTruncate = Enum.TextTruncate.AtEnd,
 		ZIndex = 2,
 	})
-	Gui.textStroke(titleLabel, 1.5)
 	diamond(3)
 
 	local body: ScrollingFrame = Gui.make("ScrollingFrame", {
@@ -346,7 +590,7 @@ function Gui.window(
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 6,
-		ScrollBarImageColor3 = Gui.colors.stroke,
+		ScrollBarImageColor3 = Gui.colors.gold,
 	}, frame)
 	Gui.listLayout(body, 6)
 	-- room for the 1 px outlines of the rows, which the scrolling frame clips
@@ -379,29 +623,123 @@ function Gui.window(
 		end
 	end, {
 		Name = "Close",
-		BackgroundColor3 = Gui.colors.close,
-		Font = FONT_TITLE,
-		TextSize = 18,
+		TextSize = 20,
 		AnchorPoint = Vector2.new(1, 0.5),
-		Position = UDim2.new(1, -10, 0.5, 0),
+		Position = UDim2.new(1, -8, 0.5, 0),
 		Size = UDim2.new(0, 32, 0, 32),
 		ZIndex = 2,
-	})
+	}, "red")
 
 	return window
 end
 
---- A row frame inside a list: full width, `height` pixels, navy with a thin
---- outline.
+--- A row frame inside a list: full width, `height` pixels, lighter glass
+--- with a thin outline.
 function Gui.row(parent: Instance, height: number): Frame
 	local frame: Frame = Gui.make("Frame", {
 		BackgroundColor3 = Gui.colors.row,
+		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
 		Size = UDim2.new(1, -8, 0, height),
 	}, parent)
 	Gui.corner(frame, 10)
 	Gui.stroke(frame, Gui.colors.rowStroke, 1)
 	return frame
+end
+
+--- The money bar of the HUD and of the sign: a dark glass bar (`barHeight`
+--- pixels, its top `pillHeight / 2` below the block's top), the banknote at
+--- its left (a plain image of the kit's banknote: the caller may put the
+--- kit's clone in `iconSlot`), the amount in big white heavy text outlined
+--- dark green on its right (at most `amountSize` points), and the green pill
+--- "+10/s" (`pillText` points) on the bar's top edge. `props` sets the block
+--- (Size, Position, LayoutOrder...); the amount never shrinks below
+--- `amountMin` points (default 12).
+function Gui.moneyBar(
+	parent: Instance,
+	barHeight: number,
+	pillHeight: number,
+	amountSize: number,
+	pillText: number,
+	props: { [string]: any },
+	amountMin: number?
+): MoneyBar
+	local block: Frame = Gui.make("Frame", {
+		Name = "Money",
+		BackgroundTransparency = 1,
+	}, parent)
+	for key, value in props do
+		(block :: any)[key] = value
+	end
+
+	local bar: Frame = Gui.make("Frame", {
+		Name = "Bar",
+		BackgroundColor3 = Gui.colors.body,
+		BackgroundTransparency = 0.3,
+		BorderSizePixel = 0,
+		Position = UDim2.new(0, 0, 0, pillHeight / 2),
+		Size = UDim2.new(1, 0, 0, barHeight),
+	}, block)
+	Gui.corner(bar, math.floor(barHeight / 4))
+	Gui.stroke(bar, Gui.colors.edge, 2)
+
+	local iconSlot: Frame = Gui.make("Frame", {
+		Name = "Icon",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 6, 0.5, 0),
+		Size = UDim2.new(0, barHeight - 6, 0, barHeight - 6),
+		ZIndex = 2,
+	}, bar)
+	Gui.make("ImageLabel", {
+		Name = "Banknote",
+		BackgroundTransparency = 1,
+		Image = Kit.MONEY_ICON,
+		ScaleType = Enum.ScaleType.Fit,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 2,
+	}, iconSlot)
+
+	local amount = Gui.label(bar, {
+		Name = "Amount",
+		TextXAlignment = Enum.TextXAlignment.Right,
+		TextWrapped = false,
+		-- below the half of the pill that overlaps the bar
+		Position = UDim2.new(0, barHeight + 4, 0, pillHeight / 2),
+		Size = UDim2.new(1, -(barHeight + 16), 1, -(pillHeight / 2 + 4)),
+		ZIndex = 2,
+	})
+	Gui.scaleText(amount, amountSize, math.min(amountMin or 12, amountSize))
+	Gui.textStroke(amount, 3, Gui.colors.moneyOutline)
+
+	local pill: Frame = Gui.make("Frame", {
+		Name = "PerSecond",
+		BackgroundColor3 = Gui.colors.pill,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(1, 0),
+		Position = UDim2.new(1, -14, 0, 0),
+		Size = UDim2.new(0, 0, 0, pillHeight),
+		AutomaticSize = Enum.AutomaticSize.X,
+		ZIndex = 3,
+	}, block)
+	Gui.corner(pill, pillHeight // 2)
+	Gui.stroke(pill, Gui.colors.moneyOutline, 2)
+	Gui.make("UIPadding", {
+		PaddingLeft = UDim.new(0, pillHeight // 2),
+		PaddingRight = UDim.new(0, pillHeight // 2),
+	}, pill)
+	local perSecond = Gui.label(pill, {
+		FontFace = Gui.fontHud,
+		TextSize = pillText,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = false,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.new(0, 0, 1, 0),
+		ZIndex = 3,
+	})
+	Gui.textStroke(perSecond, Gui.TEXT_STROKE, Gui.colors.moneyOutline)
+
+	return { block = block, bar = bar, iconSlot = iconSlot, amount = amount, perSecond = perSecond }
 end
 
 function Gui.keyedList(): KeyedList

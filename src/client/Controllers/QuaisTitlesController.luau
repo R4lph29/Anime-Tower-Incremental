@@ -54,10 +54,10 @@ function QuaisTitlesController:KnitStart()
 		local frame = Gui.row(w.body, ROW_HEIGHT)
 		Gui.padding(frame, 6)
 		local name = Gui.label(frame, {
-			Font = Enum.Font.GothamBold,
 			Size = UDim2.new(0.62, 0, 0, 20),
 		})
 		local detail = Gui.label(frame, {
+			FontFace = Gui.fontBold,
 			TextSize = 13,
 			TextColor3 = Gui.colors.muted,
 			Position = UDim2.new(0, 0, 0, 22),
@@ -94,7 +94,7 @@ function QuaisTitlesController:KnitStart()
 		if item.equipped then
 			row.action = "UnequipTitle"
 			Gui.setText(row.button, T.unequip)
-			Gui.setEnabled(row.button, item.canUnequip, Gui.colors.close)
+			Gui.setEnabled(row.button, item.canUnequip, "red")
 		elseif item.owned then
 			row.action = "EquipTitle"
 			Gui.setText(row.button, T.equip)

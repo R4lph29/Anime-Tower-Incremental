@@ -1,24 +1,36 @@
 --!strict
--- Les Quais, client: the room panel, bottom right, shown only while the
--- player stands in a room (QuaisView.panel), in the navy look of the kit.
+-- Les Quais, client: the room panel, drawn on the SIGN standing in the room
+-- the player is in (the server's part Workspace.Quais.Signs.Sign_<room>, see
+-- QuaisWorld.sign): one SurfaceGui `QuaisSign` in PlayerGui (a client GUI,
+-- not under the part) whose Adornee is the sign of `snapshot.room`, on its
+-- Front face, a fixed canvas of QuaisUi/SignLayout pixels. Enabled only while
+-- the player stands in a room; entering another room moves it to that sign
+-- (the rows stay: they are rebuilt only when their ids change). A sign cannot
+-- be closed.
 --
--- The purchasable rows (QuaisClientLogic.rowControl(row).button: the three
--- buttons of the registre and the caisses, the two of the titres) are
--- columns side by side: name, level "3/30" in green, a big icon (a kit
--- placeholder, QuaisUi/Icons), the effect line and a wide button whose text
--- and colour come from QuaisClientLogic.buyButton: "AU MAXIMUM" in grey,
--- the price in green while canBuy, "Pas assez" in dark grey. A click sends
+-- The board: the money bar (banknote, QuaisView.hud(snap).money and its
+-- "+x/s" pill) and the room's title in a gold band at the top; below, the
+-- purchasable rows (QuaisClientLogic.rowControl(row).button: the three
+-- buttons of the registre and the caisses, the two of the titres) as columns
+-- side by side: name, level "3/30", a big icon (QuaisUi/Icons: an uploaded
+-- image, else a kit placeholder), the effect line and a wide button whose
+-- text and look come from QuaisClientLogic.buyButton: "AU MAXIMUM" in grey,
+-- the price in green while canBuy, "Pas assez" in grey. A click sends
 -- Buy(id, level + 1) with the level of the snapshot shown at the click
 -- (ignored while the same Buy is pending: QuaisController:Request).
 -- Every other row (tree nodes, info rows) is a plain line under the
 -- columns: label, detail, level and price, its state; never a button (tree
--- nodes are bought by walking onto their tile).
+-- nodes are bought by walking onto their tile). In the titres, the roulette
+-- block: "Lancer" (RollTitle), the auto-roll toggle (SetAutoRoll) and the
+-- cooldown, from QuaisView.roulette.
 --
--- In the titres, the roulette block: "Lancer" (RollTitle), the auto-roll
--- toggle (SetAutoRoll) and the cooldown, from QuaisView.roulette.
---
--- The close button hides the panel until the player enters another room.
+-- While the room's sign part is not there (not replicated yet, streamed
+-- out), it is waited for in a spawned task (at most SIGN_TIMEOUT seconds);
+-- if it is still missing, the same board is shown on the screen, bottom
+-- right, scaled down (QuaisHUD.RoomPanel), until the part shows up.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisClientLogic = require(ReplicatedStorage.Shared.Core.QuaisClientLogic)
@@ -27,34 +39,34 @@ local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local Icons = require(script.Parent.Parent.QuaisUi.Icons)
 local Kit = require(script.Parent.Parent.QuaisUi.Kit)
+local SignLayout = require(script.Parent.Parent.QuaisUi.SignLayout)
 
 local T = QuaisText.ui
-local ROW_HEIGHT = 66
-local COLUMN_HEIGHT = 206 -- pixels: name 22, level 16, icon 64, effect 46, button 34
-local ICON_SIZE = 64
+local S = SignLayout
+local MIN = S.minText
+local SIGN_TIMEOUT = 10 -- seconds, the wait for a room's sign part
 
 local QuaisPanelController = Knit.CreateController({
 	Name = "QuaisPanelController",
 })
 
+-- The room's sign part, if it is there now (never yields).
+local function findSign(room: string): BasePart?
+	local folder = Workspace:FindFirstChild("Quais")
+	local signs = if folder then folder:FindFirstChild("Signs") else nil
+	local part = if signs then signs:FindFirstChild(`Sign_{room}`) else nil
+	if part and part:IsA("BasePart") then
+		return part
+	end
+	return nil
+end
+
 function QuaisPanelController:KnitStart()
 	local quais = Knit.GetController("QuaisController")
 	local trove = quais.Trove
-
-	local window = Gui.window(quais.Root, "RoomPanel", "", {
-		size = UDim2.new(0.42, 0, 0.52, 0),
-		position = UDim2.new(1, -10, 1, -70),
-		anchor = Vector2.new(1, 1),
-		min = Vector2.new(330, 260),
-		max = Vector2.new(600, 460),
-	})
-
-	-- the room the player closed the panel in: it stays closed there
-	local closedIn: string? = nil
-	local shownRoom: string? = nil
-	window.onClose(function()
-		closedIn = shownRoom
-	end)
+	local player = Players.LocalPlayer
+	local playerGui: Instance = player:FindFirstChildOfClass("PlayerGui")
+		or quais.Root.Parent :: Instance
 
 	local function buy(id: string)
 		local level = QuaisClientLogic.expectedLevel(quais:GetSnapshot(), id)
@@ -63,32 +75,143 @@ function QuaisPanelController:KnitStart()
 		end
 	end
 
+	-- The sign's SurfaceGui and the screen fallback --------------------------------
+
+	local old = playerGui:FindFirstChild("QuaisSign")
+	if old then
+		old:Destroy()
+	end
+	local surface: SurfaceGui = trove:Add(Gui.make("SurfaceGui", {
+		Name = "QuaisSign",
+		Enabled = false,
+		Face = Enum.NormalId.Front,
+		SizingMode = Enum.SurfaceGuiSizingMode.FixedSize,
+		CanvasSize = Vector2.new(S.canvas.x, S.canvas.y),
+		LightInfluence = 0,
+		AlwaysOnTop = false,
+		MaxDistance = S.maxDistance,
+		ResetOnSpawn = false,
+		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	}, playerGui))
+
+	local screen: Frame = Gui.make("Frame", {
+		Name = "RoomPanel",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -10, 1, -70),
+		Size = UDim2.fromOffset(S.canvas.x, S.canvas.y),
+		Visible = false,
+	}, quais.Root)
+	Gui.make("UIScale", { Scale = S.screenScale }, screen)
+
+	-- The board ------------------------------------------------------------------
+
+	local board: Frame = Gui.make("Frame", {
+		Name = "Board",
+		BackgroundColor3 = Gui.colors.body,
+		BackgroundTransparency = S.boardTransparency,
+		BorderSizePixel = 0,
+		Size = UDim2.fromOffset(S.canvas.x, S.canvas.y),
+	}, surface)
+	Gui.corner(board, S.corner)
+	Gui.stroke(board, Gui.colors.edge, 3)
+
+	local h = S.header
+	local money = Gui.moneyBar(board, h.barHeight, h.pillHeight, h.amountText, h.pillText, {
+		Position = UDim2.fromOffset(S.pad, h.top),
+		Size = UDim2.fromOffset(h.moneyWidth, h.barHeight + h.pillHeight / 2),
+	}, MIN)
+
+	local titleLeft = S.pad + h.moneyWidth + h.titleGap
+	local band = Gui.headerBand(board, {
+		Position = UDim2.fromOffset(titleLeft, h.top + h.pillHeight / 2),
+		Size = UDim2.fromOffset(S.canvas.x - S.pad - titleLeft, h.barHeight),
+	}, 16, false)
+	Gui.stroke(band, Gui.colors.edge, 2)
+	local heading: Frame = Gui.make("Frame", {
+		Name = "Heading",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ClipsDescendants = true,
+	}, band)
+	local headingLayout = Gui.listLayout(heading, 12, true)
+	headingLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	headingLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	local function banknote(order: number)
+		Gui.make("ImageLabel", {
+			Name = "Icon",
+			LayoutOrder = order,
+			BackgroundTransparency = 1,
+			Image = Kit.MONEY_ICON,
+			ScaleType = Enum.ScaleType.Fit,
+			Size = UDim2.fromOffset(h.titleIcon, h.titleIcon),
+		}, heading)
+	end
+	banknote(1)
+	local title = Gui.headerTitle(heading, {
+		LayoutOrder = 2,
+		TextSize = h.titleText,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.new(0, 0, 1, 0),
+	})
+	banknote(3)
+
+	local body: ScrollingFrame = Gui.make("ScrollingFrame", {
+		Name = "Body",
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Position = UDim2.fromOffset(S.pad, S.body.top),
+		Size = UDim2.fromOffset(S.canvas.x - 2 * S.pad, S.canvas.y - S.body.top - S.pad),
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollingDirection = Enum.ScrollingDirection.Y,
+		ScrollBarThickness = S.body.scrollBar,
+		ScrollBarImageColor3 = Gui.colors.gold,
+	}, board)
+	Gui.listLayout(body, S.body.gap)
+	Gui.padding(body, S.body.inset)
+
+	-- the width of a full row of the body: clear of the scroll bar
+	local rowWidth = UDim.new(1, -S.body.scrollBar)
+
 	-- Columns: the purchasable buttons ----------------------------------------------
 
+	local c = S.column
 	local columnsFrame: Frame = Gui.make("Frame", {
 		Name = "Columns",
 		LayoutOrder = 0,
 		BackgroundTransparency = 1,
-		Size = UDim2.new(1, -8, 0, COLUMN_HEIGHT),
+		Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, c.height),
 		Visible = false,
-	}, window.body)
-	local columnsLayout = Gui.listLayout(columnsFrame, 8, true)
+	}, body)
+	local columnsLayout = Gui.listLayout(columnsFrame, c.gap, true)
 	columnsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 
 	local columns = Gui.keyedList()
 
-	-- the kit's icon for `id` when the kit exists, else a plain square
+	-- the uploaded image for `id`, else the kit's icon when the kit exists,
+	-- else a plain square
 	local function fillIcon(column: any, id: string)
 		local entry = Icons[id]
 		local icon: GuiObject? = nil
-		if entry then
+		column.iconIsFallback = false
+		if entry and entry.assetId then
+			icon = Gui.make("ImageLabel", {
+				BackgroundTransparency = 1,
+				Image = `rbxassetid://{entry.assetId}`,
+				ScaleType = Enum.ScaleType.Fit,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(1, 1),
+			})
+		elseif entry then
 			local ok, made = pcall(Kit.icon, entry.source)
 			if ok and made then
 				icon = made
 			end
 		end
-		column.iconIsFallback = icon == nil
 		if icon == nil then
+			column.iconIsFallback = true
 			local rgb = if entry then entry.fallback else { 120, 130, 150 }
 			local square: Frame = Gui.make("Frame", {
 				BackgroundColor3 = Color3.fromRGB(rgb[1], rgb[2], rgb[3]),
@@ -97,8 +220,8 @@ function QuaisPanelController:KnitStart()
 				Position = UDim2.fromScale(0.5, 0.5),
 				Size = UDim2.fromScale(0.8, 0.8),
 			})
-			Gui.corner(square, 12)
-			Gui.stroke(square, Gui.colors.outline, 2)
+			Gui.corner(square, 16)
+			Gui.stroke(square, Gui.colors.edge, 3)
 			icon = square
 		end
 		for _, child in column.iconSlot:GetChildren() do
@@ -111,57 +234,56 @@ function QuaisPanelController:KnitStart()
 		local frame: Frame = Gui.make("Frame", {
 			Name = item.id,
 			BackgroundColor3 = Gui.colors.row,
+			BackgroundTransparency = 0.2,
 			BorderSizePixel = 0,
-			Size = UDim2.new(1 / 3, -6, 1, 0),
+			Size = UDim2.fromOffset(c.width, c.height),
 		}, columnsFrame)
-		Gui.corner(frame, 12)
-		Gui.stroke(frame, Gui.colors.rowStroke, 1)
-		Gui.padding(frame, 6)
+		Gui.corner(frame, 14)
+		Gui.stroke(frame, Gui.colors.rowStroke, 2)
+		Gui.padding(frame, c.padding)
 
 		local name = Gui.label(frame, {
 			Name = "Name",
-			Font = Gui.FONT_TITLE,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Size = UDim2.new(1, 0, 0, 22),
+			Position = UDim2.new(0, 0, 0, c.name.y),
+			Size = UDim2.new(1, 0, 0, c.name.height),
 		})
-		Gui.scaleText(name, 17, 8)
-		Gui.textStroke(name, 1)
+		Gui.scaleText(name, c.name.text, MIN)
 		local level = Gui.label(frame, {
 			Name = "Level",
-			Font = Enum.Font.GothamBold,
 			TextColor3 = Gui.colors.level,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = UDim2.new(0, 0, 0, 22),
-			Size = UDim2.new(1, 0, 0, 16),
+			Position = UDim2.new(0, 0, 0, c.level.y),
+			Size = UDim2.new(1, 0, 0, c.level.height),
 		})
-		Gui.scaleText(level, 15, 8)
+		Gui.scaleText(level, c.level.text, MIN)
 		local iconSlot: Frame = Gui.make("Frame", {
 			Name = "Icon",
 			BackgroundTransparency = 1,
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, 42),
-			Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
+			Position = UDim2.new(0.5, 0, 0, c.icon.y),
+			Size = UDim2.fromOffset(c.icon.size, c.icon.size),
 		}, frame)
 		local detail = Gui.label(frame, {
 			Name = "Effect",
+			FontFace = Gui.fontBold,
 			TextColor3 = Gui.colors.muted,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			TextYAlignment = Enum.TextYAlignment.Top,
-			Position = UDim2.new(0, 0, 0, 110),
-			Size = UDim2.new(1, 0, 0, 46),
+			Position = UDim2.new(0, 0, 0, c.effect.y),
+			Size = UDim2.new(1, 0, 0, c.effect.height),
 		})
-		Gui.scaleText(detail, 13, 7)
+		Gui.scaleText(detail, c.effect.text, MIN)
 		local id = item.id
 		local button = Gui.button(frame, "", function()
 			buy(id)
 		end, {
 			Name = "Buy",
-			Font = Gui.FONT_TITLE,
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 0, 1, 0),
-			Size = UDim2.new(1, 0, 0, 34),
+			Size = UDim2.new(1, 0, 0, c.button.height),
 		})
-		Gui.scaleText(button, 16, 8)
+		Gui.scaleText(button, c.button.text, MIN)
 		local column = {
 			frame = frame,
 			name = name,
@@ -180,9 +302,9 @@ function QuaisPanelController:KnitStart()
 		Gui.setText(column.level, item.level or "")
 		Gui.setText(column.detail, item.detail)
 		local look = QuaisClientLogic.buyButton(item)
-		local color = (Gui.colors :: any)[look.colorKey]
+		local theme: Gui.ThemeName = if look.colorKey == "button" then "cash" else "gray"
 		Gui.setText(column.button, look.text)
-		Gui.setEnabled(column.button, look.enabled, color, color)
+		Gui.setEnabled(column.button, look.enabled, theme, theme)
 		-- the kit showed up after the column was made: borrow its icon now
 		if column.iconIsFallback then
 			local entry = Icons[item.id]
@@ -194,35 +316,47 @@ function QuaisPanelController:KnitStart()
 
 	-- Lines: every other row ------------------------------------------------------------
 
+	local l = S.line
 	local lines = Gui.keyedList()
 
 	local function createLine(_item: QuaisView.Row): any
-		local frame = Gui.row(window.body, ROW_HEIGHT)
-		Gui.padding(frame, 6)
+		local frame = Gui.row(body, l.height)
+		frame.Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, l.height)
+		Gui.padding(frame, l.padding)
 		local label = Gui.label(frame, {
-			Font = Enum.Font.GothamBold,
-			Size = UDim2.new(0.62, 0, 0, 20),
+			TextSize = l.label.text,
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Size = UDim2.new(l.leftShare, 0, 0, l.label.height),
 		})
 		local detail = Gui.label(frame, {
-			TextSize = 13,
+			FontFace = Gui.fontBold,
+			TextSize = l.detail.text,
 			TextColor3 = Gui.colors.muted,
-			TextYAlignment = Enum.TextYAlignment.Top,
-			Position = UDim2.new(0, 0, 0, 20),
-			Size = UDim2.new(0.62, 0, 1, -20),
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Position = UDim2.new(0, 0, 0, l.label.height),
+			Size = UDim2.new(l.leftShare, 0, 0, l.detail.height),
 		})
 		local info = Gui.label(frame, {
-			TextSize = 13,
+			TextSize = l.info.text,
+			TextColor3 = Gui.colors.price,
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
 			TextXAlignment = Enum.TextXAlignment.Right,
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, 0, 0, 0),
-			Size = UDim2.new(0.38, -4, 0, 20),
+			Size = UDim2.new(1 - l.leftShare, -6, 0, l.info.height),
 		})
 		local state = Gui.label(frame, {
-			TextXAlignment = Enum.TextXAlignment.Right,
+			TextSize = l.state.text,
 			TextColor3 = Gui.colors.muted,
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			TextXAlignment = Enum.TextXAlignment.Right,
 			AnchorPoint = Vector2.new(1, 1),
 			Position = UDim2.new(1, 0, 1, 0),
-			Size = UDim2.new(0.38, -4, 0, 28),
+			Size = UDim2.new(1 - l.leftShare, -6, 0, l.state.height),
 		})
 		return {
 			frame = frame,
@@ -249,73 +383,162 @@ function QuaisPanelController:KnitStart()
 
 	-- Roulette -------------------------------------------------------------------
 
+	local r = S.roulette
 	local roulette: Frame = Gui.make("Frame", {
 		Name = "Roulette",
 		LayoutOrder = 10000,
 		BackgroundColor3 = Gui.colors.row,
+		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
-		Size = UDim2.new(1, -8, 0, 84),
+		Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, r.height),
 		Visible = false,
-	}, window.body)
-	Gui.corner(roulette, 10)
-	Gui.stroke(roulette, Gui.colors.rowStroke, 1)
-	Gui.padding(roulette, 6)
-	local cooldown = Gui.label(roulette, { Size = UDim2.new(0.6, 0, 0, 20) })
+	}, body)
+	Gui.corner(roulette, 14)
+	Gui.stroke(roulette, Gui.colors.rowStroke, 2)
+	Gui.padding(roulette, r.padding)
+	local cooldown = Gui.label(roulette, {
+		TextSize = r.row.text,
+		TextWrapped = false,
+		TextTruncate = Enum.TextTruncate.AtEnd,
+		Size = UDim2.new(0.6, 0, 0, r.row.height),
+	})
 	local price = Gui.label(roulette, {
+		TextSize = r.row.text,
+		TextColor3 = Gui.colors.price,
+		TextWrapped = false,
+		TextTruncate = Enum.TextTruncate.AtEnd,
 		TextXAlignment = Enum.TextXAlignment.Right,
 		AnchorPoint = Vector2.new(1, 0),
 		Position = UDim2.new(1, 0, 0, 0),
-		Size = UDim2.new(0.4, 0, 0, 20),
+		Size = UDim2.new(0.4, 0, 0, r.row.height),
 	})
 	local rollButton = Gui.button(roulette, T.roll, function()
 		quais:Request("RollTitle", nil, "RollTitle")
 	end, {
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(0.4, -4, 0, 30),
+		Size = UDim2.new(0.4, -6, 0, r.button.height),
 	})
+	Gui.scaleText(rollButton, r.button.text, MIN)
 	local autoButton = Gui.button(roulette, "", function()
 		local view = QuaisView.roulette(quais:GetSnapshot())
 		quais:Request("SetAutoRoll", nil, "SetAutoRoll", not view.autoRoll)
 	end, {
 		AnchorPoint = Vector2.new(1, 1),
 		Position = UDim2.new(1, 0, 1, 0),
-		Size = UDim2.new(0.6, -4, 0, 30),
-		TextSize = 13,
+		Size = UDim2.new(0.6, -6, 0, r.button.height),
 	})
+	Gui.scaleText(autoButton, r.button.text, MIN)
+
+	-- Where the board is drawn ---------------------------------------------------------
+
+	local waiting: { [string]: boolean } = {} -- rooms whose sign is being waited for
+	local missing: { [string]: boolean } = {} -- rooms whose wait ran out
+	local currentRoom: string? = nil
+	local place: (room: string?) -> ()
+
+	local function setParent(object: Instance, parent: Instance)
+		if object.Parent ~= parent then
+			object.Parent = parent
+		end
+	end
+
+	-- waits (bounded, in a spawned task) for the sign part of `room`, then
+	-- places the board again
+	local function waitSign(room: string)
+		if waiting[room] then
+			return
+		end
+		waiting[room] = true
+		trove:Add(task.spawn(function()
+			local deadline = os.clock() + SIGN_TIMEOUT
+			local node: Instance? = Workspace
+			for _, name in { "Quais", "Signs", `Sign_{room}` } do
+				if node == nil then
+					break
+				end
+				local current: Instance = node
+				local child = current:FindFirstChild(name)
+				local left = deadline - os.clock()
+				if child == nil and left > 0 then
+					child = current:WaitForChild(name, left)
+				end
+				node = child
+			end
+			waiting[room] = nil
+			if findSign(room) == nil then
+				missing[room] = true
+				warn(`[Quais] the sign of {room} is missing: the room panel is on the screen`)
+			end
+			place(currentRoom)
+		end))
+	end
+
+	place = function(room: string?)
+		currentRoom = room
+		if room == nil then
+			if surface.Enabled then
+				surface.Enabled = false
+			end
+			Gui.setVisible(screen, false)
+			return
+		end
+		local part = findSign(room)
+		if part then
+			missing[room] = nil
+			if surface.Adornee ~= part then
+				surface.Adornee = part
+			end
+			setParent(board, surface)
+			if not surface.Enabled then
+				surface.Enabled = true
+			end
+			Gui.setVisible(screen, false)
+		else
+			if surface.Enabled then
+				surface.Enabled = false
+			end
+			if missing[room] then
+				setParent(board, screen)
+				Gui.setVisible(screen, true)
+			else
+				Gui.setVisible(screen, false)
+				waitSign(room)
+			end
+		end
+	end
 
 	-- Render ---------------------------------------------------------------------
 
 	local function render(snap: any)
 		local hud = QuaisView.hud(snap)
-		local inRoom = hud.room ~= nil
-		local room = if inRoom and type(snap) == "table" then snap.room else nil
-		if room ~= shownRoom then
-			shownRoom = room
-			if room ~= closedIn then
-				closedIn = nil
-			end
+		local room: string? = nil
+		if hud.room ~= nil and type(snap) == "table" and type(snap.room) == "string" then
+			room = snap.room
 		end
-		window:setOpen(inRoom and closedIn == nil)
-		if not inRoom then
+		place(room)
+		if room == nil then
 			return
 		end
 
+		Gui.setText(money.amount, hud.money)
+		Gui.setText(money.perSecond, hud.moneyPerSecond)
+
 		local panel = QuaisView.panel(snap)
-		Gui.setText(window.title, panel.title)
+		Gui.setText(title, panel.title)
 		local split = QuaisClientLogic.splitRows(panel.rows)
 		Gui.sync(columns, split.columns, "id", createColumn, updateColumn)
 		Gui.setVisible(columnsFrame, #columns.keys > 0)
 		Gui.sync(lines, split.lines, "id", createLine, updateLine, 1)
 
-		local r = QuaisView.roulette(snap)
-		Gui.setVisible(roulette, r.visible)
-		if r.visible then
-			Gui.setText(cooldown, r.cooldown)
-			Gui.setText(price, r.price)
-			Gui.setEnabled(rollButton, r.canRoll)
-			Gui.setText(autoButton, r.auto)
-			Gui.setEnabled(autoButton, true, if r.autoRoll then Gui.colors.gold else nil)
+		local view = QuaisView.roulette(snap)
+		Gui.setVisible(roulette, view.visible)
+		if view.visible then
+			Gui.setText(cooldown, view.cooldown)
+			Gui.setText(price, view.price)
+			Gui.setEnabled(rollButton, view.canRoll)
+			Gui.setText(autoButton, view.auto)
+			Gui.setEnabled(autoButton, true, if view.autoRoll then "gold" else "cash")
 		end
 	end
 

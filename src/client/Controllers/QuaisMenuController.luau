@@ -62,7 +62,7 @@ function QuaisMenuController:KnitStart()
 		local label = Gui.label(parent, {
 			Name = "Alert",
 			Text = T.alert,
-			Font = Gui.FONT_TITLE,
+			FontFace = Gui.fontHud,
 			TextSize = 18,
 			TextColor3 = Gui.colors.text,
 			BackgroundTransparency = 0,
@@ -75,7 +75,9 @@ function QuaisMenuController:KnitStart()
 			ZIndex = 20,
 		})
 		Gui.corner(label, 11)
-		Gui.stroke(label, Gui.colors.outline, 2)
+		Gui.textStroke(label, Gui.TEXT_STROKE, Gui.themes.red.textOutline)
+		-- the border from a child: the label's own stroke outlines its text
+		Gui.outline(label, Gui.themes.red.border, 2, 11)
 		alert = label
 	end
 
@@ -118,6 +120,7 @@ function QuaisMenuController:KnitStart()
 			local label = Kit.buttonLabel(button)
 			if label then
 				label.Text = entry.text
+				label.FontFace = Gui.fontHud
 			end
 			table.insert(clones, button)
 		end
@@ -139,7 +142,8 @@ function QuaisMenuController:KnitStart()
 			local button = Gui.button(menu, entry.text, toggle(entry.controller), {
 				Name = entry.kit,
 				LayoutOrder = i,
-				Font = Gui.FONT_TITLE,
+				FontFace = Gui.fontHud,
+				TextSize = 18,
 				Size = UDim2.new(0, 110, 0, 44),
 			})
 			if i == TELEPORT then

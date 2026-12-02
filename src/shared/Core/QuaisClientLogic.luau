@@ -32,7 +32,7 @@ export type ColorKey = "button" | "maxed" | "disabled"
 export type ButtonLook = {
 	text: string, -- the text of the column's wide button
 	enabled: boolean, -- the button can be clicked
-	colorKey: ColorKey, -- the key of its colour in Gui.colors
+	colorKey: ColorKey, -- "button": the green Gui theme, else the grey one
 }
 
 export type Crate = { id: number, golden: boolean, x: number, y: number, z: number }
@@ -178,7 +178,8 @@ end
 --- The wide button at the bottom of a purchasable column of the room panel
 --- (a row of kind "button"): "AU MAXIMUM" in grey at the max level, the
 --- price in green while `canBuy`, otherwise the state ("Pas assez",
---- "Verrouillé") in dark grey. `colorKey` names a colour of Gui.colors.
+--- "Verrouillé") in grey. `colorKey` picks the button's look: "button" is
+--- the green Gui theme, "maxed" and "disabled" the grey one.
 function QuaisClientLogic.buyButton(row: any): ButtonLook
 	if type(row) ~= "table" then
 		return { text = "", enabled = false, colorKey = "disabled" }

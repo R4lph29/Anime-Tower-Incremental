@@ -23,12 +23,13 @@ function QuaisToastController:KnitStart()
 		AnchorPoint = Vector2.new(0.5, 1),
 		Position = UDim2.new(0.5, 0, 1, -24),
 		Size = UDim2.new(0.5, 0, 0, 40),
-		BackgroundColor3 = Gui.colors.panel,
-		BackgroundTransparency = 0.1,
+		BackgroundColor3 = Gui.colors.body,
+		BackgroundTransparency = 0.2,
 		BorderSizePixel = 0,
 		Visible = false,
 	}, quais.Root)
 	Gui.corner(frame, 8)
+	Gui.stroke(frame, Gui.colors.edge, 2)
 	Gui.sizeLimits(frame, Vector2.new(260, 40), Vector2.new(640, 40))
 	local label = Gui.label(frame, {
 		Size = UDim2.new(1, -20, 1, 0),

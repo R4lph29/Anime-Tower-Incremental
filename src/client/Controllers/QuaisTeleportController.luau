@@ -53,19 +53,23 @@ function QuaisTeleportController:KnitStart()
 		end, {
 			Size = UDim2.new(1, -8, 0, ROW_HEIGHT),
 			Text = "",
-		})
+		}, "glass")
 		local name = Gui.label(button, {
-			Font = Enum.Font.GothamBold,
 			Position = UDim2.new(0, 10, 0, 2),
 			Size = UDim2.new(0.5, -10, 0.55, -2),
+			ZIndex = 3,
 		})
 		local percent = Gui.label(button, {
+			FontFace = Gui.fontBold,
+			ZIndex = 3,
 			TextSize = 12,
 			TextColor3 = Gui.colors.muted,
 			Position = UDim2.new(0, 10, 0.55, 0),
 			Size = UDim2.new(0.5, -10, 0.45, -2),
 		})
 		local hint = Gui.label(button, {
+			FontFace = Gui.fontBold,
+			ZIndex = 3,
 			TextSize = 13,
 			TextXAlignment = Enum.TextXAlignment.Right,
 			AnchorPoint = Vector2.new(1, 0),
@@ -74,7 +78,6 @@ function QuaisTeleportController:KnitStart()
 		})
 		local alert = Gui.label(button, {
 			Text = T.alert,
-			Font = Enum.Font.GothamBold,
 			TextSize = 18,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			BackgroundTransparency = 0,
@@ -83,8 +86,10 @@ function QuaisTeleportController:KnitStart()
 			Position = UDim2.new(1, -6, 0.5, 0),
 			Size = UDim2.new(0, 20, 0, 20),
 			Visible = false,
+			ZIndex = 3,
 		})
 		Gui.corner(alert, 10)
+		Gui.textStroke(alert, Gui.TEXT_STROKE, Gui.themes.red.textOutline)
 		return {
 			frame = button,
 			button = button,
@@ -99,7 +104,7 @@ function QuaisTeleportController:KnitStart()
 		Gui.setText(entry.name, item.name)
 		Gui.setText(entry.percent, item.percentText)
 		Gui.setText(entry.hint, item.hint or "")
-		Gui.setEnabled(entry.button, item.enabled)
+		Gui.setEnabled(entry.button, item.enabled, "glass", "glass")
 		entry.name.TextColor3 = if item.enabled then Gui.colors.text else Gui.colors.muted
 		entry.hint.TextColor3 = Gui.colors.muted
 		Gui.setVisible(entry.alert, item.alert)
