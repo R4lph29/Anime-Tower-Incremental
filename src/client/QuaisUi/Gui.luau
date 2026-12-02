@@ -44,6 +44,7 @@ export type Theme = {
 	border: Color3,
 	text: Color3,
 	textOutline: Color3,
+	textThickness: number?, -- the text outline, default Gui.TEXT_STROKE
 }
 export type ThemeName = "cash" | "gray" | "red" | "gold" | "glass"
 
@@ -106,8 +107,11 @@ Gui.themes = {
 		},
 		lip = { rgb(63, 164, 10), rgb(28, 98, 6) },
 		border = rgb(43, 52, 0),
-		text = rgb(20, 23, 13),
-		textOutline = rgb(26, 36, 2),
+		-- white outlined dark green, as the reference board: dark #14170D on
+		-- the lime face read badly from a distance (Studio, Task 19 round 1)
+		text = rgb(255, 255, 255),
+		textOutline = rgb(26, 36, 2), -- #1A2402
+		textThickness = 3,
 	},
 	-- "AU MAXIMUM", not affordable, disabled
 	gray = {
@@ -319,6 +323,7 @@ local function applyTheme(button: TextButton, theme: Theme)
 	parts.lip.Color = Gui.sequence(theme.lip)
 	parts.border.Color = theme.border
 	parts.textStroke.Color = theme.textOutline
+	parts.textStroke.Thickness = theme.textThickness or Gui.TEXT_STROKE
 	parts.label.TextColor3 = theme.text
 end
 
@@ -381,7 +386,8 @@ function Gui.button(
 		Position = UDim2.new(0, 3, 0, 0),
 		ZIndex = 2,
 	})
-	local textStroke = Gui.textStroke(label, Gui.TEXT_STROKE, look.textOutline)
+	local textStroke =
+		Gui.textStroke(label, look.textThickness or Gui.TEXT_STROKE, look.textOutline)
 	buttonParts[button] = {
 		face = face,
 		lip = lip,
@@ -647,14 +653,68 @@ function Gui.row(parent: Instance, height: number): Frame
 	return frame
 end
 
+-- the colour of the square shown while the kit's banknote is not there
+local BANKNOTE_FALLBACK = Color3.fromRGB(90, 200, 90)
+
+--- Puts `icon` alone in `slot` (anything there before is destroyed),
+--- filling it, on the slot's ZIndex.
+function Gui.placeIcon(slot: GuiObject, icon: GuiObject)
+	for _, child in slot:GetChildren() do
+		child:Destroy()
+	end
+	icon.ZIndex = slot.ZIndex
+	icon.Parent = slot
+end
+
+--- A plain rounded square of `color` in `slot`, named "Fallback": what an
+--- icon slot shows while the kit's sprite is not there. Never the kit's
+--- whole sprite sheet (Kit.MONEY_ICON is one: only a clone carries the
+--- ImageRect that picks its banknote).
+function Gui.iconFallback(slot: GuiObject, color: Color3?)
+	local square: Frame = Gui.make("Frame", {
+		Name = "Fallback",
+		BackgroundColor3 = color or BANKNOTE_FALLBACK,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.7, 0.7),
+	})
+	Gui.corner(square, 6)
+	Gui.stroke(square, Gui.colors.edge, 2)
+	Gui.placeIcon(slot, square)
+end
+
+--- Whether `slot` still shows its fallback square (no kit clone yet).
+function Gui.isFallback(slot: Instance): boolean
+	return slot:FindFirstChild("Fallback") ~= nil or #slot:GetChildren() == 0
+end
+
+--- Puts a clone of the kit's banknote (Kit.icon "money", its sprite's
+--- ImageRect kept) in `slot` when the kit exists and the slot still shows
+--- its fallback; the clone goes into `trove`. Never yields. True when the
+--- slot holds the kit's banknote.
+function Gui.kitBanknote(slot: GuiObject, trove: any): boolean
+	if not Gui.isFallback(slot) then
+		return true
+	end
+	local ok, icon = pcall(Kit.icon, "money")
+	if ok and icon then
+		trove:Add(icon)
+		Gui.placeIcon(slot, icon)
+		return true
+	end
+	return false
+end
+
 --- The money bar of the HUD and of the sign: a dark glass bar (`barHeight`
---- pixels, its top `pillHeight / 2` below the block's top), the banknote at
---- its left (a plain image of the kit's banknote: the caller may put the
---- kit's clone in `iconSlot`), the amount in big white heavy text outlined
---- dark green on its right (at most `amountSize` points), and the green pill
---- "+10/s" (`pillText` points) on the bar's top edge. `props` sets the block
---- (Size, Position, LayoutOrder...); the amount never shrinks below
---- `amountMin` points (default 12).
+--- pixels, its top `pillHeight / 2` below the block's top), the banknote slot
+--- at its left (`iconSize` pixels, default barHeight - 6; a plain square
+--- until the caller puts the kit's clone in it, Gui.kitBanknote), the amount
+--- in big white heavy text outlined dark green on its right (at most
+--- `amountSize` points), and the green pill "+10/s" (`pillText` points) on
+--- the bar's top edge. `props` sets the block (Size, Position,
+--- LayoutOrder...); the amount never shrinks below `amountMin` points
+--- (default 12).
 function Gui.moneyBar(
 	parent: Instance,
 	barHeight: number,
@@ -662,8 +722,10 @@ function Gui.moneyBar(
 	amountSize: number,
 	pillText: number,
 	props: { [string]: any },
-	amountMin: number?
+	amountMin: number?,
+	iconSize: number?
 ): MoneyBar
+	local slotSize = iconSize or (barHeight - 6)
 	local block: Frame = Gui.make("Frame", {
 		Name = "Money",
 		BackgroundTransparency = 1,
@@ -688,25 +750,18 @@ function Gui.moneyBar(
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0, 0.5),
 		Position = UDim2.new(0, 6, 0.5, 0),
-		Size = UDim2.new(0, barHeight - 6, 0, barHeight - 6),
+		Size = UDim2.new(0, slotSize, 0, slotSize),
 		ZIndex = 2,
 	}, bar)
-	Gui.make("ImageLabel", {
-		Name = "Banknote",
-		BackgroundTransparency = 1,
-		Image = Kit.MONEY_ICON,
-		ScaleType = Enum.ScaleType.Fit,
-		Size = UDim2.fromScale(1, 1),
-		ZIndex = 2,
-	}, iconSlot)
+	Gui.iconFallback(iconSlot)
 
 	local amount = Gui.label(bar, {
 		Name = "Amount",
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextWrapped = false,
 		-- below the half of the pill that overlaps the bar
-		Position = UDim2.new(0, barHeight + 4, 0, pillHeight / 2),
-		Size = UDim2.new(1, -(barHeight + 16), 1, -(pillHeight / 2 + 4)),
+		Position = UDim2.new(0, slotSize + 14, 0, pillHeight / 2),
+		Size = UDim2.new(1, -(slotSize + 26), 1, -(pillHeight / 2 + 4)),
 		ZIndex = 2,
 	})
 	Gui.scaleText(amount, amountSize, math.min(amountMin or 12, amountSize))

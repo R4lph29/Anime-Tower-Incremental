@@ -2,7 +2,7 @@
 -- Les Quais, client: the HUD, top right, always visible, in the look of the
 -- UI kit's money block: a dark rounded bar with the banknote icon on its
 -- left (a CLONE of the kit's icon, waited for in a spawned task; a plain
--- image of the same banknote when the kit is absent) and the money in big
+-- green square when the kit is absent) and the money in big
 -- bold white outlined text on its right, a green pill "+10/s" (the money per
 -- second) on its top edge. Under it, a smaller dark panel with the jetons
 -- line (only when QuaisView.hud gives it: inside the zone), the stair
@@ -51,24 +51,16 @@ function QuaisHudController:KnitStart()
 	local money = moneyBar.amount
 	local perSecond = moneyBar.perSecond
 
-	-- the banknote: the kit's own icon when it shows up in time, else the
-	-- plain image of it that Gui.moneyBar put there
-	local function placeIcon(icon: GuiObject)
-		for _, child in iconSlot:GetChildren() do
-			child:Destroy()
-		end
-		icon.ZIndex = 2
-		icon.Parent = iconSlot
-	end
+	-- the banknote: a clone of the kit's own icon (its sprite rect kept) when
+	-- it shows up, else the plain square Gui.moneyBar put there; never the
+	-- kit's whole sprite sheet. Tried after a bounded wait, then at every
+	-- render while the square is still there (a late kit).
+	local hasBanknote = false
 	trove:Add(task.spawn(function()
 		-- bounded wait; then the search looks at every HUD "Frame" for the
 		-- banknote, so a wrong first "Frame" costs only the wait
 		Kit.waitPath({ "UIPack", "Root", "HUD", "Frame", "ImageLabel" })
-		local ok, icon = pcall(Kit.icon, "money")
-		if ok and icon then
-			trove:Add(icon)
-			placeIcon(icon)
-		end
+		hasBanknote = Gui.kitBanknote(iconSlot, trove)
 	end))
 
 	-- The small lines ------------------------------------------------------------------
@@ -115,6 +107,9 @@ function QuaisHudController:KnitStart()
 
 	local function render(snap: any)
 		local hud = QuaisView.hud(snap)
+		if not hasBanknote then
+			hasBanknote = Gui.kitBanknote(iconSlot, trove)
+		end
 		Gui.setText(money, hud.money)
 		Gui.setText(perSecond, hud.moneyPerSecond)
 		if hud.jetons then

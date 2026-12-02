@@ -1,52 +1,72 @@
 --!strict
 -- Every pixel of the room panel's sign (QuaisPanelController): the SurfaceGui
--- canvas drawn on the Front face of the room's sign part (20 x 11 studs,
+-- canvas drawn on the Front face of the room's sign part (20 x 10 studs,
 -- QuaisWorldLayout.signs), and the sizes of what is in it. Pure data (no
 -- Roblox type), checked by tests/QuaisSign.spec.luau: every text at least
--- `minText` pixels (readable from about 12 studs), the column pieces inside
--- a column, the header above the body, the canvas in the board's ratio.
+-- `minText` pixels, the column pieces inside a column, the header above the
+-- body, the canvas in the board's ratio, and the full columns filling the
+-- body exactly.
 --
--- Fields named `text` are text sizes in pixels (a scaled text never shrinks
--- below `minText`); `y` and `height` are pixel offsets inside their parent.
+-- Fields named `text` (or ending in "Text") are text sizes in pixels (a
+-- scaled text never shrinks below `minText`); `y` and `height` are pixel
+-- offsets inside their parent.
+--
+-- The columns have two layouts: `full` when they are alone on the board (the
+-- registre, the caisses: they take the whole body), `compact` (about 60 % of
+-- the body) when lines or the roulette follow them (the titres, which then
+-- scrolls).
 
 local SignLayout = {
-	-- the canvas: 1100 px across the 20 studs, 605 px up the 11 studs (55 px
+	-- the canvas: 1100 px across the 20 studs, 550 px up the 10 studs (55 px
 	-- per stud both ways, so nothing is stretched)
-	canvas = { x = 1100, y = 605 },
+	canvas = { x = 1100, y = 550 },
 	minText = 24,
 	maxDistance = 70, -- studs, SurfaceGui.MaxDistance
 	-- the screen window used while the sign part is missing: the same board
 	-- at this scale, bottom right
 	screenScale = 0.5,
 
-	pad = 18, -- the board's inner margin
+	pad = 14, -- the board's inner margin
 	corner = 22,
 	boardTransparency = 0.15, -- the board over the dark part
 
+	-- the header row, `top` to `top + height`: the money bar on the left (the
+	-- "+x/s" pill on its top edge), the gold title band on the rest
 	header = {
-		top = 14,
-		moneyWidth = 470,
-		barHeight = 68, -- the money bar
-		pillHeight = 34, -- the "+10/s" pill, overlapping the bar by half
-		amountText = 46,
-		pillText = 24,
-		titleGap = 18, -- between the money bar and the title band
-		titleText = 40,
-		titleIcon = 44, -- the banknotes on both sides of the title
+		top = 10,
+		height = 110,
+		moneyWidth = 460,
+		pillHeight = 40, -- overlaps the bar by half: bar = height - pill / 2
+		icon = 80, -- the banknote in the bar
+		amountText = 60,
+		pillText = 26,
+		titleGap = 16, -- between the money bar and the title band
+		titleText = 54,
+		titleIcon = 64, -- the banknotes on both sides of the title
 	},
 
-	body = { top = 112, gap = 10, scrollBar = 10, inset = 4 },
+	body = { top = 130, gap = 10, scrollBar = 10, inset = 4 },
 
 	column = {
-		width = 330,
-		gap = 12,
-		height = 300,
-		padding = 10,
-		name = { y = 0, height = 34, text = 32 },
-		level = { y = 34, height = 28, text = 26 },
-		icon = { y = 64, size = 90 },
-		effect = { y = 156, height = 60, text = 24 },
-		button = { height = 58, text = 30 }, -- at the column's foot
+		width = 340,
+		gap = 14,
+		padding = 8,
+		full = {
+			height = 398, -- the whole body: 550 - 130 - 14 - 2 * 4
+			name = { y = 0, height = 44, text = 44 },
+			level = { y = 44, height = 34, text = 34 },
+			icon = { y = 78, size = 150 },
+			effect = { y = 230, height = 62, text = 28 }, -- two lines
+			button = { height = 90, text = 40 }, -- at the column's foot
+		},
+		compact = {
+			height = 240,
+			name = { y = 0, height = 34, text = 30 },
+			level = { y = 34, height = 28, text = 26 },
+			icon = { y = 62, size = 76 },
+			effect = { y = 140, height = 28, text = 24 }, -- one line
+			button = { height = 54, text = 30 },
+		},
 	},
 
 	line = {

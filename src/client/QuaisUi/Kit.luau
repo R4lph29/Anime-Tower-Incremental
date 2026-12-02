@@ -16,7 +16,10 @@ local Players = game:GetService("Players")
 local Kit = {}
 
 Kit.TIMEOUT = 10 -- seconds, the whole wait for a chain of kit instances
-Kit.MONEY_ICON = "rbxassetid://80802791043649" -- the kit's banknote, also the fallback image
+-- the image of the kit's banknote: a SPRITE SHEET (the kit's ImageLabel picks
+-- the banknote with its ImageRect). Used only to recognise that ImageLabel;
+-- never shown whole (a clone keeps the rect, a fallback is a plain square)
+Kit.MONEY_ICON = "rbxassetid://80802791043649"
 
 -- the decorations of a kit Face that are ImageLabels but not its icon
 local FACE_DECOR = { Falling = true, InnerRing = true, Highlights = true }

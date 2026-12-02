@@ -85,9 +85,10 @@ local QuaisWorldLayout = {
 	-- `facing` the world unit vector the readable face (the Front face of the
 	-- part, CFrame.lookAt(center, center + facing)) looks to.
 	-- The registre's stands 1.5 studs off the left wall (x = 5011.0, plain
-	-- cream with three thin flush pillars), centred on z -147, eye height a
-	-- bit below its middle, facing +x (the room's middle), measured in the
-	-- Studio place. The grey rooms have no walls: each sign stands free 4
+	-- cream with three thin flush pillars), centred on z -147, facing +x (the
+	-- room's middle), measured in the Studio place; its top at y 201.6 stays
+	-- under the ceiling corbels of the pillars (y 198.3 and 11 tall cut into
+	-- them in Studio). Every sign is 20 x 10 studs. The grey rooms have no walls: each sign stands free 4
 	-- studs inside the room's +z edge (the side away from the exit and the
 	-- entry spot, which are near the -z edge), centred on the room's x, its
 	-- middle 10 studs above the floor, facing -z (towards the entry). Grey
@@ -95,33 +96,33 @@ local QuaisWorldLayout = {
 	-- z 0, floor y 10 (cale), 20, 30, 40, 50 (boss); see QuaisWorld.
 	signs = {
 		registre = {
-			center = { x = 5012.75, y = 198.3, z = -147 },
-			size = { x = 20, y = 11, z = 0.5 },
+			center = { x = 5012.75, y = 196.6, z = -147 },
+			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 1, y = 0, z = 0 },
 		},
 		cale = {
 			center = { x = 12090, y = 20, z = 26 },
-			size = { x = 20, y = 11, z = 0.5 },
+			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = -1 },
 		},
 		caisses = {
 			center = { x = 12000, y = 30, z = 26 },
-			size = { x = 20, y = 11, z = 0.5 },
+			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = -1 },
 		},
 		arbre = {
 			center = { x = 12090, y = 40, z = 26 },
-			size = { x = 20, y = 11, z = 0.5 },
+			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = -1 },
 		},
 		titres = {
 			center = { x = 12000, y = 50, z = 26 },
-			size = { x = 20, y = 11, z = 0.5 },
+			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = -1 },
 		},
 		boss = {
 			center = { x = 12090, y = 60, z = 26 },
-			size = { x = 20, y = 11, z = 0.5 },
+			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = -1 },
 		},
 	},

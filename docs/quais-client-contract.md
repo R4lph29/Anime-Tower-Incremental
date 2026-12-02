@@ -248,19 +248,26 @@ never the registre), each with a server ProximityPrompt (MaxActivationDistance
 
 `Workspace.Quais.Signs` holds one part per room, `Sign_<room>` (registre,
 cale, caisses, arbre, titres, boss), from `QuaisWorld.sign(room)`
-(`QuaisWorldLayout.signs`): anchored, `CanCollide`, `CanQuery` and
-`CanTouch` false, dark (`Color3.fromRGB(14, 22, 48)`, SmoothPlastic), 20
-studs wide, 11 tall, 0.5 thick, its CFrame `CFrame.lookAt(center, center +
-facing)` so that its **Front** face looks along `facing`:
+(`QuaisWorldLayout.signs`): anchored, `CanCollide` and `CanTouch` false,
+**`CanQuery` true** (the mouse reaches a SurfaceGui's buttons through a ray
+against its part: with `CanQuery` false no click arrives, measured in
+Studio), dark (`Color3.fromRGB(14, 22, 48)`, SmoothPlastic), 20 studs wide,
+10 tall, 0.5 thick, its CFrame `CFrame.lookAt(center, center + facing)` so
+that its **Front** face looks along `facing`:
 
 | Room | Centre | Facing |
 |---|---|---|
-| registre | (5012.75, 198.3, -147): 1.5 studs off the left wall x = 5011.0 of the real room | +x (the room's middle) |
+| registre | (5012.75, 196.6, -147): 1.5 studs off the left wall x = 5011.0 of the real room, top at y 201.6 under the pillars' ceiling corbels | +x (the room's middle) |
 | cale, arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
 | caisses, titres | (12000, floor + 10, 26) | -z |
 
 The client draws the room panel on it (see "The room panel" below); the
-server draws nothing on it.
+server draws nothing on it. Being queryable, a sign is hit by mouse rays:
+nothing of the Quais code raycasts (rooms, crate touches, boss telegraphs
+and prompts are decided from positions; prompts do not need line of
+sight). The one mouse target nearby is a crate's ClickDetector in the
+caisses, and crates spawn at least 6 studs from the room's edges, in front
+of the sign as seen from the entry.
 
 The room of a prompt is bound by the server; the client never names its own
 room. A prompt is accepted only from within `QuaisWorldLayout.door.reach`
@@ -302,13 +309,18 @@ locally:
   prices, the roulette and the tree prices are drawn on a `SurfaceGui`
   `PlayerGui.QuaisSign` (client-made, never under the part) whose `Adornee`
   is `Workspace.Quais.Signs.Sign_<snap.room>`, `Face = Front`,
-  `SizingMode = FixedSize`, `CanvasSize` 1100 x 605 (55 px per stud,
+  `SizingMode = FixedSize`, `CanvasSize` 1100 x 550 (55 px per stud,
   `src/client/QuaisUi/SignLayout.luau`), `LightInfluence = 0`,
   `AlwaysOnTop = false`, `MaxDistance = 70`, `ResetOnSpawn = false`,
-  enabled only while the player is in a room. The board: the money bar
-  (banknote, `QuaisView.hud(snap).money`, the "+x/s" pill) and the room's
-  title on a gold band, then the columns (purchasable buttons), the lines
-  and the roulette, every text at least 24 px. Clicked with the mouse or a
+  enabled only while the player is in a room. The board: a 110 px header
+  row with the money bar on the left (banknote, `QuaisView.hud(snap).money`
+  in 60 px text, the "+x/s" pill on its top edge) and the room's title
+  (54 px) on a gold band filling the rest; then the columns (purchasable
+  buttons), which take the whole rest of the board when nothing follows
+  them (registre, caisses: name 44 px, level 34 px, icon 150 px, effect
+  28 px on two lines, a 90 px buy button with 40 px text) and about 60 %
+  of it when lines or the roulette follow (titres: the rest scrolls); every
+  text at least 24 px. Clicked with the mouse or a
   tap like any GUI button; there is no close button. Entering another room
   re-adorns the same SurfaceGui (rows are rebuilt only when their ids
   change). While the sign part is missing (not replicated, streamed out)
@@ -390,7 +402,11 @@ nothing of the game. The Quais client (`src/client/QuaisUi/Kit.luau`):
   disabled; `MainHUD`, `Roll` and `AscensionHUD` are not touched.
 - waits for the kit at most 10 s per chain, in a spawned task; when the kit
   is absent or late, the menu is three plain text buttons, the money icon a
-  plain image of the same banknote, the column icons plain coloured squares.
+  plain green square, the column icons plain coloured squares. The kit's
+  banknote image (`rbxassetid://80802791043649`) is a sprite sheet: it is
+  only ever shown through a clone of the kit's ImageLabel (its ImageRect
+  kept), on the HUD money bar, the sign's money bar and both sides of the
+  sign's title, swapped in as soon as the kit exists.
 - a column icon is first an uploaded image when `Icons.luau`'s `ASSET_IDS`
   has one for that button id (empty until the user's icon pack is
   uploaded), then the kit clone, then the square.
@@ -404,7 +420,7 @@ lines, menu labels); no `Enum.Font` anywhere. Every text has a Contextual
 and the sign are dark glass (#0C141A) with a gold title band (#FFDE50,
 #FFAA1E, #F5780A, white title outlined #0A1628); buttons are square glossy
 faces (`UIGradient` at 28 degrees) with a lip and a border: green "cash"
-(#EEFB3A to #62EC12, text #14170D), grey (#E6EAF0 to #96A0B0) for
+(#EEFB3A to #62EC12, white text outlined #1A2402 at 3 px), grey (#E6EAF0 to #96A0B0) for
 "AU MAXIMUM" and anything disabled, pink-red (#F96AAC to #F50F22) for the
 close X, "Frapper" and "Retirer". A button's text is its child TextLabel
 `Label` (a gradient on a text object would tint its text).

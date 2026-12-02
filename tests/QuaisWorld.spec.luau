@@ -447,7 +447,7 @@ return {
 		assert(found and found.id == "boss")
 	end,
 
-	["signs: one per room, inside its room, a 20 x 11 board facing level"] = function()
+	["signs: one per room, inside its room, a 20 x 10 board facing level"] = function()
 		local tiles: { Box } = {}
 		for _, node in ArbreLayout do
 			table.insert(tiles, assert(QuaisWorld.treeTile(node.id)))
@@ -455,7 +455,11 @@ return {
 		for _, room in QuaisWorld.rooms() do
 			local sign = assert(QuaisWorld.sign(room.id), `no sign in {room.id}`)
 			assert(table.isfrozen(sign), room.id)
-			assert(sign.size.x == 20 and sign.size.y == 11 and sign.size.z == 0.5, room.id)
+			assert(sign.size.x == 20 and sign.size.y == 10 and sign.size.z == 0.5, room.id)
+			-- a grey room's sign: its middle 10 studs above the floor
+			if not room.real then
+				assert(math.abs(sign.center.y - (room.floorY + 10)) < EPS, room.id)
+			end
 			local f = sign.facing
 			assert(f.y == 0, `{room.id}: the sign leans`)
 			assert(math.abs(f.x * f.x + f.z * f.z - 1) < EPS, `{room.id}: facing not a unit vector`)
@@ -482,7 +486,7 @@ return {
 			local along = if f.x ~= 0 then "x" else "z"
 			assert(math.abs((b.size :: any)[across] - 20) < EPS, room.id)
 			assert(math.abs((b.size :: any)[along] - 0.5) < EPS, room.id)
-			assert(math.abs(b.size.y - 11) < EPS, room.id)
+			assert(math.abs(b.size.y - 10) < EPS, room.id)
 			-- its readable face looks at the player coming in
 			local entry = assert(QuaisWorld.roomEntry(room.id))
 			local toEntry = (entry.x - sign.center.x) * f.x + (entry.z - sign.center.z) * f.z
@@ -507,7 +511,7 @@ return {
 
 	["the registre sign: 1.5 studs off the left wall, facing +x, verbatim"] = function()
 		local sign = assert(QuaisWorld.sign("registre"))
-		assert(sign.center.x == 5012.75 and sign.center.y == 198.3 and sign.center.z == -147)
+		assert(sign.center.x == 5012.75 and sign.center.y == 196.6 and sign.center.z == -147)
 		assert(sign.facing.x == 1 and sign.facing.y == 0 and sign.facing.z == 0)
 		local b = assert(QuaisWorld.signBox("registre"))
 		local back = b.center.x - b.size.x / 2
@@ -517,9 +521,9 @@ return {
 		local z1, z2 = minMax(b, "z")
 		assert(math.abs(z1 + 157) < EPS and math.abs(z2 + 137) < EPS)
 		assert(z1 > REAL_REGISTRE.zMin and z2 < REAL_REGISTRE.zMax)
-		-- y 192.8..203.8: above the floor, under the ceiling
+		-- y 191.6..201.6: above the floor, under the pillars' ceiling corbels
 		local y1, y2 = minMax(b, "y")
-		assert(math.abs(y1 - 192.8) < 1e-6 and math.abs(y2 - 203.8) < 1e-6)
+		assert(math.abs(y1 - 191.6) < 1e-6 and math.abs(y2 - 201.6) < 1e-6)
 		assert(y1 > REAL_REGISTRE.floor and y2 < REAL_REGISTRE.ceiling)
 	end,
 

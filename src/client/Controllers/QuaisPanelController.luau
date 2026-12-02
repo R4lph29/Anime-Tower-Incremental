@@ -116,16 +116,19 @@ function QuaisPanelController:KnitStart()
 	Gui.corner(board, S.corner)
 	Gui.stroke(board, Gui.colors.edge, 3)
 
+	-- the header row: the money bar on the left (its pill on its top edge),
+	-- the gold title band on the rest of the width, level with the bar
 	local h = S.header
-	local money = Gui.moneyBar(board, h.barHeight, h.pillHeight, h.amountText, h.pillText, {
+	local barHeight = h.height - h.pillHeight / 2
+	local money = Gui.moneyBar(board, barHeight, h.pillHeight, h.amountText, h.pillText, {
 		Position = UDim2.fromOffset(S.pad, h.top),
-		Size = UDim2.fromOffset(h.moneyWidth, h.barHeight + h.pillHeight / 2),
-	}, MIN)
+		Size = UDim2.fromOffset(h.moneyWidth, h.height),
+	}, MIN, h.icon)
 
 	local titleLeft = S.pad + h.moneyWidth + h.titleGap
 	local band = Gui.headerBand(board, {
 		Position = UDim2.fromOffset(titleLeft, h.top + h.pillHeight / 2),
-		Size = UDim2.fromOffset(S.canvas.x - S.pad - titleLeft, h.barHeight),
+		Size = UDim2.fromOffset(S.canvas.x - S.pad - titleLeft, barHeight),
 	}, 16, false)
 	Gui.stroke(band, Gui.colors.edge, 2)
 	local heading: Frame = Gui.make("Frame", {
@@ -137,15 +140,19 @@ function QuaisPanelController:KnitStart()
 	local headingLayout = Gui.listLayout(heading, 12, true)
 	headingLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	headingLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+
+	-- the banknote slots (money bar, both sides of the title): a plain square
+	-- until the kit's clone (its sprite rect kept) can replace it
+	local banknoteSlots: { Frame } = { money.iconSlot }
 	local function banknote(order: number)
-		Gui.make("ImageLabel", {
+		local slot: Frame = Gui.make("Frame", {
 			Name = "Icon",
 			LayoutOrder = order,
 			BackgroundTransparency = 1,
-			Image = Kit.MONEY_ICON,
-			ScaleType = Enum.ScaleType.Fit,
 			Size = UDim2.fromOffset(h.titleIcon, h.titleIcon),
 		}, heading)
+		Gui.iconFallback(slot)
+		table.insert(banknoteSlots, slot)
 	end
 	banknote(1)
 	local title = Gui.headerTitle(heading, {
@@ -155,6 +162,19 @@ function QuaisPanelController:KnitStart()
 		Size = UDim2.new(0, 0, 1, 0),
 	})
 	banknote(3)
+	local banknotesDone = false
+	local function kitBanknotes()
+		if banknotesDone then
+			return
+		end
+		local all = true
+		for _, slot in banknoteSlots do
+			if not Gui.kitBanknote(slot, trove) then
+				all = false
+			end
+		end
+		banknotesDone = all
+	end
 
 	local body: ScrollingFrame = Gui.make("ScrollingFrame", {
 		Name = "Body",
@@ -177,11 +197,13 @@ function QuaisPanelController:KnitStart()
 	-- Columns: the purchasable buttons ----------------------------------------------
 
 	local c = S.column
+	-- the columns' layout now: full alone on the board, compact over lines
+	local spec: any = c.full
 	local columnsFrame: Frame = Gui.make("Frame", {
 		Name = "Columns",
 		LayoutOrder = 0,
 		BackgroundTransparency = 1,
-		Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, c.height),
+		Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, spec.height),
 		Visible = false,
 	}, body)
 	local columnsLayout = Gui.listLayout(columnsFrame, c.gap, true)
@@ -230,13 +252,38 @@ function QuaisPanelController:KnitStart()
 		(icon :: GuiObject).Parent = column.iconSlot
 	end
 
+	-- the largest size of a scaled text (its UITextSizeConstraint)
+	local function textMax(object: TextLabel | TextButton, max: number)
+		local constraint = Gui.textOf(object):FindFirstChildOfClass("UITextSizeConstraint")
+		if constraint and constraint.MaxTextSize ~= max then
+			constraint.MaxTextSize = max
+		end
+	end
+
+	-- places the pieces of a column for the layout `layout` (full or compact)
+	local function layoutColumn(column: any, layout: any)
+		column.frame.Size = UDim2.fromOffset(c.width, layout.height)
+		column.name.Position = UDim2.new(0, 0, 0, layout.name.y)
+		column.name.Size = UDim2.new(1, 0, 0, layout.name.height)
+		textMax(column.name, layout.name.text)
+		column.level.Position = UDim2.new(0, 0, 0, layout.level.y)
+		column.level.Size = UDim2.new(1, 0, 0, layout.level.height)
+		textMax(column.level, layout.level.text)
+		column.iconSlot.Position = UDim2.new(0.5, 0, 0, layout.icon.y)
+		column.iconSlot.Size = UDim2.fromOffset(layout.icon.size, layout.icon.size)
+		column.detail.Position = UDim2.new(0, 0, 0, layout.effect.y)
+		column.detail.Size = UDim2.new(1, 0, 0, layout.effect.height)
+		textMax(column.detail, layout.effect.text)
+		column.button.Size = UDim2.new(1, 0, 0, layout.button.height)
+		textMax(column.button, layout.button.text)
+	end
+
 	local function createColumn(item: QuaisView.Row): any
 		local frame: Frame = Gui.make("Frame", {
 			Name = item.id,
 			BackgroundColor3 = Gui.colors.row,
 			BackgroundTransparency = 0.2,
 			BorderSizePixel = 0,
-			Size = UDim2.fromOffset(c.width, c.height),
 		}, columnsFrame)
 		Gui.corner(frame, 14)
 		Gui.stroke(frame, Gui.colors.rowStroke, 2)
@@ -245,24 +292,18 @@ function QuaisPanelController:KnitStart()
 		local name = Gui.label(frame, {
 			Name = "Name",
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = UDim2.new(0, 0, 0, c.name.y),
-			Size = UDim2.new(1, 0, 0, c.name.height),
 		})
-		Gui.scaleText(name, c.name.text, MIN)
+		Gui.scaleText(name, spec.name.text, MIN)
 		local level = Gui.label(frame, {
 			Name = "Level",
 			TextColor3 = Gui.colors.level,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			Position = UDim2.new(0, 0, 0, c.level.y),
-			Size = UDim2.new(1, 0, 0, c.level.height),
 		})
-		Gui.scaleText(level, c.level.text, MIN)
+		Gui.scaleText(level, spec.level.text, MIN)
 		local iconSlot: Frame = Gui.make("Frame", {
 			Name = "Icon",
 			BackgroundTransparency = 1,
 			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, c.icon.y),
-			Size = UDim2.fromOffset(c.icon.size, c.icon.size),
 		}, frame)
 		local detail = Gui.label(frame, {
 			Name = "Effect",
@@ -270,10 +311,8 @@ function QuaisPanelController:KnitStart()
 			TextColor3 = Gui.colors.muted,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			TextYAlignment = Enum.TextYAlignment.Top,
-			Position = UDim2.new(0, 0, 0, c.effect.y),
-			Size = UDim2.new(1, 0, 0, c.effect.height),
 		})
-		Gui.scaleText(detail, c.effect.text, MIN)
+		Gui.scaleText(detail, spec.effect.text, MIN)
 		local id = item.id
 		local button = Gui.button(frame, "", function()
 			buy(id)
@@ -281,9 +320,8 @@ function QuaisPanelController:KnitStart()
 			Name = "Buy",
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(0, 0, 1, 0),
-			Size = UDim2.new(1, 0, 0, c.button.height),
 		})
-		Gui.scaleText(button, c.button.text, MIN)
+		Gui.scaleText(button, spec.button.text, MIN)
 		local column = {
 			frame = frame,
 			name = name,
@@ -293,6 +331,7 @@ function QuaisPanelController:KnitStart()
 			detail = detail,
 			button = button,
 		}
+		layoutColumn(column, spec)
 		fillIcon(column, id)
 		return column
 	end
@@ -521,17 +560,28 @@ function QuaisPanelController:KnitStart()
 			return
 		end
 
+		kitBanknotes()
 		Gui.setText(money.amount, hud.money)
 		Gui.setText(money.perSecond, hud.moneyPerSecond)
 
 		local panel = QuaisView.panel(snap)
 		Gui.setText(title, panel.title)
 		local split = QuaisClientLogic.splitRows(panel.rows)
+		local view = QuaisView.roulette(snap)
+
+		-- the columns fill the body alone, or leave room for what follows
+		local wanted = if #split.lines > 0 or view.visible then c.compact else c.full
+		if wanted ~= spec then
+			spec = wanted
+			columnsFrame.Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, spec.height)
+			for _, column in columns.rows do
+				layoutColumn(column, spec)
+			end
+		end
 		Gui.sync(columns, split.columns, "id", createColumn, updateColumn)
 		Gui.setVisible(columnsFrame, #columns.keys > 0)
 		Gui.sync(lines, split.lines, "id", createLine, updateLine, 1)
 
-		local view = QuaisView.roulette(snap)
 		Gui.setVisible(roulette, view.visible)
 		if view.visible then
 			Gui.setText(cooldown, view.cooldown)
