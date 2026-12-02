@@ -225,8 +225,10 @@ nothing is built for it under `Workspace.Quais` but its sign
 (`Workspace.Quais.Signs.Sign_registre`, below) and its door's purchase part
 `Workspace.Quais.Portes.Achat_registre` (`QuaisWorld.buyPart`, on the landing
 in front of the grille): its "Acheter" prompt sends `BuyDoor("registre")`
-(paid once; the place's script then opens the grille). The price is drawn on
-the door by the client (`QuaisDoorController`, `QuaisView.doorLook`): green
+(paid once; the place's script then opens the grille). The price is stuck on
+the door by the client (`QuaisDoorController`, `QuaisView.doorLook`): a local
+dark plate against the grille's outer face (`QuaisWorldLayout.doorPlate`)
+with the room's name, the price and a red "Verrouillé" tag; the price is green
 when the money pays it, red when not, hidden once the door is open or the
 steps are not owned. It has no floor slab (`floorPart` nil) and no
 "Entrer"/"Sortir" prompt (`landingPart` / `exitPart` nil; `enterRoom` /

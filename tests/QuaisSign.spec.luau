@@ -33,6 +33,11 @@ local function checkColumn(name: string, c: any)
 	assert(c.level.y + c.level.height <= c.icon.y, name)
 	assert(c.icon.y + c.icon.size <= c.effect.y, name)
 	assert(c.effect.y + c.effect.height <= buttonTop, `{name}: effect runs into the button`)
+	if c.price then
+		assert(c.effect.y + c.effect.height <= c.price.y, `{name}: price runs into the effect`)
+		assert(c.price.y + c.price.height <= buttonTop, `{name}: price runs into the buttons`)
+		assert(c.price.text <= c.price.height, name)
+	end
 	assert(c.icon.size <= S.column.width - 2 * S.column.padding, name)
 	assert(c.name.text <= c.name.height and c.level.text <= c.level.height, name)
 	assert(c.effect.text <= c.effect.height and c.button.text <= c.button.height, name)

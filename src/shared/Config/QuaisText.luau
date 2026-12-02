@@ -206,6 +206,7 @@ local QuaisText = {
 		multiplier = "x%s",
 		alert = "!",
 		close = "X",
+		locked = "Verrouillé", -- the red tag on a door's price plate
 		roll = "Lancer",
 		equip = "Équiper",
 		unequip = "Retirer",

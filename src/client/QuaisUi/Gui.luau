@@ -765,6 +765,19 @@ function Gui.kitBanknote(slot: GuiObject, trove: any): boolean
 	return false
 end
 
+--- The game's money note filling `slot` (needs Gui.MONEY_ASSET).
+function Gui.moneyNote(slot: GuiObject): ImageLabel
+	local note: ImageLabel = Gui.make("ImageLabel", {
+		Name = "Note",
+		BackgroundTransparency = 1,
+		Image = `rbxassetid://{Gui.MONEY_ASSET}`,
+		Size = UDim2.fromScale(1, 1),
+		ScaleType = Enum.ScaleType.Fit,
+		ZIndex = slot.ZIndex,
+	}, slot)
+	return note
+end
+
 --- The money bar of the HUD and of the sign: a green glossy bar (`barHeight`
 --- pixels, its top `pillHeight / 2` below the block's top), the game's note
 --- at its left (`iconSize` pixels, default barHeight - 6; larger than the bar,
@@ -854,14 +867,7 @@ function Gui.moneyBar(
 	}, bar)
 	-- the game's money: the uploaded green note when it exists, else the kit's
 	if Gui.MONEY_ASSET then
-		local note: ImageLabel = Gui.make("ImageLabel", {
-			Name = "Note",
-			BackgroundTransparency = 1,
-			Image = `rbxassetid://{Gui.MONEY_ASSET}`,
-			Size = UDim2.fromScale(1, 1),
-			ScaleType = Enum.ScaleType.Fit,
-		}, iconSlot)
-		note.ZIndex = iconSlot.ZIndex
+		Gui.moneyNote(iconSlot)
 	else
 		Gui.iconFallback(iconSlot)
 	end

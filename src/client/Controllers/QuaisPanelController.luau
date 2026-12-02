@@ -156,8 +156,12 @@ function QuaisPanelController:KnitStart()
 			BackgroundTransparency = 1,
 			Size = UDim2.fromOffset(h.titleIcon, h.titleIcon),
 		}, heading)
-		Gui.iconFallback(slot)
-		table.insert(banknoteSlots, slot)
+		if Gui.MONEY_ASSET then
+			Gui.moneyNote(slot)
+		else
+			Gui.iconFallback(slot)
+			table.insert(banknoteSlots, slot)
+		end
 	end
 	banknote(1)
 	local title = Gui.headerTitle(heading, {

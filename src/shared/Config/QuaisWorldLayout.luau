@@ -67,6 +67,18 @@ local QuaisWorldLayout = {
 	-- a character's root part stands this far above the surface it is on
 	standHeight = 3,
 
+	-- the price plate stuck on a real room's door (QuaisDoorController, a
+	-- local part): against the outer face of the registre's grille (the part
+	-- "Grille de l'atelier", centre 5025.6, 194.9, -129.0, 11.4 x 13.2 x 0.3,
+	-- measured in the Studio place), facing the landing (+z)
+	doorPlate = {
+		registre = {
+			center = { x = 5025.6, y = 195.4, z = -128.55 },
+			size = { x = 7, y = 8, z = 0.3 },
+			facing = { x = 0, y = 0, z = 1 },
+		},
+	},
+
 	-- the door prompts: one invisible part on the landing of each grey room
 	-- ("Entrer") and one inside it ("Sortir"); none for a real room
 	door = {
