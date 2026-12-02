@@ -192,8 +192,37 @@ local QuaisTuning = {
 
 return QuaisTuning
 
+--[[ Run of 2026-12-02 after commit ba0c765 (registre door 100 -> 10, the only
+change; every other price and tuning value as in the Task 13 run below). Same
+simulator and policy (tools/sim_quais/simulate.luau, "achat le plus
+rentable"). These numbers replace the Task 13 run, kept below for history.
+
+Seed 0: boss beaten at 68.2 min, 1 attempt, 21 hits (4.9 % of the hp per
+hit). Timeline (minute of the first arrival): registre 0.50, cale 7.9,
+caisses 22.4, arbre 45.4, titres 57.7, boss 66.8. Doors bought at: registre
+0.42 (25 money: flight 15 + door 10 at the starting 1/s), cale 7.6,
+caisses 22.1, arbre 44.8, titres 57.2, boss 66.3.
+Purchases: stairs 170, doors 6, rendement 29/30, frequence 7/8, vitesse
+10/10 (max at 61.7 min, 90 % of the run), valeur 14/30, apparition 5/12,
+boost 14/30, tree 4 nodes, titres chance 13/20, titres vitesse 7/8, title
+rolls 30. Longest stretch without an upgrade: 5.1 min.
+
+Seeds 0..9: median 69.9 min (Task 13: 71.4), min 63.8, max 77.2; every seed
+wins in 1 attempt; the registre is reached at 0.50 min on every seed (Task
+13: 2.02); boss hit share min 4.9 %, median 5.3 %, max 6.6 % (16 to 21 hits).
+
+Each button frozen at level 0, median minutes over the same seeds (base
+69.9): rendement no win in 4 h, frequence 86.4, vitesse 72.9, valeur 89.5,
+apparition 70.8, boost 171.2, titres chance 71.8, titres vitesse 70.7.
+
+The registre test of tests/QuaisSim.spec.luau keeps its formula (flight +
+door at the starting income + walk + 10 s); with the 10 door its bound is
+0.67 min, well under its 2.25 min cap.
+]]
+
 --[[ Task 13, run of 2026-12-02: DOORS, NO PRICE CHANGED. Every room now has a
-door (Doors above: registre 100, the other five 0) that is bought once the
+door (Doors above at the time: registre 100, since 10, see the run above; the
+other five 0) that is bought once the
 room's steps are owned; a room opens only through its open door. The
 simulator buys a door as soon as its stair is owned and its price
 affordable, before the next flight. Every price below is unchanged; the
