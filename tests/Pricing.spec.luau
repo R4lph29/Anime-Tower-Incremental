@@ -51,14 +51,40 @@ return {
 		assert(Pricing.jetonsCost(5, 1.35, 1) == 7) -- 6.75
 	end,
 
-	["stair prices are StairPricing.cost rounded"] = function()
+	["stair prices are StairPricing.cost rounded to a whole number, 3 digits"] = function()
 		local Stairs = QuaisTuning.Stairs
 		for index = 1, Stairs.total do
-			local exact = StairPricing.cost(index, BigNum.new(Stairs.base), Stairs.growth)
-			local cost = Pricing.stairCost(index, Stairs.base, Stairs.growth)
-			assert(cost.e == exact.e and math.abs(cost.m - exact.m) <= 6e-12, `stair {index}`)
+			local exact =
+				BigNum.toNumber(StairPricing.cost(index, BigNum.new(Stairs.base), Stairs.growth))
+			local price = BigNum.toNumber(Pricing.stairCost(index, Stairs.base, Stairs.growth))
+			local whole = math.floor(price + 0.5)
+			assert(math.abs(price - whole) < 1e-6 * whole and whole >= 1, `stair {index}: {price}`)
+			-- at most 3 significant digits
+			local unit = 10 ^ math.max(0, math.floor(math.log10(whole)) - 2)
+			assert(whole % unit == 0, `stair {index}: {whole}`)
+			-- the nearest such number to the exact price (or 1)
+			assert(
+				whole == 1 or math.abs(whole - exact) <= unit / 2 + 1e-6 * exact,
+				`stair {index}`
+			)
 		end
-		assert(BigNum.toNumber(Pricing.stairCost(1, Stairs.base, Stairs.growth)) == Stairs.base)
+		assert(
+			BigNum.toNumber(Pricing.stairCost(1, Stairs.base, Stairs.growth))
+				== math.max(1, math.floor(Stairs.base + 0.5))
+		)
+	end,
+
+	["stair prices round half up to 3 digits and never fall below 1"] = function()
+		local function at(base: number): number
+			return BigNum.toNumber(Pricing.stairCost(1, base, 2))
+		end
+		assert(at(0.2) == 1 and at(1.4) == 1 and at(1.5) == 2)
+		assert(at(23.4) == 23 and at(123.4) == 123 and at(1234) == 1230 and at(1235) == 1240)
+		assert(math.abs(at(98765) - 98800) < 1e-6)
+		for _, base in { 0, -5, 0 / 0 } do
+			local cost = Pricing.stairCost(3, base, 2)
+			assert(BigNum.toNumber(cost) == 1, tostring(base))
+		end
 	end,
 
 	["negative, NaN and infinite levels count as level 0"] = function()

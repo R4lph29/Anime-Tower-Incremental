@@ -115,6 +115,25 @@ return {
 		assert(p.stairs == 170)
 	end,
 
+	-- Simulator assumption: steps between two landings are worth nothing on
+	-- their own, so the player saves for a whole flight and buys it at once.
+	["stairs are bought one whole flight at a time"] = function()
+		local r = reference()
+		local stops = { 0 }
+		for _, room in ROOM_ORDER do
+			table.insert(stops, QuaisTuning.Stairs.roomSteps[room])
+		end
+		for k = 2, #stops do
+			local first, last = stops[k - 1] + 1, stops[k]
+			for index = first, last do
+				assert(
+					r.stairMinutes[index] == r.stairMinutes[last],
+					`stair {index} bought apart from its flight {first}..{last}`
+				)
+			end
+		end
+	end,
+
 	-- the first flight (10 steps) is bought within about a minute, the walk
 	-- to the registre included
 	["over 10 seeds the registre is reached within about a minute"] = function()

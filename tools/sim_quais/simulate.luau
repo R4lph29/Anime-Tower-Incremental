@@ -8,8 +8,15 @@
 -- MODEL (1 s steps)
 -- - Rooms in order registre, cale, caisses, arbre, titres, boss; a room opens
 --   when its stair is bought (Stairs.roomSteps: the steps of the tower a
---   player must own to enter it, Stairs.total steps in all). Stairs are bought
---   as soon as affordable, from anywhere, in no time.
+--   player must own to enter it, Stairs.total steps in all). Stair prices are
+--   Pricing.stairCost (whole numbers, the price the game charges).
+-- - ASSUMPTION, stairs by whole flights: the steps between two landings (room
+--   thresholds) are worth nothing on their own, so a sensible player saves for
+--   the whole flight up to the next landing and buys all of it at once, from
+--   anywhere, in no time, as soon as the whole flight is affordable; never a
+--   part of a flight. (Buying every step as soon as affordable kept the wallet
+--   under one step's price, so upgrades starved and the tuning needed
+--   fractional prices; see the record at the end of QuaisTuning.)
 -- - The player starts outside every room, at the bottom of the tower (step 0),
 --   earning the Registre income only, and goes to the registre once it opens.
 --   Then the player is in exactly one room, or walking. Changing room takes
@@ -54,11 +61,12 @@
 --   Tree nodes whose effect Income does not read (maxAliveBonus, pickupRange,
 --   goldenShare) have no gain and are never bought.
 -- - Only purchases with payback <= PAYBACK_HORIZON are worth it. Each second
---   the next stair is bought first whenever it is affordable (from anywhere);
---   then, in the current room, the affordable worthwhile purchase with the
---   smallest payback is bought, again and again. So an upgrade is only bought
---   while the next stair is not affordable: in practice the upgrades cheaper
---   than the next stair get bought while saving for it.
+--   the next flight is bought first whenever all of it is affordable (from
+--   anywhere); then, in the current room, the affordable worthwhile purchase
+--   with the smallest payback is bought, again and again. So an upgrade is
+--   only bought while the next flight is not affordable: in practice the
+--   upgrades cheaper than the next flight get bought while saving for it (a
+--   flight plays the part one stair played on the 25-step staircase).
 -- - Room choice, when the player may leave (at once from a shop room,
 --   registre or arbre; after MIN_STAY seconds from an earning room, cale,
 --   caisses or titres): all stairs bought -> boss. Else take the best
@@ -663,52 +671,82 @@ local function run(policy: string, options: Options?): Result
 		dirty = true
 	end
 
+	-- Buys one step (the caller checked the money).
+	local function buyStep()
+		local cost = Pricing.stairCost(stairs + 1, Stairs.base, Stairs.growth)
+		money = BigNum.sub(money, cost)
+		stairs += 1
+		purchases.stairs += 1
+		stairMinutes[stairs] = t / 60
+		for _, r in ROOMS do
+			if openedAt[r] == nil and isOpen(r) then
+				openedAt[r] = t
+			end
+		end
+		stairHitShares[stairs] =
+			BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
+		if options and options.trace then
+			print(
+				string.format(
+					"%6.1f min  stair %3d  income %s/s  jetons %.0f  levels R%d F%d V%d | v%d a%d b%d | c%d v%d | titles %s",
+					t / 60,
+					stairs,
+					BigNum.format(incNil),
+					jetons,
+					q.registre.rendement,
+					q.registre.frequence,
+					q.registre.vitesse,
+					q.caisses.valeur,
+					q.caisses.apparition,
+					q.caisses.boost,
+					q.titres.chanceLevel,
+					q.titres.vitesseLevel,
+					table.concat(q.titres.equipped, "+")
+				)
+			)
+			local best = ""
+			for i, c in candidates do
+				if i > 4 then
+					break
+				end
+				best ..= string.format(" %s=%.0fs", c.key, c.payback)
+			end
+			print(`           in {if walking then "walking" else tostring(room)}, best:{best}`)
+		end
+		candidatesAt = -math.huge
+	end
+
+	-- The next landing: the lowest room threshold above the stairs owned.
+	local function nextLanding(): number
+		local landing = totalStairs
+		for _, r in ROOMS do
+			local need = (Stairs.roomSteps :: any)[r]
+			if need > stairs and need < landing then
+				landing = need
+			end
+		end
+		return landing
+	end
+
+	-- Buys whole flights (every step up to the next landing) while the whole
+	-- flight is affordable; never a part of one.
+	local flightFrom, flightCost = -1, BigNum.ZERO
 	local function buyStairs()
 		while stairs < totalStairs do
-			local cost = Pricing.stairCost(stairs + 1, Stairs.base, Stairs.growth)
-			if not BigNum.gte(money, cost) then
+			local landing = nextLanding()
+			if flightFrom ~= stairs then
+				flightFrom, flightCost = stairs, BigNum.ZERO
+				for index = stairs + 1, landing do
+					flightCost =
+						BigNum.add(flightCost, Pricing.stairCost(index, Stairs.base, Stairs.growth))
+				end
+			end
+			if not BigNum.gte(money, flightCost) then
 				return
 			end
-			money = BigNum.sub(money, cost)
-			stairs += 1
-			purchases.stairs += 1
-			stairMinutes[stairs] = t / 60
-			for _, r in ROOMS do
-				if openedAt[r] == nil and isOpen(r) then
-					openedAt[r] = t
-				end
+			while stairs < landing do
+				buyStep()
 			end
-			stairHitShares[stairs] =
-				BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
-			if options and options.trace then
-				print(
-					string.format(
-						"%6.1f min  stair %3d  income %s/s  jetons %.0f  levels R%d F%d V%d | v%d a%d b%d | c%d v%d | titles %s",
-						t / 60,
-						stairs,
-						BigNum.format(incNil),
-						jetons,
-						q.registre.rendement,
-						q.registre.frequence,
-						q.registre.vitesse,
-						q.caisses.valeur,
-						q.caisses.apparition,
-						q.caisses.boost,
-						q.titres.chanceLevel,
-						q.titres.vitesseLevel,
-						table.concat(q.titres.equipped, "+")
-					)
-				)
-				local best = ""
-				for i, c in candidates do
-					if i > 4 then
-						break
-					end
-					best ..= string.format(" %s=%.0fs", c.key, c.payback)
-				end
-				print(`           in {if walking then "walking" else tostring(room)}, best:{best}`)
-			end
-			candidatesAt = -math.huge
 		end
 	end
 

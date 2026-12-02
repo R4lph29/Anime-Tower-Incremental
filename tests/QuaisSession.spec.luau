@@ -7,7 +7,6 @@ local BossFight = require("../src/shared/Core/BossFight")
 local Caisses = require("../src/shared/Core/Caisses")
 local Titres = require("../src/shared/Core/Titres")
 local Arbre = require("../src/shared/Core/Arbre")
-local StairPricing = require("../src/shared/Core/StairPricing")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
 type Session = QuaisSession.Session
@@ -600,13 +599,12 @@ return {
 	end,
 
 	-- stairs ------------------------------------------------------------------
-	["a stair costs StairPricing.cost of the next index"] = function()
+	["a stair costs Pricing.stairCost of the next index"] = function()
 		local s = QuaisSession.new()
 		local Stairs = QuaisTuning.Stairs
-		local price = StairPricing.cost(1, BigNum.new(Stairs.base), Stairs.growth)
+		local price = Pricing.stairCost(1, Stairs.base, Stairs.growth)
 		-- left over: half the price of stair 2, not enough for it
-		local left = BigNum.toNumber(StairPricing.cost(2, BigNum.new(Stairs.base), Stairs.growth))
-			/ 2
+		local left = BigNum.toNumber(Pricing.stairCost(2, Stairs.base, Stairs.growth)) / 2
 		s.money = BigNum.add(price, BigNum.new(left))
 		assert(QuaisSession.buyStair(s))
 		assert(s.stairs == 1)

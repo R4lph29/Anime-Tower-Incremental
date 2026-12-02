@@ -12,7 +12,7 @@ local QuaisTuning = {
 	-- at walking speed x1 (the Registre vitesse button divides it).
 	Stairs = {
 		base = 1,
-		growth = 1.098,
+		growth = 1.086,
 		total = 170,
 		roomSteps = {
 			registre = 10,
@@ -30,7 +30,7 @@ local QuaisTuning = {
 		rendement = {
 			maxLevel = 30,
 			growth = 1.25, -- payout per tick = base x growth^level
-			baseCost = 0.4,
+			baseCost = 10,
 			costGrowth = 1.63,
 		},
 		frequence = {
@@ -38,7 +38,7 @@ local QuaisTuning = {
 			startInterval = 1, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.2, -- floor, avoids one payout per frame
-			baseCost = 1.6,
+			baseCost = 40,
 			costGrowth = 6.5,
 		},
 		vitesse = {
@@ -112,7 +112,7 @@ local QuaisTuning = {
 		chance = {
 			maxLevel = 20,
 			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 128,
+			baseCost = 3200,
 			costGrowth = 1.48,
 		},
 		vitesse = {
@@ -120,10 +120,10 @@ local QuaisTuning = {
 			startInterval = 2.4, -- seconds between rolls at level 0
 			step = 0.2, -- seconds removed per level
 			minInterval = 0.8, -- floor
-			baseCost = 156,
+			baseCost = 3900,
 			costGrowth = 2.37,
 		},
-		rollCost = 38, -- money paid for one roll of the roulette
+		rollCost = 950, -- money paid for one roll of the roulette
 	},
 
 	-- Stage 6, Capitaine Ronce.
@@ -179,70 +179,66 @@ local QuaisTuning = {
 
 return QuaisTuning
 
---[[ Re-tuned in Task 12, run of 2026-12-02: the stairs are the 170 steps of
-the real tower (rooms at steps 10, 50, 90, 130, 150, 170; walks of 0.5 s per
-step between two rooms; the player starts outside every room).
+--[[ Re-tuned in Task 12 (fix round 1), run of 2026-12-02: the stairs are the
+170 steps of the real tower (rooms at steps 10, 50, 90, 130, 150, 170; walks
+of 0.5 s per step between two rooms; the player starts outside every room).
 Simulator: tools/sim_quais/simulate.luau, policy "achat le plus rentable"
-(greedy payback, the next stair bought first whenever affordable).
+(greedy payback).
 
-Why more than Stairs changed: with Stairs.base / growth alone no value reaches
-the target. One step is now a small share of the money between two rooms, and
-the policy buys the next step whenever it can, so the wallet never holds more
-than one step's price: an upgrade is bought only once it is cheaper than one
-step. Growth 1.06 to 1.12 (base 0.2 to 6) gives 100 to 220 min; growth 1.0 to
-1.03 reaches the boss sooner but on the damage floor (3 attempts), skipping
-rooms. So every money-priced button (Registre rendement and frequence, Titres
-chance and vitesse, rollCost, the argent tree nodes) is x0.04 (/25), which puts
-the upgrades back under the step prices. Registre vitesse is NOT scaled: walks
-are longer now, and at /25 it maxes too early. Jetons prices, effect values,
-level caps, the Boss and the Income numbers are unchanged.
+SIMULATOR ASSUMPTION (new in Task 12): steps between two landings are worth
+nothing on their own, so the player saves for the whole flight up to the next
+landing and buys it at once, as soon as all of it is affordable; upgrades
+cheaper than that flight are bought while saving (a flight plays the part one
+stair played on the 25-step staircase). Buying every step as soon as
+affordable kept the wallet under one step's price, starved the upgrades and
+could only be tuned with every money button /25 (fractional prices) and a
+growth band 0.004 wide; that first attempt is reverted.
 
-Changed in Task 12 (old -> new):
-- Stairs: base 18 -> 1, growth 1.78 -> 1.098; perRoom 5 -> roomSteps
-  (10/50/90/130/150/170) and total 170; walkSeconds 20 (per room) ->
-  walkSecondsPerStep 0.5. No cheap first flight: steps 1..10 cost 15.8 in all
-  (about 16 s of the starting income of 1/s).
-- Registre: rendement baseCost 10 -> 0.4, frequence baseCost 40 -> 1.6
-  (vitesse unchanged: 20).
-- Titres: chance baseCost 3200 -> 128, vitesse baseCost 3900 -> 156, rollCost
-  950 -> 38.
-- Tree (ArbreLayout): depart_argent 20000 -> 800, plus_argent_2 200000 ->
-  8000 argent.
+Stair prices are whole numbers >= 1 with at most 3 significant digits
+(Pricing.stairCost, half up), so StepConfig.format and the HUD show exactly
+what is charged.
+
+Changed in Task 12 (old -> new): only Stairs. base 18 -> 1, growth 1.78 ->
+1.086; perRoom 5 -> roomSteps (10/50/90/130/150/170) and total 170;
+walkSeconds 20 (per room) -> walkSecondsPerStep 0.5. Every other price is the
+Task 9 value; no cheap first flight.
 
 Final values:
-- Stairs: base 1, growth 1.098 (stair 1 costs 1, stair 50 about 98, stair 90
-  about 4.1e3, stair 130 about 1.7e5, stair 150 about 1.1e6, stair 170 about
-  7.3e6).
-- Registre: rendement 0.4 x 1.63^n, frequence 1.6 x 6.5^n, vitesse 20 x 3.1^n.
+- Stairs: base 1, growth 1.086. Steps 1..12 cost 1 1 1 1 1 2 2 2 2 2 2 2;
+  stair 50 costs 57, 90 1.54K, 130 41.9K, 150 218K, 170 1.14M. Whole flights:
+  1..10 15 (15 s at the starting 1/s), 11..50 691, 51..90 18.8K, 91..130
+  509K, 131..150 2.23M, 151..170 11.6M.
+- Registre: rendement 10 x 1.63^n, frequence 40 x 6.5^n, vitesse 20 x 3.1^n.
 - Caisses (jetons): valeur 5 x 1.35^n, apparition 20 x 1.77^n, boost 14 x
   1.22^n.
-- Titres: chance 128 x 1.48^n, vitesse 156 x 2.37^n, rollCost 38.
-- Tree: depart_argent 800 and plus_argent_2 8000 argent; plus_coffres_1 150,
-  chance_contrebande_1 60, plus_caisses_1 200, portee_ramassage_1 400,
+- Titres: chance 3200 x 1.48^n, vitesse 3900 x 2.37^n, rollCost 950.
+- Tree: depart_argent 20000 and plus_argent_2 200000 argent; plus_coffres_1
+  150, chance_contrebande_1 60, plus_caisses_1 200, portee_ramassage_1 400,
   caisses_dorees_1 600 jetons.
 
-Seed 0: boss beaten at 66.1 min, 1 attempt, 14 hits (7.5 % of the hp per hit).
-Timeline (minute of the first arrival): registre 0.35, cale 3.0, caisses 20.4,
-arbre 43.1, titres 54.4, boss 65.2, won 66.1.
-Purchases: stairs 170, rendement 30/30 (max at 55.4 min, 84 % of the run),
-frequence 8/8 (53.5, 81 %), vitesse 10/10 (58.5, 88 %), valeur 8/30,
-apparition 2/12, boost 11/30, tree 3 nodes, titres chance 20/20 (54.4, 82 %),
-titres vitesse 8/8 (54.4, 82 %), title rolls 30. Longest stretch without an
-upgrade: 4.7 min.
+Seed 0: boss beaten at 68.0 min, 1 attempt, 21 hits (4.9 % of the hp per hit).
+Timeline (minute of the first arrival): registre 0.33, cale 7.8, caisses 22.2,
+arbre 45.3, titres 57.5, boss 66.7, won 68.0.
+Purchases: stairs 170, rendement 29/30, frequence 7/8, vitesse 10/10 (max at
+61.5 min, 90 % of the run), valeur 14/30, apparition 5/12, boost 14/30, tree
+4 nodes, titres chance 13/20, titres vitesse 7/8, title rolls 30. Longest
+stretch without an upgrade: 5.1 min.
 
-Seeds 0..9: median 68.8 min, min 62.6, max 71.4; every seed wins in 1 attempt;
-the registre is reached at 0.35 min; boss hit share min 7.3 %, median 7.6 %,
-max 10.6 % (10 to 14 hits). Hits at the last stair bought 10 min or more
-before the boss (stairs 149 to 155) vs at boss start: 42-50 vs 10-14.
+Seeds 0..9: median 69.7 min, min 63.6, max 77.0; every seed wins in 1 attempt;
+the registre is reached at 0.33 min; boss hit share min 4.9 %, median 5.3 %,
+max 6.6 % (16 to 21 hits). Hits at the last stair bought 10 min or more before
+the boss (stair 130 or 150) vs at boss start: 50 (damage floor) vs 16-21.
 
-Each button frozen at level 0, median minutes over the same seeds (base 68.8):
-rendement no win in 4 h, frequence 97.1, vitesse 76.5, valeur 77.1,
-apparition 69.4, boost 97.0, titres chance 71.2, titres vitesse 72.8.
+Each button frozen at level 0, median minutes over the same seeds (base 69.7):
+rendement no win in 4 h, frequence 86.2, vitesse 72.7, valeur 89.4,
+apparition 70.6, boost 171.0, titres chance 71.6, titres vitesse 70.6.
 
-Band observed (everything else fixed), every simulator test passing: with the
-buttons at x0.04, Stairs.growth 1.096 to 1.100 (1.094: only 2 tree nodes
-bought; 1.102: late upgrades no longer cut 5 hits); with growth 1.098, the
-button factor 0.035 to 0.055 (0.06: apparition no longer useful). The band is
-much narrower than in Task 9 (growth 1.75 to 1.81), and apparition is only
-just useful (69.4 vs 68.8).
+Band (base 1, everything else fixed) where every simulator test passes:
+growth 1.082 to 1.090 (median 63.2 to 77.4 min). 1.080: boss hit share median
+3.3 % (needs > 4 %); 1.092: median 81.0 min (needs <= 78). That is 0.74 % of
+the growth, against 3.4 % in Task 9 (1.75 to 1.81), but a stair price is
+growth^(n - 1) with n up to 170 instead of 25: across the band the last stair
+changes x3.5 here against x2.2 in Task 9, so in prices the band is wider. What
+bounds it is the 62-78 min window and the boss hit share. With base 2 the band
+is 1.078 to 1.084.
 ]]

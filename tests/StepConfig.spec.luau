@@ -6,6 +6,7 @@ local DoorConfig = require("../src/shared/Config/DoorConfig")
 local Pricing = require("../src/shared/Core/Pricing")
 local BigNum = require("../src/shared/Core/BigNum")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local QuaisSession = require("../src/shared/Core/QuaisSession")
 
 local Stairs = QuaisTuning.Stairs
 
@@ -37,6 +38,44 @@ return {
 		end
 	end,
 
+	["price(n) is a whole number >= 1, exactly what buyStair removes"] = function()
+		for n = 1, Stairs.total do
+			local p = StepConfig.price(n)
+			assert(p >= 1 and p == math.floor(p), `step {n}: {p}`)
+			-- an exact balance of p buys step n and leaves nothing...
+			local s = QuaisSession.new()
+			s.stairs = n - 1
+			s.money = BigNum.new(p)
+			local ok, reason = QuaisSession.buyStair(s)
+			assert(ok, `step {n}: {reason}`)
+			assert(
+				s.stairs == n and BigNum.isZero(s.money),
+				`step {n}: {BigNum.format(s.money)} left`
+			)
+			-- ...and p + 7 leaves exactly 7
+			s.stairs = n - 1
+			s.money = BigNum.new(p + 7)
+			assert(QuaisSession.buyStair(s))
+			assert(math.abs(BigNum.toNumber(s.money) - 7) < 1e-6 * p, `step {n}: removed not {p}`)
+			-- one less than p is not enough
+			s.stairs = n - 1
+			s.money = BigNum.new(p - 0.5)
+			assert(not QuaisSession.buyStair(s), `step {n}: bought with less than {p}`)
+		end
+	end,
+
+	["format(price(n)) shows exactly the price charged"] = function()
+		local mult = { K = 1e3, M = 1e6, B = 1e9, T = 1e12 }
+		for n = 1, Stairs.total do
+			local p = StepConfig.price(n)
+			local text = StepConfig.format(p)
+			local digits, suffix = text:match("^%$([%d%.]+)(%a*)$")
+			assert(digits, text)
+			local shown = (tonumber(digits) :: number) * (if suffix == "" then 1 else mult[suffix])
+			assert(math.floor(shown + 0.5) == p, `step {n}: {text} for {p}`)
+		end
+	end,
+
 	["format keeps the Studio behaviour"] = function()
 		assert(StepConfig.format(0) == "$0")
 		assert(StepConfig.format(999) == "$999")
@@ -46,6 +85,11 @@ return {
 		assert(StepConfig.format(123456) == "$123K")
 		assert(StepConfig.format(2.5e6) == "$2.5M")
 		assert(StepConfig.format(1e9) == "$1B")
+		-- three significant digits, no useless zero
+		assert(StepConfig.format(1520) == "$1.52K")
+		assert(StepConfig.format(15200) == "$15.2K")
+		assert(StepConfig.format(10000) == "$10K")
+		assert(StepConfig.format(7270000) == "$7.27M")
 	end,
 
 	["DoorConfig is the Studio copy"] = function()

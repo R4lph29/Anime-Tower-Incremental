@@ -16,6 +16,7 @@ type BigNum = BigNum.BigNum
 local StairPricing = require("./StairPricing")
 
 local PRICE_DIGITS = 12
+local STAIR_DIGITS = 3
 
 local Pricing = {}
 
@@ -58,9 +59,28 @@ function Pricing.jetonsCost(baseCost: number, costGrowth: number, level: number)
 	return math.ceil(price - 1e-9 * math.max(1, price))
 end
 
---- Price of stair `index` (1-based): StairPricing.cost, rounded.
+--- Price of stair `index` (1-based): StairPricing.cost, rounded to a whole
+--- number with at most STAIR_DIGITS significant digits (half up), and never
+--- below 1 (a zero, negative or NaN base gives 1). Whole, so the Studio label
+--- (StepConfig.format) shows exactly what is charged; few digits, so that
+--- label needs no more than "$1.52K". Rounding keeps the order: a stair never
+--- costs less than the one before (neighbours may be equal at the cheap end).
 function Pricing.stairCost(index: number, base: number, growth: number): BigNum
-	return Pricing.round(StairPricing.cost(index, BigNum.new(base), growth))
+	local exact = StairPricing.cost(index, BigNum.new(base), growth)
+	if exact.m ~= exact.m or exact.m <= 0 or exact.e < 0 then
+		return BigNum.new(1)
+	end
+	-- digits kept: STAIR_DIGITS, fewer below 100 so the price stays whole
+	local digits = math.min(STAIR_DIGITS, exact.e + 1)
+	local scale = 10 ^ (digits - 1)
+	-- a whole number of digits over a power of ten: the same mantissa as
+	-- BigNum.new of the whole price, so an exact balance pays it
+	local kept = math.floor(exact.m * scale + 0.5)
+	local price = BigNum.fromParts(kept / scale, exact.e)
+	if BigNum.cmp(price, BigNum.new(1)) < 0 then
+		return BigNum.new(1)
+	end
+	return price
 end
 
 return Pricing
