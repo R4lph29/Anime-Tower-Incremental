@@ -25,7 +25,8 @@
 - Le Smugglers' Den n'a pas de monnaie propre. Pas de sauvegarde (le jeu n'en a pas encore).
 - Le kit est décoratif : ne pas ajouter ses mécaniques ; ne jamais supprimer ni modifier les scripts du kit ou de la place (StepsClient, UIPackClient…) sans décision de l'utilisateur.
 - Ne pas toucher `work/`, `studio-snapshot/` (lecture seule), ni les fichiers non suivis qui ne sont pas les nôtres (`.claude/`, `tools/critic/`, `docs/superpowers/specs/2026-12-02-boucle-critique-design.md`).
-- Interface dans le style `stud-ui-clean-roblox`, construite avec l'outil `roblox-ui` quand c'est un écran.
+- Interface dans le style `stud-ui-clean-roblox`, construite avec l'outil `roblox-ui` quand c'est un écran, et avec ForgeGUI (`generation_gui`) aussi (vérifier ses crédits avant : épuisés jusqu'au 2026-12-11).
+- Salles et carré construits avec les skills de carte (`roblox-map`, et les skills Studio `rk-plan`, `rk-blockout`, `rk-kit`…), jamais à la main. Chaque sous-agent de Task 4 ou 6 charge ces skills avant de commencer.
 - Commits locaux seulement, jamais sur `main`, rien de poussé. Sauvegarde de la place Studio seulement avec l'accord de l'utilisateur, à chaque fois. Tout upload d'asset Roblox (animation) seulement avec son accord.
 - Commits finis par `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Objectifs d'économie inchangés : ≥ 1 M/s à l'arrivée au boss (10 graines), ≥ 10 M/s zone max après un rebirth.
