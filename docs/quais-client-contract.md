@@ -198,7 +198,8 @@ For the other kinds the text shown is the client's choice:
 
 `src/shared/Core/QuaisView.luau` (pure, tested in `tests/QuaisView.spec.luau`)
 turns a snapshot into what the interface shows: `hud`, `panel`, `teleport`,
-`caleIndex`, `boss`, `titles`, `treeLabel(snap, nodeId)` and `notice`. Every
+`caleIndex`, `boss`, `titles`, `treeLabel(snap, nodeId)`, `roulette`, `notice`
+and `refusal(reason)` (the French text of a method's refusal reason). Every
 text comes from `QuaisText`; affordability is decided with the exact fields
 as above. The GUI draws what these return and decides nothing itself.
 
