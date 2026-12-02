@@ -33,7 +33,8 @@ in this order, and a refusal changes nothing:
 
 | Method | Arguments | Refusal reasons (besides rate_limited, error) |
 |---|---|---|
-| `BuyStair()` | none | `max_level` (all 25 bought), `not_enough_money` |
+| `BuyStair()` | none | `max_level` (all 170 bought), `not_enough_money` |
+| `BuyDoor(room)` | a room id | `bad_request` (not one of the six rooms), `locked` (the room's steps `QuaisTuning.Stairs.roomSteps` not owned yet), `not_enough_money` (price `QuaisTuning.Doors[room]`). An open door answers `ok` and charges nothing: a door is paid once. Bought from anywhere. |
 | `Buy(button, expectedLevel)` | `button`: a button id (below); `expectedLevel`: whole number, `buttons[button].level + 1` | `bad_request` (unknown button, level not a whole number in 1..maxLevel), `wrong_room`, `max_level`, `stale_level` (level is not current + 1: a repeated click pays once), `not_enough_money`, `not_enough_jetons` |
 | `BuyNode(nodeId)` | a node id of `ArbreLayout` | `bad_request`, `wrong_room` (not in the arbre), `too_far` (root part more than `QuaisWorldLayout.tree.buyRange` = 12 studs from that node's tile centre), `already_owned`, `locked` (no owned neighbour), `not_enough_money`, `not_enough_jetons` |
 | `CollectCrate(crateId)` | a crate id from `snapshot.world.crates` | `bad_request` (not a whole number >= 1), `wrong_room`, `no_crate` (gone: picked, or cleared by a room change), `too_far` (root part farther than the pickup range from the crate's server position) |
@@ -55,7 +56,9 @@ HumanoidRootPart to the crate's centre. The client may show a crate as
 
 There is no remote for the room: the server reads the HumanoidRootPart every
 frame and the room is the `QuaisWorld.roomAt` of it, if unlocked
-(`snapshot.room`). Standing in a room not reached yet counts as walking.
+(`snapshot.room`). A room is unlocked when its steps are owned AND its door is
+open (`BuyDoor`; a free door, price 0, must still be bought). Standing in a
+room not reached yet, or behind a shut door, counts as walking.
 
 Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
 ObjectText = node id); triggering it runs the same checks as
@@ -100,15 +103,18 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `jetons` | parts + `amount` | Jetons de quai held |
 | `incomePerSecond` | parts | money per second in the current room |
 | `jetonsPerSecond` | parts | jetons per second (estimate) in the current room |
-| `stairs.count` | number | stairs bought (0..25) |
-| `stairs.total` | number | 25 |
+| `stairs.count` | number | stairs bought (0..170) |
+| `stairs.total` | number | 170 |
 | `stairs.maxed` | boolean | all bought |
 | `stairs.price` | parts | price of the next stair (MAX when maxed) |
 | `room` | string, absent while walking | the server's room: `registre`, `cale`, `caisses`, `arbre`, `titres`, `boss` |
 | `walking` | boolean | true when `room` is absent (on the stairs, outside, locked room, no character) |
-| `unlockedRooms` | {string} | rooms reached, bottom to top |
+| `unlockedRooms` | {string} | rooms reached (steps owned and door open), bottom to top |
 | `nextRoom` | string, absent when all open | the next room to unlock |
-| `stairsToNextRoom` | number | stairs still to buy for it (0 when all open) |
+| `stairsToNextRoom` | number | stairs still to buy for it (0 when all open, or when only its door is left to buy) |
+| `doors[room]` | boolean | for each of the six rooms: its door is open |
+| `doorPrices[room]` | parts | money price of each room's door (paid once) |
+| `teleport[room]` | boolean | the room can be teleported to: its door is open (spec, "Téléportation"); a locked room is not clickable |
 | `buttons[id]` | table | for each of the eight button ids: |
 | `.level`, `.maxLevel` | number | current level, cap |
 | `.maxed` | boolean | at the cap |
@@ -179,3 +185,51 @@ requires `ReplicatedStorage.Shared.Core.QuaisWorld` and draws, locally:
 
 Walking speed is set by the server (`Humanoid.WalkSpeed = 16 x` the Registre
 vitesse multiplier, x2 at most); the client does not touch it.
+
+## The tower of the Studio place (Task 13)
+
+`QuaisService` is the only owner of the player's money, steps and doors. The
+Studio place's own scripts (`StepsClient`, `AccesAtelierArlong`,
+`LeaderboardService`) keep working unchanged through what they already read
+and call.
+
+### Player attributes (server -> every client)
+
+| Attribute | Type | Value |
+|---|---|---|
+| `Cash` | number | the session's money, `BigNum.toNumber(money)` (`math.huge` past 1e300; may carry decimals) |
+| `Steps` | number | stairs owned, 0..170 (= `snapshot.stairs.count`) |
+| `DoorOpen` | boolean | the registre door is open (= `snapshot.doors.registre`) |
+
+`player.leaderstats.Cash` (a NumberValue, created by the server if missing)
+always equals `Cash`. All four are set when the player joins, after every
+client request or tower action, and at the snapshot rhythm (5 Hz); an
+attribute is written only when its value changed. They are read-only views:
+the HUD of the zone should keep reading the snapshot.
+
+### Tower actions: `ReplicatedStorage.UIPack.Remotes.Action`
+
+A RemoteFunction of the Studio place (not in the Rojo tree; the server finds
+it within 10 s of starting and never creates it; if it is absent the server
+warns once and runs without it). `Action:InvokeServer(name)` answers
+`(success: boolean, message: string?)`; only `name` is read, any other
+argument is ignored. It goes through the same per-player rate limiter as the
+Knit methods.
+
+| `name` | Does | Messages on refusal |
+|---|---|---|
+| `"BuyStep"` | buys the next stair (`BuyStair`) | `"Pas assez d'argent"`, `"Escalier terminé"` |
+| `"BuyDoor"` | buys the registre door (the only door the tower knows) | `"Marches manquantes"` (fewer than 10 steps), `"Pas assez d'argent"` |
+| anything else, or not a string | nothing | `"Indisponible"` |
+
+Also `"Trop de demandes"` (rate limited) and `"Erreur"` (a server bug,
+logged). `DoorConfig` (Price, StepsNeeded) reads `QuaisTuning.Doors.registre`
+and `QuaisTuning.Stairs.roomSteps.registre`.
+
+### The UI kit's server script
+
+The kit's `ServerScriptService.UIPackServer` owned the same money. It must be
+disabled in Studio. While it exists and is enabled when the server starts,
+`QuaisService` warns once ("UIPackServer is still enabled") and neither binds
+`Action` nor writes `Cash`, `Steps`, `DoorOpen` or `leaderstats.Cash`: two
+owners of one money never run together. The Quais session itself still runs.

@@ -9,10 +9,20 @@
 -- game starts from zero on join and is dropped on leave.
 --
 -- Client contract (methods, reasons, Snapshot, Notice): docs/quais-client-contract.md
+--
+-- The tower (Studio place): this service owns the player's money, steps and
+-- door. It writes the attributes Cash, Steps, DoorOpen and leaderstats.Cash
+-- that the place's scripts read, and answers their RemoteFunction
+-- ReplicatedStorage.UIPack.Remotes.Action ("BuyStep", "BuyDoor"). That remote
+-- lives in the place, not in the Rojo tree: it is looked up, never created.
+-- The UI kit's ServerScriptService.UIPackServer owned the same money: while it
+-- is enabled, this service leaves the tower alone (two owners of one money
+-- must never run together).
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisServerLogic = require(ReplicatedStorage.Shared.Core.QuaisServerLogic)
@@ -21,6 +31,7 @@ local QuaisTuning = require(ReplicatedStorage.Shared.Config.QuaisTuning)
 type Context = QuaisServerLogic.Context
 
 local COLLISION_GROUP = QuaisTuning.Server.collisionGroup
+local ACTION_WAIT = 10 -- seconds to find the tower's Action RemoteFunction
 
 local QuaisService = Knit.CreateService({
 	Name = "QuaisService",
@@ -41,6 +52,106 @@ local function fireNotices(player: Player, ctx: Context)
 	for _, notice in QuaisServerLogic.drainNotices(ctx) do
 		QuaisService.Client.Notice:Fire(player, notice)
 	end
+end
+
+-- The tower ------------------------------------------------------------------------
+
+-- false while the kit's UIPackServer is enabled: then this service writes no
+-- tower attribute and answers no tower action (decided once, at start).
+local ownsTower = false
+
+-- The kit's server script, if it is still there and running.
+local function uiPackServerRunning(): boolean
+	local kit = ServerScriptService:FindFirstChild("UIPackServer")
+	return kit ~= nil and kit:IsA("BaseScript") and kit.Enabled
+end
+
+local warnedLeaderstats = false
+
+-- leaderstats.Cash (a NumberValue, created if missing) follows Cash.
+local function syncLeaderstats(player: Player, cash: number)
+	local stats = player:FindFirstChild("leaderstats")
+	if stats == nil then
+		stats = Instance.new("Folder")
+		stats.Name = "leaderstats"
+		stats.Parent = player
+	end
+	local value = (stats :: Instance):FindFirstChild("Cash")
+	if value == nil then
+		local created = Instance.new("NumberValue")
+		created.Name = "Cash"
+		created.Value = cash
+		created.Parent = stats
+	elseif value:IsA("NumberValue") then
+		if value.Value ~= cash then
+			value.Value = cash
+		end
+	elseif not warnedLeaderstats then
+		warnedLeaderstats = true
+		warn(`[Quais] leaderstats.Cash is a {value.ClassName}, not a NumberValue: left alone`)
+	end
+end
+
+-- Cash, Steps, DoorOpen and leaderstats.Cash from the session; an attribute
+-- is written only when its value changed.
+local function syncTower(player: Player, ctx: Context)
+	if not ownsTower then
+		return
+	end
+	local wanted = QuaisServerLogic.towerAttributes(ctx.session)
+	local current = {
+		Cash = player:GetAttribute("Cash"),
+		Steps = player:GetAttribute("Steps"),
+		DoorOpen = player:GetAttribute("DoorOpen"),
+	}
+	for name, value in QuaisServerLogic.attributeChanges(current, wanted :: any) do
+		player:SetAttribute(name, value)
+	end
+	syncLeaderstats(player, wanted.Cash)
+end
+
+local function trySyncTower(player: Player, ctx: Context)
+	local ok, err = pcall(syncTower, player, ctx)
+	if not ok then
+		warn(`[Quais] tower attributes of {player.Name} failed: {err}`)
+	end
+end
+
+-- UIPack.Remotes.Action, found with a bounded wait (it belongs to the place).
+local function findAction(): RemoteFunction?
+	local deadline = os.clock() + ACTION_WAIT
+	local node: Instance? = ReplicatedStorage
+	for _, name in { "UIPack", "Remotes", "Action" } do
+		local left = deadline - os.clock()
+		node = if node and left > 0 then node:WaitForChild(name, left) else nil
+		if node == nil then
+			return nil
+		end
+	end
+	if node and node:IsA("RemoteFunction") then
+		return node
+	end
+	return nil
+end
+
+local function onTowerAction(player: Player, name: any): (boolean, string?)
+	local ctx = contexts[player]
+	if ctx == nil then
+		return false, "Indisponible"
+	end
+	-- only the name is passed on: the client never supplies anything else
+	local ok, message = QuaisServerLogic.towerRequest(ctx, os.clock(), name)
+	trySyncTower(player, ctx)
+	return ok, message
+end
+
+local function bindTower()
+	local action = findAction()
+	if action == nil then
+		warn("[Quais] ReplicatedStorage.UIPack.Remotes.Action not found: tower actions unbound")
+		return
+	end
+	action.OnServerInvoke = onTowerAction
 end
 
 local function applyWalkSpeed(player: Player, ctx: Context)
@@ -87,6 +198,8 @@ local function addPlayer(player: Player)
 	if contexts[player] == nil then
 		-- one Random per player for the session, one for crate spots and attacks
 		contexts[player] = QuaisServerLogic.newContext(Random.new(), Random.new())
+		-- the tower scripts wait for Steps before drawing the stairs
+		trySyncTower(player, contexts[player])
 	end
 	if playerConnections[player] == nil then
 		playerConnections[player] = {
@@ -119,6 +232,7 @@ local function stepPlayer(player: Player, ctx: Context, dt: number)
 	applyWalkSpeed(player, ctx)
 	if due then
 		QuaisService.Client.Snapshot:Fire(player, QuaisServerLogic.snapshot(ctx, pos))
+		trySyncTower(player, ctx)
 	end
 end
 
@@ -141,6 +255,7 @@ local function handle(player: Player, method: string, ...: any): (boolean, strin
 	local ok, reason, extra =
 		QuaisServerLogic.request(ctx, os.clock(), positionOf(player), method, ...)
 	fireNotices(player, ctx)
+	trySyncTower(player, ctx)
 	return ok, reason, extra
 end
 
@@ -151,6 +266,15 @@ end
 
 function QuaisService:KnitStart()
 	worldService = Knit.GetService("QuaisWorldService")
+	ownsTower = not uiPackServerRunning()
+	if ownsTower then
+		task.spawn(bindTower)
+	else
+		warn(
+			"[Quais] UIPackServer is still enabled: tower money, steps and door left to it"
+				.. " (no Action binding, no Cash/Steps/DoorOpen written)"
+		)
+	end
 	if not PhysicsService:IsCollisionGroupRegistered(COLLISION_GROUP) then
 		PhysicsService:RegisterCollisionGroup(COLLISION_GROUP)
 	end
@@ -203,6 +327,10 @@ end
 
 function QuaisService.Client:BossHit(player: Player, ...: any)
 	return handle(player, "BossHit", ...)
+end
+
+function QuaisService.Client:BuyDoor(player: Player, ...: any)
+	return handle(player, "BuyDoor", ...)
 end
 
 return QuaisService
