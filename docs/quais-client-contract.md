@@ -222,9 +222,15 @@ action, attribute `DoorOpen`). Its box is the room's inner faces measured in
 the place: x 5011.0 to 5041.1, z -162.3 (back wall) to -129.2 (the grille),
 floor top y 188.3, ceiling y 206.3. The player walks in through the grille:
 nothing is built for it under `Workspace.Quais` but its sign
-(`Workspace.Quais.Signs.Sign_registre`, below), it has no floor slab
-(`floorPart` nil) and no door prompt (`landingPart` / `exitPart` nil;
-`enterRoom` / `exitRoom` answer `bad_request`). `QuaisWorld.roomEntry("registre")`
+(`Workspace.Quais.Signs.Sign_registre`, below) and its door's purchase part
+`Workspace.Quais.Portes.Achat_registre` (`QuaisWorld.buyPart`, on the landing
+in front of the grille): its "Acheter" prompt sends `BuyDoor("registre")`
+(paid once; the place's script then opens the grille). The price is drawn on
+the door by the client (`QuaisDoorController`, `QuaisView.doorLook`): green
+when the money pays it, red when not, hidden once the door is open or the
+steps are not owned. It has no floor slab (`floorPart` nil) and no
+"Entrer"/"Sortir" prompt (`landingPart` / `exitPart` nil; `enterRoom` /
+`exitRoom` answer `bad_request`). `QuaisWorld.roomEntry("registre")`
 is a standing spot inside it, 3 studs above its floor and 4 studs behind the
 grille. Its landing (step 10, `QuaisWorld.landing("registre")`) is in front of
 the grille, outside the room.

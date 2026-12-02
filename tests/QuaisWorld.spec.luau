@@ -148,6 +148,15 @@ return {
 		assert(QuaisWorld.floorPart("registre") == nil, "a grey registre floor is left")
 		assert(QuaisWorld.landingPart("registre") == nil, "an Entrer_registre part is left")
 		assert(QuaisWorld.exitPart("registre") == nil, "a Sortir_registre part is left")
+		-- the purchase part: on the landing in front of the grille, 2 studs cube
+		local buy = assert(QuaisWorld.buyPart("registre"), "no Achat_registre part")
+		local landing = QuaisWorld.landing("registre")
+		assert(landing ~= nil and math.abs(buy.center.x - landing.x) < 1e-6)
+		assert(
+			math.abs(buy.center.z - landing.z) < 1e-6
+				and buy.size.x == QuaisWorldLayout.door.partSize
+		)
+		assert(QuaisWorld.buyPart("cale") == nil, "a grey room has no purchase part")
 		-- inside the tower room of the Studio place
 		assert(inside(QuaisWorld.tower(), room.center, { "x", "y", "z" }))
 		for _, corner in { { x1, y1, z1 }, { x2, y2, z2 } } do

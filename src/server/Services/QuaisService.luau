@@ -321,6 +321,11 @@ local function moveCharacter(player: Player, target: Pos)
 	character:PivotTo(CFrame.lookAt(at, at + look))
 end
 
+--- A real room's door prompt was triggered: the same path as the BuyDoor remote.
+function QuaisService:BuyDoorFor(player: Player, room: string)
+	handle(player, "BuyDoor", room)
+end
+
 --- A tree tile's prompt was triggered: the same path as the BuyNode remote.
 function QuaisService:BuyNodeFor(player: Player, nodeId: string)
 	handle(player, "BuyNode", nodeId)

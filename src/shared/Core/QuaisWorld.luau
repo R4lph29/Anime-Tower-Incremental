@@ -141,6 +141,7 @@ local landings: { [string]: Pos } = {}
 local landingParts: { [string]: Box } = {}
 local exitParts: { [string]: Box } = {}
 local entries: { [string]: Pos } = {}
+local buyParts: { [string]: Box } = {}
 local doorRooms: { string } = {}
 for _, room in rooms do
 	local top = (L.landings :: any)[room.id]
@@ -156,6 +157,8 @@ for _, room in greyRooms do
 end
 table.freeze(doorRooms)
 for _, room in realRooms do
+	-- the purchase part of a real room's door: on its landing, in front of the grille
+	buyParts[room.id] = box(landings[room.id], pos(PART, PART, PART))
 	-- standing on its floor, just inside its door (the +z face)
 	local inset = (L.realRooms :: any)[room.id].entryInset
 	entries[room.id] =
@@ -263,6 +266,13 @@ end
 --- top + standHeight, root part height), or nil for anything not a room.
 function QuaisWorld.landing(room: any): Pos?
 	return byRoom(landings, room)
+end
+
+--- The invisible part carrying the "Acheter" prompt of a real room's door
+--- (the registre): standing in front of the grille buys the door. nil for a
+--- grey room (its "Entrer" prompt does it).
+function QuaisWorld.buyPart(room: any): Box?
+	return byRoom(buyParts, room)
 end
 
 --- The invisible part carrying the "Entrer" prompt on the landing of a grey

@@ -218,6 +218,29 @@ return {
 		assert(effectOf("vitesse") == "x2", tostring(effectOf("vitesse")))
 	end,
 
+	["doorLook: the registre door's price, green when paid, red when not, hidden when not due"] = function()
+		local s = QuaisSession.new()
+		s.stairs = QuaisTuning.Stairs.roomSteps.registre
+		s.money = BigNum.ZERO
+		local look = QuaisView.doorLook(QuaisSession.snapshot(s), "registre")
+		assert(look and not look.enabled and look.text ~= "", "red while poor")
+		s.money = BigNum.new(1e9)
+		look = QuaisView.doorLook(QuaisSession.snapshot(s), "registre")
+		assert(look and look.enabled, "green when paid")
+		assert(string.find(look.text, QuaisText.currencies.argent, 1, true) ~= nil, look.text)
+		s.stairs = QuaisTuning.Stairs.roomSteps.registre - 1
+		assert(
+			QuaisView.doorLook(QuaisSession.snapshot(s), "registre") == nil,
+			"steps not owned: nothing"
+		)
+		s.stairs = QuaisTuning.Stairs.roomSteps.registre
+		assert(QuaisSession.buyDoor(s, "registre"))
+		assert(
+			QuaisView.doorLook(QuaisSession.snapshot(s), "registre") == nil,
+			"door open: nothing"
+		)
+	end,
+
 	["buyMaxButton: MAX lit only while the price button can buy"] = function()
 		local s = sessionIn("registre")
 		s.money = BigNum.new(1e9)

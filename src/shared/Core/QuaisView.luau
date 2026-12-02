@@ -573,6 +573,25 @@ end
 --- The six rooms in tower order: clickable when `teleport[room]`, a red "!"
 --- when `canUpgrade[room]`, for a locked room what it still needs, and for
 --- every room how much of it is done ("40 % terminé").
+--- The label of a real room's door, drawn on the door: its price in the
+--- money, `enabled` (green) when it can be paid, else red. nil when the door
+--- is already open or the room's steps are not owned yet.
+function QuaisView.doorLook(snap: any, room: string): { text: string, enabled: boolean }?
+	local s = tbl(snap)
+	local need = (QuaisTuning.Stairs.roomSteps :: any)[room]
+	if type(need) ~= "number" or tbl(s.doors)[room] == true then
+		return nil
+	end
+	if num(tbl(s.stairs).count, 0) < need then
+		return nil
+	end
+	local price = tbl(s.doorPrices)[room]
+	return {
+		text = string.format(T.ui.price, textOf(price), T.currencies.argent),
+		enabled = affords(s, "argent", price),
+	}
+end
+
 function QuaisView.teleport(snap: any): { TeleportEntry }
 	local s = tbl(snap)
 	local teleport = tbl(s.teleport)

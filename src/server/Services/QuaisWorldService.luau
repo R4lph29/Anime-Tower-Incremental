@@ -163,6 +163,19 @@ local function build(): Folder
 		end)
 	end
 
+	-- a real room's door: standing in front of it buys the door (BuyDoor, paid
+	-- once; the place's own script then opens the grille)
+	local buy = QuaisWorld.buyPart("registre")
+	if buy then
+		local id = "registre"
+		local part = doorPart(doors, `Achat_{id}`, buy)
+		addPrompt(part, "Acheter", (QuaisWorld.room(id) :: QuaisWorld.Room).name).Triggered:Connect(
+			function(player: Player)
+				Knit.GetService("QuaisService"):BuyDoorFor(player, id)
+			end
+		)
+	end
+
 	-- the room panel's signs, one per room (the registre's in the real room,
 	-- standing off its wall: nothing is parented to the tower)
 	local signs = Instance.new("Folder")
