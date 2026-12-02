@@ -29,7 +29,7 @@ local QuaisTuning = {
 	-- open door, even a free one (QuaisSession.buyDoor). The registre door is
 	-- the tower's door of the Studio place (DoorConfig reads it).
 	Doors = {
-		registre = 100,
+		registre = 10,
 		cale = 0,
 		caisses = 0,
 		arbre = 0,

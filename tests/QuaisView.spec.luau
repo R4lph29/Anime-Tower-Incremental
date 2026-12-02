@@ -315,7 +315,7 @@ return {
 			assert(list[i].room == room and list[i].name == QuaisText.rooms[room])
 			assert(list[i].enabled == false)
 		end
-		assert(list[1].hint == "Porte à acheter : 100", list[1].hint)
+		assert(list[1].hint == "Porte à acheter : 10", list[1].hint)
 		assert(list[2].hint == "Marches manquantes", list[2].hint)
 		s.doors.registre = true
 		list = QuaisView.teleport(snap(s))

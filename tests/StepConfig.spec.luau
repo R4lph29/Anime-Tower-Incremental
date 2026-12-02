@@ -93,7 +93,7 @@ return {
 	end,
 
 	["DoorConfig is the Studio copy"] = function()
-		assert(DoorConfig.Price == 100)
+		assert(DoorConfig.Price == 10)
 		assert(DoorConfig.StepsNeeded == 10)
 	end,
 }

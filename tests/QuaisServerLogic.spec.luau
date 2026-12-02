@@ -753,9 +753,12 @@ return {
 		ok, message = QuaisServerLogic.towerAction(s, "BuyDoor")
 		assert(ok == true and message == nil, tostring(message))
 		assert(s.doors.registre == true)
-		assert(BigNum.toNumber(s.money) == 1000 - QuaisTuning.Doors.registre)
+		assert(math.abs(BigNum.toNumber(s.money) - (1000 - QuaisTuning.Doors.registre)) < 1e-6)
 		assert(QuaisServerLogic.towerAction(s, "BuyDoor"), "already open")
-		assert(BigNum.toNumber(s.money) == 1000 - QuaisTuning.Doors.registre, "paid once")
+		assert(
+			math.abs(BigNum.toNumber(s.money) - (1000 - QuaisTuning.Doors.registre)) < 1e-6,
+			"paid once"
+		)
 		assert(not s.doors.cale, "the tower's door is the registre's only")
 		-- the tower's door takes no argument: a room sent along is ignored
 		s.stairs = QuaisSession.TOTAL_STAIRS

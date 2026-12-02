@@ -685,7 +685,7 @@ return {
 	-- doors -------------------------------------------------------------------
 	["the door prices are the tuning's: only the registre door costs money"] = function()
 		local Doors = QuaisTuning.Doors
-		assert(Doors.registre == 100, tostring(Doors.registre))
+		assert(Doors.registre == 10, tostring(Doors.registre))
 		for _, room in { "cale", "caisses", "arbre", "titres", "boss" } do
 			assert(Doors[room] == 0, room)
 		end
@@ -713,11 +713,17 @@ return {
 		s.stairs = STEPS.registre
 		s.money = BigNum.new(250)
 		assert(QuaisSession.buyDoor(s, "registre"))
-		assert(moneyNumber(s) == 150, tostring(moneyNumber(s)))
+		assert(
+			math.abs(moneyNumber(s) - (250 - QuaisTuning.Doors.registre)) < 1e-6,
+			tostring(moneyNumber(s))
+		)
 		assert(s.doors.registre == true)
 		local ok, reason = QuaisSession.buyDoor(s, "registre")
 		assert(ok and reason == nil, tostring(reason))
-		assert(moneyNumber(s) == 150, "the second buy paid " .. tostring(150 - moneyNumber(s)))
+		assert(
+			math.abs(moneyNumber(s) - (250 - QuaisTuning.Doors.registre)) < 1e-6,
+			"the second buy paid again"
+		)
 		s.money = BigNum.new(0)
 		assert(QuaisSession.buyDoor(s, "registre"), "an open door needs no money")
 	end,
