@@ -453,3 +453,16 @@ out of its left end, tilted. The HUD stands on the right edge at 40 % of the
 screen height. Each time the amount changes (`Gui.setMoney`), the whole bar
 (note and pill included, its `Body` frame) scales 1 -> 1.08 -> 1; the block
 around it keeps its size, so nothing else moves.
+
+## The fall off the stairs (server)
+
+A player who falls off the tower's stairs is put back on the step he fell
+from (`src/shared/Core/QuaisFall.luau`, tuning in `QuaisTuning.Stairs.fall`).
+The server reads the place's `ReplicatedStorage.StairParts` (the 170 steps by
+their `Idx` attribute and the "Bloc palier" blocks by `Need`) as plain boxes;
+the client's local stair clones are never seen by it. A step counts only once
+owned (`Steps >= Idx`). Standing on a step or a palier records it as the safe
+spot; more than 7 studs below it, within 70 studs, on no step, the root part is
+moved to the safe spot and its velocity zeroed. Nothing happens inside a room
+(`QuaisWorld.roomAt`), far from the stairs, or without a character. Nothing for
+the client to do.
