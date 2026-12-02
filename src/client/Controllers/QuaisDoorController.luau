@@ -12,7 +12,6 @@ local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 
 local ROOM = "registre"
-local WAIT = 10 -- seconds for the part to replicate before giving up
 local GREEN = Color3.fromRGB(120, 255, 70)
 local RED = Color3.fromRGB(255, 80, 80)
 
@@ -41,13 +40,19 @@ function QuaisDoorController:KnitStart()
 		label.TextColor3 = if look.enabled then GREEN else RED
 	end
 
-	-- the part is replicated with the tower's Quais folder: wait for it, bounded
+	-- the part streams in with the tower (StreamingEnabled): look for it until
+	-- it comes, every second; the trove stops the search with the controller
 	trove:Add(task.spawn(function()
-		local quaisFolder = Workspace:WaitForChild("Quais", WAIT)
-		local doors = if quaisFolder then quaisFolder:WaitForChild("Portes", WAIT) else nil
-		local part = if doors then doors:WaitForChild(`Achat_{ROOM}`, WAIT) else nil
+		local part: Instance? = nil
+		while part == nil do
+			local quaisFolder = Workspace:FindFirstChild("Quais")
+			local doors = if quaisFolder then quaisFolder:FindFirstChild("Portes") else nil
+			part = if doors then doors:FindFirstChild(`Achat_{ROOM}`) else nil
+			if part == nil then
+				task.wait(1)
+			end
+		end
 		if part == nil or not part:IsA("BasePart") then
-			warn("[Quais] the registre's door part is missing: no price on the door")
 			return
 		end
 		local gui: BillboardGui = Gui.make("BillboardGui", {
