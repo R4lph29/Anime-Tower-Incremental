@@ -1,56 +1,161 @@
 --!strict
--- Stage 2 of Les Quais, la Cale: contraband found in chests. Pure rules, no
--- Roblox service; the rarity table lives in QuaisTuning.Cale.
+-- A Cale, the dig floor that comes back in every zone: what a dig finds, the
+-- counts and their caps, the shiny versions and the multipliers they give to
+-- money, jetons and the luck of the Titres. Pure rules, no Roblox service.
+-- Every function reads the Cale definition it is given (a CaleDef, see
+-- QuaisTuning; QuaisTuning.Cale for zone 1), never a global table, so a new
+-- Cale is a new definition and nothing else.
+--
+-- Finds come from the network-free server session, but every function still
+-- reads them defensively: a count that is not a number, NaN or negative reads
+-- as 0, a count over the cap reads as the cap.
 -- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../Config/QuaisTuning")
 
-local Entries = QuaisTuning.Cale.contraband
+export type CaleDef = QuaisTuning.CaleDef
+export type CaleItem = QuaisTuning.CaleItem
 
 -- Anything with NextNumber(): a Roblox `Random` fits, and so does a seeded
 -- stub in headless tests (Lune has no global Random).
 export type Rng = { NextNumber: (self: any) -> number }
 
+--- What a player found in a Cale: item id -> count, and item id -> count of
+--- its shiny version. Each up to the item's cap.
+export type Finds = { counts: { [string]: number }, shiny: { [string]: number } }
+
+--- Total multiplier per currency: 1 + the sum of the items' bonuses.
+export type Multipliers = { money: number, jetons: number, luck: number }
+
 local Cale = {}
 
---- One opening yields at most one contraband. Walks from the rarest to the
---- most common; an entry hits with probability min(1, luck / oneIn) (luck only
---- applies to entries with oneIn > 1) and the first hit wins. luck <= 0 or NaN
---- counts as 1. The common entry (oneIn 1) is the fallback.
-function Cale.rollContraband(rng: Rng, luck: number): string?
-	local multiplier = 1
-	if luck == luck and luck > 1 then
-		multiplier = luck
+local function tbl(value: any): { [any]: any }
+	return if type(value) == "table" then value else {}
+end
+
+-- A count as the rules read it: a whole number in [0, cap].
+local function countIn(map: any, id: string, cap: number): number
+	local n = tbl(map)[id]
+	if type(n) ~= "number" or n ~= n or n <= 0 then
+		return 0
 	end
-	for i = #Entries, 1, -1 do
-		local entry = Entries[i]
-		local odds = if entry.oneIn > 1 then multiplier / entry.oneIn else 1
-		if rng:NextNumber() < math.min(1, odds) then
-			return entry.id
+	return math.floor(math.min(n, cap))
+end
+
+local function itemOf(def: CaleDef, id: any): CaleItem?
+	if type(id) ~= "string" then
+		return nil
+	end
+	for _, item in def.items do
+		if item.id == id then
+			return item
 		end
 	end
 	return nil
 end
 
---- Most of an item a player can hold; 0 for an unknown id.
-function Cale.contrabandCap(itemId: string): number
-	for _, entry in Entries do
-		if entry.id == itemId then
-			return entry.cap
-		end
+--- The count of item `id` and of its shiny version, as the rules read them
+--- (whole, in [0, cap]); 0, 0 for an id that is not an item of `def`.
+function Cale.countOf(def: CaleDef, finds: Finds, id: string): (number, number)
+	local item = itemOf(def, id)
+	if item == nil then
+		return 0, 0
 	end
-	return 0
+	local f = tbl(finds)
+	return countIn(f.counts, item.id, item.cap), countIn(f.shiny, item.id, item.cap)
 end
 
---- New counts table with one more `itemId`. Unknown ids and items already at
---- their cap leave the counts unchanged. Never mutates the input.
-function Cale.applyFind(counts: { [string]: number }, itemId: string): { [string]: number }
-	local out: { [string]: number } = table.clone(counts)
-	local cap = Cale.contrabandCap(itemId)
-	local current = out[itemId] or 0
-	if cap > 0 and current < cap then
-		out[itemId] = current + 1
+--- One dig finds at most one item. Walks from the rarest to the most common,
+--- skipping every item already at MAX; an item hits with probability
+--- min(1, luck / oneIn) and the first hit wins (an item with oneIn 1 always
+--- hits). luck below 1, NaN or not a number counts as 1. nil when nothing hits,
+--- which is always the case once every item is at MAX.
+function Cale.rollDig(def: CaleDef, rng: Rng, luck: number, finds: Finds): string?
+	local multiplier = if type(luck) == "number" and luck == luck and luck > 1 then luck else 1
+	local counts = tbl(finds).counts
+	local items = def.items
+	for i = #items, 1, -1 do
+		local item = items[i]
+		if countIn(counts, item.id, item.cap) < item.cap then
+			local odds = if item.oneIn > 1 then multiplier / item.oneIn else 1
+			if rng:NextNumber() < math.min(1, odds) then
+				return item.id
+			end
+		end
+	end
+	return nil
+end
+
+--- The shiny versions found at one dig: every item found at least once whose
+--- shiny is not at MAX comes out shiny with chance 1 / shiny.oneIn (one draw
+--- each, from the most common to the rarest; luck plays no part). Never an
+--- item that was never found.
+function Cale.rollShiny(def: CaleDef, rng: Rng, finds: Finds): { string }
+	local f = tbl(finds)
+	local chance = 1 / def.shiny.oneIn
+	local out: { string } = {}
+	for _, item in def.items do
+		if
+			countIn(f.counts, item.id, item.cap) > 0
+			and countIn(f.shiny, item.id, item.cap) < item.cap
+		then
+			if rng:NextNumber() < chance then
+				table.insert(out, item.id)
+			end
+		end
 	end
 	return out
+end
+
+--- New finds with one more `id` (its shiny version when `shiny`), up to the
+--- item's cap. An id that is not an item of `def`, or the shiny of an item
+--- never found, changes nothing. Always a copy: never mutates the input.
+function Cale.applyFind(def: CaleDef, finds: Finds, id: string, shiny: boolean): Finds
+	local f = tbl(finds)
+	local out: Finds = { counts = table.clone(tbl(f.counts)), shiny = table.clone(tbl(f.shiny)) }
+	local item = itemOf(def, id)
+	if item == nil then
+		return out
+	end
+	local count, shinyCount = Cale.countOf(def, f :: Finds, item.id)
+	if shiny == true then
+		if count > 0 then
+			out.shiny[item.id] = math.min(item.cap, shinyCount + 1)
+		end
+	else
+		out.counts[item.id] = math.min(item.cap, count + 1)
+	end
+	return out
+end
+
+--- Multiplier per currency: 1 + the sum over the items of
+--- bonus x (count / cap + shiny.factor x shiny count / cap). An item gives its
+--- whole bonus at MAX, its shiny shiny.factor times that. Unknown ids and
+--- broken counts add nothing, so a multiplier is never below 1.
+function Cale.multipliers(def: CaleDef, finds: Finds): Multipliers
+	local f = tbl(finds)
+	local out: Multipliers = { money = 1, jetons = 1, luck = 1 }
+	for _, item in def.items do
+		local weight = countIn(f.counts, item.id, item.cap) / item.cap
+			+ def.shiny.factor * countIn(f.shiny, item.id, item.cap) / item.cap
+		if weight > 0 then
+			out.money += (item.bonus.money or 0) * weight
+			out.jetons += (item.bonus.jetons or 0) * weight
+			out.luck += (item.bonus.luck or 0) * weight
+		end
+	end
+	return out
+end
+
+--- How many items are at MAX (their normal count at the cap).
+function Cale.maxed(def: CaleDef, finds: Finds): number
+	local counts = tbl(finds).counts
+	local n = 0
+	for _, item in def.items do
+		if countIn(counts, item.id, item.cap) >= item.cap then
+			n += 1
+		end
+	end
+	return n
 end
 
 return Cale
