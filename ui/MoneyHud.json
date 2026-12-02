@@ -1,0 +1,113 @@
+{
+  "_what": "The money HUD of the Quais, against the right edge: the money bar (the game's green note sticking out of its left end, the amount on its right), the '+X/s' pill hanging on its bottom edge and, under them, the jetons pill (a jeton icon then the amount and its per second; shown only inside the zone). Labels the HUD controller writes ship as <unbound>; 'samples' are their longest real values. Text is at least 22 px at the 1280x720 reference, so it stays readable (11 pt) on the smallest phone. Build: see ui/README.md.",
+  "name": "MoneyHud",
+  "theme": "quais.theme.json",
+  "resolution": [1280, 720],
+  "kind": "hud",
+  "displayOrder": 5,
+  "children": [
+    {
+      "type": "frame",
+      "name": "Hud",
+      "transparent": true,
+      "anchor": [1, 0.5],
+      "pos": [1, -6, 0.42, 0],
+      "size": [0, 220, 0, 116],
+      "children": [
+        {
+          "type": "panel",
+          "name": "Money",
+          "colour": "money",
+          "anchor": [1, 0],
+          "pos": [1, 0, 0, 0],
+          "size": [0, 200, 0, 50],
+          "children": [
+            {
+              "type": "label",
+              "name": "Amount",
+              "text": "<unbound>",
+              "samples": ["99.9Qa", "999Sp"],
+              "anchor": [1, 0],
+              "pos": [1, -10, 0, 1],
+              "size": [0, 132, 0, 34],
+              "align": "right",
+              "textColour": "onDark",
+              "textScale": 0.9,
+              "textStroke": 3
+            }
+          ]
+        },
+        {
+          "type": "icon",
+          "name": "Note",
+          "icon": "money",
+          "overhang": true,
+          "rotation": -8,
+          "anchor": [0.5, 0.5],
+          "pos": [0, 30, 0, 25],
+          "size": [0, 58, 0, 58]
+        },
+        {
+          "type": "panel",
+          "name": "PerSecond",
+          "colour": "rate",
+          "overhang": true,
+          "corner": 0.5,
+          "depth": 2,
+          "anchor": [1, 0.5],
+          "pos": [1, -12, 0, 50],
+          "size": [0, 140, 0, 30],
+          "children": [
+            {
+              "type": "label",
+              "name": "Rate",
+              "text": "<unbound>",
+              "samples": ["+99.9Qa/s"],
+              "anchor": [0.5, 0.5],
+              "pos": [0.5, 0, 0.5, 0],
+              "size": [1, -12, 1, 0],
+              "textColour": "onDark",
+              "textScale": 0.9,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Jetons",
+          "colour": "night",
+          "visible": false,
+          "corner": 0.5,
+          "depth": 2,
+          "anchor": [1, 0],
+          "pos": [1, 0, 0, 80],
+          "size": [0, 200, 0, 32],
+          "children": [
+            {
+              "type": "icon",
+              "name": "JetonIcon",
+              "icon": "jeton",
+              "overhang": true,
+              "anchor": [0.5, 0.5],
+              "pos": [0, 16, 0.5, 0],
+              "size": [0, 34, 0, 34]
+            },
+            {
+              "type": "label",
+              "name": "JetonsText",
+              "text": "<unbound>",
+              "samples": ["99.9K  +999/s"],
+              "anchor": [1, 0.5],
+              "pos": [1, -10, 0.5, 0],
+              "size": [0, 146, 1, 0],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.88,
+              "textStroke": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

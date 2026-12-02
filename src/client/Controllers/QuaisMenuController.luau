@@ -21,6 +21,7 @@ local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local Kit = require(script.Parent.Parent.QuaisUi.Kit)
 local Motion = require(script.Parent.Parent.QuaisUi.Motion)
+local KitFx = require(script.Parent.Parent.QuaisUi.KitFx)
 
 local T = QuaisText.ui
 
@@ -50,6 +51,14 @@ function QuaisMenuController:KnitStart()
 		AutomaticSize = Enum.AutomaticSize.XY,
 	}, quais.Root)
 	Gui.listLayout(menu, 8)
+	-- the clicks' icon copies fly out over the whole screen, above the menu
+	local fx: Frame = Gui.make("Frame", {
+		Name = "MenuFx",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ZIndex = 250,
+	}, quais.Root)
+	trove:Add(fx)
 
 	local alert: TextLabel? = nil
 
@@ -84,7 +93,7 @@ function QuaisMenuController:KnitStart()
 	end
 
 	-- the kit's round buttons: true when all three were cloned
-	local function buildFromKit(menuFolder: Instance): boolean
+	local function buildFromKit(menuFolder: Instance, layer: GuiObject): boolean
 		local sources = {}
 		for i, entry in ENTRIES do
 			local source = menuFolder:FindFirstChild(entry.kit)
@@ -131,7 +140,7 @@ function QuaisMenuController:KnitStart()
 			trove:Add(button)
 			trove:Add(button.Activated:Connect(toggle(entry.controller)))
 			-- the clones carry none of the kit's scripts: hover and press by us
-			Motion.bindButton(button, 1.05)
+			KitFx.attach(button, layer)
 			button.Parent = menu
 			if i == TELEPORT then
 				makeAlert(button, 8)
@@ -181,7 +190,7 @@ function QuaisMenuController:KnitStart()
 					menuFolder:WaitForChild(entry.kit, left)
 				end
 			end
-			local ok, result = pcall(buildFromKit, menuFolder)
+			local ok, result = pcall(buildFromKit, menuFolder, fx)
 			if not ok then
 				warn(`[Quais] the kit menu buttons could not be cloned: {result}`)
 			end
