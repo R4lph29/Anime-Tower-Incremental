@@ -144,22 +144,28 @@ function Gui.button(
 	return button
 end
 
---- Greys out a button and stops its clicks (or the reverse).
+-- The look last applied by setEnabled to each button (weak keys: a destroyed
+-- button is forgotten). Compared instead of the properties, whose floats
+-- (TextTransparency is a float32) never equal the Lua number written.
+local appliedLook: { [TextButton]: { enabled: boolean, color: Color3? } } = setmetatable(
+	{},
+	{ __mode = "k" }
+) :: any
+
+--- Greys out a button and stops its clicks (or the reverse). Writes the
+--- properties only when the state or the colour asked for changed.
 function Gui.setEnabled(button: TextButton, enabled: boolean, color: Color3?)
 	if button:GetAttribute("Enabled") ~= enabled then
 		button:SetAttribute("Enabled", enabled)
 	end
-	local background = if enabled then color or Gui.colors.button else Gui.colors.disabled
-	if button.BackgroundColor3 ~= background then
-		button.BackgroundColor3 = background
+	local applied = appliedLook[button]
+	if applied and applied.enabled == enabled and applied.color == color then
+		return
 	end
-	if button.AutoButtonColor ~= enabled then
-		button.AutoButtonColor = enabled
-	end
-	local transparency = if enabled then 0 else 0.35
-	if button.TextTransparency ~= transparency then
-		button.TextTransparency = transparency
-	end
+	appliedLook[button] = { enabled = enabled, color = color }
+	button.BackgroundColor3 = if enabled then color or Gui.colors.button else Gui.colors.disabled
+	button.AutoButtonColor = enabled
+	button.TextTransparency = if enabled then 0 else 0.35
 end
 
 --- Sets a text only when it changed.
@@ -277,6 +283,10 @@ function Gui.keyedList(): KeyedList
 	return { keys = {}, rows = {} }
 end
 
+-- Keys whose row failed to create, per list: warned once, not every sync
+-- (weak keys: a dropped list is forgotten).
+local failedRows: { [KeyedList]: { [Key]: boolean } } = setmetatable({}, { __mode = "k" }) :: any
+
 --- Brings a keyed list in line with `items`: rows of keys gone are destroyed,
 --- new keys get a row from `create(item)`, every row is updated with
 --- `update(row, item)`; layout orders follow `items` (offset by `orderBase`).
@@ -308,11 +318,29 @@ function Gui.sync(
 		end
 	end
 	for _, key in diff.added do
-		list.rows[key] = create(byKey[key])
+		-- one broken row must not break the list: it is skipped (and tried
+		-- again at the next sync, since its key is not kept)
+		local ok, row = pcall(create, byKey[key])
+		if ok then
+			list.rows[key] = row
+		else
+			local warned = failedRows[list]
+			if warned == nil then
+				warned = {}
+				failedRows[list] = warned
+			end
+			if not warned[key] then
+				warned[key] = true
+				warn(`[Quais] row {tostring(key)} could not be created: {row}`)
+			end
+		end
 	end
+	-- only the keys that have a row: list.keys and list.rows stay in step
+	local kept: { Key } = {}
 	for i, key in keys do
 		local row = list.rows[key]
 		if row then
+			table.insert(kept, key)
 			local order = (orderBase or 0) + i
 			-- world parts (crates, attacks) are kept the same way, without order
 			if row.frame:IsA("GuiObject") and row.frame.LayoutOrder ~= order then
@@ -321,7 +349,7 @@ function Gui.sync(
 			update(row, byKey[key])
 		end
 	end
-	list.keys = keys
+	list.keys = kept
 end
 
 return Gui

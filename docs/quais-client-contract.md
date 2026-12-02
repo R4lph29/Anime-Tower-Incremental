@@ -65,7 +65,9 @@ room not reached yet, or behind a shut door, counts as walking. The tower's
 stairs and landings are in the zone but in no room (walking).
 
 Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
-ObjectText = node id); triggering it runs the same checks as
+ObjectText = the node's French name from `QuaisText.nodes`, the same as the
+tile's label; the node id is the prompt's attribute `NodeId`, which is what
+the client keys on); triggering it runs the same checks as
 `BuyNode(nodeId)`, but **gives the client no answer**: a refusal (locked,
 already owned, not enough money or jetons, rate limited...) is silent, and the
 next snapshot (`tree.owned`, `money`, `jetons`) is the only feedback. The

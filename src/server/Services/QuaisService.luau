@@ -251,8 +251,12 @@ local function addPlayer(player: Player)
 	end
 end
 
+-- players whose step already failed once: warned once, not every frame
+local stepWarned: { [Player]: boolean } = {}
+
 local function removePlayer(player: Player)
 	contexts[player] = nil
+	stepWarned[player] = nil
 	forgetCharacter(player)
 	for _, connection in playerConnections[player] or {} do
 		connection:Disconnect()
@@ -278,8 +282,9 @@ end
 local function onHeartbeat(dt: number)
 	for player, ctx in contexts do
 		local ok, err = pcall(stepPlayer, player, ctx, dt)
-		if not ok then
-			warn(`[Quais] step of {player.Name} failed: {err}`)
+		if not ok and not stepWarned[player] then
+			stepWarned[player] = true
+			warn(`[Quais] step of {player.Name} failed (warned once per player): {err}`)
 		end
 	end
 end

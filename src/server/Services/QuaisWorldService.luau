@@ -17,6 +17,7 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
 local ArbreLayout = require(ReplicatedStorage.Shared.Config.ArbreLayout)
+local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 
 type Box = QuaisWorld.Box
 type Pos = QuaisWorld.Pos
@@ -132,10 +133,15 @@ local function build(): Folder
 	tree.Parent = folder
 	for _, node in ArbreLayout do
 		local tile = makePart(tree, node.id, QuaisWorld.treeTile(node.id) :: Box, Look.tileColor)
-		addLabel(tile, node.id)
+		local text = (QuaisText.nodes :: any)[node.id]
+		local name: string = if text then text.name else node.id
+		addLabel(tile, name)
 		local prompt = Instance.new("ProximityPrompt")
 		prompt.ActionText = "Acheter"
-		prompt.ObjectText = node.id
+		prompt.ObjectText = name
+		-- the id the client relabels by (QuaisWorldController); the server's
+		-- own handler below is bound to the node and reads neither
+		prompt:SetAttribute("NodeId", node.id)
 		prompt.HoldDuration = 0
 		prompt.RequiresLineOfSight = false
 		prompt.MaxActivationDistance = Look.promptDistance

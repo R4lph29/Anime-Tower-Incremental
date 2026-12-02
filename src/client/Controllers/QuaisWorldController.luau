@@ -12,7 +12,7 @@
 --   floor (QuaisWorld.room("boss").floorY) per `snap.world.attacks` entry,
 --   removed when it leaves the list;
 -- - tree tile prompts under `Workspace.Quais.Arbre`: ActionText and Enabled
---   from QuaisView.treeLabel(snap, prompt.ObjectText).
+--   from QuaisView.treeLabel(snap, the prompt's NodeId attribute).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -155,7 +155,7 @@ function QuaisWorldController:KnitStart()
 		end
 		for _, prompt in arbre:GetDescendants() do
 			if prompt:IsA("ProximityPrompt") then
-				local label = QuaisView.treeLabel(snap, prompt.ObjectText)
+				local label = QuaisView.treeLabel(snap, prompt:GetAttribute("NodeId"))
 				if prompt.ActionText ~= label.text then
 					prompt.ActionText = label.text
 				end
