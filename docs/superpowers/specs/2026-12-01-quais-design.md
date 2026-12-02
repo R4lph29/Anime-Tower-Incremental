@@ -207,6 +207,28 @@ l'argent et les titres.
 - La monnaie de chaque zone a donc son propre affichage, qui n'apparaît qu'en
   zone.
 
+## Raccord au jeu existant (décidé le 2026-12-02)
+
+La place Studio contient déjà une tour jouable. Les Quais se branchent dessus ;
+ce qui suit remplace ce que les sections plus haut disent de l'escalier.
+
+- **Un seul argent** : celui du serveur existant (`UIPackServer`, déjà
+  sauvegardé). Les Quais le lisent et le dépensent, ils n'en créent pas un
+  second. Le revenu fixe du serveur existant (10 par seconde) est remplacé par
+  le revenu des Quais.
+- **Un seul escalier** : les 170 marches de la tour, achetées une par une avec
+  le script existant. L'escalier gris de 25 marches disparaît.
+- **Paliers des salles** (mon choix, à corriger) : Registre à la marche 10,
+  Cale 50, Caisses 90, Arbre 130, Titres 150, Boss 170.
+- **Entrée des salles** (mon choix, à corriger) : une porte sur le palier
+  envoie dans une salle grise construite à l'écart, comme la porte d'entrée de
+  la tour.
+- **Doublons du kit d'interface** (mon choix, à corriger) : le bouton Income,
+  l'arbre de compétences et les épées du kit ne multiplient plus l'argent. Les
+  passes Robux et le rebirth restent.
+- Les prix des marches sont réglés de nouveau au simulateur sur 170 marches,
+  avec la même cible de 1 h 10.
+
 ## Questions ouvertes
 
-Aucune.
+Les trois « mon choix » de la section précédente attendent une confirmation.
