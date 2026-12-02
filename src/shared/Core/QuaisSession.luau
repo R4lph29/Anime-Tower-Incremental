@@ -59,7 +59,7 @@ export type Rng = { NextNumber: (self: any) -> number }
 export type Reason =
 	"unknown" -- id, room, button or argument not recognised
 	| "wrong_room" -- the player is not in the room this action belongs to
-	| "locked" -- room not reached yet, or tree node not linked to an owned one
+	| "locked" -- room steps not owned or door shut, or tree node not linked to an owned one
 	| "max_level" -- button at its max level, or every stair bought
 	| "stale_level" -- the level asked for is not the next one (repeat request)
 	| "not_enough_money"
@@ -85,6 +85,7 @@ export type Session = {
 	money: BigNum,
 	jetons: number,
 	stairs: number,
+	doors: { [string]: boolean }, -- room -> its door is open (bought once)
 	room: Room?, -- nil: walking, on the stairs
 	ownedTitles: { string },
 	autoRoll: boolean,
@@ -132,6 +133,7 @@ function QuaisSession.new(): Session
 		money = BigNum.new(0),
 		jetons = 0,
 		stairs = 0,
+		doors = {},
 		room = nil,
 		ownedTitles = {},
 		autoRoll = false,
@@ -156,9 +158,19 @@ function QuaisSession.roomUnlockStairs(room: any): number?
 	return (Stairs.roomSteps :: any)[room]
 end
 
+--- Money price of a room's door (QuaisTuning.Doors); nil for anything that is
+--- not a room.
+function QuaisSession.doorPrice(room: any): number?
+	if not QuaisRequests.validateRoom(room) then
+		return nil
+	end
+	return (QuaisTuning.Doors :: any)[room]
+end
+
+-- A room can be entered once its steps are owned AND its door is open.
 local function isUnlocked(s: Session, room: string): boolean
 	local needed = QuaisSession.roomUnlockStairs(room)
-	return needed ~= nil and s.stairs >= needed
+	return needed ~= nil and s.stairs >= needed and s.doors[room] == true
 end
 
 local function stairCost(index: number): BigNum
@@ -320,7 +332,29 @@ function QuaisSession.buyStair(s: Session): (boolean, Reason?)
 	return true
 end
 
---- Moves the player to `room` (nil: walking). A room must be reached first.
+--- Opens the door of `room`, from anywhere, once its steps are owned
+--- (Stairs.roomSteps), for Doors[room] money. A door is paid once: buying an
+--- open door succeeds and charges nothing. A free door must still be bought.
+function QuaisSession.buyDoor(s: Session, room: any): (boolean, Reason?)
+	local price = QuaisSession.doorPrice(room)
+	if price == nil then
+		return false, "unknown"
+	elseif s.doors[room] then
+		return true
+	elseif s.stairs < (QuaisSession.roomUnlockStairs(room) :: number) then
+		return false, "locked"
+	end
+	local cost = BigNum.new(price)
+	if not BigNum.gte(s.money, cost) then
+		return false, "not_enough_money"
+	end
+	s.money = BigNum.sub(s.money, cost)
+	s.doors[room] = true
+	return true
+end
+
+--- Moves the player to `room` (nil: walking). A room must be reached first:
+--- its steps owned and its door open (buyDoor).
 --- Any change of room clears the crates. Leaving during a boss fight loses
 --- it: the fight ends (no reward) and the restart delay starts.
 function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
@@ -601,15 +635,23 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 
 	local unlocked: { string } = {}
 	local nextRoom: string? = nil
+	local doors: { [string]: boolean } = {}
+	local teleport: { [string]: boolean } = {}
+	local doorPrices: { [string]: any } = {}
 	for _, room in ROOMS do
 		if isUnlocked(s, room) then
 			table.insert(unlocked, room)
 		elseif nextRoom == nil then
 			nextRoom = room
 		end
+		doors[room] = s.doors[room] == true
+		-- a room is teleported to through its open door (spec, "Téléportation")
+		teleport[room] = isUnlocked(s, room)
+		doorPrices[room] = parts(BigNum.new(QuaisSession.doorPrice(room) :: number))
 	end
+	-- 0 once the steps are owned but the door is still shut
 	local stairsToNextRoom = if nextRoom
-		then (QuaisSession.roomUnlockStairs(nextRoom) :: number) - s.stairs
+		then math.max(0, (QuaisSession.roomUnlockStairs(nextRoom) :: number) - s.stairs)
 		else 0
 
 	local contraband: { [string]: any } = {}
@@ -660,6 +702,9 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		unlockedRooms = unlocked,
 		nextRoom = nextRoom, -- absent once every room is open
 		stairsToNextRoom = stairsToNextRoom,
+		doors = doors, -- room -> door open
+		teleport = teleport, -- room -> can be teleported to (steps owned, door open)
+		doorPrices = doorPrices, -- room -> money price of its door
 		buttons = buttons,
 		roll = {
 			price = parts(rollPrice()),

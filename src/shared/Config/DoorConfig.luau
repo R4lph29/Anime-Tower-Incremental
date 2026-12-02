@@ -1,6 +1,12 @@
 --!strict
--- Porte du premier etage de la zone 1. Prix en argent, une seule fois par joueur.
+-- Porte du premier etage de la zone 1 (la porte du registre des Quais). Prix en
+-- argent, une seule fois par joueur. Les deux nombres se reglent dans
+-- QuaisTuning (Doors.registre et Stairs.roomSteps.registre) : le script Studio
+-- et les regles du serveur lisent les memes.
+-- selene: allow(incorrect_standard_library_use)
+local QuaisTuning = require("./QuaisTuning")
+
 local DoorConfig = {}
-DoorConfig.Price = 100
-DoorConfig.StepsNeeded = 10 -- marches a acheter avant de pouvoir payer la porte
+DoorConfig.Price = QuaisTuning.Doors.registre
+DoorConfig.StepsNeeded = QuaisTuning.Stairs.roomSteps.registre -- marches a acheter avant de pouvoir payer la porte
 return DoorConfig

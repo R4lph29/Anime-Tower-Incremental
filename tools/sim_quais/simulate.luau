@@ -8,8 +8,11 @@
 -- MODEL (1 s steps)
 -- - Rooms in order registre, cale, caisses, arbre, titres, boss; a room opens
 --   when its stair is bought (Stairs.roomSteps: the steps of the tower a
---   player must own to enter it, Stairs.total steps in all). Stair prices are
---   Pricing.stairCost (whole numbers, the price the game charges).
+--   player must own to enter it, Stairs.total steps in all) AND its door is
+--   bought (QuaisTuning.Doors, money, once; a free door too, as the game's
+--   QuaisSession.buyDoor). The door is bought, from anywhere, as soon as its
+--   stair is owned and its price affordable, before the next flight. Stair
+--   prices are Pricing.stairCost (whole numbers, the price the game charges).
 -- - ASSUMPTION, stairs by whole flights: the steps between two landings (room
 --   thresholds) are worth nothing on their own, so a sensible player saves for
 --   the whole flight up to the next landing and buys all of it at once, from
@@ -143,6 +146,8 @@ export type Result = {
 	stairHitShares: { number },
 	-- minute at which each stair was bought (index = stair)
 	stairMinutes: { number },
+	-- minute at which each room's door was bought
+	doorMinutes: { [string]: number },
 }
 
 export type Options = {
@@ -348,6 +353,9 @@ local function run(policy: string, options: Options?): Result
 	local money = BigNum.new(0)
 	local jetons = 0
 	local stairs = 0
+	-- room -> its door is bought (QuaisTuning.Doors)
+	local doors: { [string]: boolean } = {}
+	local doorMinutes: { [string]: number } = {}
 	local t = 0
 	-- nil: outside every room (only at the start, before the registre opens)
 	local room: Room? = nil
@@ -389,6 +397,7 @@ local function run(policy: string, options: Options?): Result
 		titresVitesse = 0,
 		titleRolls = 0,
 		stairs = 0,
+		doors = 0,
 	}
 	local timeline: { [string]: number } = {}
 	local maxedAt: { [string]: number } = {}
@@ -402,7 +411,7 @@ local function run(policy: string, options: Options?): Result
 	local candidatesAt = -math.huge
 
 	local function isOpen(r: Room): boolean
-		return stairs >= (Stairs.roomSteps :: any)[r]
+		return stairs >= (Stairs.roomSteps :: any)[r] and doors[r] == true
 	end
 
 	-- Step of the tower where a room's door is; the start is step 0.
@@ -728,11 +737,35 @@ local function run(policy: string, options: Options?): Result
 		return landing
 	end
 
+	-- Buys the door of every room whose steps are owned, as soon as its price
+	-- is affordable (a free door at once). False while a reached door is still
+	-- unaffordable: the player saves for it before the next flight.
+	local function buyDoors(): boolean
+		for _, r in ROOMS do
+			if not doors[r] and stairs >= (Stairs.roomSteps :: any)[r] then
+				local price = BigNum.new((QuaisTuning.Doors :: any)[r])
+				if not BigNum.gte(money, price) then
+					return false
+				end
+				money = BigNum.sub(money, price)
+				doors[r] = true
+				doorMinutes[r] = t / 60
+				purchases.doors += 1
+				if openedAt[r] == nil then
+					openedAt[r] = t
+				end
+				candidatesAt = -math.huge
+			end
+		end
+		return true
+	end
+
 	-- Buys whole flights (every step up to the next landing) while the whole
-	-- flight is affordable; never a part of one.
+	-- flight is affordable; never a part of one. The door at a landing comes
+	-- before the next flight.
 	local flightFrom, flightCost = -1, BigNum.ZERO
 	local function buyStairs()
-		while stairs < totalStairs do
+		while buyDoors() and stairs < totalStairs do
 			local landing = nextLanding()
 			if flightFrom ~= stairs then
 				flightFrom, flightCost = stairs, BigNum.ZERO
@@ -934,6 +967,7 @@ local function run(policy: string, options: Options?): Result
 		bossHits = bossHits,
 		stairHitShares = stairHitShares,
 		stairMinutes = stairMinutes,
+		doorMinutes = doorMinutes,
 	}
 end
 

@@ -1,6 +1,8 @@
 --!strict
 local QuaisSim = require("../tools/sim_quais/simulate")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local BigNum = require("../src/shared/Core/BigNum")
+local Pricing = require("../src/shared/Core/Pricing")
 
 local POLICY = "achat le plus rentable"
 
@@ -134,13 +136,40 @@ return {
 		end
 	end,
 
-	-- the first flight (10 steps) is bought within about a minute, the walk
-	-- to the registre included
-	["over 10 seeds the registre is reached within about a minute"] = function()
+	-- the first flight (10 steps) and the registre door are bought as soon as
+	-- the starting income pays them, then the walk: about two minutes (Task 13:
+	-- the 100 door added ~100 s to the 15 s flight; it was "about a minute")
+	["over 10 seeds the registre is reached as soon as its flight and door are paid"] = function()
+		local Stairs = QuaisTuning.Stairs
+		local steps = Stairs.roomSteps.registre
+		local cost = QuaisTuning.Doors.registre
+		for index = 1, steps do
+			cost += BigNum.toNumber(Pricing.stairCost(index, Stairs.base, Stairs.growth))
+		end
+		local seconds = cost / QuaisTuning.Income.baseTickMoney + steps * Stairs.walkSecondsPerStep
+		local bound = (seconds + 10) / 60
+		assert(bound <= 2.25, `the registre opens late by design: {bound} min`)
 		for i, r in runsWithout("") do
 			local minute = r.timeline.registre
-			assert(minute ~= nil and minute <= 1.25, `seed {i - 1}: registre at minute {minute}`)
+			assert(minute ~= nil and minute <= bound, `seed {i - 1}: registre at minute {minute}`)
 		end
+	end,
+
+	-- a door is bought as soon as its stair is owned and its price affordable;
+	-- the room is entered only after
+	["every room's door is bought at its stair, before the room is entered"] = function()
+		local r = reference()
+		for _, room in ROOM_ORDER do
+			local door = r.doorMinutes[room]
+			assert(door ~= nil, room .. " door never bought")
+			local stair = r.stairMinutes[QuaisTuning.Stairs.roomSteps[room]]
+			assert(door >= stair, `{room} door at {door} before its stair at {stair}`)
+			assert(r.timeline[room] >= door, `{room} entered at {r.timeline[room]} before its door`)
+			if QuaisTuning.Doors[room] == 0 then
+				assert(door == stair, `free {room} door bought late: {door} vs {stair}`)
+			end
+		end
+		assert(r.purchases.doors == #ROOM_ORDER)
 	end,
 
 	["rooms are reached in order"] = function()

@@ -2,6 +2,7 @@
 local QuaisServerLogic = require("../src/shared/Core/QuaisServerLogic")
 local QuaisSession = require("../src/shared/Core/QuaisSession")
 local QuaisWorld = require("../src/shared/Core/QuaisWorld")
+local QuaisRequests = require("../src/shared/Core/QuaisRequests")
 local BigNum = require("../src/shared/Core/BigNum")
 local Registre = require("../src/shared/Core/Registre")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
@@ -47,6 +48,9 @@ local function rich(ctx: Context)
 	ctx.session.money = BigNum.new(1e40)
 	ctx.session.jetons = 1e9
 	ctx.session.stairs = QuaisSession.TOTAL_STAIRS
+	for _, id in QuaisRequests.ROOMS do
+		ctx.session.doors[id] = true
+	end
 end
 
 local function deepEqual(a: any, b: any): boolean
@@ -112,7 +116,7 @@ local BAD_ARGS: { [string]: { { any } } } = {
 	EquipTitle = {},
 	UnequipTitle = {},
 }
-for _, method in { "BuyNode", "CollectCrate", "EquipTitle", "UnequipTitle" } do
+for _, method in { "BuyNode", "CollectCrate", "EquipTitle", "UnequipTitle", "BuyDoor" } do
 	local list = { {} }
 	for _, value in HOSTILE do
 		table.insert(list, { value })
@@ -122,6 +126,7 @@ end
 table.insert(BAD_ARGS.BuyNode, { "nope" })
 table.insert(BAD_ARGS.EquipTitle, { "nope" })
 table.insert(BAD_ARGS.CollectCrate, { 0 })
+table.insert(BAD_ARGS.BuyDoor, { "grenier" })
 
 return {
 	["advance: dt above 1 s is split, broken dt does nothing, long gaps capped"] = function()
@@ -154,10 +159,14 @@ return {
 		assert(s.room == nil, "the registre is locked at stair 0")
 		s.stairs = QuaisSession.roomUnlockStairs("registre") :: number
 		QuaisServerLogic.syncRoom(s, standIn("registre"))
+		assert(s.room == nil, "the registre door is shut")
+		s.doors.registre = true
+		QuaisServerLogic.syncRoom(s, standIn("registre"))
 		assert(s.room == "registre")
 		QuaisServerLogic.syncRoom(s, standIn("cale"))
 		assert(s.room == nil, "the cale is locked at the registre's stair")
 		s.stairs = QuaisSession.roomUnlockStairs("cale") :: number
+		s.doors.cale = true
 		QuaisServerLogic.syncRoom(s, standIn("cale"))
 		assert(s.room == "cale")
 		local step = assert(QuaisWorld.step(3))
@@ -342,6 +351,7 @@ return {
 	["request: the session's answer comes back unchanged"] = function()
 		local ctx = newContext()
 		ctx.session.stairs = QuaisSession.roomUnlockStairs("registre") :: number
+		ctx.session.doors.registre = true
 		local pos = standIn("registre")
 		QuaisServerLogic.syncRoom(ctx.session, pos)
 		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "BuyStair")
@@ -529,10 +539,155 @@ return {
 			"UnequipTitle",
 			"StartBoss",
 			"BossHit",
+			"BuyDoor",
 		}
 		assert(#QuaisServerLogic.METHODS == #expected)
 		for i, name in expected do
 			assert(QuaisServerLogic.METHODS[i] == name)
 		end
+	end,
+
+	-- doors through the client methods ----------------------------------------
+	["request BuyDoor: the session's door rules, paid once"] = function()
+		local ctx = newContext()
+		local pos = standIn("registre")
+		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "BuyDoor", "registre")
+		assert(not ok and reason == "locked", tostring(reason))
+		ctx.session.stairs = QuaisSession.roomUnlockStairs("registre") :: number
+		ok, reason = QuaisServerLogic.request(ctx, 2, pos, "BuyDoor", "registre")
+		assert(not ok and reason == "not_enough_money", tostring(reason))
+		ctx.session.money = BigNum.new(QuaisTuning.Doors.registre)
+		ok, reason = QuaisServerLogic.request(ctx, 3, pos, "BuyDoor", "registre")
+		assert(ok, tostring(reason))
+		assert(BigNum.isZero(ctx.session.money) and ctx.session.doors.registre)
+		ok = QuaisServerLogic.request(ctx, 4, pos, "BuyDoor", "registre")
+		assert(ok, "an open door answers yes")
+		QuaisServerLogic.step(ctx, 0.01, pos)
+		assert(ctx.session.room == "registre", "the room follows the door")
+	end,
+
+	-- the tower's own actions (the Studio stair and door scripts) ---------------
+	["towerAction BuyStep: buys the next stair, French messages on refusal"] = function()
+		local s = QuaisSession.new()
+		local ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
+		assert(ok == false and message == "Pas assez d'argent", tostring(message))
+		assert(s.stairs == 0)
+		s.money = BigNum.new(1)
+		ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
+		assert(ok == true and message == nil, tostring(message))
+		assert(s.stairs == 1 and BigNum.isZero(s.money))
+		s.stairs = QuaisSession.TOTAL_STAIRS
+		s.money = BigNum.new(1e40)
+		ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
+		assert(ok == false and message == "Escalier terminé", tostring(message))
+	end,
+
+	["towerAction BuyDoor: the registre door, the only one the tower knows"] = function()
+		local s = QuaisSession.new()
+		s.money = BigNum.new(1000)
+		local ok, message = QuaisServerLogic.towerAction(s, "BuyDoor")
+		assert(ok == false and type(message) == "string", "locked before stair 10")
+		assert(not s.doors.registre)
+		s.stairs = QuaisSession.roomUnlockStairs("registre") :: number
+		ok, message = QuaisServerLogic.towerAction(s, "BuyDoor")
+		assert(ok == true and message == nil, tostring(message))
+		assert(s.doors.registre == true)
+		assert(BigNum.toNumber(s.money) == 1000 - QuaisTuning.Doors.registre)
+		assert(QuaisServerLogic.towerAction(s, "BuyDoor"), "already open")
+		assert(BigNum.toNumber(s.money) == 1000 - QuaisTuning.Doors.registre, "paid once")
+		assert(not s.doors.cale, "the tower's door is the registre's only")
+		-- the tower's door takes no argument: a room sent along is ignored
+		s.stairs = QuaisSession.TOTAL_STAIRS
+		assert((QuaisServerLogic.towerAction :: any)(s, "BuyDoor", "cale"))
+		assert(not s.doors.cale)
+
+		local poor = QuaisSession.new()
+		poor.stairs = 10
+		ok, message = QuaisServerLogic.towerAction(poor, "BuyDoor")
+		assert(ok == false and message == "Pas assez d'argent", tostring(message))
+	end,
+
+	["towerAction: any other name is unavailable, garbage never errors"] = function()
+		local s = QuaisSession.new()
+		s.money = BigNum.new(1e9)
+		local before = QuaisSession.snapshot(s)
+		local names: { any } = {
+			"Rebirth",
+			"BuySword",
+			"buystep",
+			"",
+			"BuyStair",
+			1,
+			0 / 0,
+			{},
+			{ "BuyStep" },
+			true,
+			string.rep("x", 100000),
+		}
+		for _, name in names do
+			local ok, message = QuaisServerLogic.towerAction(s, name)
+			assert(ok == false and message == "Indisponible", `{tostring(name)}: {message}`)
+		end
+		local ok, message = QuaisServerLogic.towerAction(s, nil)
+		assert(ok == false and message == "Indisponible", tostring(message))
+		ok, message = QuaisServerLogic.towerAction(s)
+		assert(ok == false and message == "Indisponible", tostring(message))
+		assert(deepEqual(before, QuaisSession.snapshot(s)), "nothing changed")
+	end,
+
+	["towerRequest: same rate limiter as the client methods, never throws"] = function()
+		local ctx = newContext()
+		ctx.session.money = BigNum.new(1e40)
+		local refused = 0
+		for _ = 1, Server.requestBurst + 10 do
+			local ok, message = QuaisServerLogic.towerRequest(ctx, 5, "BuyStep")
+			if not ok then
+				assert(message == "Trop de demandes", tostring(message))
+				refused += 1
+			end
+		end
+		assert(refused == 10, `{refused} refused`)
+		assert(ctx.session.stairs == Server.requestBurst)
+		-- the tower and the client methods share one bucket
+		local _, reason = QuaisServerLogic.request(ctx, 5, nil, "BuyStair")
+		assert(reason == "rate_limited")
+		assert(QuaisServerLogic.towerRequest(ctx, 6, "BuyStep"), "time refills")
+		local ok, message = QuaisServerLogic.towerRequest(ctx, 7, { 1 } :: any)
+		assert(not ok and message == "Indisponible")
+
+		local broken = newContext()
+		broken.session = {} :: any
+		ok, message = QuaisServerLogic.towerRequest(broken, 1, "BuyStep")
+		assert(not ok and type(message) == "string")
+	end,
+
+	["towerAttributes: Cash, Steps and DoorOpen from the session"] = function()
+		local s = QuaisSession.new()
+		local a = QuaisServerLogic.towerAttributes(s)
+		assert(a.Cash == 0 and a.Steps == 0 and a.DoorOpen == false)
+		s.money = BigNum.new(1234.5)
+		s.stairs = 42
+		s.doors.registre = true
+		s.doors.cale = true
+		a = QuaisServerLogic.towerAttributes(s)
+		assert(a.Cash == BigNum.toNumber(s.money) and a.Steps == 42 and a.DoorOpen == true)
+		local count = 0
+		for _ in a do
+			count += 1
+		end
+		assert(count == 3)
+	end,
+
+	["attributeChanges: only what changed since the last write"] = function()
+		local first =
+			QuaisServerLogic.attributeChanges(nil, { Cash = 0, Steps = 0, DoorOpen = false })
+		assert(first.Cash == 0 and first.Steps == 0 and first.DoorOpen == false, "all at first")
+		local last = { Cash = 0, Steps = 0, DoorOpen = false }
+		local none =
+			QuaisServerLogic.attributeChanges(last, { Cash = 0, Steps = 0, DoorOpen = false })
+		assert(next(none) == nil)
+		local some =
+			QuaisServerLogic.attributeChanges(last, { Cash = 5, Steps = 0, DoorOpen = true })
+		assert(some.Cash == 5 and some.DoorOpen == true and some.Steps == nil)
 	end,
 }

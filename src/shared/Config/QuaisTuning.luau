@@ -24,6 +24,18 @@ local QuaisTuning = {
 		},
 		walkSecondsPerStep = 0.5,
 	},
+	-- The door of each room, on its landing: money paid once, after the room's
+	-- steps (Stairs.roomSteps) are owned. A room is entered only through its
+	-- open door, even a free one (QuaisSession.buyDoor). The registre door is
+	-- the tower's door of the Studio place (DoorConfig reads it).
+	Doors = {
+		registre = 100,
+		cale = 0,
+		caisses = 0,
+		arbre = 0,
+		titres = 0,
+		boss = 0,
+	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
 	-- costs baseCost x costGrowth^n (money).
 	Registre = {
@@ -178,6 +190,37 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Task 13, run of 2026-12-02: DOORS, NO PRICE CHANGED. Every room now has a
+door (Doors above: registre 100, the other five 0) that is bought once the
+room's steps are owned; a room opens only through its open door. The
+simulator buys a door as soon as its stair is owned and its price
+affordable, before the next flight. Every price below is unchanged; the
+numbers of this run replace the Task 12 run that follows (kept for history).
+
+Seed 0: boss beaten at 69.7 min, 1 attempt, 21 hits (4.9 % of the hp per
+hit). Timeline (minute of the first arrival): registre 2.02, cale 9.4,
+caisses 23.8, arbre 46.9, titres 59.1, boss 68.3. Doors bought at: registre
+1.93 (115 money: flight 15 + door 100 at the starting 1/s), cale 9.1,
+caisses 23.6, arbre 46.3, titres 58.7, boss 67.8.
+Purchases: stairs 170, doors 6, rendement 29/30, frequence 7/8, vitesse
+10/10 (max at 63.2 min, 91 % of the run), valeur 14/30, apparition 5/12,
+boost 14/30, tree 4 nodes, titres chance 13/20, titres vitesse 7/8, title
+rolls 30. Longest stretch without an upgrade: 5.1 min.
+
+Seeds 0..9: median 71.4 min (Task 12: 69.7), min 65.3, max 78.7; every seed
+wins in 1 attempt; the registre is reached at 2.02 min (Task 12: 0.33); boss
+hit share min 4.9 %, median 5.3 %, max 6.6 % (16 to 21 hits).
+
+Each button frozen at level 0, median minutes over the same seeds (base
+71.4): rendement no win in 4 h, frequence 87.9, vitesse 74.4, valeur 91.0,
+apparition 72.3, boost 172.7, titres chance 73.2, titres vitesse 72.2.
+
+Test changed, not a price: "the registre is reached within about a minute"
+(<= 1.25 min) cannot hold with a 100 door at the starting income of 1/s and
+no upgrade before the registre; it now bounds the arrival by the flight plus
+the door at that income plus the walk (+10 s), and that bound by 2.25 min.
+]]
 
 --[[ Re-tuned in Task 12 (fix round 1), run of 2026-12-02: the stairs are the
 170 steps of the real tower (rooms at steps 10, 50, 90, 130, 150, 170; walks

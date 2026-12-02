@@ -82,11 +82,24 @@ local function assertRefused(s: Session, label: string, action: (Session) -> (bo
 	assert(same, `{label} ({reason}) changed the session at {where}`)
 end
 
+local ALL_ROOMS = { "registre", "cale", "caisses", "arbre", "titres", "boss" }
+
+-- Owns `stairs` steps and every door those steps reach, as if bought (setup
+-- of a test, not a rule: the door rules have their own tests).
+local function reach(s: Session, stairs: number)
+	s.stairs = stairs
+	for _, room in ALL_ROOMS do
+		if stairs >= STEPS[room] then
+			s.doors[room] = true
+		end
+	end
+end
+
 local function rich(): Session
 	local s = QuaisSession.new()
 	s.money = BigNum.new(1e12)
 	s.jetons = 1e12
-	s.stairs = TOTAL
+	reach(s, TOTAL)
 	return s
 end
 
@@ -132,7 +145,7 @@ end
 -- Money earned over `seconds` of ticks of `dt` in `room`, against the model.
 local function measuredRate(room: any): (number, number)
 	local s = QuaisSession.new()
-	s.stairs = TOTAL
+	reach(s, TOTAL)
 	s.state.registre.rendement = 6
 	s.state.registre.frequence = 3
 	s.state.caisses.boost = 4
@@ -221,8 +234,21 @@ local function playthrough(seed: number): (Session, number, { any })
 		return table.find(view.unlockedRooms, room) ~= nil
 	end
 
+	-- Every door its stairs reach comes first: the bot climbs on only once
+	-- they are all open.
 	local function buyStairs()
-		while QuaisSession.buyStair(s) do
+		while true do
+			for _, room in ALL_ROOMS do
+				QuaisSession.buyDoor(s, room)
+			end
+			for _, room in ALL_ROOMS do
+				if s.stairs >= STEPS[room] and not s.doors[room] then
+					return
+				end
+			end
+			if not QuaisSession.buyStair(s) then
+				return
+			end
 		end
 	end
 
@@ -364,8 +390,6 @@ local function reference(): any
 	return playthroughCache
 end
 
-local ALL_ROOMS = { "registre", "cale", "caisses", "arbre", "titres", "boss" }
-
 return {
 	-- new -------------------------------------------------------------------
 	["a new session starts empty, outside every room"] = function()
@@ -384,6 +408,7 @@ return {
 		assert(next(s.state.arbre) == nil and next(s.state.cale) == nil)
 		assert(s.state.titres.chanceLevel == 0 and s.state.titres.vitesseLevel == 0)
 		assert(s.autoRoll == false)
+		assert(next(s.doors) == nil, "every door starts shut")
 	end,
 
 	-- tick ------------------------------------------------------------------
@@ -421,7 +446,7 @@ return {
 
 	["the cale opens chests and finds contraband only in the cale"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.cale
+		reach(s, STEPS.cale)
 		for _ = 1, 30 do
 			QuaisSession.tick(s, 1, newRng(3))
 		end
@@ -436,7 +461,7 @@ return {
 
 	["more chests from the tree open more at once"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.cale
+		reach(s, STEPS.cale)
 		s.state.arbre = { depart_argent = true, plus_coffres_1 = true }
 		enter(s, "cale")
 		local rng = newRng(5)
@@ -449,7 +474,7 @@ return {
 	["contraband luck comes from the tree only, not the titres chance"] = function()
 		-- an rng stuck at 0.003 finds a rare (1 in 400) only with luck 1.5
 		local s = QuaisSession.new()
-		s.stairs = STEPS.cale
+		reach(s, STEPS.cale)
 		s.state.titres.chanceLevel = QuaisTuning.Titres.chance.maxLevel
 		enter(s, "cale")
 		QuaisSession.tick(s, 1, constRng(0.003))
@@ -461,7 +486,7 @@ return {
 
 	["jetons from picking every crate at once match Income.jetonsPerSecond"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		s.state.caisses.valeur = 7
 		s.state.caisses.apparition = 4
 		enter(s, "caisses")
@@ -479,7 +504,7 @@ return {
 
 	["crates spawn only in the caisses, up to the max alive"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		for _ = 1, 20 do
 			QuaisSession.tick(s, 1, newRng(1))
 		end
@@ -499,7 +524,7 @@ return {
 
 	["crate ids are fresh increasing integers"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		local rng = newRng(1)
 		local last = 0
@@ -516,7 +541,7 @@ return {
 
 	["leaving the caisses clears the crates"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		for _ = 1, 5 do
 			QuaisSession.tick(s, 1, newRng(1))
@@ -530,7 +555,7 @@ return {
 
 	["golden crates are worth the golden multiplier"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		s.state.arbre = { depart_argent = true, plus_caisses_1 = true, caisses_dorees_1 = true }
 		enter(s, "caisses")
 		waitCrate(s, constRng(0))
@@ -544,7 +569,7 @@ return {
 
 	["no golden crate without the tree node"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		for _ = 1, 10 do
 			QuaisSession.tick(s, 1, constRng(0))
@@ -557,7 +582,7 @@ return {
 
 	["a crate pays valeur x the titles jetons multiplier"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		s.state.caisses.valeur = 10
 		s.ownedTitles = { "arrimeur" }
 		s.state.titres.equipped = { "arrimeur" }
@@ -571,7 +596,7 @@ return {
 	-- collectCrate (Review Focus 2) ---------------------------------------
 	["a crate claimed twice pays once"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		waitCrate(s, newRng(1))
 		local id = s.crates[1].id
@@ -585,7 +610,7 @@ return {
 
 	["crates are collected only in the caisses and only when alive"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		waitCrate(s, newRng(1))
 		assertRefused(s, "unknown id", function(x)
@@ -638,6 +663,7 @@ return {
 		local expected =
 			{ registre = 10, cale = 50, caisses = 90, arbre = 130, titres = 150, boss = 170 }
 		local s = QuaisSession.new()
+		s.money = BigNum.new(1e6)
 		for _, room in ALL_ROOMS do
 			local needed = expected[room]
 			assert(QuaisSession.roomUnlockStairs(room) == needed, room)
@@ -646,10 +672,150 @@ return {
 			assertRefused(s, room .. " locked", function(x)
 				return QuaisSession.setRoom(x, room)
 			end)
+			assertRefused(s, room .. " door before its stair", function(x)
+				return QuaisSession.buyDoor(x, room)
+			end)
 			s.stairs = needed
+			assert(QuaisSession.buyDoor(s, room))
 			enter(s, room)
 			enter(s, nil)
 		end
+	end,
+
+	-- doors -------------------------------------------------------------------
+	["the door prices are the tuning's: only the registre door costs money"] = function()
+		local Doors = QuaisTuning.Doors
+		assert(Doors.registre == 100, tostring(Doors.registre))
+		for _, room in { "cale", "caisses", "arbre", "titres", "boss" } do
+			assert(Doors[room] == 0, room)
+		end
+		local count = 0
+		for _ in Doors do
+			count += 1
+		end
+		assert(count == #ALL_ROOMS, "one door per room")
+	end,
+
+	["a door is refused before its room's stair, with the reason locked"] = function()
+		local s = QuaisSession.new()
+		s.money = BigNum.new(1e6)
+		for _, room in ALL_ROOMS do
+			s.stairs = STEPS[room] - 1
+			local before = deepCopy(s)
+			local ok, reason = QuaisSession.buyDoor(s, room)
+			assert(not ok and reason == "locked", `{room}: {reason}`)
+			assert(deepEqual(s, before), room .. " changed the session")
+		end
+	end,
+
+	["a door is paid once: a second buy succeeds and charges nothing"] = function()
+		local s = QuaisSession.new()
+		s.stairs = STEPS.registre
+		s.money = BigNum.new(250)
+		assert(QuaisSession.buyDoor(s, "registre"))
+		assert(moneyNumber(s) == 150, tostring(moneyNumber(s)))
+		assert(s.doors.registre == true)
+		local ok, reason = QuaisSession.buyDoor(s, "registre")
+		assert(ok and reason == nil, tostring(reason))
+		assert(moneyNumber(s) == 150, "the second buy paid " .. tostring(150 - moneyNumber(s)))
+		s.money = BigNum.new(0)
+		assert(QuaisSession.buyDoor(s, "registre"), "an open door needs no money")
+	end,
+
+	["a door needs its price in money"] = function()
+		local s = QuaisSession.new()
+		s.stairs = STEPS.registre
+		s.money = BigNum.new(QuaisTuning.Doors.registre - 1)
+		assertRefused(s, "door short of money", function(x)
+			return QuaisSession.buyDoor(x, "registre")
+		end)
+		local _, reason = QuaisSession.buyDoor(s, "registre")
+		assert(reason == "not_enough_money", tostring(reason))
+		s.money = BigNum.new(QuaisTuning.Doors.registre)
+		assert(QuaisSession.buyDoor(s, "registre"))
+		assert(BigNum.isZero(s.money))
+	end,
+
+	["an unknown door is refused"] = function()
+		local s = rich()
+		for _, room in { "grenier", 3, {}, 0 / 0, true, string.rep("x", 10000) } :: { any } do
+			assertRefused(s, "door " .. tostring(room), function(x)
+				return QuaisSession.buyDoor(x, room)
+			end)
+		end
+		assertRefused(s, "door nil", function(x)
+			return QuaisSession.buyDoor(x, nil :: any)
+		end)
+	end,
+
+	["a room is not enterable with its stairs but no door"] = function()
+		local s = QuaisSession.new()
+		s.stairs = TOTAL
+		s.money = BigNum.new(1e6)
+		for _, room in ALL_ROOMS do
+			assertRefused(s, room .. " without its door", function(x)
+				return QuaisSession.setRoom(x, room)
+			end)
+		end
+		local snap = QuaisSession.snapshot(s)
+		assert(#snap.unlockedRooms == 0, "no room is open without its door")
+		assert(snap.nextRoom == "registre" and snap.stairsToNextRoom == 0)
+	end,
+
+	["free doors still need buyDoor"] = function()
+		local s = QuaisSession.new()
+		s.stairs = STEPS.cale
+		assert(QuaisTuning.Doors.cale == 0)
+		assertRefused(s, "cale before its free door", function(x)
+			return QuaisSession.setRoom(x, "cale")
+		end)
+		assert(QuaisSession.buyDoor(s, "cale"))
+		assert(BigNum.isZero(s.money), "a free door costs nothing")
+		enter(s, "cale")
+		-- the registre door is not implied by the cale's
+		assertRefused(s, "registre without its door", function(x)
+			return QuaisSession.setRoom(x, "registre")
+		end)
+	end,
+
+	["room actions follow the doors: no door, no room, no room action"] = function()
+		local s = QuaisSession.new()
+		s.stairs = TOTAL
+		s.money = BigNum.new(1e12)
+		s.jetons = 1e12
+		-- the character stands in the titres: without the door it stays walking
+		QuaisSession.setRoom(s, "titres")
+		assert(s.room == nil)
+		assertRefused(s, "roll without the titres door", function(x)
+			return QuaisSession.rollTitle(x, newRng(1))
+		end)
+		assertRefused(s, "buy without the registre door", function(x)
+			return QuaisSession.buy(x, "rendement", 1)
+		end)
+		assertRefused(s, "boss without its door", QuaisSession.startBoss)
+		assert(QuaisSession.buyDoor(s, "titres"))
+		enter(s, "titres")
+		assert(QuaisSession.rollTitle(s, newRng(1)))
+	end,
+
+	["the snapshot shows the doors and the rooms one can teleport to"] = function()
+		local s = QuaisSession.new()
+		local snap = QuaisSession.snapshot(s)
+		for _, room in ALL_ROOMS do
+			assert(snap.doors[room] == false, room)
+			assert(snap.teleport[room] == false, room)
+			local price = snap.doorPrices[room]
+			assert(price.text == BigNum.format(BigNum.new(QuaisTuning.Doors[room])), room)
+		end
+		s.stairs = STEPS.caisses
+		s.money = BigNum.new(1000)
+		assert(QuaisSession.buyDoor(s, "registre"))
+		assert(QuaisSession.buyDoor(s, "caisses"))
+		snap = QuaisSession.snapshot(s)
+		assert(snap.doors.registre and snap.doors.caisses and not snap.doors.cale)
+		assert(snap.teleport.registre and snap.teleport.caisses and not snap.teleport.cale)
+		assert(snap.teleport.boss == false)
+		assertSerialisable(snap, "doors snapshot")
 	end,
 
 	["an unknown room is refused, nil means walking"] = function()
@@ -673,7 +839,7 @@ return {
 	-- buy (Review Focus 1) ----------------------------------------------------
 	["two identical buy requests pay once"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.registre
+		reach(s, STEPS.registre)
 		enter(s, "registre")
 		s.money = BigNum.new(1000)
 		assert(QuaisSession.buy(s, "rendement", 1))
@@ -711,7 +877,7 @@ return {
 
 	["caisses buttons are paid in jetons"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		s.money = BigNum.fromParts(1, 50)
 		enter(s, "caisses")
 		assertRefused(s, "boost without jetons", function(x)
@@ -767,7 +933,7 @@ return {
 	-- arbre -------------------------------------------------------------------
 	["tree nodes are bought in the arbre, linked, in their currency"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.arbre
+		reach(s, STEPS.arbre)
 		s.money = BigNum.new(1e6)
 		s.jetons = 1000
 		assertRefused(s, "node outside the arbre", function(x)
@@ -823,7 +989,7 @@ return {
 
 	["a roll is paid exactly rollCost"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.titres
+		reach(s, STEPS.titres)
 		s.money = BigNum.new(QuaisTuning.Titres.rollCost + 3)
 		enter(s, "titres")
 		assert(QuaisSession.rollTitle(s, newRng(1)))
@@ -912,7 +1078,7 @@ return {
 
 	["auto roll rolls in the titres while money covers the cost"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.titres
+		reach(s, STEPS.titres)
 		s.money = BigNum.new(QuaisTuning.Titres.rollCost * 3)
 		QuaisSession.setAutoRoll(s, true)
 		QuaisSession.tick(s, 1, newRng(1))
@@ -1079,7 +1245,7 @@ return {
 	-- prices shown == prices charged ---------------------------------------
 	["five one-jeton crates buy the first valeur level"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		local rng = newRng(1)
 		local picked = 0
@@ -1102,7 +1268,7 @@ return {
 
 	["every jetons button level is bought with exactly its shown price"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		for _, button in { "valeur", "apparition", "boost" } do
 			local maxLevel = QuaisTuning.Caisses[button].maxLevel
@@ -1155,7 +1321,7 @@ return {
 
 	["every tree node is bought with exactly its shown price"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.arbre
+		reach(s, STEPS.arbre)
 		enter(s, "arbre")
 		while true do
 			local snap = QuaisSession.snapshot(s)
@@ -1182,11 +1348,14 @@ return {
 		assert(snap.nextRoom == "registre" and snap.stairsToNextRoom == 10)
 		s.stairs = 10
 		snap = QuaisSession.snapshot(s)
+		assert(snap.nextRoom == "registre" and snap.stairsToNextRoom == 0, "its door is shut")
+		reach(s, 10)
+		snap = QuaisSession.snapshot(s)
 		assert(snap.nextRoom == "cale" and snap.stairsToNextRoom == 40)
-		s.stairs = 60
+		reach(s, 60)
 		snap = QuaisSession.snapshot(s)
 		assert(snap.nextRoom == "caisses" and snap.stairsToNextRoom == 30)
-		s.stairs = TOTAL
+		reach(s, TOTAL)
 		snap = QuaisSession.snapshot(s)
 		assert(snap.nextRoom == nil and snap.stairsToNextRoom == 0)
 		assert(snap.boss.hitCooldown == 0)
@@ -1217,7 +1386,7 @@ return {
 	-- hostile input ---------------------------------------------------------
 	["hostile tick durations never error nor break the session"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		local before = deepCopy(s)
 		for _, dt in { 0 / 0, -5, -math.huge, "1", {}, nil, 0 } do
@@ -1273,7 +1442,7 @@ return {
 
 	["money never goes negative"] = function()
 		local s = QuaisSession.new()
-		s.stairs = TOTAL
+		reach(s, TOTAL)
 		local rng = newRng(4)
 		for i = 1, 400 do
 			QuaisSession.tick(s, 1, rng)
@@ -1310,7 +1479,7 @@ return {
 
 	["a snapshot shows what the HUD needs"] = function()
 		local s = QuaisSession.new()
-		s.stairs = STEPS.caisses
+		reach(s, STEPS.caisses)
 		s.money = BigNum.new(1234)
 		enter(s, "caisses")
 		waitCrate(s, newRng(1))

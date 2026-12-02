@@ -31,6 +31,9 @@ local Registre = require("./Registre")
 local Arbre = require("./Arbre")
 
 -- selene: allow(incorrect_standard_library_use)
+local BigNum = require("./BigNum")
+
+-- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../Config/QuaisTuning")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -386,6 +389,12 @@ local HANDLERS: { [string]: Handler } = {
 			return QuaisSession.bossHit(s)
 		end,
 	},
+	BuyDoor = {
+		valid = QuaisRequests.validateRoom,
+		run = function(ctx, _pos, room)
+			return QuaisSession.buyDoor(ctx.session, room)
+		end,
+	},
 }
 
 --- The client methods, in contract order.
@@ -400,6 +409,7 @@ QuaisServerLogic.METHODS = table.freeze({
 	"UnequipTitle",
 	"StartBoss",
 	"BossHit",
+	"BuyDoor",
 })
 
 --- One client request: rate limit, then argument check, then the session.
@@ -433,6 +443,94 @@ function QuaisServerLogic.request(
 		return false, "error"
 	end
 	return ok, reason, extra
+end
+
+-- The tower ------------------------------------------------------------------------
+-- The Studio place's own stair and door scripts (StepsClient,
+-- AccesAtelierArlong) call one RemoteFunction, UIPack.Remotes.Action, with an
+-- action name and read three player attributes. Their answer is
+-- (success, message?), the message in French for the player.
+
+--- The money attributes a tower script reads.
+export type TowerAttributes = { Cash: number, Steps: number, DoorOpen: boolean }
+
+-- the one door the tower knows: the registre's, at the top of the first flight
+local TOWER_DOOR = "registre"
+
+local TOWER_MESSAGES: { [string]: string } = {
+	not_enough_money = "Pas assez d'argent",
+	max_level = "Escalier terminé",
+	locked = "Marches manquantes",
+}
+local UNAVAILABLE = "Indisponible"
+
+local function towerMessage(ok: boolean, reason: string?): (boolean, string?)
+	if ok then
+		return true, nil
+	end
+	return false, TOWER_MESSAGES[reason or ""] or UNAVAILABLE
+end
+
+local TOWER_ACTIONS: { [string]: (s: Session) -> (boolean, string?) } = {
+	BuyStep = function(s)
+		return towerMessage(QuaisSession.buyStair(s))
+	end,
+	-- arguments after the name are never read: the tower has one door
+	BuyDoor = function(s)
+		return towerMessage(QuaisSession.buyDoor(s, TOWER_DOOR))
+	end,
+}
+
+--- One tower action on a session: "BuyStep" buys the next stair, "BuyDoor" the
+--- registre door. Anything else, a non-string name included, answers
+--- (false, "Indisponible") and changes nothing. Only the name is read: no
+--- action takes an argument from the client.
+function QuaisServerLogic.towerAction(s: Session, name: any): (boolean, string?)
+	local action = if type(name) == "string" then TOWER_ACTIONS[name] else nil
+	if action == nil then
+		return false, UNAVAILABLE
+	end
+	return action(s)
+end
+
+--- A tower action from a client: the player's rate limiter (shared with the
+--- client methods), then towerAction. Never throws: a bug answers
+--- (false, "Erreur") and warns.
+function QuaisServerLogic.towerRequest(ctx: Context, now: number, name: any): (boolean, string?)
+	if not ctx.limiter:allow(now) then
+		return false, "Trop de demandes"
+	end
+	local ran, ok, message = pcall(QuaisServerLogic.towerAction, ctx.session, name)
+	if not ran then
+		warn(`[Quais] tower action {tostring(name)} failed: {ok}`)
+		return false, "Erreur"
+	end
+	return ok, message
+end
+
+--- The attributes the tower scripts read: Cash (the session's money as a plain
+--- number), Steps (stairs owned), DoorOpen (the registre door).
+function QuaisServerLogic.towerAttributes(s: Session): TowerAttributes
+	return {
+		Cash = BigNum.toNumber(s.money),
+		Steps = s.stairs,
+		DoorOpen = s.doors[TOWER_DOOR] == true,
+	}
+end
+
+--- The entries of `now` that differ from `last` (all of them when `last` is
+--- nil): only these attributes are written.
+function QuaisServerLogic.attributeChanges(
+	last: { [string]: any }?,
+	now: { [string]: any }
+): { [string]: any }
+	local out: { [string]: any } = {}
+	for key, value in now do
+		if last == nil or last[key] ~= value then
+			out[key] = value
+		end
+	end
+	return out
 end
 
 -- Snapshot -------------------------------------------------------------------------
