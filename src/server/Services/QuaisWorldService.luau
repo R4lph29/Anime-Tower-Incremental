@@ -4,12 +4,15 @@
 -- the five grey room floors with their names (far from the user's map), the
 -- ground under them, the boss dummy, one tile per tree node with an "Acheter"
 -- prompt, and the door prompts of the grey rooms (QuaisWorld.doorRooms):
--- "Entrer" on their tower landing, "Sortir" inside. Glue only.
+-- "Entrer" on their tower landing, "Sortir" inside; and the room panel's
+-- signs, `Workspace.Quais.Signs.Sign_<room>` (QuaisWorld.sign), one per room,
+-- the client draws the panel on. Glue only.
 --
 -- The registre is played in the real first-floor room of the tower (the
 -- workshop behind the grille that the place's AccesAtelierArlong opens once
--- the tower's BuyDoor is paid): nothing is built and no prompt is made for it,
--- the player walks in through the grille.
+-- the tower's BuyDoor is paid): no floor and no prompt are made for it, the
+-- player walks in through the grille; only its sign stands inside, 1.5 studs
+-- off the left wall (a part of Workspace.Quais.Signs, not of the tower).
 --
 -- No staircase and no SpawnLocation: the stairs are the tower's own (170
 -- steps, drawn by the place's scripts) and the place keeps its spawn. Every
@@ -28,6 +31,8 @@ type Box = QuaisWorld.Box
 type Pos = QuaisWorld.Pos
 
 local Look = QuaisWorldLayout.look
+-- the UI kit's font (Montserrat Heavy), as on the client (QuaisUi/Gui)
+local LABEL_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 
 local QuaisWorldService = Knit.CreateService({
 	Name = "QuaisWorldService",
@@ -64,7 +69,7 @@ local function addLabel(part: BasePart, text: string)
 	textLabel.Size = UDim2.fromScale(1, 1)
 	textLabel.BackgroundTransparency = 1
 	textLabel.TextScaled = true
-	textLabel.Font = Enum.Font.GothamBold
+	textLabel.FontFace = LABEL_FONT
 	textLabel.TextColor3 = Color3.new(1, 1, 1)
 	textLabel.TextStrokeTransparency = 0
 	textLabel.Text = text
@@ -84,6 +89,29 @@ local function doorPart(parent: Instance, name: string, b: Box): Part
 	part.Transparency = 1
 	part.Size = Vector3.new(b.size.x, b.size.y, b.size.z)
 	part.CFrame = CFrame.new(b.center.x, b.center.y, b.center.z)
+	part.Parent = parent
+	return part
+end
+
+-- The room panel's sign of `room`: a dark board nothing touches, collides with
+-- or hits with a ray, its Front face (local -Z, where the client's SurfaceGui
+-- draws, QuaisPanelController) looking along the layout's `facing`.
+local function signPart(parent: Instance, room: string, sign: QuaisWorld.Sign): Part
+	local part = Instance.new("Part")
+	part.Name = `Sign_{room}`
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Material = Enum.Material.SmoothPlastic
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Color = color(QuaisWorldLayout.signColor)
+	part.Size = Vector3.new(sign.size.x, sign.size.y, sign.size.z)
+	local c, f = sign.center, sign.facing
+	local at = Vector3.new(c.x, c.y, c.z)
+	part.CFrame = CFrame.lookAt(at, at + Vector3.new(f.x, f.y, f.z))
 	part.Parent = parent
 	return part
 end
@@ -131,6 +159,18 @@ local function build(): Folder
 		addPrompt(exit, "Sortir", room.name).Triggered:Connect(function(player: Player)
 			Knit.GetService("QuaisService"):ExitFor(player, id)
 		end)
+	end
+
+	-- the room panel's signs, one per room (the registre's in the real room,
+	-- standing off its wall: nothing is parented to the tower)
+	local signs = Instance.new("Folder")
+	signs.Name = "Signs"
+	signs.Parent = folder
+	for _, room in QuaisWorld.rooms() do
+		local sign = QuaisWorld.sign(room.id)
+		if sign then
+			signPart(signs, room.id, sign)
+		end
 	end
 
 	local boss = makePart(folder, "CapitaineRonce", QuaisWorld.bossPart(), Look.bossColor)

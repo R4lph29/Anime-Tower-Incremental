@@ -447,6 +447,82 @@ return {
 		assert(found and found.id == "boss")
 	end,
 
+	["signs: one per room, inside its room, a 20 x 11 board facing level"] = function()
+		local tiles: { Box } = {}
+		for _, node in ArbreLayout do
+			table.insert(tiles, assert(QuaisWorld.treeTile(node.id)))
+		end
+		for _, room in QuaisWorld.rooms() do
+			local sign = assert(QuaisWorld.sign(room.id), `no sign in {room.id}`)
+			assert(table.isfrozen(sign), room.id)
+			assert(sign.size.x == 20 and sign.size.y == 11 and sign.size.z == 0.5, room.id)
+			local f = sign.facing
+			assert(f.y == 0, `{room.id}: the sign leans`)
+			assert(math.abs(f.x * f.x + f.z * f.z - 1) < EPS, `{room.id}: facing not a unit vector`)
+			local b = assert(QuaisWorld.signBox(room.id))
+			assert(QuaisWorld.within(b.center, sign.center, EPS), room.id)
+			-- the whole board lies in the room's box (the registre's touches no wall)
+			for _, sx in { -1, 1 } do
+				for _, sy in { -1, 1 } do
+					for _, sz in { -1, 1 } do
+						local corner = {
+							x = b.center.x + sx * b.size.x / 2,
+							y = b.center.y + sy * b.size.y / 2,
+							z = b.center.z + sz * b.size.z / 2,
+						}
+						assert(
+							inside(room, corner, { "x", "y", "z" }),
+							`{room.id}: sign out of the room`
+						)
+					end
+				end
+			end
+			-- the box turns the width across the facing and the thickness along it
+			local across = if f.x ~= 0 then "z" else "x"
+			local along = if f.x ~= 0 then "x" else "z"
+			assert(math.abs((b.size :: any)[across] - 20) < EPS, room.id)
+			assert(math.abs((b.size :: any)[along] - 0.5) < EPS, room.id)
+			assert(math.abs(b.size.y - 11) < EPS, room.id)
+			-- its readable face looks at the player coming in
+			local entry = assert(QuaisWorld.roomEntry(room.id))
+			local toEntry = (entry.x - sign.center.x) * f.x + (entry.z - sign.center.z) * f.z
+			assert(toEntry > 0, `{room.id}: the sign turns its back to the entry`)
+			-- it hides no prompt, tile or boss
+			if not room.real then
+				assert(not overlaps(b, assert(QuaisWorld.exitPart(room.id))), room.id)
+				assert(not overlaps(b, floorSlab(room)), `{room.id}: sign in its floor`)
+			end
+			assert(not overlaps(b, QuaisWorld.bossPart()), room.id)
+			for _, tile in tiles do
+				assert(not overlaps(b, tile), `{room.id}: sign on a tree tile`)
+			end
+		end
+		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
+			assert(QuaisWorld.sign(bad) == nil)
+			assert(QuaisWorld.signBox(bad) == nil)
+		end
+		local rgb = QuaisWorldLayout.signColor
+		assert(rgb[1] == 14 and rgb[2] == 22 and rgb[3] == 48)
+	end,
+
+	["the registre sign: 1.5 studs off the left wall, facing +x, verbatim"] = function()
+		local sign = assert(QuaisWorld.sign("registre"))
+		assert(sign.center.x == 5012.75 and sign.center.y == 198.3 and sign.center.z == -147)
+		assert(sign.facing.x == 1 and sign.facing.y == 0 and sign.facing.z == 0)
+		local b = assert(QuaisWorld.signBox("registre"))
+		local back = b.center.x - b.size.x / 2
+		assert(math.abs(back - (REAL_REGISTRE.xMin + 1.5)) < 1e-6, `back face at x {back}`)
+		assert(math.abs(b.size.x - 0.5) < EPS and math.abs(b.size.z - 20) < EPS)
+		-- along the wall: z -157..-137, clear of the back wall and the grille
+		local z1, z2 = minMax(b, "z")
+		assert(math.abs(z1 + 157) < EPS and math.abs(z2 + 137) < EPS)
+		assert(z1 > REAL_REGISTRE.zMin and z2 < REAL_REGISTRE.zMax)
+		-- y 192.8..203.8: above the floor, under the ceiling
+		local y1, y2 = minMax(b, "y")
+		assert(math.abs(y1 - 192.8) < 1e-6 and math.abs(y2 - 203.8) < 1e-6)
+		assert(y1 > REAL_REGISTRE.floor and y2 < REAL_REGISTRE.ceiling)
+	end,
+
 	["within: 3D distance, false on broken input"] = function()
 		local o = { x = 0, y = 0, z = 0 }
 		assert(QuaisWorld.within(o, { x = 3, y = 4, z = 0 }, 5))

@@ -32,6 +32,9 @@ export type Room = {
 	real: boolean, -- a real room of the tower, not a grey one
 }
 export type Rng = { NextNumber: (self: any) -> number }
+-- The room panel's sign: `size` in its own frame (x across, y up, z its
+-- thickness), `facing` the horizontal unit vector its readable face looks to.
+export type Sign = { center: Pos, size: Pos, facing: Pos }
 
 local L = QuaisWorldLayout
 local ROOMS = QuaisRequests.ROOMS
@@ -188,6 +191,25 @@ local ground = box(
 	pos(L.ground.size, L.ground.thickness, L.ground.size)
 )
 
+-- The room panel's signs (QuaisWorldLayout.signs), one per room.
+local signs: { [string]: Sign } = {}
+local signBoxes: { [string]: Box } = {}
+for _, room in rooms do
+	local s = (L.signs :: any)[room.id]
+	if s then
+		local c, size, f = s.center, s.size, s.facing
+		signs[room.id] = table.freeze({
+			center = pos(c.x, c.y, c.z),
+			size = pos(size.x, size.y, size.z),
+			facing = pos(f.x, f.y, f.z),
+		})
+		-- a horizontal facing: the sign's width runs along (-f.z, 0, f.x)
+		local hx = math.abs(f.z) * size.x / 2 + math.abs(f.x) * size.z / 2
+		local hz = math.abs(f.x) * size.x / 2 + math.abs(f.z) * size.z / 2
+		signBoxes[room.id] = box(pos(c.x, c.y, c.z), pos(2 * hx, size.y, 2 * hz))
+	end
+end
+
 local function byRoom<T>(map: { [string]: T }, id: any): T?
 	if type(id) ~= "string" then
 		return nil
@@ -261,6 +283,19 @@ end
 --- anything not a room.
 function QuaisWorld.roomEntry(room: any): Pos?
 	return byRoom(entries, room)
+end
+
+--- The room panel's sign of `room` (QuaisWorldLayout.signs), or nil for
+--- anything not a room. The server makes a part of it whose Front face looks
+--- along `facing`: CFrame.lookAt(center, center + facing), Size (x, y, z).
+function QuaisWorld.sign(room: any): Sign?
+	return byRoom(signs, room)
+end
+
+--- The world axis-aligned box a sign fills (its width and thickness turned
+--- to the world axes by its facing), or nil for anything not a room.
+function QuaisWorld.signBox(room: any): Box?
+	return byRoom(signBoxes, room)
 end
 
 --- The room whose volume holds `p`, or nil (on the tower outside a real room,
