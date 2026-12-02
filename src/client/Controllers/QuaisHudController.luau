@@ -1,10 +1,10 @@
 --!strict
--- Les Quais, client: the HUD, top right, always visible, in the look of the
--- UI kit's money block: a dark rounded bar with the banknote icon on its
--- left (a CLONE of the kit's icon, waited for in a spawned task; a plain
--- green square when the kit is absent) and the money in big
--- bold white outlined text on its right, a green pill "+10/s" (the money per
--- second) on its top edge. Under it, a smaller dark panel with the jetons
+-- Les Quais, client: the HUD, on the right edge at mid height, always
+-- visible: a green rounded bar with the game's note sticking out of its left
+-- end (well visible, larger than the bar) and the money in big bold white
+-- outlined text on its right, a green pill "+10/s" (the money per second) on
+-- its top edge; the whole bar (note and pill included) scales shortly at each
+-- money proc (Gui.setMoney). Under it, a smaller dark panel with the jetons
 -- line (only when QuaisView.hud gives it: inside the zone), the stair
 -- counter, the next-room line and "Connexion au serveur..." before the first
 -- snapshot. The buttons that open the windows are the left menu
@@ -20,7 +20,8 @@ local Kit = require(script.Parent.Parent.QuaisUi.Kit)
 local T = QuaisText.ui
 
 local PILL_HEIGHT = 24 -- pixels; the pill overlaps the bar by half of it
-local BAR_HEIGHT = 54
+local BAR_HEIGHT = 56
+local NOTE_SIZE = 96 -- larger than the bar: the note sticks out of it
 
 local QuaisHudController = Knit.CreateController({
 	Name = "QuaisHudController",
@@ -33,22 +34,21 @@ function QuaisHudController:KnitStart()
 	local frame: Frame = Gui.make("Frame", {
 		Name = "Hud",
 		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 8),
+		Position = UDim2.new(1, -18, 0.4, 0),
 		Size = UDim2.new(0.22, 0, 0, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 	}, quais.Root)
-	Gui.sizeLimits(frame, Vector2.new(210, 0), Vector2.new(320, math.huge))
-	Gui.listLayout(frame, 6)
+	Gui.sizeLimits(frame, Vector2.new(230, 0), Vector2.new(320, math.huge))
+	Gui.listLayout(frame, 8)
 
 	-- Money ------------------------------------------------------------------------
 
-	local moneyBar = Gui.moneyBar(frame, BAR_HEIGHT, PILL_HEIGHT, 34, 15, {
+	local moneyBar = Gui.moneyBar(frame, BAR_HEIGHT, PILL_HEIGHT, 36, 15, {
 		LayoutOrder = 1,
 		Size = UDim2.new(1, 0, 0, BAR_HEIGHT + PILL_HEIGHT / 2),
-	})
+	}, nil, NOTE_SIZE)
 	local iconSlot = moneyBar.iconSlot
-	local money = moneyBar.amount
 	local perSecond = moneyBar.perSecond
 
 	-- the banknote: a clone of the kit's own icon (its sprite rect kept) when
@@ -110,7 +110,7 @@ function QuaisHudController:KnitStart()
 		if not hasBanknote then
 			hasBanknote = Gui.kitBanknote(iconSlot, trove)
 		end
-		Gui.setMoney(money, hud.money)
+		Gui.setMoney(moneyBar, hud.money)
 		Gui.setText(perSecond, hud.moneyPerSecond)
 		if hud.jetons then
 			Gui.setText(jetons, string.format(T.jetons, hud.jetons.text, hud.jetons.perSecond))

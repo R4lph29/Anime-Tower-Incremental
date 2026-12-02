@@ -53,6 +53,7 @@ export type ThemeName = "cash" | "gray" | "red" | "gold" | "glass"
 -- The money bar (HUD and sign): the block holds the bar and the pill.
 export type MoneyBar = {
 	block: Frame,
+	body: Frame, -- the bar, its note and its pill: what a money proc scales
 	bar: Frame,
 	iconSlot: Frame,
 	amount: TextLabel,
@@ -91,6 +92,8 @@ Gui.colors = {
 	bar = rgb(245, 15, 34), -- boss hp
 	barBack = rgb(40, 16, 20),
 	pill = rgb(96, 232, 122), -- #60E87A, the "+10/s" pill
+	moneyBar = { rgb(150, 240, 72), rgb(84, 208, 52), rgb(40, 160, 44) }, -- green bar, top to bottom
+	moneyLip = rgb(22, 104, 30), -- the darker strip at the money bar's foot
 	header = { rgb(255, 222, 80), rgb(255, 170, 30), rgb(245, 120, 10) }, -- gold bar, top to bottom
 }
 
@@ -455,10 +458,10 @@ function Gui.setText(object: TextLabel | TextButton, text: string)
 	end
 end
 
---- The skill's "proc" effect for money: the object scales 1 -> 1.12 -> 1
---- (0.07 s out, 0.16 s back, Back Out), each time it is called. Its own
---- UIScale ("Proc"), created on first use.
-function Gui.proc(object: GuiObject)
+--- The skill's "proc" effect for money: the object scales 1 -> `peak`
+--- (default 1.12) -> 1 (0.07 s out, 0.16 s back, Back Out), each time it is
+--- called. Its own UIScale ("Proc"), created on first use.
+function Gui.proc(object: GuiObject, peak: number?)
 	local scale = object:FindFirstChild("Proc")
 	if scale == nil then
 		scale = Instance.new("UIScale")
@@ -469,7 +472,7 @@ function Gui.proc(object: GuiObject)
 	TweenService:Create(
 		sc,
 		TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ Scale = 1.12 }
+		{ Scale = peak or 1.12 }
 	):Play()
 	task.delay(0.07, function()
 		TweenService:Create(
@@ -480,10 +483,12 @@ function Gui.proc(object: GuiObject)
 	end)
 end
 
---- The money amount: its text, and a proc each time it changes (income).
-function Gui.setMoney(label: TextLabel, text: string)
+--- The money amount of a money bar: its text, and a proc of the whole bar
+--- (bar, note and pill together) each time it changes (income).
+function Gui.setMoney(money: MoneyBar, text: string)
+	local label = money.amount
 	if label.Text ~= text and label.Text ~= "" then
-		Gui.proc(label)
+		Gui.proc(money.body, 1.08)
 	end
 	Gui.setText(label, text)
 end
@@ -760,10 +765,12 @@ function Gui.kitBanknote(slot: GuiObject, trove: any): boolean
 	return false
 end
 
---- The money bar of the HUD and of the sign: a dark glass bar (`barHeight`
---- pixels, its top `pillHeight / 2` below the block's top), the banknote slot
---- at its left (`iconSize` pixels, default barHeight - 6; a plain square
---- until the caller puts the kit's clone in it, Gui.kitBanknote), the amount
+--- The money bar of the HUD and of the sign: a green glossy bar (`barHeight`
+--- pixels, its top `pillHeight / 2` below the block's top), the game's note
+--- at its left (`iconSize` pixels, default barHeight - 6; larger than the bar,
+--- it sticks out of it, tilted, left and above; a plain square when there is
+--- no note, until the caller puts the kit's clone in it, Gui.kitBanknote),
+--- the amount
 --- in big white heavy text outlined dark green on its right (at most
 --- `amountSize` points), and the green pill "+10/s" (`pillText` points) on
 --- the bar's top edge. `props` sets the block (Size, Position,
@@ -788,24 +795,62 @@ function Gui.moneyBar(
 		(block :: any)[key] = value
 	end
 
+	-- what a money proc scales, around its centre: the block keeps its size,
+	-- so a list around it never moves
+	local body: Frame = Gui.make("Frame", {
+		Name = "Body",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(1, 1),
+	}, block)
+
+	local radius = math.floor(barHeight / 4)
 	local bar: Frame = Gui.make("Frame", {
 		Name = "Bar",
-		BackgroundColor3 = Gui.colors.body,
-		BackgroundTransparency = 0.3,
+		BackgroundColor3 = Color3.new(1, 1, 1), -- the gradient gives the colour
 		BorderSizePixel = 0,
 		Position = UDim2.new(0, 0, 0, pillHeight / 2),
 		Size = UDim2.new(1, 0, 0, barHeight),
-	}, block)
-	Gui.corner(bar, math.floor(barHeight / 4))
-	Gui.stroke(bar, Gui.colors.edge, 2)
+	}, body)
+	Gui.corner(bar, radius)
+	Gui.gradient(bar, Gui.colors.moneyBar, 90)
+	Gui.stroke(bar, Gui.colors.moneyOutline, 3)
+	-- the lip: a darker strip at the bar's foot, as on the buttons
+	local lip: Frame = Gui.make("Frame", {
+		Name = "Lip",
+		BackgroundColor3 = Gui.colors.moneyLip,
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0.3, 0),
+	}, bar)
+	Gui.corner(lip, radius)
+	-- the shine: a thin light strip under the bar's top edge
+	local shine: Frame = Gui.make("Frame", {
+		Name = "Shine",
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BackgroundTransparency = 0.65,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 4),
+		Size = UDim2.new(1, -radius * 2, 0, math.max(2, barHeight // 12)),
+	}, bar)
+	Gui.corner(shine, 4)
 
+	-- a note larger than the bar sticks out of it, tilted
+	local popped = slotSize > barHeight
 	local iconSlot: Frame = Gui.make("Frame", {
 		Name = "Icon",
 		BackgroundTransparency = 1,
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 6, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = if popped
+			then UDim2.new(0, slotSize * 0.3, 0.5, 0)
+			else UDim2.new(0, 6 + slotSize / 2, 0.5, 0),
 		Size = UDim2.new(0, slotSize, 0, slotSize),
-		ZIndex = 2,
+		Rotation = if popped then -8 else 0,
+		ZIndex = 4,
 	}, bar)
 	-- the game's money: the uploaded green note when it exists, else the kit's
 	if Gui.MONEY_ASSET then
@@ -821,13 +866,14 @@ function Gui.moneyBar(
 		Gui.iconFallback(iconSlot)
 	end
 
+	local amountLeft = if popped then slotSize * 0.8 + 6 else slotSize + 14
 	local amount = Gui.label(bar, {
 		Name = "Amount",
 		TextXAlignment = Enum.TextXAlignment.Right,
 		TextWrapped = false,
 		-- below the half of the pill that overlaps the bar
-		Position = UDim2.new(0, slotSize + 14, 0, pillHeight / 2),
-		Size = UDim2.new(1, -(slotSize + 26), 1, -(pillHeight / 2 + 4)),
+		Position = UDim2.new(0, amountLeft, 0, pillHeight / 2),
+		Size = UDim2.new(1, -(amountLeft + 12), 1, -(pillHeight / 2 + 4)),
 		ZIndex = 2,
 	})
 	Gui.scaleText(amount, amountSize, math.min(amountMin or 12, amountSize))
@@ -842,7 +888,7 @@ function Gui.moneyBar(
 		Size = UDim2.new(0, 0, 0, pillHeight),
 		AutomaticSize = Enum.AutomaticSize.X,
 		ZIndex = 3,
-	}, block)
+	}, body)
 	Gui.corner(pill, pillHeight // 2)
 	Gui.stroke(pill, Gui.colors.moneyOutline, 2)
 	Gui.make("UIPadding", {
@@ -860,7 +906,14 @@ function Gui.moneyBar(
 	})
 	Gui.textStroke(perSecond, Gui.TEXT_STROKE, Gui.colors.moneyOutline)
 
-	return { block = block, bar = bar, iconSlot = iconSlot, amount = amount, perSecond = perSecond }
+	return {
+		block = block,
+		body = body,
+		bar = bar,
+		iconSlot = iconSlot,
+		amount = amount,
+		perSecond = perSecond,
+	}
 end
 
 function Gui.keyedList(): KeyedList

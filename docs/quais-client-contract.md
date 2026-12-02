@@ -264,7 +264,7 @@ that its **Front** face looks along `facing`:
 
 | Room | Centre | Facing |
 |---|---|---|
-| registre | (5012.75, 196.6, -147): 1.5 studs off the left wall x = 5011.0 of the real room, top at y 201.6 under the pillars' ceiling corbels | +x (the room's middle) |
+| registre | (5026.05, 196.6, -160.55): 1.5 studs off the back wall z = -162.3 of the real room, straight ahead of the entry, top at y 201.6 under the roof beams | +z (the entry) |
 | cale, arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
 | caisses, titres | (12000, floor + 10, 26) | -z |
 
@@ -401,7 +401,7 @@ nothing of the game. The Quais client (`src/client/QuaisUi/Kit.luau`):
   the red "!" sits on the Téléport clone. Scripts inside a clone are removed
   and its `UIScale` reset to 1.
 - clones the banknote `ImageLabel` of the kit's money block for the money
-  bar (top right) and kit icons as placeholder art for the room panel's
+  bar (right edge) and kit icons as placeholder art for the room panel's
   columns (`src/client/QuaisUi/Icons.luau`).
 - **hides** `UIPack.Root.HUD` (`Visible = false`, re-applied when the kit
   sets it visible or rebuilds `UIPack`): its money, menu and offers are
@@ -443,3 +443,11 @@ Motion (`src/client/QuaisUi/Motion.luau`, the skill's timings): every
 Back-Out release on their UIScale; a window opens with a 0.86 -> 1 bounce
 (0.32 s) and closes with a fast 0.16 s shrink; the red "!" pulses. Windows are
 nearly opaque (`Gui.GLASS` 0.04) so they stay readable over the world.
+
+The money bar (`Gui.moneyBar`): a green glossy bar (gradient #96F048 to
+#28A02C, a darker lip, dark green border) with the game's note
+(`Gui.MONEY_ASSET`); on the HUD the note is larger than the bar and sticks
+out of its left end, tilted. The HUD stands on the right edge at 40 % of the
+screen height. Each time the amount changes (`Gui.setMoney`), the whole bar
+(note and pill included, its `Body` frame) scales 1 -> 1.08 -> 1; the block
+around it keeps its size, so nothing else moves.

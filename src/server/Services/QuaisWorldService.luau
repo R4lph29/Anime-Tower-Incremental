@@ -12,7 +12,7 @@
 -- workshop behind the grille that the place's AccesAtelierArlong opens once
 -- the tower's BuyDoor is paid): no floor and no prompt are made for it, the
 -- player walks in through the grille; only its sign stands inside, 1.5 studs
--- off the left wall (a part of Workspace.Quais.Signs, not of the tower).
+-- off the back wall (a part of Workspace.Quais.Signs, not of the tower).
 --
 -- No staircase and no SpawnLocation: the stairs are the tower's own (170
 -- steps, drawn by the place's scripts) and the place keeps its spawn. Every

@@ -518,19 +518,19 @@ return {
 		assert(rgb[1] == 14 and rgb[2] == 22 and rgb[3] == 48)
 	end,
 
-	["the registre sign: 1.5 studs off the left wall, facing +x, verbatim"] = function()
+	["the registre sign: 1.5 studs off the back wall, facing the entry, verbatim"] = function()
 		local sign = assert(QuaisWorld.sign("registre"))
-		assert(sign.center.x == 5012.75 and sign.center.y == 196.6 and sign.center.z == -147)
-		assert(sign.facing.x == 1 and sign.facing.y == 0 and sign.facing.z == 0)
+		assert(sign.center.x == 5026.05 and sign.center.y == 196.6 and sign.center.z == -160.55)
+		assert(sign.facing.x == 0 and sign.facing.y == 0 and sign.facing.z == 1)
 		local b = assert(QuaisWorld.signBox("registre"))
-		local back = b.center.x - b.size.x / 2
-		assert(math.abs(back - (REAL_REGISTRE.xMin + 1.5)) < 1e-6, `back face at x {back}`)
-		assert(math.abs(b.size.x - 0.5) < EPS and math.abs(b.size.z - 20) < EPS)
-		-- along the wall: z -157..-137, clear of the back wall and the grille
-		local z1, z2 = minMax(b, "z")
-		assert(math.abs(z1 + 157) < EPS and math.abs(z2 + 137) < EPS)
-		assert(z1 > REAL_REGISTRE.zMin and z2 < REAL_REGISTRE.zMax)
-		-- y 191.6..201.6: above the floor, under the pillars' ceiling corbels
+		local back = b.center.z - b.size.z / 2
+		assert(math.abs(back - (REAL_REGISTRE.zMin + 1.5)) < 1e-6, `back face at z {back}`)
+		assert(math.abs(b.size.z - 0.5) < EPS and math.abs(b.size.x - 20) < EPS)
+		-- along the wall: centred between the side walls, clear of both
+		local x1, x2 = minMax(b, "x")
+		assert(math.abs(x1 - 5016.05) < EPS and math.abs(x2 - 5036.05) < EPS)
+		assert(x1 > REAL_REGISTRE.xMin and x2 < REAL_REGISTRE.xMax)
+		-- y 191.6..201.6: above the floor, under the roof beams
 		local y1, y2 = minMax(b, "y")
 		assert(math.abs(y1 - 191.6) < 1e-6 and math.abs(y2 - 201.6) < 1e-6)
 		assert(y1 > REAL_REGISTRE.floor and y2 < REAL_REGISTRE.ceiling)

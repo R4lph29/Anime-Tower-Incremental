@@ -84,11 +84,10 @@ local QuaisWorldLayout = {
 	-- `size` in the sign's own frame (x across, y up, z its thickness),
 	-- `facing` the world unit vector the readable face (the Front face of the
 	-- part, CFrame.lookAt(center, center + facing)) looks to.
-	-- The registre's stands 1.5 studs off the left wall (x = 5011.0, plain
-	-- cream with three thin flush pillars), centred on z -147, facing +x (the
-	-- room's middle), measured in the Studio place; its top at y 201.6 stays
-	-- under the ceiling corbels of the pillars (y 198.3 and 11 tall cut into
-	-- them in Studio). Every sign is 20 x 10 studs. The grey rooms have no walls: each sign stands free 4
+	-- The registre's stands 1.5 studs off the back wall (z = -162.3, straight
+	-- ahead of the player coming in through the grille), centred on the room's
+	-- x, facing +z (the entry), measured in the Studio place; its top at
+	-- y 201.6 stays under the roof beams. Every sign is 20 x 10 studs. The grey rooms have no walls: each sign stands free 4
 	-- studs inside the room's +z edge (the side away from the exit and the
 	-- entry spot, which are near the -z edge), centred on the room's x, its
 	-- middle 10 studs above the floor, facing -z (towards the entry). Grey
@@ -96,9 +95,9 @@ local QuaisWorldLayout = {
 	-- z 0, floor y 10 (cale), 20, 30, 40, 50 (boss); see QuaisWorld.
 	signs = {
 		registre = {
-			center = { x = 5012.75, y = 196.6, z = -147 },
+			center = { x = 5026.05, y = 196.6, z = -160.55 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 1, y = 0, z = 0 },
+			facing = { x = 0, y = 0, z = 1 },
 		},
 		cale = {
 			center = { x = 12090, y = 20, z = 26 },

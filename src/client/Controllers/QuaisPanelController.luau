@@ -613,7 +613,7 @@ function QuaisPanelController:KnitStart()
 		end
 
 		kitBanknotes()
-		Gui.setMoney(money.amount, hud.money)
+		Gui.setMoney(money, hud.money)
 		Gui.setText(money.perSecond, hud.moneyPerSecond)
 
 		local panel = QuaisView.panel(snap)
