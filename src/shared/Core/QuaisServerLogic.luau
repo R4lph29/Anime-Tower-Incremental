@@ -371,6 +371,12 @@ local HANDLERS: { [string]: Handler } = {
 			return QuaisSession.buy(ctx.session, button, expectedLevel)
 		end,
 	},
+	BuyMax = {
+		valid = QuaisRequests.validateBuyMax,
+		run = function(ctx, _pos, button)
+			return QuaisSession.buyMax(ctx.session, button)
+		end,
+	},
 	BuyNode = {
 		valid = QuaisRequests.validateNode,
 		run = function(ctx, pos, nodeId)
@@ -483,6 +489,7 @@ local HANDLERS: { [string]: Handler } = {
 QuaisServerLogic.METHODS = table.freeze({
 	"BuyStair",
 	"Buy",
+	"BuyMax",
 	"BuyNode",
 	"CollectCrate",
 	"RollTitle",

@@ -175,6 +175,15 @@ function QuaisClientLogic.rowControl(row: any): RowControl
 	return { button = false, enabled = false, text = text }
 end
 
+--- The small "MAX" button beside the price button of a purchasable column:
+--- lit while the price button can buy (canBuy), grey otherwise.
+function QuaisClientLogic.buyMaxButton(row: any): ButtonLook
+	if type(row) == "table" and row.state == "buy" and row.canBuy == true then
+		return { text = QuaisText.ui.buyMax, enabled = true, colorKey = "button" }
+	end
+	return { text = QuaisText.ui.buyMax, enabled = false, colorKey = "disabled" }
+end
+
 --- The wide button at the bottom of a purchasable column of the room panel
 --- (a row of kind "button"): "AU MAXIMUM" in grey at the max level, the
 --- price in green while `canBuy`, otherwise the state ("Pas assez",

@@ -35,6 +35,12 @@ return {
 		assert(QuaisRequests.validateBuy("inconnu", 1) == false)
 	end,
 
+	["a buy-max names a known button only"] = function()
+		assert(QuaisRequests.validateBuyMax("rendement"))
+		assert(QuaisRequests.validateBuyMax("inconnu") == false)
+		assert(QuaisRequests.validateBuyMax(nil) == false)
+	end,
+
 	["a buy of level zero is refused"] = function()
 		assert(QuaisRequests.validateBuy("rendement", 0) == false)
 	end,

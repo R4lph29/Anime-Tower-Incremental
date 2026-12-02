@@ -99,6 +99,11 @@ function QuaisRequests.validateBuy(button: any, expectedLevel: any): boolean
 	return expectedLevel >= 1 and expectedLevel <= found.maxLevel
 end
 
+--- A "buy as many as possible" request: only the button id is sent.
+function QuaisRequests.validateBuyMax(button: any): boolean
+	return QuaisRequests.buttonInfo(button) ~= nil
+end
+
 --- A node id of the tree layout.
 function QuaisRequests.validateNode(nodeId: any): boolean
 	return type(nodeId) == "string" and (Arbre.cost(nodeId)) ~= nil

@@ -75,6 +75,11 @@ function QuaisPanelController:KnitStart()
 		end
 	end
 
+	-- "MAX": the server buys as many levels as the money pays for
+	local function buyMax(id: string)
+		quais:Request(`BuyMax:{id}`, nil, "BuyMax", id)
+	end
+
 	-- The sign's SurfaceGui and the screen fallback --------------------------------
 
 	local old = playerGui:FindFirstChild("QuaisSign")
@@ -274,8 +279,10 @@ function QuaisPanelController:KnitStart()
 		column.detail.Position = UDim2.new(0, 0, 0, layout.effect.y)
 		column.detail.Size = UDim2.new(1, 0, 0, layout.effect.height)
 		textMax(column.detail, layout.effect.text)
-		column.button.Size = UDim2.new(1, 0, 0, layout.button.height)
+		column.button.Size = UDim2.new(0.68, -4, 0, layout.button.height)
 		textMax(column.button, layout.button.text)
+		column.maxButton.Size = UDim2.new(0.32, 0, 0, layout.button.height)
+		textMax(column.maxButton, layout.button.text)
 	end
 
 	local function createColumn(item: QuaisView.Row): any
@@ -322,6 +329,14 @@ function QuaisPanelController:KnitStart()
 			Position = UDim2.new(0, 0, 1, 0),
 		})
 		Gui.scaleText(button, spec.button.text, MIN)
+		local maxButton = Gui.button(frame, "", function()
+			buyMax(id)
+		end, {
+			Name = "BuyMax",
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, 0, 1, 0),
+		})
+		Gui.scaleText(maxButton, spec.button.text, MIN)
 		local column = {
 			frame = frame,
 			name = name,
@@ -330,6 +345,7 @@ function QuaisPanelController:KnitStart()
 			iconIsFallback = true,
 			detail = detail,
 			button = button,
+			maxButton = maxButton,
 		}
 		layoutColumn(column, spec)
 		fillIcon(column, id)
@@ -344,6 +360,10 @@ function QuaisPanelController:KnitStart()
 		local theme: Gui.ThemeName = if look.colorKey == "button" then "cash" else "gray"
 		Gui.setText(column.button, look.text)
 		Gui.setEnabled(column.button, look.enabled, theme, theme)
+		local maxLook = QuaisClientLogic.buyMaxButton(item)
+		local maxTheme: Gui.ThemeName = if maxLook.colorKey == "button" then "cash" else "gray"
+		Gui.setText(column.maxButton, maxLook.text)
+		Gui.setEnabled(column.maxButton, maxLook.enabled, maxTheme, maxTheme)
 		-- the kit showed up after the column was made: borrow its icon now
 		if column.iconIsFallback then
 			local entry = Icons[item.id]

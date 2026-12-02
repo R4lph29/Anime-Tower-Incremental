@@ -912,6 +912,44 @@ return {
 		assert(s.state.registre.rendement == 2)
 	end,
 
+	["buyMax buys every level the money pays for, each at its own price"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.registre)
+		enter(s, "registre")
+		local tune = QuaisTuning.Registre.rendement
+		s.money = BigNum.new(1000)
+		assert(QuaisSession.buyMax(s, "rendement"))
+		local level = s.state.registre.rendement
+		assert(level >= 1, "at least one level")
+		local spent = 0
+		for l = 0, level - 1 do
+			spent += BigNum.toNumber(Pricing.upgradeCost(tune.baseCost, tune.costGrowth, l))
+		end
+		local left = moneyNumber(s)
+		assert(math.abs(left - (1000 - spent)) < 1e-6, `spent {spent}, left {left}`)
+		local nextCost = BigNum.toNumber(Pricing.upgradeCost(tune.baseCost, tune.costGrowth, level))
+		assert(left < nextCost, "the next level is not affordable")
+		assertRefused(s, "buyMax once broke", function(x)
+			return QuaisSession.buyMax(x, "rendement")
+		end)
+	end,
+
+	["buyMax refusals: unknown button, wrong room, not enough money"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.registre)
+		s.money = BigNum.new(1000)
+		assertRefused(s, "unknown button", function(x)
+			return QuaisSession.buyMax(x, "pas-un-bouton")
+		end)
+		assertRefused(s, "outside the room", function(x)
+			return QuaisSession.buyMax(x, "rendement")
+		end)
+		enter(s, "registre")
+		s.money = BigNum.new(0)
+		local ok, reason = QuaisSession.buyMax(s, "rendement")
+		assert(ok == false and reason == "not_enough_money", tostring(reason))
+	end,
+
 	["a buy charges Pricing.upgradeCost of the current level"] = function()
 		local s = rich()
 		-- a wallet close to the prices keeps the subtraction exact enough

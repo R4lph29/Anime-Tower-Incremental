@@ -204,6 +204,24 @@ return {
 	end,
 
 	-- panel columns --------------------------------------------------------------
+	["buyMaxButton: MAX lit only while the price button can buy"] = function()
+		local s = sessionIn("registre")
+		s.money = BigNum.new(1e9)
+		local row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
+		local look = L.buyMaxButton(row)
+		assert(look.enabled and look.colorKey == "button" and look.text == "MAX", look.text)
+
+		s.money = BigNum.ZERO
+		row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
+		look = L.buyMaxButton(row)
+		assert(not look.enabled and look.colorKey == "disabled")
+
+		s.money = BigNum.new(1e9)
+		s.state.registre.rendement = QuaisTuning.Registre.rendement.maxLevel
+		row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
+		assert(not L.buyMaxButton(row).enabled)
+	end,
+
 	["buyButton: price in green when affordable, in grey when not, AU MAXIMUM"] = function()
 		local s = sessionIn("registre")
 		s.money = BigNum.new(1e9)

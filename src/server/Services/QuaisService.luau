@@ -384,6 +384,10 @@ function QuaisService.Client:Buy(player: Player, ...: any)
 	return handle(player, "Buy", ...)
 end
 
+function QuaisService.Client:BuyMax(player: Player, ...: any)
+	return handle(player, "BuyMax", ...)
+end
+
 function QuaisService.Client:BuyNode(player: Player, ...: any)
 	return handle(player, "BuyNode", ...)
 end

@@ -197,6 +197,7 @@ local QuaisText = {
 		teleport = "Téléportation",
 		teleportShort = "Téléport", -- the label of the left menu button
 		maxed = "AU MAXIMUM", -- the buy button of a button at its max level
+		buyMax = "MAX", -- the button that buys as many levels as the money pays
 		alert = "!",
 		close = "X",
 		roll = "Lancer",

@@ -421,6 +421,29 @@ function QuaisSession.buy(s: Session, button: any, expectedLevel: any): (boolean
 	return true
 end
 
+--- Buys as many levels of `button` as the money (or jetons) allows, one by one
+--- through QuaisSession.buy, so every level costs what the next one costs.
+--- Succeeds when at least one level was bought; otherwise the reason of the
+--- first refusal (max_level, not_enough_money, ...) is returned.
+function QuaisSession.buyMax(s: Session, button: any): (boolean, Reason?)
+	local info = QuaisRequests.buttonInfo(button)
+	if info == nil then
+		return false, "unknown"
+	end
+	local bought = 0
+	for _ = 1, info.maxLevel do
+		local ok, reason = QuaisSession.buy(s, button, levelOf(s, info.id) + 1)
+		if not ok then
+			if bought == 0 then
+				return false, reason
+			end
+			break
+		end
+		bought += 1
+	end
+	return bought > 0, nil
+end
+
 --- Buys a tree node, standing in the arbre, in the node's own currency.
 function QuaisSession.buyNode(s: Session, nodeId: any): (boolean, Reason?)
 	if not QuaisRequests.validateNode(nodeId) then

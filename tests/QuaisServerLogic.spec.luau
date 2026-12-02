@@ -563,6 +563,7 @@ return {
 		local expected = {
 			"BuyStair",
 			"Buy",
+			"BuyMax",
 			"BuyNode",
 			"CollectCrate",
 			"RollTitle",
