@@ -355,6 +355,7 @@ function QuaisPanelController:KnitStart()
 			Visible = false,
 		})
 		Gui.textStroke(priceLine, Gui.TEXT_STROKE, Gui.themes.gray.textOutline)
+		Gui.scaleText(priceLine, (spec.price or { text = 26 }).text, MIN)
 		local column = {
 			frame = frame,
 			name = name,
