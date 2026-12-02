@@ -1,10 +1,15 @@
 --!strict
 -- Les Quais, server: the shared greybox of the zone, built once at start under
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
--- the six grey room floors with their names (far from the user's map), the
+-- the five grey room floors with their names (far from the user's map), the
 -- ground under them, the boss dummy, one tile per tree node with an "Acheter"
--- prompt, and the door prompts: "Entrer" on each tower landing, "Sortir"
--- inside each grey room. Glue only.
+-- prompt, and the door prompts of the grey rooms (QuaisWorld.doorRooms):
+-- "Entrer" on their tower landing, "Sortir" inside. Glue only.
+--
+-- The registre is played in the real first-floor room of the tower (the
+-- workshop behind the grille that the place's AccesAtelierArlong opens once
+-- the tower's BuyDoor is paid): nothing is built and no prompt is made for it,
+-- the player walks in through the grille.
 --
 -- No staircase and no SpawnLocation: the stairs are the tower's own (170
 -- steps, drawn by the place's scripts) and the place keeps its spawn. Every
@@ -105,16 +110,19 @@ local function build(): Folder
 	makePart(folder, "Ground", QuaisWorld.groundPart(), Look.groundColor)
 
 	for _, room in QuaisWorld.rooms() do
-		local floor =
-			makePart(folder, room.id, QuaisWorld.floorPart(room.id) :: Box, Look.floorColor)
-		addLabel(floor, room.name)
+		-- a real room (the registre) is the tower's own: nothing built for it
+		local slab = QuaisWorld.floorPart(room.id)
+		if slab then
+			local floor = makePart(folder, room.id, slab, Look.floorColor)
+			addLabel(floor, room.name)
+		end
 	end
 
 	local doors = Instance.new("Folder")
 	doors.Name = "Portes"
 	doors.Parent = folder
-	for _, room in QuaisWorld.rooms() do
-		local id = room.id
+	for _, id in QuaisWorld.doorRooms() do
+		local room = QuaisWorld.room(id) :: QuaisWorld.Room
 		local enter = doorPart(doors, `Entrer_{id}`, QuaisWorld.landingPart(id) :: Box)
 		addPrompt(enter, "Entrer", room.name).Triggered:Connect(function(player: Player)
 			Knit.GetService("QuaisService"):EnterFor(player, id)

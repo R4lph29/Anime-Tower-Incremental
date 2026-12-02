@@ -4,19 +4,38 @@
 -- turns it into rooms, tiles, landings and prompt spots.
 --
 -- The real staircase is the tower of the Studio place (170 steps, drawn and
--- sold by its own scripts). Each room of the zone is a grey room built far
--- away from the user's map (Map_desert-iles, about 2048 studs wide around the
--- origin) and from the tower; it is entered through a door prompt on the
--- tower's landing of that room and left through an exit prompt inside it.
+-- sold by its own scripts). The registre is played in the real first-floor
+-- room of the tower (`realRooms`): the workshop behind the grille that the
+-- place's script AccesAtelierArlong opens once the door is bought (the tower's
+-- BuyDoor); it is entered on foot, with no prompt. Each other room of the
+-- zone is a grey room built far away from the user's map (Map_desert-iles,
+-- about 2048 studs wide around the origin) and from the tower; it is entered
+-- through a door prompt on the tower's landing of that room and left through
+-- an exit prompt inside it.
 --
 -- The grey rooms keep their stacked shape: two columns of square rooms side
--- by side along x, going up in turn left, right, left... (registre left, cale
--- right, caisses left...), floorSpacing apart in height. No stairs join them.
+-- by side along x, going up in turn left, right, left... (the bottom left slot,
+-- once the grey registre, stays empty; cale right, caisses left...),
+-- floorSpacing apart in height. No stairs join them.
 
 local QuaisWorldLayout = {
-	-- centre of the registre floor surface (the bottom of the grey rooms), far
-	-- from the user's map and from the tower
+	-- centre of the bottom slot's floor surface (the bottom of the grey rooms),
+	-- far from the user's map and from the tower
 	origin = { x = 12000, y = 0, z = 0 },
+
+	-- rooms played in the real, decorated rooms of the tower: the inner faces
+	-- measured in the Studio place by raycasts from the room's centre. The
+	-- registre: x 5011.0 to 5041.1, z -162.3 (the back wall, "Mur du fond") to
+	-- -129.2 (the grille, "Grille de l'atelier", its door, on the +z face),
+	-- floor top y 188.3, ceiling y 206.3. No grey geometry and no prompt.
+	realRooms = {
+		registre = {
+			center = { x = 5026.05, y = 197.3, z = -145.75 },
+			size = { x = 30.1, y = 18.0, z = 33.1 },
+			-- studs inside the door face (+z) where roomEntry stands
+			entryInset = 4,
+		},
+	},
 
 	room = {
 		size = 60, -- square side of a room platform
@@ -48,8 +67,8 @@ local QuaisWorldLayout = {
 	-- a character's root part stands this far above the surface it is on
 	standHeight = 3,
 
-	-- the door prompts: one invisible part on each landing ("Entrer") and one
-	-- inside each grey room ("Sortir")
+	-- the door prompts: one invisible part on the landing of each grey room
+	-- ("Entrer") and one inside it ("Sortir"); none for a real room
 	door = {
 		partSize = 2, -- the invisible, non-colliding prompt part, a cube
 		promptDistance = 8, -- studs, ProximityPrompt.MaxActivationDistance
@@ -91,8 +110,8 @@ local QuaisWorldLayout = {
 		size = { x = 8, y = 12, z = 8 }, -- the dummy, standing on the room centre
 	},
 
-	-- a plate under the grey rooms, its top flush with the bottom of the
-	-- registre floor: a fall lands there and the registre is one step up
+	-- a plate under the grey rooms, its top one floor slab below the origin
+	-- (the bottom slot): a fall lands there
 	ground = { size = 400, thickness = 2 },
 
 	-- How the server's greybox looks (RGB 0-255; label sizes in pixels).

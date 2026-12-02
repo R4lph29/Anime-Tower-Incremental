@@ -235,6 +235,13 @@ ce qui suit remplace ce que les sections plus haut disent de l'escalier.
 - **Entrée des salles** (mon choix, à corriger) : une porte sur le palier
   envoie dans une salle grise construite à l'écart, comme la porte d'entrée de
   la tour.
+- **Le Registre se joue dans le vrai premier étage** (décidé le 2026-12-03,
+  après un playtest : « Faut que tu mettes le jeu dans le premier étage ») :
+  la salle du Registre est l'atelier décoré de la tour, derrière la grille que
+  le script `AccesAtelierArlong` ouvre une fois la porte achetée (`BuyDoor`).
+  Le joueur y entre à pied par la grille : pas de salle grise ni de prompt
+  « Entrer » / « Sortir » pour le Registre. Les cinq autres salles restent
+  grises tant que leurs vrais étages ne sont pas décorés.
 - Les prix des marches sont réglés de nouveau au simulateur sur 170 marches,
   avec la même cible de 1 h 10.
 
@@ -259,7 +266,9 @@ ce qui suit remplace ce que les sections plus haut disent de l'escalier.
   Fossiles, Titres, Boss, etc. Chaque entrée indique son pourcentage (« 100 %
   terminé »).
 - Le joueur peut se téléporter devant une salle dès qu'il a acheté la porte qui
-  y mène. Une salle verrouillée n'est pas cliquable.
+  y mène. Une salle verrouillée n'est pas cliquable. Pour le Registre, « devant »
+  est le palier de la marche 10, devant la grille de l'atelier : jamais à
+  travers elle.
 - Un point d'exclamation rouge apparaît sur l'étage (ou sur sa salle) dès que
   le joueur peut acheter une amélioration là-bas.
 - Le point d'exclamation est un signal visuel : il ne change ni les prix ni les

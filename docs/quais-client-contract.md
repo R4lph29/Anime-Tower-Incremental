@@ -61,8 +61,9 @@ There is no remote for the room: the server reads the HumanoidRootPart every
 frame and the room is the `QuaisWorld.roomAt` of it, if unlocked
 (`snapshot.room`). A room is unlocked when its steps are owned AND its door is
 open (`BuyDoor`; a free door, price 0, must still be bought). Standing in a
-room not reached yet, or behind a shut door, counts as walking. The tower's
-stairs and landings are in the zone but in no room (walking).
+room not reached yet, or behind a shut door, counts as walking (standing in
+the real registre room while its grille is shut too). The tower's stairs and
+landings are in the zone but in no room (walking).
 
 Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
 ObjectText = the node's French name from `QuaisText.nodes`, the same as the
@@ -165,7 +166,7 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `boss.defeated` | boolean | beaten for good |
 | `boss.restartIn` | number | seconds before StartBoss is allowed again |
 | `boss.hitCooldown` | number | seconds before the next BossHit |
-| `world.inZone` | boolean | character inside the tower room of the Studio place (`QuaisWorld.tower()`) or inside a grey room (show the jetons HUD only then, spec "Affichage") |
+| `world.inZone` | boolean | character inside the tower room of the Studio place (`QuaisWorld.tower()`, the real registre room included) or inside a grey room (show the jetons HUD only then, spec "Affichage") |
 | `world.crates` | {`{ id, golden, x, y, z }`} | alive crates with the server's position (crate centre, studs) |
 | `world.attacks` | {attack} | boss attacks still telegraphing: |
 | `.id` | number | unique per player, increasing |
@@ -212,19 +213,34 @@ There is one staircase: the 170 steps of the Studio place's tower, drawn and
 sold by its own scripts (`StepsClient`, through `UIPack.Remotes.Action`, see
 below). Nothing in the Quais code draws steps.
 
-Each room is a grey room built by the server under `Workspace.Quais`, far
-from the user's map (`QuaisWorldLayout.origin` = (12000, 0, 0)): the room
-floors with their names, the ground under them, the boss dummy
+**The registre is the real first-floor room of the tower**
+(`QuaisWorldLayout.realRooms.registre`, `QuaisWorld.room("registre").real`):
+the decorated workshop behind the grille that the place's own script
+`AccesAtelierArlong` opens once the door is bought (the tower's `BuyDoor`
+action, attribute `DoorOpen`). Its box is the room's inner faces measured in
+the place: x 5011.0 to 5041.1, z -162.3 (back wall) to -129.2 (the grille),
+floor top y 188.3, ceiling y 206.3. The player walks in through the grille:
+nothing is built for it under `Workspace.Quais`, it has no floor slab
+(`floorPart` nil) and no door prompt (`landingPart` / `exitPart` nil;
+`enterRoom` / `exitRoom` answer `bad_request`). `QuaisWorld.roomEntry("registre")`
+is a standing spot inside it, 3 studs above its floor and 4 studs behind the
+grille. Its landing (step 10, `QuaisWorld.landing("registre")`) is in front of
+the grille, outside the room.
+
+Each other room is a grey room built by the server under `Workspace.Quais`,
+far from the user's map (`QuaisWorldLayout.origin` = (12000, 0, 0)): the five
+grey room floors with their names, the ground under them, the boss dummy
 `CapitaineRonce`, the tree tiles under `Workspace.Quais.Arbre`. There is no
 grey staircase and no SpawnLocation (the place keeps its own spawn).
 
 `Workspace.Quais.Portes` holds two anchored, invisible, non-colliding parts
-per room, each with a server ProximityPrompt (MaxActivationDistance
+per grey room (`QuaisWorld.doorRooms()`: cale, caisses, arbre, titres, boss;
+never the registre), each with a server ProximityPrompt (MaxActivationDistance
 `QuaisWorldLayout.door.promptDistance` = 8):
 
 | Part | Where | Prompt | Does |
 |---|---|---|---|
-| `Entrer_<room>` | on the room's tower landing (`QuaisWorld.landingPart(room)`, the landing reached at the room's step threshold 10/50/90/130/150/170) | ActionText "Entrer", ObjectText the room's French name (Le Registre, La Cale, Les Caisses, L'Arbre, Les Titres, Le Boss) | door shut: buys it (`BuyDoor` rules, paid once); door open: moves the character into the grey room, next to its exit (`QuaisWorld.roomEntry(room)`) |
+| `Entrer_<room>` | on the room's tower landing (`QuaisWorld.landingPart(room)`, the landing reached at the room's step threshold 50/90/130/150/170) | ActionText "Entrer", ObjectText the room's French name (La Cale, Les Caisses, L'Arbre, Les Titres, Le Boss) | door shut: buys it (`BuyDoor` rules, paid once); door open: moves the character into the grey room, next to its exit (`QuaisWorld.roomEntry(room)`) |
 | `Sortir_<room>` | inside the grey room (`QuaisWorld.exitPart(room)`) | ActionText "Sortir", ObjectText the room's name | moves the character back onto the room's landing (`QuaisWorld.landing(room)`); leaving the boss room mid fight loses the fight |
 
 The room of a prompt is bound by the server; the client never names its own
@@ -235,7 +251,9 @@ gives the client no answer: a refusal comes as a `Notice` of kind `refused`
 
 The tower room itself (`QuaisWorld.tower()`, the Studio place's
 `Piece carree`) and the landings are in the zone (`world.inZone`) but in no
-room. `Teleport(room)` moves the character onto a landing; the window of the
+room, except the real registre room inside it. `Teleport(room)` moves the
+character onto a landing (for the registre: in front of the grille, never
+through it); the window of the
 spec ("Téléportation") lists the rooms with `teleport[room]` (clickable) and
 `canUpgrade[room]` (red "!"). Each entry also shows how much of the room is
 done ("40 % terminé", `QuaisView.teleport`), computed by the client from

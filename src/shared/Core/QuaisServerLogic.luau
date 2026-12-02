@@ -568,13 +568,15 @@ local function prompt(
 	run: (room: string) -> (boolean, string?, Pos?)
 ): (boolean, string?, Pos?)
 	local ok, reason, target
+	local part = if QuaisRequests.validateRoom(room) then spot(room) else nil
 	if not ctx.limiter:allow(now) then
 		ok, reason = false, "rate_limited"
-	elseif not QuaisRequests.validateRoom(room) then
+	elseif part == nil then
+		-- not a room, or a real room (the registre) that has no such prompt
 		ok, reason = false, "bad_request"
 	elseif pos == nil then
 		ok, reason = false, "no_character"
-	elseif not QuaisWorld.within(pos, (spot(room) :: Box).center, DOOR_REACH) then
+	elseif not QuaisWorld.within(pos, part.center, DOOR_REACH) then
 		ok, reason = false, "too_far"
 	else
 		local ran, a, b, c = pcall(run, room)
@@ -598,10 +600,12 @@ local function prompt(
 	return true, nil, target
 end
 
---- The "Entrer" prompt on the landing of `room` (bound by the server, never
---- named by a client). With the door shut, buys it (QuaisSession.buyDoor); with
---- the door open, returns (true, nil, roomEntry(room)): where the service puts
---- the character. Refused when the character is not at that landing.
+--- The "Entrer" prompt on the landing of the grey room `room` (bound by the
+--- server, never named by a client). With the door shut, buys it
+--- (QuaisSession.buyDoor); with the door open, returns (true, nil,
+--- roomEntry(room)): where the service puts the character. Refused when the
+--- character is not at that landing, and "bad_request" for the registre: it
+--- is the real room of the tower, entered on foot through its grille.
 function QuaisServerLogic.enterRoom(
 	ctx: Context,
 	now: number,
@@ -621,8 +625,9 @@ function QuaisServerLogic.enterRoom(
 end
 
 --- The "Sortir" prompt inside the grey room `room`: back to its tower landing,
---- (true, nil, landing(room)). Leaving the boss room mid fight loses the fight
---- on the next step, as any other way out of the room does.
+--- (true, nil, landing(room)); "bad_request" for the registre (no prompt).
+--- Leaving the boss room mid fight loses the fight on the next step, as any
+--- other way out of the room does.
 function QuaisServerLogic.exitRoom(
 	ctx: Context,
 	now: number,

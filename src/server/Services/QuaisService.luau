@@ -10,10 +10,13 @@
 --
 -- Client contract (methods, reasons, Snapshot, Notice): docs/quais-client-contract.md
 --
--- Rooms: each room is a grey room far from the user's map, entered through the
+-- Rooms: the registre is the real first-floor room of the tower, entered on
+-- foot through its grille (opened by the place's script once BuyDoor is paid).
+-- Each other room is a grey room far from the user's map, entered through the
 -- "Entrer" prompt on its tower landing and left through its "Sortir" prompt
 -- (QuaisWorldService binds them to EnterFor / ExitFor); Teleport takes a player
--- to the landing of a room whose door is open. The server moves the character.
+-- to the landing of a room whose door is open (the registre's is in front of
+-- the grille). The server moves the character.
 --
 -- The tower (Studio place): this service owns the player's money, steps and
 -- door. It writes the attributes Cash, Steps, DoorOpen and leaderstats.Cash
