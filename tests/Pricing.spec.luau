@@ -53,7 +53,7 @@ return {
 
 	["stair prices are StairPricing.cost rounded"] = function()
 		local Stairs = QuaisTuning.Stairs
-		for index = 1, 25 do
+		for index = 1, Stairs.total do
 			local exact = StairPricing.cost(index, BigNum.new(Stairs.base), Stairs.growth)
 			local cost = Pricing.stairCost(index, Stairs.base, Stairs.growth)
 			assert(cost.e == exact.e and math.abs(cost.m - exact.m) <= 6e-12, `stair {index}`)

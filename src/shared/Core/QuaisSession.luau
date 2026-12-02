@@ -105,7 +105,7 @@ local BossTuning = QuaisTuning.Boss
 local TitresTuning = QuaisTuning.Titres
 
 local ROOMS = QuaisRequests.ROOMS
-local TOTAL_STAIRS = Stairs.perRoom * (#ROOMS - 1)
+local TOTAL_STAIRS = Stairs.total
 local MAX_DT = 1
 -- clocks add float steps: 0.1 x 7 is a hair under 0.7
 local EPS = 1e-9
@@ -118,7 +118,8 @@ QuaisSession.TOTAL_STAIRS = TOTAL_STAIRS
 --- Max hp of Capitaine Ronce (the simulator uses the same function).
 QuaisSession.bossMaxHp = BossReference.maxHp
 
---- A brand new session: nothing owned, in the registre.
+--- A brand new session: nothing owned, outside every room (the registre
+--- opens at its step; its income falls from the start).
 function QuaisSession.new(): Session
 	return {
 		state = {
@@ -131,7 +132,7 @@ function QuaisSession.new(): Session
 		money = BigNum.new(0),
 		jetons = 0,
 		stairs = 0,
-		room = "registre",
+		room = nil,
 		ownedTitles = {},
 		autoRoll = false,
 		crates = {},
@@ -146,13 +147,13 @@ function QuaisSession.new(): Session
 	}
 end
 
---- Stairs needed to enter a room (perRoom per room above the registre); nil
---- for anything that is not a room.
+--- Stairs needed to enter a room (Stairs.roomSteps); nil for anything that is
+--- not a room.
 function QuaisSession.roomUnlockStairs(room: any): number?
 	if not QuaisRequests.validateRoom(room) then
 		return nil
 	end
-	return ((table.find(ROOMS, room) :: number) - 1) * Stairs.perRoom
+	return (Stairs.roomSteps :: any)[room]
 end
 
 local function isUnlocked(s: Session, room: string): boolean

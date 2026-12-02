@@ -7,11 +7,15 @@
 --
 -- MODEL (1 s steps)
 -- - Rooms in order registre, cale, caisses, arbre, titres, boss; a room opens
---   when its stair is bought (Stairs.perRoom stairs between two rooms). Stairs
---   are bought as soon as affordable, from anywhere, in no time.
--- - The player is in exactly one room, or walking. Changing room takes
---   Stairs.walkSeconds / Registre.speedMultiplier(vitesse) seconds; the walk
---   ends inside a second, and the rest of that second counts in the new room.
+--   when its stair is bought (Stairs.roomSteps: the steps of the tower a
+--   player must own to enter it, Stairs.total steps in all). Stairs are bought
+--   as soon as affordable, from anywhere, in no time.
+-- - The player starts outside every room, at the bottom of the tower (step 0),
+--   earning the Registre income only, and goes to the registre once it opens.
+--   Then the player is in exactly one room, or walking. Changing room takes
+--   (steps between the two rooms) x Stairs.walkSecondsPerStep /
+--   Registre.speedMultiplier(vitesse) seconds; the walk ends inside a second,
+--   and the rest of that second counts in the new room.
 -- - The Registre pays everywhere (Income.perSecond(state, nil)); the Cale
 --   chests pay only in "cale" (Income.perSecond(state, "cale")); Jetons only
 --   in "caisses"; title rolls only in "titres" (one per Titres.rollInterval,
@@ -129,6 +133,8 @@ export type Result = {
 	-- share of the boss hp one hit would take with the income at each stair
 	-- bought (index = stair): shows how late upgrades shorten the fight
 	stairHitShares: { number },
+	-- minute at which each stair was bought (index = stair)
+	stairMinutes: { number },
 }
 
 export type Options = {
@@ -321,7 +327,7 @@ local function run(policy: string, options: Options?): Result
 	end
 
 	local maxHp = BossReference.maxHp()
-	local totalStairs = Stairs.perRoom * (#ROOMS - 1)
+	local totalStairs = Stairs.total
 
 	local q: State = {
 		registre = { rendement = 0, frequence = 0, vitesse = 0 },
@@ -335,7 +341,8 @@ local function run(policy: string, options: Options?): Result
 	local jetons = 0
 	local stairs = 0
 	local t = 0
-	local room: Room = "registre"
+	-- nil: outside every room (only at the start, before the registre opens)
+	local room: Room? = nil
 	local walking = false
 	local target: Room = "registre"
 	local walkLeft = 0
@@ -355,6 +362,7 @@ local function run(policy: string, options: Options?): Result
 	local bossHitShare = 0
 	local bossHits = 0
 	local stairHitShares: { number } = {}
+	local stairMinutes: { number } = {}
 
 	local shift = if options and options.seed then options.seed else 0
 	local rngCale = newRng(SEED_CALE + shift)
@@ -374,7 +382,7 @@ local function run(policy: string, options: Options?): Result
 		titleRolls = 0,
 		stairs = 0,
 	}
-	local timeline: { [string]: number } = { registre = 0 }
+	local timeline: { [string]: number } = {}
 	local maxedAt: { [string]: number } = {}
 
 	-- cached incomes, recomputed when the state changes
@@ -386,8 +394,12 @@ local function run(policy: string, options: Options?): Result
 	local candidatesAt = -math.huge
 
 	local function isOpen(r: Room): boolean
-		local index = table.find(ROOMS, r) :: number
-		return stairs >= (index - 1) * Stairs.perRoom
+		return stairs >= (Stairs.roomSteps :: any)[r]
+	end
+
+	-- Step of the tower where a room's door is; the start is step 0.
+	local function stepOf(r: Room?): number
+		return if r == nil then 0 else (Stairs.roomSteps :: any)[r]
 	end
 
 	-- Share of the time spent in `r` since it opened, floored at SHARE_FLOOR.
@@ -399,8 +411,9 @@ local function run(policy: string, options: Options?): Result
 		return math.max(SHARE_FLOOR, timeIn[r] / math.max(1, t - since))
 	end
 
-	local function moneyRoom(): Room
-		return if isOpen("cale") then "cale" else "registre"
+	-- nil while the registre is not open yet: stay where you are
+	local function moneyRoom(): Room?
+		return if isOpen("cale") then "cale" elseif isOpen("registre") then "registre" else nil
 	end
 
 	local function refIncome(s: State): BigNum
@@ -463,7 +476,11 @@ local function run(policy: string, options: Options?): Result
 		-- Registre
 		for _, key in { "rendement", "frequence" } do
 			local level = (q.registre :: any)[key]
-			if not disabled[key] and level < Registre.maxLevel(key :: any) then
+			if
+				isOpen("registre")
+				and not disabled[key]
+				and level < Registre.maxLevel(key :: any)
+			then
 				local s = cloneState(q);
 				(s.registre :: any)[key] = level + 1
 				addMoney(key, "registre", moneyCost(QuaisTuning.Registre[key], level), moneyGain(s))
@@ -471,7 +488,11 @@ local function run(policy: string, options: Options?): Result
 		end
 		do
 			local level = q.registre.vitesse
-			if not disabled.vitesse and level < Registre.maxLevel("vitesse") then
+			if
+				isOpen("registre")
+				and not disabled.vitesse
+				and level < Registre.maxLevel("vitesse")
+			then
 				local share = math.max(SHARE_FLOOR, walked / math.max(1, t))
 				local gain = share
 					* (1 - Registre.speedMultiplier(level) / Registre.speedMultiplier(level + 1))
@@ -651,8 +672,9 @@ local function run(policy: string, options: Options?): Result
 			money = BigNum.sub(money, cost)
 			stairs += 1
 			purchases.stairs += 1
-			for index, r in ROOMS do
-				if openedAt[r] == nil and stairs >= (index - 1) * Stairs.perRoom then
+			stairMinutes[stairs] = t / 60
+			for _, r in ROOMS do
+				if openedAt[r] == nil and isOpen(r) then
 					openedAt[r] = t
 				end
 			end
@@ -661,7 +683,7 @@ local function run(policy: string, options: Options?): Result
 			if options and options.trace then
 				print(
 					string.format(
-						"%6.1f min  stair %2d  income %s/s  jetons %.0f  levels R%d F%d V%d | v%d a%d b%d | c%d v%d | titles %s",
+						"%6.1f min  stair %3d  income %s/s  jetons %.0f  levels R%d F%d V%d | v%d a%d b%d | c%d v%d | titles %s",
 						t / 60,
 						stairs,
 						BigNum.format(incNil),
@@ -684,7 +706,7 @@ local function run(policy: string, options: Options?): Result
 					end
 					best ..= string.format(" %s=%.0fs", c.key, c.payback)
 				end
-				print(`           in {if walking then "walking" else room}, best:{best}`)
+				print(`           in {if walking then "walking" else tostring(room)}, best:{best}`)
 			end
 			candidatesAt = -math.huge
 		end
@@ -718,7 +740,7 @@ local function run(policy: string, options: Options?): Result
 		return false
 	end
 
-	local function chooseRoom(): Room
+	local function chooseRoom(): Room?
 		if stairs >= totalStairs then
 			return "boss"
 		end
@@ -759,8 +781,8 @@ local function run(policy: string, options: Options?): Result
 				inRoom = -walkLeft
 				walked += 1 - inRoom
 				enteredAt = t
-				if timeline[room] == nil and room ~= "boss" then
-					timeline[room] = t / 60
+				if timeline[target] == nil and target ~= "boss" then
+					timeline[target] = t / 60
 				end
 			else
 				inRoom = 0
@@ -779,7 +801,7 @@ local function run(policy: string, options: Options?): Result
 			jetons += jetonsRate * inRoom
 		end
 
-		if inRoom > 0 and timeIn[room] ~= nil then
+		if inRoom > 0 and room ~= nil and timeIn[room] ~= nil then
 			timeIn[room] += inRoom
 		end
 
@@ -848,13 +870,15 @@ local function run(policy: string, options: Options?): Result
 			buyStairs()
 		elseif room ~= "boss" then
 			shop()
-			local free = SHOP_ROOMS[room] or t - enteredAt >= MIN_STAY
+			local free = room == nil or SHOP_ROOMS[room] or t - enteredAt >= MIN_STAY
 			if free then
 				local nextRoom = chooseRoom()
-				if nextRoom ~= room then
+				if nextRoom ~= nil and nextRoom ~= room then
 					walking = true
 					target = nextRoom
-					walkLeft = Stairs.walkSeconds / Registre.speedMultiplier(q.registre.vitesse)
+					walkLeft = math.abs(stepOf(nextRoom) - stepOf(room))
+						* Stairs.walkSecondsPerStep
+						/ Registre.speedMultiplier(q.registre.vitesse)
 				end
 			end
 		end
@@ -871,6 +895,7 @@ local function run(policy: string, options: Options?): Result
 		bossHitShare = bossHitShare,
 		bossHits = bossHits,
 		stairHitShares = stairHitShares,
+		stairMinutes = stairMinutes,
 	}
 end
 

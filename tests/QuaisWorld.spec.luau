@@ -1,12 +1,12 @@
 --!strict
 local QuaisWorld = require("../src/shared/Core/QuaisWorld")
 local QuaisRequests = require("../src/shared/Core/QuaisRequests")
-local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local QuaisWorldLayout = require("../src/shared/Config/QuaisWorldLayout")
 local ArbreLayout = require("../src/shared/Config/ArbreLayout")
 
 type Pos = QuaisWorld.Pos
 
-local PER_ROOM = QuaisTuning.Stairs.perRoom
+local PER_ROOM = QuaisWorldLayout.stepsPerFlight
 local TOTAL = PER_ROOM * (#QuaisRequests.ROOMS - 1)
 -- a Roblox character walks up this much without jumping; runs shorter than
 -- this make a staircase a ladder

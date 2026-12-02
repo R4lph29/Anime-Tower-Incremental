@@ -111,7 +111,17 @@ return {
 		end
 		assert((p.arbre or 0) >= 3, "arbre: " .. tostring(p.arbre))
 		assert((p.titleRolls or 0) >= 1, "no title roll")
-		assert(p.stairs == 25, "stairs: " .. tostring(p.stairs))
+		assert(p.stairs == QuaisTuning.Stairs.total, "stairs: " .. tostring(p.stairs))
+		assert(p.stairs == 170)
+	end,
+
+	-- the first flight (10 steps) is bought within about a minute, the walk
+	-- to the registre included
+	["over 10 seeds the registre is reached within about a minute"] = function()
+		for i, r in runsWithout("") do
+			local minute = r.timeline.registre
+			assert(minute ~= nil and minute <= 1.25, `seed {i - 1}: registre at minute {minute}`)
+		end
 	end,
 
 	["rooms are reached in order"] = function()
@@ -161,15 +171,22 @@ return {
 		assert(r.bossAttempts <= 3, "attempts: " .. tostring(r.bossAttempts))
 	end,
 
-	-- Between stair 23 and the boss (the last ~10 minutes, mostly spent saving
-	-- for stairs 24 and 25) the upgrades bought must cut the hits clearly.
+	-- Over the last ~10 minutes before the boss (mostly spent saving for the
+	-- last stairs) the upgrades bought must cut the hits clearly. The reference
+	-- is the last stair bought at least 10 minutes before the first fight.
 	["over 10 seeds late upgrades cut the hits the boss needs"] = function()
 		for i, r in runsWithout("") do
-			local hitsThen = math.ceil(1 / r.stairHitShares[23])
+			local stair = 1
+			for index, minute in r.stairMinutes do
+				if minute <= r.timeline.boss - 10 then
+					stair = math.max(stair, index)
+				end
+			end
+			local hitsThen = math.ceil(1 / r.stairHitShares[stair])
 			local hitsNow = math.ceil(1 / r.bossHitShare)
 			assert(
 				hitsThen >= hitsNow + 5,
-				`seed {i - 1}: {hitsThen} hits at stair 23 vs {hitsNow} at boss start`
+				`seed {i - 1}: {hitsThen} hits at stair {stair} vs {hitsNow} at boss start`
 			)
 		end
 	end,

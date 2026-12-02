@@ -5,15 +5,24 @@
 -- effect values are still the first draft.
 
 local QuaisTuning = {
-	-- The stairs of the zone, paid in money: stair n costs base x growth^(n - 1).
-	-- `perRoom` stairs lead from one room to the next (registre at stair 0,
-	-- boss at stair 5 x 5 = 25). `walkSeconds` is the walk between two rooms at
-	-- walking speed x1 (the Registre vitesse button divides it).
+	-- The stairs of the zone: the 170 steps of the existing tower, bought one
+	-- by one in money; stair n costs base x growth^(n - 1) (Pricing.stairCost).
+	-- `roomSteps` is the number of steps a player must own to enter each room.
+	-- A walk between two rooms lasts (steps between them) x walkSecondsPerStep
+	-- at walking speed x1 (the Registre vitesse button divides it).
 	Stairs = {
-		base = 18,
-		growth = 1.78,
-		perRoom = 5,
-		walkSeconds = 20,
+		base = 1,
+		growth = 1.098,
+		total = 170,
+		roomSteps = {
+			registre = 10,
+			cale = 50,
+			caisses = 90,
+			arbre = 130,
+			titres = 150,
+			boss = 170,
+		},
+		walkSecondsPerStep = 0.5,
 	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
 	-- costs baseCost x costGrowth^n (money).
@@ -21,7 +30,7 @@ local QuaisTuning = {
 		rendement = {
 			maxLevel = 30,
 			growth = 1.25, -- payout per tick = base x growth^level
-			baseCost = 10,
+			baseCost = 0.4,
 			costGrowth = 1.63,
 		},
 		frequence = {
@@ -29,7 +38,7 @@ local QuaisTuning = {
 			startInterval = 1, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.2, -- floor, avoids one payout per frame
-			baseCost = 40,
+			baseCost = 1.6,
 			costGrowth = 6.5,
 		},
 		vitesse = {
@@ -103,7 +112,7 @@ local QuaisTuning = {
 		chance = {
 			maxLevel = 20,
 			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 3200,
+			baseCost = 128,
 			costGrowth = 1.48,
 		},
 		vitesse = {
@@ -111,10 +120,10 @@ local QuaisTuning = {
 			startInterval = 2.4, -- seconds between rolls at level 0
 			step = 0.2, -- seconds removed per level
 			minInterval = 0.8, -- floor
-			baseCost = 3900,
+			baseCost = 156,
 			costGrowth = 2.37,
 		},
-		rollCost = 950, -- money paid for one roll of the roulette
+		rollCost = 38, -- money paid for one roll of the roulette
 	},
 
 	-- Stage 6, Capitaine Ronce.
@@ -170,46 +179,70 @@ local QuaisTuning = {
 
 return QuaisTuning
 
---[[ Tuned in Task 9, run of 2026-12-02 (fix round 1: jetons valued by the
-money they buy, roulette buttons valued over the horizon, all eight buttons
-proven useful over 10 seeds)
+--[[ Re-tuned in Task 12, run of 2026-12-02: the stairs are the 170 steps of
+the real tower (rooms at steps 10, 50, 90, 130, 150, 170; walks of 0.5 s per
+step between two rooms; the player starts outside every room).
 Simulator: tools/sim_quais/simulate.luau, policy "achat le plus rentable"
-(greedy payback). Changed in Task 9: Stairs (new), every baseCost/costGrowth
-of Registre, Caisses and Titres, Titres.rollCost (new), Boss.hitInterval /
-touchChance / restartDelay / reference (new), the tree costs in ArbreLayout.
-Effect values and level caps are unchanged, except Stairs.walkSeconds (an
-effect of the Registre vitesse button): 8 -> 20 s, because with 8 s walks the
-speed button saved too little to be worth anything.
+(greedy payback, the next stair bought first whenever affordable).
+
+Why more than Stairs changed: with Stairs.base / growth alone no value reaches
+the target. One step is now a small share of the money between two rooms, and
+the policy buys the next step whenever it can, so the wallet never holds more
+than one step's price: an upgrade is bought only once it is cheaper than one
+step. Growth 1.06 to 1.12 (base 0.2 to 6) gives 100 to 220 min; growth 1.0 to
+1.03 reaches the boss sooner but on the damage floor (3 attempts), skipping
+rooms. So every money-priced button (Registre rendement and frequence, Titres
+chance and vitesse, rollCost, the argent tree nodes) is x0.04 (/25), which puts
+the upgrades back under the step prices. Registre vitesse is NOT scaled: walks
+are longer now, and at /25 it maxes too early. Jetons prices, effect values,
+level caps, the Boss and the Income numbers are unchanged.
+
+Changed in Task 12 (old -> new):
+- Stairs: base 18 -> 1, growth 1.78 -> 1.098; perRoom 5 -> roomSteps
+  (10/50/90/130/150/170) and total 170; walkSeconds 20 (per room) ->
+  walkSecondsPerStep 0.5. No cheap first flight: steps 1..10 cost 15.8 in all
+  (about 16 s of the starting income of 1/s).
+- Registre: rendement baseCost 10 -> 0.4, frequence baseCost 40 -> 1.6
+  (vitesse unchanged: 20).
+- Titres: chance baseCost 3200 -> 128, vitesse baseCost 3900 -> 156, rollCost
+  950 -> 38.
+- Tree (ArbreLayout): depart_argent 20000 -> 800, plus_argent_2 200000 ->
+  8000 argent.
 
 Final values:
-- Stairs: base 18, growth 1.78, perRoom 5, walkSeconds 20.
-- Registre: rendement 10 x 1.63^n, frequence 40 x 6.5^n, vitesse 20 x 3.1^n.
+- Stairs: base 1, growth 1.098 (stair 1 costs 1, stair 50 about 98, stair 90
+  about 4.1e3, stair 130 about 1.7e5, stair 150 about 1.1e6, stair 170 about
+  7.3e6).
+- Registre: rendement 0.4 x 1.63^n, frequence 1.6 x 6.5^n, vitesse 20 x 3.1^n.
 - Caisses (jetons): valeur 5 x 1.35^n, apparition 20 x 1.77^n, boost 14 x
   1.22^n.
-- Titres: chance 3200 x 1.48^n, vitesse 3900 x 2.37^n, rollCost 950.
-- Tree: depart_argent 20000 and plus_argent_2 200000 argent; plus_coffres_1
-  150, chance_contrebande_1 60, plus_caisses_1 200, portee_ramassage_1 400,
+- Titres: chance 128 x 1.48^n, vitesse 156 x 2.37^n, rollCost 38.
+- Tree: depart_argent 800 and plus_argent_2 8000 argent; plus_coffres_1 150,
+  chance_contrebande_1 60, plus_caisses_1 200, portee_ramassage_1 400,
   caisses_dorees_1 600 jetons.
 
-Seed 0: boss beaten at 68.9 min, 1 attempt, 20 hits (5.1 % of the hp per hit).
-Timeline (minute of the first arrival): registre 0, cale 4.8, caisses 15.6,
-arbre 33.5, titres 51.0, boss 67.6, won 68.9.
-Purchases: stairs 25, rendement 29/30, frequence 7/8, vitesse 10/10 (max at
-58.8 min, 85 % of the run), valeur 13/30, apparition 4/12, boost 13/30, tree
-4 nodes, titres chance 11/20, titres vitesse 6/8, title rolls 30. Longest
-stretch without an upgrade: 4.1 min.
+Seed 0: boss beaten at 66.1 min, 1 attempt, 14 hits (7.5 % of the hp per hit).
+Timeline (minute of the first arrival): registre 0.35, cale 3.0, caisses 20.4,
+arbre 43.1, titres 54.4, boss 65.2, won 66.1.
+Purchases: stairs 170, rendement 30/30 (max at 55.4 min, 84 % of the run),
+frequence 8/8 (53.5, 81 %), vitesse 10/10 (58.5, 88 %), valeur 8/30,
+apparition 2/12, boost 11/30, tree 3 nodes, titres chance 20/20 (54.4, 82 %),
+titres vitesse 8/8 (54.4, 82 %), title rolls 30. Longest stretch without an
+upgrade: 4.7 min.
 
-Seeds 0..9: median 70.3 min, min 63.2, max 74.8; every seed wins in 1 attempt;
-boss hit share min 5.1 %, median 5.6 %, max 6.1 % (17 to 20 hits). Hits at
-stair 23 vs at boss start: 26-34 vs 17-20.
+Seeds 0..9: median 68.8 min, min 62.6, max 71.4; every seed wins in 1 attempt;
+the registre is reached at 0.35 min; boss hit share min 7.3 %, median 7.6 %,
+max 10.6 % (10 to 14 hits). Hits at the last stair bought 10 min or more
+before the boss (stairs 149 to 155) vs at boss start: 42-50 vs 10-14.
 
-Each button frozen at level 0, median minutes over the same seeds (base 70.3):
-rendement no win in 4 h, frequence 90.5, vitesse 74.3, valeur 95.1,
-apparition 77.9, boost 192.0, titres chance 76.3, titres vitesse 74.7.
+Each button frozen at level 0, median minutes over the same seeds (base 68.8):
+rendement no win in 4 h, frequence 97.1, vitesse 76.5, valeur 77.1,
+apparition 69.4, boost 97.0, titres chance 71.2, titres vitesse 72.8.
 
-Safe band observed for Stairs.growth (everything else fixed): 1.75 to 1.81
-keeps every button useful (each frozen median above the base) and every seed
-winning; 1.75 to 1.79 also keeps every button from maxing before 75 % of the
-run. At 1.79 and above the player maxes the Registre before the boss, and the
-hit share jumps from about 5-6 % to about 10-12 %.
+Band observed (everything else fixed), every simulator test passing: with the
+buttons at x0.04, Stairs.growth 1.096 to 1.100 (1.094: only 2 tree nodes
+bought; 1.102: late upgrades no longer cut 5 hits); with growth 1.098, the
+button factor 0.035 to 0.055 (0.06: apparition no longer useful). The band is
+much narrower than in Task 9 (growth 1.75 to 1.81), and apparition is only
+just useful (69.4 vs 68.8).
 ]]

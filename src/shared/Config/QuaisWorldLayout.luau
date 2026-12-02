@@ -4,7 +4,7 @@
 --
 -- Shape: two columns of square rooms side by side along x, the rooms going up
 -- in turn left, right, left... (registre left, cale right, caisses left...).
--- Between two consecutive rooms a straight flight of Stairs.perRoom steps
+-- Between two consecutive rooms a straight flight of stepsPerFlight steps
 -- crosses the gap between the columns; flights alternate between two lanes
 -- (z = -laneOffset, then +laneOffset) so that a flight never runs under the
 -- one just above it. The gap is exactly one flight long and two consecutive
@@ -14,6 +14,11 @@
 local QuaisWorldLayout = {
 	-- centre of the registre floor surface (the bottom of the tower)
 	origin = { x = 0, y = 0, z = 0 },
+
+	-- steps of one greybox flight between two rooms. The greybox keeps its own
+	-- short flights (25 steps in all); the rules count the 170 steps of the
+	-- real tower (QuaisTuning.Stairs), so the two are not tied.
+	stepsPerFlight = 5,
 
 	room = {
 		size = 60, -- square side of a room platform

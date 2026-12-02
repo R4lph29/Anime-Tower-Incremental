@@ -151,9 +151,12 @@ return {
 	["syncRoom: the world decides the room, a locked room gives walking"] = function()
 		local s = QuaisSession.new()
 		QuaisServerLogic.syncRoom(s, standIn("registre"))
+		assert(s.room == nil, "the registre is locked at stair 0")
+		s.stairs = QuaisSession.roomUnlockStairs("registre") :: number
+		QuaisServerLogic.syncRoom(s, standIn("registre"))
 		assert(s.room == "registre")
 		QuaisServerLogic.syncRoom(s, standIn("cale"))
-		assert(s.room == nil, "the cale is locked at stair 0")
+		assert(s.room == nil, "the cale is locked at the registre's stair")
 		s.stairs = QuaisSession.roomUnlockStairs("cale") :: number
 		QuaisServerLogic.syncRoom(s, standIn("cale"))
 		assert(s.room == "cale")
@@ -338,7 +341,9 @@ return {
 
 	["request: the session's answer comes back unchanged"] = function()
 		local ctx = newContext()
+		ctx.session.stairs = QuaisSession.roomUnlockStairs("registre") :: number
 		local pos = standIn("registre")
+		QuaisServerLogic.syncRoom(ctx.session, pos)
 		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "BuyStair")
 		assert(not ok and reason == "not_enough_money")
 		ok, reason = QuaisServerLogic.request(ctx, 2, pos, "Buy", "valeur", 1)
@@ -354,8 +359,8 @@ return {
 		ok, reason = QuaisServerLogic.request(ctx, 7, pos, "CollectCrate", 1)
 		assert(not ok and reason == "wrong_room")
 		ctx.session.money = BigNum.new(1e6)
-		ok = QuaisServerLogic.request(ctx, 8, pos, "Buy", "rendement", 1)
-		assert(ok and ctx.session.state.registre.rendement == 1)
+		ok, reason = QuaisServerLogic.request(ctx, 8, pos, "Buy", "rendement", 1)
+		assert(ok and ctx.session.state.registre.rendement == 1, tostring(reason))
 		ok, reason = QuaisServerLogic.request(ctx, 9, pos, "Buy", "rendement", 1)
 		assert(not ok and reason == "stale_level", "a repeated buy pays once")
 	end,

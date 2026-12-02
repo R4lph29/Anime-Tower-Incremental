@@ -11,9 +11,6 @@
 local QuaisRequests = require("./QuaisRequests")
 
 -- selene: allow(incorrect_standard_library_use)
-local QuaisTuning = require("../Config/QuaisTuning")
-
--- selene: allow(incorrect_standard_library_use)
 local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -31,7 +28,7 @@ export type Room = {
 export type Rng = { NextNumber: (self: any) -> number }
 
 local L = QuaisWorldLayout
-local PER_ROOM = QuaisTuning.Stairs.perRoom
+local PER_ROOM = L.stepsPerFlight
 local ROOMS = QuaisRequests.ROOMS
 local STEP_COUNT = PER_ROOM * (#ROOMS - 1)
 
@@ -193,7 +190,7 @@ function QuaisWorld.floorPart(id: any): Box?
 	return floors[id]
 end
 
---- Step `index` (1..STEP_COUNT): step i leads up from room (i - 1) // perRoom
+--- Step `index` (1..STEP_COUNT): step i leads up from room (i - 1) // stepsPerFlight
 --- + 1 towards the next one; its top is the tread. Nil for anything else.
 function QuaisWorld.step(index: any): Box?
 	if not isFinite(index) or index % 1 ~= 0 then
