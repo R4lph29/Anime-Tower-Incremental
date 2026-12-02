@@ -1,0 +1,541 @@
+--!strict
+-- The view of the Quais snapshot, checked against real snapshots built by
+-- QuaisSession / QuaisServerLogic (never hand-written ones), plus robustness
+-- against broken or old snapshots.
+local QuaisView = require("../src/shared/Core/QuaisView")
+local QuaisSession = require("../src/shared/Core/QuaisSession")
+local QuaisServerLogic = require("../src/shared/Core/QuaisServerLogic")
+local QuaisRequests = require("../src/shared/Core/QuaisRequests")
+local QuaisWorld = require("../src/shared/Core/QuaisWorld")
+local BigNum = require("../src/shared/Core/BigNum")
+local Pricing = require("../src/shared/Core/Pricing")
+local QuaisText = require("../src/shared/Config/QuaisText")
+local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local QuaisWorldLayout = require("../src/shared/Config/QuaisWorldLayout")
+local ArbreLayout = require("../src/shared/Config/ArbreLayout")
+
+type Session = QuaisSession.Session
+
+local ROOMS = QuaisRequests.ROOMS
+
+local function newRng(seed: number)
+	local state = seed % 4294967296
+	return {
+		NextNumber = function(_self: any): number
+			state = (state * 1664525 + 1013904223) % 4294967296
+			return state / 4294967296
+		end,
+	}
+end
+
+local function deepCopy(value: any): any
+	if type(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	for k, v in value do
+		out[k] = deepCopy(v)
+	end
+	return out
+end
+
+local function deepEqual(a: any, b: any): boolean
+	if type(a) ~= type(b) then
+		return false
+	end
+	if type(a) ~= "table" then
+		return a == b or (a ~= a and b ~= b)
+	end
+	for k, v in a do
+		if not deepEqual(v, b[k]) then
+			return false
+		end
+	end
+	for k in b do
+		if a[k] == nil then
+			return false
+		end
+	end
+	return true
+end
+
+-- Every room open, standing in `room`.
+local function sessionIn(room: string?): Session
+	local s = QuaisSession.new()
+	s.stairs = QuaisSession.TOTAL_STAIRS
+	for _, id in ROOMS do
+		s.doors[id] = true
+	end
+	if room then
+		assert(QuaisSession.setRoom(s, room :: any))
+	end
+	return s
+end
+
+local function snap(s: Session): { [string]: any }
+	return QuaisSession.snapshot(s)
+end
+
+-- The snapshot the server sends, with world.inZone from a real position.
+local function serverSnap(s: Session, pos: QuaisWorld.Pos?): { [string]: any }
+	local ctx = QuaisServerLogic.newContext(newRng(1), newRng(2))
+	ctx.session = s
+	return QuaisServerLogic.snapshot(ctx, pos)
+end
+
+local function standIn(id: string): QuaisWorld.Pos
+	local r = assert(QuaisWorld.room(id))
+	return { x = r.center.x, y = r.floorY + 3, z = r.center.z }
+end
+
+local function rowById(rows: { any }, id: string): any
+	for _, row in rows do
+		if row.id == id then
+			return row
+		end
+	end
+	error("no row " .. id)
+end
+
+local function rowIds(rows: { any }): { string }
+	local ids = {}
+	for _, row in rows do
+		table.insert(ids, row.id)
+	end
+	return ids
+end
+
+local function costOf(button: string, level: number): BigNum.BigNum
+	local info = assert(QuaisRequests.buttonInfo(button))
+	return Pricing.upgradeCost(info.baseCost, info.costGrowth, level)
+end
+
+local function jetonsCostOf(button: string, level: number): number
+	local info = assert(QuaisRequests.buttonInfo(button))
+	return Pricing.jetonsCost(info.baseCost, info.costGrowth, level)
+end
+
+-- Calls every view function on `value`; none may raise.
+local function everyView(value: any)
+	QuaisView.hud(value)
+	QuaisView.panel(value)
+	QuaisView.teleport(value)
+	QuaisView.caleIndex(value)
+	QuaisView.boss(value)
+	QuaisView.titles(value)
+	QuaisView.treeLabel(value, "depart_argent")
+	QuaisView.treeLabel(value, "nope")
+end
+
+return {
+	-- texts --------------------------------------------------------------------
+	["text: the room names are the ones on the floors and prompts"] = function()
+		assert(deepEqual(QuaisText.rooms, QuaisWorldLayout.names))
+		for _, info in QuaisRequests.BUTTONS do
+			local b = QuaisText.buttons[info.id]
+			assert(b and type(b.name) == "string" and type(b.description) == "string", info.id)
+		end
+		for _, node in ArbreLayout do
+			local n = QuaisText.nodes[node.id]
+			assert(n and type(n.name) == "string" and type(n.description) == "string", node.id)
+		end
+		for _, entry in QuaisTuning.Cale.contraband do
+			assert(type(QuaisText.rarities[entry.id]) == "string", entry.id)
+		end
+		for _, entry in QuaisTuning.Titres.list do
+			assert(type(QuaisText.titles[entry.id]) == "string", entry.id)
+		end
+	end,
+
+	-- hud ----------------------------------------------------------------------
+	["hud: money and its per second; jetons only inside the zone"] = function()
+		local s = sessionIn(nil)
+		s.jetons = 42
+		local outside = serverSnap(s, nil)
+		local hud = QuaisView.hud(outside)
+		assert(hud.money == outside.money.text)
+		assert(hud.moneyPerSecond == `+{outside.incomePerSecond.text}/s`, hud.moneyPerSecond)
+		assert(hud.jetons == nil, "no jetons outside the zone")
+
+		local inside = serverSnap(s, standIn("registre"))
+		assert(inside.world.inZone)
+		local jetons = assert(QuaisView.hud(inside).jetons)
+		assert(jetons.text == "42", jetons.text)
+		assert(jetons.perSecond == `+{inside.jetonsPerSecond.text}/s`, jetons.perSecond)
+	end,
+
+	["hud: the stair counter at 0, 12 and 170"] = function()
+		local s = QuaisSession.new()
+		assert(QuaisView.hud(snap(s)).stairs == "Marche 0 / 170")
+		s.stairs = 12
+		assert(QuaisView.hud(snap(s)).stairs == "Marche 12 / 170")
+		s.stairs = 170
+		assert(QuaisView.hud(snap(s)).stairs == "Marche 170 / 170")
+	end,
+
+	["hud: the next room, steps missing, door to buy, all open"] = function()
+		local s = QuaisSession.new()
+		s.stairs = 12
+		local hud = QuaisView.hud(snap(s))
+		assert(hud.nextRoom == "Le Registre : acheter la porte", hud.nextRoom)
+		assert(hud.room == nil, "walking")
+		s.doors.registre = true
+		hud = QuaisView.hud(snap(s))
+		assert(hud.nextRoom == "La Cale : encore 38 marches", hud.nextRoom)
+		s.stairs = 49
+		assert(QuaisView.hud(snap(s)).nextRoom == "La Cale : encore 1 marche")
+		local open = sessionIn("cale")
+		hud = QuaisView.hud(snap(open))
+		assert(hud.nextRoom == nil, "all open")
+		assert(hud.room == "La Cale")
+	end,
+
+	-- panel --------------------------------------------------------------------
+	["panel: registre rows with level, price and state"] = function()
+		local s = sessionIn("registre")
+		s.state.registre.rendement = 3
+		local panel = QuaisView.panel(snap(s))
+		assert(panel.title == "Le Registre")
+		local ids = rowIds(panel.rows)
+		assert(deepEqual(ids, { "rendement", "frequence", "vitesse" }), table.concat(ids, ","))
+		local row = rowById(panel.rows, "rendement")
+		assert(row.level == "3/30", row.level)
+		assert(row.price == snap(s).buttons.rendement.price.text)
+		assert(row.currency == QuaisText.currencies.argent)
+		assert(row.label == QuaisText.buttons.rendement.name)
+		assert(row.detail == QuaisText.buttons.rendement.description)
+		assert(row.state == "poor" and row.canBuy == false, "no money")
+	end,
+
+	["panel: a price exactly at the money is buy, one unit below is poor"] = function()
+		local s = sessionIn("registre")
+		s.state.registre.rendement = 3
+		local cost = costOf("rendement", 3)
+		s.money = cost
+		local row = rowById(QuaisView.panel(snap(s)).rows, "rendement")
+		assert(row.state == "buy" and row.canBuy, row.state)
+		s.money = BigNum.sub(cost, BigNum.new(1))
+		row = rowById(QuaisView.panel(snap(s)).rows, "rendement")
+		assert(row.state == "poor" and not row.canBuy, row.state)
+		-- the view agrees with the server at the exact balance
+		s.money = cost
+		assert(QuaisSession.buy(s, "rendement", 4))
+	end,
+
+	["panel: maxed wins over money"] = function()
+		local s = sessionIn("registre")
+		s.state.registre.rendement = 30
+		s.money = BigNum.new(1e40)
+		local row = rowById(QuaisView.panel(snap(s)).rows, "rendement")
+		assert(row.state == "maxed" and not row.canBuy, row.state)
+		assert(row.level == "30/30")
+		assert(row.price == nil)
+	end,
+
+	["panel: jetons buttons compare the exact amount, never the text"] = function()
+		local s = sessionIn("caisses")
+		local price = jetonsCostOf("valeur", 0)
+		s.jetons = price
+		local view = snap(s)
+		local row = rowById(QuaisView.panel(view).rows, "valeur")
+		assert(row.state == "buy", row.state)
+		assert(row.currency == QuaisText.currencies.jetons)
+		s.jetons = price - 0.5
+		view = snap(s)
+		view.jetons.text = "999K" -- a text that would read as rich
+		row = rowById(QuaisView.panel(view).rows, "valeur")
+		assert(row.state == "poor", row.state)
+		local ids = rowIds(QuaisView.panel(view).rows)
+		assert(deepEqual(ids, { "valeur", "apparition", "boost" }), table.concat(ids, ","))
+	end,
+
+	["panel: titres buttons and the roulette info row"] = function()
+		local s = sessionIn("titres")
+		s.money = BigNum.new(1e6)
+		local panel = QuaisView.panel(snap(s))
+		local ids = rowIds(panel.rows)
+		assert(
+			deepEqual(ids, { "titresChance", "titresVitesse", "roulette" }),
+			table.concat(ids, ",")
+		)
+		local roulette = rowById(panel.rows, "roulette")
+		assert(roulette.state == "info")
+		assert(roulette.price == snap(s).roll.price.text)
+		assert(type(roulette.detail) == "string" and #roulette.detail > 0)
+		assert(roulette.canBuy, "a roll is possible: no cooldown, money enough")
+		s.rollCooldown = 1
+		assert(not rowById(QuaisView.panel(snap(s)).rows, "roulette").canBuy)
+	end,
+
+	["panel: arbre rows follow tree.buyable, the currency and the money"] = function()
+		local s = sessionIn("arbre")
+		s.money = BigNum.new(1e6)
+		local panel = QuaisView.panel(snap(s))
+		assert(#panel.rows == #ArbreLayout)
+		for i, node in ArbreLayout do
+			assert(panel.rows[i].id == node.id, "layout order")
+		end
+		assert(rowById(panel.rows, "depart_argent").state == "buy")
+		assert(rowById(panel.rows, "plus_argent_2").state == "locked")
+
+		s.state.arbre.depart_argent = true
+		panel = QuaisView.panel(snap(s))
+		assert(rowById(panel.rows, "depart_argent").state == "maxed")
+		assert(rowById(panel.rows, "plus_argent_2").state == "buy") -- 200000 argent
+		local coffres = rowById(panel.rows, "plus_coffres_1")
+		assert(coffres.state == "poor", coffres.state) -- 150 jetons, none held
+		assert(coffres.currency == QuaisText.currencies.jetons)
+		assert(rowById(panel.rows, "chance_contrebande_1").state == "locked")
+		s.jetons = 150
+		assert(rowById(QuaisView.panel(snap(s)).rows, "plus_coffres_1").state == "buy")
+	end,
+
+	["panel: walking gives an empty panel; cale and boss give info"] = function()
+		local walking = QuaisView.panel(snap(sessionIn(nil)))
+		assert(walking.title == QuaisText.panel.walking)
+		assert(#walking.rows == 0)
+		local cale = QuaisView.panel(snap(sessionIn("cale")))
+		assert(cale.title == "La Cale" and #cale.rows > 0)
+		for _, row in cale.rows do
+			assert(row.state == "info" and not row.canBuy)
+		end
+		local boss = QuaisView.panel(snap(sessionIn("boss")))
+		assert(boss.title == "Le Boss" and #boss.rows == 1)
+		assert(boss.rows[1].canBuy, "the fight can start")
+	end,
+
+	-- teleport -----------------------------------------------------------------
+	["teleport: six rooms in order, hints for steps and door"] = function()
+		local s = QuaisSession.new()
+		s.stairs = 12
+		local list = QuaisView.teleport(snap(s))
+		assert(#list == 6)
+		for i, room in ROOMS do
+			assert(list[i].room == room and list[i].name == QuaisText.rooms[room])
+			assert(list[i].enabled == false)
+		end
+		assert(list[1].hint == "Porte à acheter : 100", list[1].hint)
+		assert(list[2].hint == "Marches manquantes", list[2].hint)
+		s.doors.registre = true
+		list = QuaisView.teleport(snap(s))
+		assert(list[1].enabled and list[1].hint == nil)
+	end,
+
+	["teleport: alert copied from canUpgrade"] = function()
+		local s = sessionIn(nil)
+		s.money = BigNum.new(50)
+		local view = snap(s)
+		local list = QuaisView.teleport(view)
+		local anyAlert = false
+		for i, room in ROOMS do
+			assert(list[i].enabled)
+			assert(list[i].alert == view.canUpgrade[room], room)
+			anyAlert = anyAlert or list[i].alert
+		end
+		assert(anyAlert, "rendement (10) is affordable")
+		assert(not list[2].alert, "nothing to buy in the cale")
+	end,
+
+	-- cale index ---------------------------------------------------------------
+	["caleIndex: odds, progress, an unfound rarity hides its buff"] = function()
+		local s = QuaisSession.new()
+		s.state.cale = { commune = 12 }
+		local rows = QuaisView.caleIndex(snap(s))
+		assert(#rows == #QuaisTuning.Cale.contraband)
+		local commune = rowById(rows, "commune")
+		assert(commune.found and commune.count == 12 and commune.cap == 50)
+		assert(commune.progress == "12/50", commune.progress)
+		assert(commune.odds == "1 sur 1", commune.odds)
+		assert(commune.buff ~= "???" and string.find(commune.buff, "Argent", 1, true), commune.buff)
+		assert(commune.name == QuaisText.rarities.commune)
+		local rare = rowById(rows, "rare")
+		assert(not rare.found and rare.count == 0 and rare.buff == "???")
+		assert(rare.odds == "1 sur 400", rare.odds)
+		assert(rare.progress == "0/30")
+		assert(rowById(rows, "legendaire").odds == "1 sur 100 000")
+		s.state.cale = { commune = 50 }
+		assert(rowById(QuaisView.caleIndex(snap(s)), "commune").progress == "MAX 50/50")
+	end,
+
+	["caleIndex: the buff reads the tuning (money per find)"] = function()
+		local s = QuaisSession.new()
+		s.state.cale = { commune = 12, rare = 1 }
+		local rows = QuaisView.caleIndex(snap(s))
+		assert(rowById(rows, "commune").buff == "Argent : +12 % (+1 % par exemplaire)")
+		assert(rowById(rows, "rare").buff == "Argent : +5 % (+5 % par exemplaire)")
+	end,
+
+	-- titles -------------------------------------------------------------------
+	["titles: calfat has no effect text; canEquip false with two equipped"] = function()
+		local s = QuaisSession.new()
+		s.ownedTitles = { "docker", "calfat", "arrimeur" }
+		s.state.titres.equipped = { "docker", "calfat" }
+		local view = QuaisView.titles(snap(s))
+		assert(view.slots == 2 and view.equippedCount == 2)
+		assert(#view.owned == 3)
+		local calfat = rowById(view.owned, "calfat")
+		assert(calfat.effect == nil and calfat.equipped and calfat.canUnequip)
+		local docker = rowById(view.owned, "docker")
+		assert(docker.effect == "Argent x1.1", docker.effect)
+		assert(docker.odds == "1 sur 1")
+		local arrimeur = rowById(view.owned, "arrimeur")
+		assert(arrimeur.owned and not arrimeur.equipped)
+		assert(arrimeur.canEquip == false, "two equipped already")
+		assert(arrimeur.effect == "Jetons x1.25", arrimeur.effect)
+		assert(arrimeur.name == QuaisText.titles.arrimeur)
+
+		s.state.titres.equipped = { "docker" }
+		view = QuaisView.titles(snap(s))
+		assert(rowById(view.owned, "arrimeur").canEquip)
+		-- every title of the roulette, owned or not
+		assert(#view.all == #QuaisTuning.Titres.list)
+		local amiral = rowById(view.all, "amiral_des_marees")
+		assert(not amiral.owned and not amiral.canEquip and amiral.odds == "1 sur 100 000")
+	end,
+
+	-- boss ---------------------------------------------------------------------
+	["boss: the four statuses and canHit"] = function()
+		local s = sessionIn("boss")
+		local view = QuaisView.boss(snap(s))
+		assert(view.visible and view.canStart and not view.canHit)
+		assert(view.status == QuaisText.boss.ready, view.status)
+		assert(view.hpFraction == 1 and view.lives == QuaisTuning.Boss.lives)
+
+		assert(QuaisSession.startBoss(s))
+		view = QuaisView.boss(snap(s))
+		assert(view.status == string.format(QuaisText.boss.fighting, 3), view.status)
+		assert(view.canHit and not view.canStart)
+		assert(QuaisSession.bossHit(s))
+		view = QuaisView.boss(snap(s))
+		assert(not view.canHit, "hit cooldown")
+		assert(view.hpFraction < 1)
+
+		s.fight = nil
+		s.restartIn = 12.3
+		view = QuaisView.boss(snap(s))
+		assert(view.status == "Nouvel essai dans 13 s", view.status)
+		assert(not view.canStart and not view.canHit)
+
+		s.restartIn = 0
+		s.bossDefeated = true
+		view = QuaisView.boss(snap(s))
+		assert(view.status == QuaisText.boss.defeated and not view.canStart)
+
+		assert(not QuaisView.boss(snap(sessionIn("registre"))).visible)
+	end,
+
+	-- tree label ---------------------------------------------------------------
+	["treeLabel: buy, owned, locked, not enough"] = function()
+		local s = sessionIn("arbre")
+		s.money = BigNum.new(1e6)
+		local label = QuaisView.treeLabel(snap(s), "depart_argent")
+		assert(label.text == "Acheter · 20.0K" and label.enabled, label.text)
+		label = QuaisView.treeLabel(snap(s), "plus_argent_2")
+		assert(label.text == "Verrouillé" and not label.enabled, label.text)
+		s.state.arbre.depart_argent = true
+		label = QuaisView.treeLabel(snap(s), "depart_argent")
+		assert(label.text == "Déjà acheté" and not label.enabled, label.text)
+		label = QuaisView.treeLabel(snap(s), "plus_coffres_1")
+		assert(label.text == "Pas assez" and not label.enabled, label.text)
+		label = QuaisView.treeLabel(snap(s), "nope")
+		assert(label.text == "Verrouillé" and not label.enabled)
+	end,
+
+	-- notices ------------------------------------------------------------------
+	["notice: French text for each kind"] = function()
+		assert(QuaisView.notice({ kind = "title", id = "calfat" }) == "Nouveau titre : Calfat")
+		assert(QuaisView.notice({ kind = "boss_won" }) == QuaisText.notices.boss_won)
+		assert(QuaisView.notice({ kind = "boss_lost" }) == QuaisText.notices.boss_lost)
+		assert(
+			QuaisView.notice({ kind = "refused", id = "cale", text = "Trop loin" }) == "Trop loin"
+		)
+		assert(QuaisView.notice({ kind = "refused" }) == QuaisText.notices.refused)
+		assert(QuaisView.notice({ kind = "nope" }) == nil)
+		assert(QuaisView.notice(nil) == nil)
+		assert(QuaisView.notice("x") == nil)
+	end,
+
+	-- robustness ---------------------------------------------------------------
+	["robustness: empty snapshots give well-formed tables"] = function()
+		local hud = QuaisView.hud({})
+		assert(hud.money == "0" and hud.moneyPerSecond == "+0/s")
+		assert(hud.stairs == "Marche 0 / 170" and hud.jetons == nil)
+		local panel = QuaisView.panel({})
+		assert(type(panel.title) == "string" and #panel.rows == 0)
+		local list = QuaisView.teleport({})
+		assert(#list == 6)
+		for _, entry in list do
+			assert(entry.enabled == false and entry.alert == false)
+			assert(type(entry.name) == "string")
+		end
+		assert(#QuaisView.caleIndex({}) == #QuaisTuning.Cale.contraband)
+		local titles = QuaisView.titles({})
+		assert(#titles.owned == 0 and titles.equippedCount == 0 and titles.slots == 2)
+		local boss = QuaisView.boss({})
+		assert(not boss.visible and not boss.canStart and not boss.canHit)
+		assert(type(boss.status) == "string")
+	end,
+
+	["robustness: garbage never raises"] = function()
+		local nan = 0 / 0
+		for _, value in { nil, 1, "x", true, {}, { money = "x" } } do
+			everyView(value)
+		end
+		local broken = {
+			money = { m = nan, e = math.huge, text = 5 },
+			jetons = { m = "a", amount = nan },
+			incomePerSecond = 7,
+			stairs = { count = "x", total = {} },
+			room = "registre",
+			buttons = { rendement = { level = "a", price = "b" }, frequence = 3 },
+			tree = { owned = "x", buyable = { 1, 2 }, prices = { depart_argent = 9 } },
+			titles = { owned = { 5, {} }, equipped = "x" },
+			contraband = { commune = { count = nan, cap = "x" } },
+			boss = { hpFraction = nan, lives = math.huge, restartIn = -1 },
+			roll = { price = {}, cooldown = nan },
+			teleport = { registre = "yes" },
+			canUpgrade = 4,
+			world = { inZone = "yes" },
+			nextRoom = 12,
+		}
+		everyView(broken)
+		for _, room in ROOMS do
+			broken.room = room
+			everyView(broken)
+		end
+		assert(QuaisView.hud(broken).jetons == nil, "inZone must be true, not truthy")
+	end,
+
+	["robustness: a negative or zero number never shows a negative price or income"] = function()
+		local view = snap(sessionIn("registre"))
+		view.money = { m = -5, e = 2, text = "-500" }
+		view.incomePerSecond = { m = -1, e = 0, text = "-1" }
+		view.buttons.rendement.price = { m = -1, e = 1, text = "-10" }
+		local hud = QuaisView.hud(view)
+		assert(hud.money == "0", hud.money)
+		assert(hud.moneyPerSecond == "+0/s", hud.moneyPerSecond)
+		local row = rowById(QuaisView.panel(view).rows, "rendement")
+		assert(row.price == "0", tostring(row.price))
+		-- a zero balance is never negative either, in the session or the view
+		local s = sessionIn("registre")
+		s.money = BigNum.sub(BigNum.new(5), BigNum.new(10))
+		assert(BigNum.isZero(s.money))
+		assert(QuaisView.hud(snap(s)).money == "0")
+	end,
+
+	["no view function changes the snapshot"] = function()
+		local s = sessionIn("arbre")
+		s.money = BigNum.new(1e6)
+		s.ownedTitles = { "docker" }
+		s.state.titres.equipped = { "docker" }
+		s.state.cale = { commune = 3 }
+		for _, room in { "arbre", "registre", "caisses", "titres", "cale", "boss" } do
+			QuaisSession.setRoom(s, room :: any)
+			local view = serverSnap(s, standIn(room))
+			local before = deepCopy(view)
+			everyView(view)
+			QuaisView.notice({ kind = "title", id = "docker" })
+			assert(deepEqual(before, view), room)
+		end
+	end,
+}

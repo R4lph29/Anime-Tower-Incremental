@@ -1,0 +1,620 @@
+--!strict
+-- What the Quais interface shows, from the server's snapshot: pure, no Roblox
+-- service, no engine type. Every function takes the snapshot exactly as
+-- QuaisService sends it (docs/quais-client-contract.md) and returns plain
+-- tables of strings, booleans and numbers; the GUI draws them and decides
+-- nothing. The French texts come from QuaisText.
+--
+-- The server stays authoritative: a "buy" state only says the click is worth
+-- sending. Affordability uses the exact fields (BigNum.gte on money parts,
+-- `amount` for jetons), never the display `text`.
+--
+-- A snapshot is never changed. A missing, old or broken field never raises:
+-- it falls back to a default (zero, locked, not owned), so one bad packet
+-- cannot break the whole interface.
+-- selene: allow(incorrect_standard_library_use)
+local BigNum = require("./BigNum")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisRequests = require("./QuaisRequests")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisText = require("../Config/QuaisText")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisTuning = require("../Config/QuaisTuning")
+
+-- selene: allow(incorrect_standard_library_use)
+local ArbreLayout = require("../Config/ArbreLayout")
+
+type BigNum = BigNum.BigNum
+
+export type RowState = "buy" | "maxed" | "poor" | "locked" | "info"
+
+export type Row = {
+	id: string,
+	kind: "button" | "node" | "info",
+	label: string,
+	detail: string,
+	price: string?,
+	currency: string?,
+	state: RowState,
+	canBuy: boolean,
+	level: string?,
+}
+
+export type Hud = {
+	money: string,
+	moneyPerSecond: string,
+	jetons: { text: string, perSecond: string }?,
+	stairs: string,
+	room: string?,
+	nextRoom: string?,
+}
+
+export type Panel = { title: string, rows: { Row } }
+
+export type TeleportEntry = {
+	room: string,
+	name: string,
+	enabled: boolean,
+	alert: boolean,
+	hint: string?,
+}
+
+export type CaleRow = {
+	id: string,
+	name: string,
+	odds: string,
+	count: number,
+	cap: number,
+	progress: string,
+	found: boolean,
+	buff: string,
+}
+
+export type BossView = {
+	visible: boolean,
+	hpFraction: number,
+	lives: number,
+	status: string,
+	canStart: boolean,
+	canHit: boolean,
+}
+
+export type TitleRow = {
+	id: string,
+	name: string,
+	odds: string,
+	effect: string?,
+	owned: boolean,
+	equipped: boolean,
+	canEquip: boolean,
+	canUnequip: boolean,
+}
+
+export type TitlesView = {
+	owned: { TitleRow }, -- the titles drawn, in roulette order
+	all: { TitleRow }, -- every title of the roulette, owned or not
+	equippedCount: number,
+	slots: number,
+}
+
+export type TreeLabel = { text: string, enabled: boolean }
+
+local ROOMS = QuaisRequests.ROOMS
+local SLOTS = 2
+local EPS = 1e-9
+local T = QuaisText
+
+local QuaisView = {}
+
+-- Reading the snapshot safely --------------------------------------------------
+
+local function tbl(value: any): { [any]: any }
+	return if type(value) == "table" then value else {}
+end
+
+local function isFinite(value: any): boolean
+	return type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge
+end
+
+local function num(value: any, default: number): number
+	return if isFinite(value) then value else default
+end
+
+local function roomName(id: any): string?
+	if type(id) ~= "string" then
+		return nil
+	end
+	return (T.rooms :: any)[id]
+end
+
+-- A set of the strings of an array (anything else ignored).
+local function stringSet(list: any): { [string]: boolean }
+	local out: { [string]: boolean } = {}
+	if type(list) == "table" then
+		for _, value in list do
+			if type(value) == "string" then
+				out[value] = true
+			end
+		end
+	end
+	return out
+end
+
+-- The BigNum of number parts { m, e }: nil when they are not numbers; a
+-- negative or zero mantissa is zero (a BigNum is never negative).
+local function bigOf(parts: any): BigNum?
+	if type(parts) ~= "table" or not isFinite(parts.m) or not isFinite(parts.e) then
+		return nil
+	end
+	local m: number, e: number = parts.m, parts.e
+	if m <= 0 then
+		return BigNum.ZERO
+	elseif m >= 1 and m < 10 then
+		return { m = m, e = e }
+	end
+	return BigNum.fromParts(m, e)
+end
+
+-- The display text of number parts: the server's `text` when the parts are
+-- sound, else formatted here; "0" for anything broken or negative.
+local function textOf(parts: any): string
+	local value = bigOf(parts)
+	if value == nil then
+		return "0"
+	elseif value.m > 0 and type(parts.text) == "string" then
+		return parts.text
+	end
+	return BigNum.format(value)
+end
+
+-- An exact jetons amount (`amount`), nil when missing or broken.
+local function amountOf(parts: any): number?
+	if type(parts) ~= "table" or not isFinite(parts.amount) then
+		return nil
+	end
+	return math.max(0, parts.amount)
+end
+
+-- Whether the snapshot's money or jetons cover `price` in `currency`.
+local function affords(snap: { [any]: any }, currency: string, price: any): boolean
+	if currency == "jetons" then
+		local held, cost = amountOf(snap.jetons), amountOf(price)
+		return held ~= nil and cost ~= nil and held >= cost
+	end
+	local held, cost = bigOf(snap.money), bigOf(price)
+	return held ~= nil and cost ~= nil and BigNum.gte(held, cost)
+end
+
+-- Formatting -------------------------------------------------------------------
+
+-- A whole number: "12".
+local function whole(n: number): string
+	if math.abs(n) >= 2 ^ 53 then
+		return tostring(n)
+	end
+	return string.format("%d", math.floor(n + EPS))
+end
+
+-- A short decimal: 1.1 -> "1.1", 2 -> "2", 12.000000000000002 -> "12".
+local function decimal(n: number): string
+	if math.abs(n) >= 2 ^ 53 then
+		return tostring(n)
+	end
+	local text = string.format("%.2f", n)
+	text = string.gsub(text, "0+$", "")
+	text = string.gsub(text, "%.$", "")
+	return text
+end
+
+-- Thousands apart: 100000 -> "100 000".
+local function grouped(n: number): string
+	local digits = whole(n)
+	local out = ""
+	while #digits > 3 do
+		out = " " .. string.sub(digits, -3) .. out
+		digits = string.sub(digits, 1, -4)
+	end
+	return digits .. out
+end
+
+local function perSecond(parts: any): string
+	return string.format(T.hud.perSecond, textOf(parts))
+end
+
+-- HUD ----------------------------------------------------------------------------
+
+--- Money and its per second, the jetons (only inside the zone), the stair
+--- counter, the room and what the next room still needs.
+function QuaisView.hud(snap: any): Hud
+	local s = tbl(snap)
+	local stairs = tbl(s.stairs)
+	local world = tbl(s.world)
+
+	local jetons = nil
+	if world.inZone == true then
+		jetons = { text = textOf(s.jetons), perSecond = perSecond(s.jetonsPerSecond) }
+	end
+
+	local nextRoom: string? = nil
+	local nextName = roomName(s.nextRoom)
+	if nextName then
+		local steps = math.max(0, math.floor(num(s.stairsToNextRoom, 0) + EPS))
+		if steps >= 2 then
+			nextRoom = string.format(T.hud.nextRoomSteps, nextName, whole(steps))
+		elseif steps == 1 then
+			nextRoom = string.format(T.hud.nextRoomStep, nextName)
+		else
+			nextRoom = string.format(T.hud.nextRoomDoor, nextName)
+		end
+	end
+
+	return {
+		money = textOf(s.money),
+		moneyPerSecond = perSecond(s.incomePerSecond),
+		jetons = jetons,
+		stairs = string.format(
+			T.hud.stairs,
+			whole(math.max(0, num(stairs.count, 0))),
+			whole(num(stairs.total, QuaisTuning.Stairs.total))
+		),
+		room = roomName(s.room),
+		nextRoom = nextRoom,
+	}
+end
+
+-- Panels -------------------------------------------------------------------------
+
+local function buttonRow(s: { [any]: any }, info: QuaisRequests.ButtonInfo): Row
+	local b = tbl(tbl(s.buttons)[info.id])
+	local text = (T.buttons :: any)[info.id]
+	local maxLevel = math.max(0, num(b.maxLevel, info.maxLevel))
+	local level = math.max(0, num(b.level, 0))
+	local maxed = b.maxed == true or level >= maxLevel
+	local currency: string = if b.currency == "argent" or b.currency == "jetons"
+		then b.currency
+		else info.currency
+	local state: RowState = if maxed
+		then "maxed"
+		elseif affords(s, currency, b.price) then "buy"
+		else "poor"
+	return {
+		id = info.id,
+		kind = "button",
+		label = text.name,
+		detail = text.description,
+		price = if maxed then nil else textOf(b.price),
+		currency = if maxed then nil else (T.currencies :: any)[currency],
+		state = state,
+		canBuy = state == "buy",
+		level = string.format(T.panel.level, whole(level), whole(maxLevel)),
+	}
+end
+
+local function buttonRows(s: { [any]: any }, room: string): { Row }
+	local rows: { Row } = {}
+	for _, info in QuaisRequests.BUTTONS do
+		if info.room == room then
+			table.insert(rows, buttonRow(s, info))
+		end
+	end
+	return rows
+end
+
+local function infoRow(id: string, label: string, detail: string): Row
+	return {
+		id = id,
+		kind = "info",
+		label = label,
+		detail = detail,
+		state = "info",
+		canBuy = false,
+	}
+end
+
+local function rouletteRow(s: { [any]: any }): Row
+	local roll = tbl(s.roll)
+	local row = infoRow(
+		"roulette",
+		T.panel.roulette,
+		string.format(
+			T.panel.rouletteDetail,
+			decimal(num(roll.luck, 1)),
+			decimal(num(roll.interval, 0)),
+			if s.autoRoll == true then T.panel.autoOn else T.panel.autoOff
+		)
+	)
+	row.price = textOf(roll.price)
+	row.currency = T.currencies.argent
+	-- a manual roll would be accepted now: no cooldown and the money for it
+	row.canBuy = num(roll.cooldown, 0) <= EPS and affords(s, "argent", roll.price)
+	return row
+end
+
+-- A node's state: owned, buyable and affordable, buyable only, or locked.
+local function nodeState(s: { [any]: any }, node: ArbreLayout.Node): (RowState, any)
+	local tree = tbl(s.tree)
+	local price = tbl(tree.prices)[node.id]
+	local currency = tbl(price).currency
+	if currency ~= "argent" and currency ~= "jetons" then
+		currency = node.currency
+	end
+	if stringSet(tree.owned)[node.id] then
+		return "maxed", price
+	elseif stringSet(tree.buyable)[node.id] then
+		return if affords(s, currency, price) then "buy" else "poor", price
+	end
+	return "locked", price
+end
+
+local function nodeRow(s: { [any]: any }, node: ArbreLayout.Node): Row
+	local text = (T.nodes :: any)[node.id] or { name = node.id, description = "%s" }
+	local value = node.effect.value * (if node.effect.key == "goldenShare" then 100 else 1)
+	local state, price = nodeState(s, node)
+	local currency = tbl(price).currency
+	if currency ~= "argent" and currency ~= "jetons" then
+		currency = node.currency
+	end
+	return {
+		id = node.id,
+		kind = "node",
+		label = text.name,
+		detail = string.format(text.description, decimal(value)),
+		price = if state == "maxed" then nil else textOf(price),
+		currency = if state == "maxed" then nil else (T.currencies :: any)[currency],
+		state = state,
+		-- bought by walking onto its tile (BuyNode); the row only informs
+		canBuy = state == "buy",
+	}
+end
+
+local function caleRows(s: { [any]: any }): { Row }
+	local found = 0
+	for _, entry in QuaisView.caleIndex(s) do
+		if entry.found then
+			found += 1
+		end
+	end
+	return {
+		infoRow("coffres", T.panel.caleChests, T.panel.caleChestsDetail),
+		infoRow("revenu", T.panel.caleIncome, perSecond(s.incomePerSecond)),
+		infoRow(
+			"index",
+			T.panel.caleIndex,
+			string.format(
+				T.panel.caleIndexDetail,
+				whole(found),
+				whole(#QuaisTuning.Cale.contraband)
+			)
+		),
+	}
+end
+
+--- The panel of the room the player stands in (`snap.room`); walking gives a
+--- title saying so and no row.
+function QuaisView.panel(snap: any): Panel
+	local s = tbl(snap)
+	local room = s.room
+	local title = roomName(room)
+	if title == nil then
+		return { title = T.panel.walking, rows = {} }
+	end
+	local rows: { Row }
+	if room == "registre" or room == "caisses" then
+		rows = buttonRows(s, room)
+	elseif room == "titres" then
+		rows = buttonRows(s, room)
+		table.insert(rows, rouletteRow(s))
+	elseif room == "arbre" then
+		rows = {}
+		for _, node in ArbreLayout do
+			table.insert(rows, nodeRow(s, node))
+		end
+	elseif room == "cale" then
+		rows = caleRows(s)
+	else
+		local boss = QuaisView.boss(s)
+		local row = infoRow("boss", T.panel.boss, boss.status)
+		row.canBuy = boss.canStart
+		rows = { row }
+	end
+	return { title = title :: string, rows = rows }
+end
+
+-- Teleport window ----------------------------------------------------------------
+
+--- The six rooms in tower order: clickable when `teleport[room]`, a red "!"
+--- when `canUpgrade[room]`, and for a locked room what it still needs.
+function QuaisView.teleport(snap: any): { TeleportEntry }
+	local s = tbl(snap)
+	local teleport = tbl(s.teleport)
+	local canUpgrade = tbl(s.canUpgrade)
+	local count = num(tbl(s.stairs).count, 0)
+	local out: { TeleportEntry } = {}
+	for _, room in ROOMS do
+		local enabled = teleport[room] == true
+		local hint: string? = nil
+		if not enabled then
+			local needed = (QuaisTuning.Stairs.roomSteps :: any)[room] :: number
+			if count >= needed then
+				local price = tbl(s.doorPrices)[room]
+				local value = bigOf(price)
+				local text = if value ~= nil and value.m == 0
+					then T.teleport.freeDoor
+					else textOf(price)
+				hint = string.format(T.teleport.door, text)
+			else
+				hint = T.teleport.steps
+			end
+		end
+		table.insert(out, {
+			room = room,
+			name = (T.rooms :: any)[room],
+			enabled = enabled,
+			alert = canUpgrade[room] == true,
+			hint = hint,
+		})
+	end
+	return out
+end
+
+-- Index of the Cale ---------------------------------------------------------------
+
+-- What a rarity gives, from Income: each find adds contrabandBonusPerFind to
+-- the money multiplier (additive), up to the cap.
+local function buffOf(id: string, count: number): string
+	local bonus = (QuaisTuning.Income.contrabandBonusPerFind :: any)[id]
+	if not isFinite(bonus) then
+		return T.cale.unknownBuff
+	end
+	return string.format(T.cale.buff, decimal(count * bonus * 100), decimal(bonus * 100))
+end
+
+--- One row per rarity of the Cale, from the most common to the rarest; an
+--- unfound one keeps its odds and hides its buff.
+function QuaisView.caleIndex(snap: any): { CaleRow }
+	local contraband = tbl(tbl(snap).contraband)
+	local out: { CaleRow } = {}
+	for _, entry in QuaisTuning.Cale.contraband do
+		local c = tbl(contraband[entry.id])
+		local cap = math.max(0, math.floor(num(c.cap, entry.cap) + EPS))
+		local count = math.clamp(math.floor(num(c.count, 0) + EPS), 0, cap)
+		local found = count > 0
+		table.insert(out, {
+			id = entry.id,
+			name = (T.rarities :: any)[entry.id] or entry.id,
+			odds = string.format(T.cale.odds, grouped(entry.oneIn)),
+			count = count,
+			cap = cap,
+			progress = string.format(
+				if cap > 0 and count >= cap then T.cale.maxed else T.cale.progress,
+				whole(count),
+				whole(cap)
+			),
+			found = found,
+			buff = if found then buffOf(entry.id, count) else T.cale.hidden,
+		})
+	end
+	return out
+end
+
+-- Boss -----------------------------------------------------------------------------
+
+--- The boss bar and its buttons (shown in the boss room).
+function QuaisView.boss(snap: any): BossView
+	local s = tbl(snap)
+	local b = tbl(s.boss)
+	local visible = s.room == "boss"
+	local active = b.active == true
+	local defeated = b.defeated == true
+	local restartIn = math.max(0, num(b.restartIn, 0))
+	local hitCooldown = math.max(0, num(b.hitCooldown, 0))
+	local lives = math.max(0, math.floor(num(b.lives, QuaisTuning.Boss.lives) + EPS))
+	local status
+	if defeated then
+		status = T.boss.defeated
+	elseif active then
+		status = string.format(T.boss.fighting, lives)
+	elseif restartIn > EPS then
+		status = string.format(T.boss.restart, math.ceil(restartIn - EPS))
+	else
+		status = T.boss.ready
+	end
+	return {
+		visible = visible,
+		hpFraction = math.clamp(num(b.hpFraction, if defeated then 0 else 1), 0, 1),
+		lives = lives,
+		status = status,
+		canStart = visible and not active and not defeated and restartIn <= EPS,
+		canHit = active and hitCooldown <= EPS,
+	}
+end
+
+-- Titles ---------------------------------------------------------------------------
+
+--- The titles inventory: two slots; a title is equipped from those drawn.
+--- `calfat` (pickupSpeedMult) shows no effect: it has none in this lot.
+function QuaisView.titles(snap: any): TitlesView
+	local titles = tbl(tbl(snap).titles)
+	local owned = stringSet(titles.owned)
+	local equipped = stringSet(titles.equipped)
+	local equippedCount = 0
+	for _, entry in QuaisTuning.Titres.list do
+		if equipped[entry.id] then
+			equippedCount += 1
+		end
+	end
+	local ownedRows: { TitleRow } = {}
+	local all: { TitleRow } = {}
+	for _, entry in QuaisTuning.Titres.list do
+		local key = entry.effect.key
+		local label = (T.effects :: any)[key]
+		local effect = if key == "pickupSpeedMult" or label == nil
+			then nil
+			else string.format(T.titlesView.effect, label, decimal(entry.effect.value))
+		local isOwned = owned[entry.id] == true
+		local isEquipped = isOwned and equipped[entry.id] == true
+		local row: TitleRow = {
+			id = entry.id,
+			name = (T.titles :: any)[entry.id] or entry.id,
+			odds = string.format(T.cale.odds, grouped(entry.oneIn)),
+			effect = effect,
+			owned = isOwned,
+			equipped = isEquipped,
+			canEquip = isOwned and not isEquipped and equippedCount < SLOTS,
+			canUnequip = isEquipped,
+		}
+		table.insert(all, row)
+		if isOwned then
+			table.insert(ownedRows, row)
+		end
+	end
+	return { owned = ownedRows, all = all, equippedCount = equippedCount, slots = SLOTS }
+end
+
+-- Tree tiles -----------------------------------------------------------------------
+
+--- The text of a tree tile's prompt, and whether it is worth triggering.
+function QuaisView.treeLabel(snap: any, nodeId: any): TreeLabel
+	local s = tbl(snap)
+	for _, node in ArbreLayout do
+		if node.id == nodeId then
+			local state, price = nodeState(s, node)
+			if state == "maxed" then
+				return { text = T.tree.owned, enabled = false }
+			elseif state == "buy" then
+				return { text = string.format(T.tree.buy, textOf(price)), enabled = true }
+			elseif state == "poor" then
+				return { text = T.tree.poor, enabled = false }
+			end
+			break
+		end
+	end
+	return { text = T.tree.locked, enabled = false }
+end
+
+-- Notices --------------------------------------------------------------------------
+
+--- The French text of a Notice; nil for an unknown kind.
+function QuaisView.notice(notice: any): string?
+	if type(notice) ~= "table" then
+		return nil
+	end
+	local kind = notice.kind
+	if kind == "title" then
+		local id = notice.id
+		local name = if type(id) == "string" then (T.titles :: any)[id] or id else "?"
+		return string.format(T.notices.title, name)
+	elseif kind == "boss_won" then
+		return T.notices.boss_won
+	elseif kind == "boss_lost" then
+		return T.notices.boss_lost
+	elseif kind == "refused" then
+		return if type(notice.text) == "string" then notice.text else T.notices.refused
+	end
+	return nil
+end
+
+return QuaisView
