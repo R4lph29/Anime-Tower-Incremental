@@ -211,6 +211,13 @@ l'argent et les titres.
   disparaît du HUD.
 - La monnaie de chaque zone a donc son propre affichage, qui n'apparaît qu'en
   zone.
+- **Le panneau de la salle est un panneau posé dans la salle** (décidé le
+  2026-12-03 : « Je veux que ça soit un panneau posé dans le jeu au lieu de
+  ça ») et non une fenêtre à l'écran : un grand tableau sombre debout dans
+  chaque salle (au Registre, contre le mur de gauche), avec l'argent en haut,
+  le titre de la salle, puis les colonnes « Acheter », les lignes et la
+  roulette, lisibles dans le monde et cliqués à la souris ou au doigt. Il ne
+  se ferme pas. La police et le style sont ceux du kit d'interface.
 
 ## Raccord au jeu existant (décidé le 2026-12-02)
 

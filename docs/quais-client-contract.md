@@ -220,7 +220,8 @@ the decorated workshop behind the grille that the place's own script
 action, attribute `DoorOpen`). Its box is the room's inner faces measured in
 the place: x 5011.0 to 5041.1, z -162.3 (back wall) to -129.2 (the grille),
 floor top y 188.3, ceiling y 206.3. The player walks in through the grille:
-nothing is built for it under `Workspace.Quais`, it has no floor slab
+nothing is built for it under `Workspace.Quais` but its sign
+(`Workspace.Quais.Signs.Sign_registre`, below), it has no floor slab
 (`floorPart` nil) and no door prompt (`landingPart` / `exitPart` nil;
 `enterRoom` / `exitRoom` answer `bad_request`). `QuaisWorld.roomEntry("registre")`
 is a standing spot inside it, 3 studs above its floor and 4 studs behind the
@@ -242,6 +243,24 @@ never the registre), each with a server ProximityPrompt (MaxActivationDistance
 |---|---|---|---|
 | `Entrer_<room>` | on the room's tower landing (`QuaisWorld.landingPart(room)`, the landing reached at the room's step threshold 50/90/130/150/170) | ActionText "Entrer", ObjectText the room's French name (La Cale, Les Caisses, L'Arbre, Les Titres, Le Boss) | door shut: buys it (`BuyDoor` rules, paid once); door open: moves the character into the grey room, next to its exit (`QuaisWorld.roomEntry(room)`) |
 | `Sortir_<room>` | inside the grey room (`QuaisWorld.exitPart(room)`) | ActionText "Sortir", ObjectText the room's name | moves the character back onto the room's landing (`QuaisWorld.landing(room)`); leaving the boss room mid fight loses the fight |
+
+### The room panel's signs (Task 19)
+
+`Workspace.Quais.Signs` holds one part per room, `Sign_<room>` (registre,
+cale, caisses, arbre, titres, boss), from `QuaisWorld.sign(room)`
+(`QuaisWorldLayout.signs`): anchored, `CanCollide`, `CanQuery` and
+`CanTouch` false, dark (`Color3.fromRGB(14, 22, 48)`, SmoothPlastic), 20
+studs wide, 11 tall, 0.5 thick, its CFrame `CFrame.lookAt(center, center +
+facing)` so that its **Front** face looks along `facing`:
+
+| Room | Centre | Facing |
+|---|---|---|
+| registre | (5012.75, 198.3, -147): 1.5 studs off the left wall x = 5011.0 of the real room | +x (the room's middle) |
+| cale, arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
+| caisses, titres | (12000, floor + 10, 26) | -z |
+
+The client draws the room panel on it (see "The room panel" below); the
+server draws nothing on it.
 
 The room of a prompt is bound by the server; the client never names its own
 room. A prompt is accepted only from within `QuaisWorldLayout.door.reach`
@@ -275,11 +294,27 @@ locally:
   `snap.world.attacks` entry, shown until `landsIn` reaches 0. The server tests
   the hit itself, at landing, against the character's position at that frame.
 - **the HUD**: money and its per second, jetons only when `world.inZone`,
-  stair counter, button panels with prices, roulette, tree prices, boss bar,
-  the teleport window (`teleport`, `canUpgrade`, calling `Teleport(room)`),
-  and the `refused` notices of the door prompts. The Titres, Index and
-  Téléportation windows open from the left menu (see "The UI kit's look"
-  below), not from the HUD.
+  stair counter, boss bar, the teleport window (`teleport`, `canUpgrade`,
+  calling `Teleport(room)`), and the `refused` notices of the door prompts.
+  The Titres, Index and Téléportation windows open from the left menu (see
+  "The UI kit's look" below), not from the HUD.
+- **the room panel, on the room's sign** (Task 19): the button panels with
+  prices, the roulette and the tree prices are drawn on a `SurfaceGui`
+  `PlayerGui.QuaisSign` (client-made, never under the part) whose `Adornee`
+  is `Workspace.Quais.Signs.Sign_<snap.room>`, `Face = Front`,
+  `SizingMode = FixedSize`, `CanvasSize` 1100 x 605 (55 px per stud,
+  `src/client/QuaisUi/SignLayout.luau`), `LightInfluence = 0`,
+  `AlwaysOnTop = false`, `MaxDistance = 70`, `ResetOnSpawn = false`,
+  enabled only while the player is in a room. The board: the money bar
+  (banknote, `QuaisView.hud(snap).money`, the "+x/s" pill) and the room's
+  title on a gold band, then the columns (purchasable buttons), the lines
+  and the roulette, every text at least 24 px. Clicked with the mouse or a
+  tap like any GUI button; there is no close button. Entering another room
+  re-adorns the same SurfaceGui (rows are rebuilt only when their ids
+  change). While the sign part is missing (not replicated, streamed out)
+  the client waits for it up to 10 s in a spawned task, then shows the same
+  board on the screen at half size, bottom right (`QuaisHUD.RoomPanel`),
+  until the part comes back.
 
 Walking speed is set by the server (`Humanoid.WalkSpeed = 16 x` the Registre
 vitesse multiplier, x2 at most); the client does not touch it.
@@ -356,3 +391,20 @@ nothing of the game. The Quais client (`src/client/QuaisUi/Kit.luau`):
 - waits for the kit at most 10 s per chain, in a spawned task; when the kit
   is absent or late, the menu is three plain text buttons, the money icon a
   plain image of the same banknote, the column icons plain coloured squares.
+- a column icon is first an uploaded image when `Icons.luau`'s `ASSET_IDS`
+  has one for that button id (empty until the user's icon pack is
+  uploaded), then the kit clone, then the square.
+
+The look (Task 19, the kit's "Stud UI Clean" tokens), all in
+`src/client/QuaisUi/Gui.luau`: fonts `Font.new` of
+`rbxasset://fonts/families/Montserrat.json` Heavy (titles, names, prices,
+levels, buttons), Montserrat Bold (descriptions), `GothamSSm.json` Heavy (HUD
+lines, menu labels); no `Enum.Font` anywhere. Every text has a Contextual
+`UIStroke` (round joins, 2.4 px, a dark tint of what it sits on). Windows
+and the sign are dark glass (#0C141A) with a gold title band (#FFDE50,
+#FFAA1E, #F5780A, white title outlined #0A1628); buttons are square glossy
+faces (`UIGradient` at 28 degrees) with a lip and a border: green "cash"
+(#EEFB3A to #62EC12, text #14170D), grey (#E6EAF0 to #96A0B0) for
+"AU MAXIMUM" and anything disabled, pink-red (#F96AAC to #F50F22) for the
+close X, "Frapper" and "Retirer". A button's text is its child TextLabel
+`Label` (a gradient on a text object would tint its text).
