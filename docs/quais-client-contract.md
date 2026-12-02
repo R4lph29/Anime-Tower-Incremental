@@ -425,3 +425,15 @@ faces (`UIGradient` at 28 degrees) with a lip and a border: green "cash"
 "AU MAXIMUM" and anything disabled, pink-red (#F96AAC to #F50F22) for the
 close X, "Frapper" and "Retirer". A button's text is its child TextLabel
 `Label` (a gradient on a text object would tint its text).
+
+A purchasable column shows no description: its value comes from the row's
+`effect` (QuaisView): the value now, then ` » ` the value after one more
+level, only the value at the maximum ("x1 » x1,25" for rendement, "1 s » 0,9 s"
+for frequence, "x1 » x1,1" for vitesse, in seconds / multipliers / jetons for
+the others), computed from the same Core formulas as the rules.
+
+Motion (`src/client/QuaisUi/Motion.luau`, the skill's timings): every
+`Gui.button` and the cloned kit menu buttons hover 1.04-1.05 / press 0.92 /
+Back-Out release on their UIScale; a window opens with a 0.86 -> 1 bounce
+(0.32 s) and closes with a fast 0.16 s shrink; the red "!" pulses. Windows are
+nearly opaque (`Gui.GLASS` 0.04) so they stay readable over the world.

@@ -204,6 +204,20 @@ return {
 	end,
 
 	-- panel columns --------------------------------------------------------------
+	["a button row shows its value now and after the next level, then only the value at the max"] = function()
+		local s = sessionIn("registre")
+		local function effectOf(id: string): string?
+			return rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, id).effect
+		end
+		assert(effectOf("rendement") == "x1 » x1,25", tostring(effectOf("rendement")))
+		assert(effectOf("frequence") == "1 s » 0,9 s", tostring(effectOf("frequence")))
+		assert(effectOf("vitesse") == "x1 » x1,1", tostring(effectOf("vitesse")))
+		s.state.registre.frequence = 3
+		assert(effectOf("frequence") == "0,7 s » 0,6 s", tostring(effectOf("frequence")))
+		s.state.registre.vitesse = QuaisTuning.Registre.vitesse.maxLevel
+		assert(effectOf("vitesse") == "x2", tostring(effectOf("vitesse")))
+	end,
+
 	["buyMaxButton: MAX lit only while the price button can buy"] = function()
 		local s = sessionIn("registre")
 		s.money = BigNum.new(1e9)

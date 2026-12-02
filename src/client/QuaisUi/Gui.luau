@@ -16,6 +16,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local QuaisClientLogic = require(ReplicatedStorage.Shared.Core.QuaisClientLogic)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local Kit = require(script.Parent.Kit)
+local Motion = require(script.Parent.Motion)
 
 type Key = QuaisClientLogic.Key
 
@@ -92,7 +93,7 @@ Gui.colors = {
 	header = { rgb(255, 222, 80), rgb(255, 170, 30), rgb(245, 120, 10) }, -- gold bar, top to bottom
 }
 
-Gui.GLASS = 0.5 -- BackgroundTransparency of the dark glass of windows
+Gui.GLASS = 0.04 -- BackgroundTransparency of the dark body of windows: readable over the world
 Gui.TEXT_STROKE = 2.4 -- thickness of the outline of every text
 Gui.LIP = 4 -- pixels, the lip at a button's foot
 
@@ -410,6 +411,7 @@ function Gui.button(
 			onClick()
 		end
 	end)
+	Motion.bindButton(button, 1.04)
 	return button
 end
 
@@ -603,19 +605,34 @@ function Gui.window(
 	Gui.padding(body, 3)
 
 	local closeHandlers: { () -> () } = {}
+	local opened = false
 	local window: Window
 	window = {
 		frame = frame,
 		title = titleLabel,
 		body = body,
 		isOpen = function(_self: Window): boolean
-			return frame.Visible
+			return opened
 		end,
 		setOpen = function(_self: Window, open: boolean)
-			Gui.setVisible(frame, open)
+			if open == opened then
+				return
+			end
+			opened = open
+			if open then
+				Motion.popOpen(frame)
+			else
+				Motion.popClose(frame)
+				task.delay(Motion.CLOSE_TIME, function()
+					-- reopened meanwhile: stays shown
+					if not opened then
+						Gui.setVisible(frame, false)
+					end
+				end)
+			end
 		end,
 		toggle = function(self: Window)
-			self:setOpen(not frame.Visible)
+			self:setOpen(not opened)
 		end,
 		onClose = function(handler: () -> ())
 			table.insert(closeHandlers, handler)

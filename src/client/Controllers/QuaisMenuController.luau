@@ -20,6 +20,7 @@ local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local Kit = require(script.Parent.Parent.QuaisUi.Kit)
+local Motion = require(script.Parent.Parent.QuaisUi.Motion)
 
 local T = QuaisText.ui
 
@@ -78,6 +79,7 @@ function QuaisMenuController:KnitStart()
 		Gui.textStroke(label, Gui.TEXT_STROKE, Gui.themes.red.textOutline)
 		-- the border from a child: the label's own stroke outlines its text
 		Gui.outline(label, Gui.themes.red.border, 2, 11)
+		Motion.pulse(label)
 		alert = label
 	end
 
@@ -128,6 +130,8 @@ function QuaisMenuController:KnitStart()
 			local button = clones[i]
 			trove:Add(button)
 			trove:Add(button.Activated:Connect(toggle(entry.controller)))
+			-- the clones carry none of the kit's scripts: hover and press by us
+			Motion.bindButton(button, 1.05)
 			button.Parent = menu
 			if i == TELEPORT then
 				makeAlert(button, 8)

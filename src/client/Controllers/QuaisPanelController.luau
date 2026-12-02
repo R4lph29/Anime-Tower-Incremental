@@ -315,10 +315,11 @@ function QuaisPanelController:KnitStart()
 		local detail = Gui.label(frame, {
 			Name = "Effect",
 			FontFace = Gui.fontBold,
-			TextColor3 = Gui.colors.muted,
+			TextColor3 = Gui.colors.text,
 			TextXAlignment = Enum.TextXAlignment.Center,
-			TextYAlignment = Enum.TextYAlignment.Top,
+			TextYAlignment = Enum.TextYAlignment.Center,
 		})
+		Gui.textStroke(detail, Gui.TEXT_STROKE, Gui.themes.gray.textOutline)
 		Gui.scaleText(detail, spec.effect.text, MIN)
 		local id = item.id
 		local button = Gui.button(frame, "", function()
@@ -355,7 +356,7 @@ function QuaisPanelController:KnitStart()
 	local function updateColumn(column: any, item: QuaisView.Row)
 		Gui.setText(column.name, item.label)
 		Gui.setText(column.level, item.level or "")
-		Gui.setText(column.detail, item.detail)
+		Gui.setText(column.detail, item.effect or "")
 		local look = QuaisClientLogic.buyButton(item)
 		local theme: Gui.ThemeName = if look.colorKey == "button" then "cash" else "gray"
 		Gui.setText(column.button, look.text)

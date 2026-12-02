@@ -56,7 +56,7 @@ local SignLayout = {
 			name = { y = 0, height = 44, text = 44 },
 			level = { y = 44, height = 34, text = 34 },
 			icon = { y = 78, size = 150 },
-			effect = { y = 230, height = 62, text = 28 }, -- two lines
+			effect = { y = 230, height = 62, text = 36 }, -- the value, one line
 			button = { height = 90, text = 40 }, -- at the column's foot
 		},
 		compact = {

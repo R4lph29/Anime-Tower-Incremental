@@ -88,7 +88,7 @@ return {
 		assert(c.full.name.text >= 40 and c.full.level.text >= 30)
 		assert(c.full.icon.size >= 140 and c.full.button.height >= 85)
 		assert(c.full.button.text >= 38)
-		assert(2 * c.full.effect.text <= c.full.effect.height, "two lines of effect")
+		assert(c.full.effect.text <= c.full.effect.height, "one line of effect")
 	end,
 
 	["sign layout: compact columns take about 60 % of the body"] = function()

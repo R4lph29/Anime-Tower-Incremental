@@ -27,6 +27,15 @@ local QuaisTuning = require("../Config/QuaisTuning")
 -- selene: allow(incorrect_standard_library_use)
 local ArbreLayout = require("../Config/ArbreLayout")
 
+-- selene: allow(incorrect_standard_library_use)
+local Registre = require("./Registre")
+
+-- selene: allow(incorrect_standard_library_use)
+local Caisses = require("./Caisses")
+
+-- selene: allow(incorrect_standard_library_use)
+local Titres = require("./Titres")
+
 type BigNum = BigNum.BigNum
 
 export type RowState = "buy" | "maxed" | "poor" | "locked" | "info"
@@ -41,6 +50,7 @@ export type Row = {
 	state: RowState,
 	canBuy: boolean,
 	level: string?,
+	effect: string?, -- a button's value now (and after the next level): "x1,25 » x1,56"
 }
 
 export type Hud = {
@@ -289,6 +299,66 @@ end
 
 -- Panels -------------------------------------------------------------------------
 
+-- 0.8 -> "0,8", 10 -> "10", 1.5625 -> "1,56": two decimals, no trailing zeros,
+-- a comma like the rest of the French texts
+local function plain(n: number): string
+	local text = string.format("%.2f", n)
+	text = string.gsub(text, "0+$", "")
+	text = string.gsub(text, "%.$", "")
+	text = string.gsub(text, "%.", ",")
+	return text
+end
+
+local function secondsText(n: number): string
+	return string.format(T.ui.seconds, plain(n))
+end
+
+local function multiplierText(n: number): string
+	return string.format(T.ui.multiplier, plain(n))
+end
+
+-- what a button gives at `level`, as the text shown on its column
+local EFFECTS: { [string]: (level: number) -> string } = {
+	rendement = function(level)
+		return multiplierText(QuaisTuning.Registre.rendement.growth ^ level)
+	end,
+	frequence = function(level)
+		return secondsText(Registre.interval(level))
+	end,
+	vitesse = function(level)
+		return multiplierText(Registre.speedMultiplier(level))
+	end,
+	valeur = function(level)
+		return string.format(T.ui.jetonsEach, plain(Caisses.jetonsPerCrate(level)))
+	end,
+	apparition = function(level)
+		return secondsText(Caisses.spawnInterval(level))
+	end,
+	boost = function(level)
+		return multiplierText(Caisses.moneyBoost(level))
+	end,
+	titresChance = function(level)
+		return multiplierText(Titres.luckMultiplier(level))
+	end,
+	titresVitesse = function(level)
+		return secondsText(Titres.rollInterval(level))
+	end,
+}
+
+--- The effect text of button `id` at `level`: its value now, then » the value
+--- after one more level unless it is at its maximum. "" for an unknown id.
+local function effectText(id: string, level: number, maxLevel: number): string
+	local value = EFFECTS[id]
+	if value == nil then
+		return ""
+	end
+	local now = value(level)
+	if level >= maxLevel then
+		return now
+	end
+	return string.format(T.ui.effectChange, now, value(level + 1))
+end
+
 local function buttonRow(s: { [any]: any }, info: QuaisRequests.ButtonInfo): Row
 	local b = tbl(tbl(s.buttons)[info.id])
 	local text = (T.buttons :: any)[info.id]
@@ -307,6 +377,7 @@ local function buttonRow(s: { [any]: any }, info: QuaisRequests.ButtonInfo): Row
 		kind = "button",
 		label = text.name,
 		detail = text.description,
+		effect = effectText(info.id, math.floor(level), math.floor(maxLevel)),
 		price = if maxed then nil else textOf(b.price),
 		currency = if maxed then nil else (T.currencies :: any)[currency],
 		state = state,
