@@ -353,8 +353,8 @@ function QuaisPanelController:KnitStart()
 		-- the price, written above the buttons of a full column
 		local priceLine = Gui.label(frame, {
 			Name = "Price",
-			FontFace = Gui.fontBold,
-			TextColor3 = Gui.colors.text,
+			FontFace = Gui.font,
+			TextColor3 = Gui.colors.pill,
 			TextXAlignment = Enum.TextXAlignment.Center,
 			Visible = false,
 		})

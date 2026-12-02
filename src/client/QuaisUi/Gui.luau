@@ -122,11 +122,11 @@ Gui.themes = {
 	},
 	-- "AU MAXIMUM", not affordable, disabled
 	gray = {
-		face = { { 0, rgb(230, 234, 240) }, { 1, rgb(150, 160, 176) } },
-		lip = { rgb(122, 132, 148), rgb(85, 93, 107) },
-		border = rgb(40, 44, 52),
-		text = rgb(226, 230, 236),
-		textOutline = rgb(40, 44, 52),
+		face = { { 0, rgb(64, 72, 84) }, { 1, rgb(30, 35, 42) } },
+		lip = { rgb(26, 30, 36), rgb(16, 18, 22) },
+		border = rgb(12, 14, 18),
+		text = rgb(150, 158, 170),
+		textOutline = rgb(12, 14, 18),
 	},
 	-- close X, hit, unequip
 	red = {
@@ -155,6 +155,7 @@ Gui.themes = {
 } :: { [ThemeName]: Theme }
 
 local BUTTON_GRADIENT_ROTATION = 28
+local BUTTON_RADIUS = 12 -- pixels, the rounded corners of every button
 local WINDOW_CORNER = 22
 local TITLE_HEIGHT = 44
 
@@ -365,6 +366,7 @@ function Gui.button(
 		Size = UDim2.new(0, 100, 0, 30),
 		BorderSizePixel = 0,
 	}, parent)
+	Gui.corner(button, BUTTON_RADIUS)
 	local face = Gui.gradient(button, look.face, BUTTON_GRADIENT_ROTATION)
 	face.Name = "Face"
 	local lipFrame: Frame = Gui.make("Frame", {
@@ -377,8 +379,9 @@ function Gui.button(
 		Size = UDim2.new(1, 0, 0, Gui.LIP),
 		ZIndex = 1,
 	}, button)
+	Gui.corner(lipFrame, BUTTON_RADIUS)
 	local lip = Gui.gradient(lipFrame, look.lip, 90)
-	local outline, border = Gui.outline(button, look.border, 2)
+	local outline, border = Gui.outline(button, look.border, 2, BUTTON_RADIUS)
 	outline.ZIndex = 1
 	local label = Gui.label(button, {
 		Name = "Label",
