@@ -10,13 +10,14 @@
 --
 -- Client contract (methods, reasons, Snapshot, Notice): docs/quais-client-contract.md
 --
--- Rooms: the registre is the real first-floor room of the tower, entered on
--- foot through its grille (opened by the place's script once BuyDoor is paid).
--- Each other room is a grey room far from the user's map, entered through the
--- "Entrer" prompt on its tower landing and left through its "Sortir" prompt
--- (QuaisWorldService binds them to EnterFor / ExitFor); Teleport takes a player
--- to the landing of a room whose door is open (the registre's is in front of
--- the grille). The server moves the character.
+-- Rooms: every room has a door on the tower wall at its landing, bought by
+-- walking into it (QuaisWorldService binds its touch part to TouchDoorFor; the
+-- client draws the door). The registre is the real first-floor room of the
+-- tower, entered on foot once its door is open. Each other room is a grey room
+-- far from the user's map: walking into its open door moves the player into
+-- it, its "Sortir" prompt (ExitFor) back to the landing; Teleport takes a
+-- player to the landing of a room whose door is open. The server moves the
+-- character.
 --
 -- The tower (Studio place): this service owns the player's money, steps and
 -- door. It writes the attributes Cash, Steps, DoorOpen and leaderstats.Cash
@@ -409,24 +410,23 @@ fallCheck = function(player: Player, ctx: Context, pos: Pos?)
 	end
 end
 
---- A real room's door prompt was triggered: the same path as the BuyDoor remote.
-function QuaisService:BuyDoorFor(player: Player, room: string)
-	handle(player, "BuyDoor", room)
-end
-
 --- A tree tile's prompt was triggered: the same path as the BuyNode remote.
 function QuaisService:BuyNodeFor(player: Player, nodeId: string)
 	handle(player, "BuyNode", nodeId)
 end
 
--- A door prompt (the room is the prompt's own, bound by QuaisWorldService):
--- the pure decision, then the move; a refusal goes out as a Notice.
+-- A door touch or an exit prompt (the room is the part's own, bound by
+-- QuaisWorldService): the pure decision, then the move; a refusal goes out as
+-- a Notice.
 local function doorPrompt(player: Player, room: string, decide: Decide)
 	local ctx = contexts[player]
 	if ctx == nil then
 		return
 	end
-	local ok, _, target = decide(ctx, os.clock(), positionOf(player), room)
+	local ok, reason, target = decide(ctx, os.clock(), positionOf(player), room)
+	if reason == "repeat" then
+		return -- the same touch again: nothing happened
+	end
 	if ok and target then
 		moveCharacter(player, target)
 	end
@@ -434,9 +434,9 @@ local function doorPrompt(player: Player, room: string, decide: Decide)
 	trySyncTower(player, ctx)
 end
 
---- The "Entrer" prompt on a tower landing was triggered.
-function QuaisService:EnterFor(player: Player, room: string)
-	doorPrompt(player, room, QuaisServerLogic.enterRoom)
+--- The character of `player` touched the door of `room` on its landing.
+function QuaisService:TouchDoorFor(player: Player, room: string)
+	doorPrompt(player, room, QuaisServerLogic.touchDoor)
 end
 
 --- The "Sortir" prompt inside a grey room was triggered.

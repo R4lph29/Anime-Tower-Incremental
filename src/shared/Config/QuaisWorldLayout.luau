@@ -1,17 +1,17 @@
 --!strict
 -- Les Quais in the world: every number of the grey rooms, of the tower of the
 -- Studio place and of the doors between them, in studs. Pure data; QuaisWorld
--- turns it into rooms, tiles, landings and prompt spots.
+-- turns it into rooms, tiles, landings, doors and prompt spots.
 --
 -- The real staircase is the tower of the Studio place (187 steps, every 11th
--- a landing, drawn and sold by its own scripts). The registre is played in the real first-floor
--- room of the tower (`realRooms`): the workshop behind the grille that the
--- place's script AccesAtelierArlong opens once the door is bought (the tower's
--- BuyDoor); it is entered on foot, with no prompt. Each other room of the
--- zone is a grey room built far away from the user's map (Map_desert-iles,
--- about 2048 studs wide around the origin) and from the tower; it is entered
--- through a door prompt on the tower's landing of that room and left through
--- an exit prompt inside it.
+-- a landing, drawn and sold by its own scripts). Each room has a door on the
+-- tower wall at the corner of its landing (`doors`), bought by walking into
+-- it. The registre is played in the real first-floor room of the tower
+-- (`realRooms`), the workshop behind its door: once the door is open it is
+-- entered on foot. Each other room of the zone is a grey room built far away
+-- from the user's map (Map_desert-iles, about 2048 studs wide around the
+-- origin) and from the tower; walking into its open door moves the player
+-- into it, and an exit prompt inside it leads back to the landing.
 --
 -- The grey rooms keep their stacked shape: two columns of square rooms side
 -- by side along x, going up in turn left, right, left... (the bottom left slot,
@@ -26,7 +26,8 @@ local QuaisWorldLayout = {
 	-- rooms played in the real, decorated rooms of the tower: the inner faces
 	-- measured in the Studio place by raycasts from the room's centre. The
 	-- registre: x 5011.0 to 5041.1, z -162.3 (the back wall, "Mur du fond") to
-	-- -129.2 (the grille, "Grille de l'atelier", its door, on the +z face),
+	-- -129.2 (its doorway, on the +z face, where the grille "Grille de
+	-- l'atelier" stood before it went to ServerStorage),
 	-- floor top y 188.3, ceiling y 206.3. No grey geometry and no prompt.
 	realRooms = {
 		registre = {
@@ -69,25 +70,76 @@ local QuaisWorldLayout = {
 	-- a character's root part stands this far above the surface it is on
 	standHeight = 3,
 
-	-- the price plate stuck on a real room's door (QuaisDoorController, a
-	-- local part): against the outer face of the registre's grille (the part
-	-- "Grille de l'atelier", centre 5025.6, 194.9, -129.0, 11.4 x 13.2 x 0.3,
-	-- measured in the Studio place), facing the landing (+z)
-	doorPlate = {
-		registre = {
-			center = { x = 5025.6, y = 195.4, z = -128.55 },
-			size = { x = 10, y = 5.62, z = 0.3 }, -- 16:9, the frame's ratio
-			facing = { x = 0, y = 0, z = 1 },
+	-- The door of each room, at the corner of its landing, on the tower wall
+	-- (the client draws it, QuaisDoorController; the server puts an invisible
+	-- touch part in front of it, QuaisWorldService). `center` is the middle of
+	-- the width x height doorway on the wall's outer face, `facing` the
+	-- horizontal unit vector from the wall to the landing (the tower is turned
+	-- 1.86 degrees). Measured in the Studio place: the front edge of the Seuil
+	-- for the rooms with a real opening (E01 under the registre, E05 under the
+	-- cale), the plaster (Enduit) of the wall for the others (`solid`: no
+	-- opening, a dark passage is drawn behind the leaves). y = landing top + 8.
+	-- Where the wall is solid, an indigo pillar of the place (Piliers_bois,
+	-- Pilier_05_E10 / E14 / E18, Pilier_12_E16) fills the corner: 2 x 2,
+	-- its inner face 5.34 studs from the landing's middle along the wall. The
+	-- door stops against it (`width` 12.3, its middle 0.85 studs off the
+	-- landing's, away from the corner): its other edge stays on the landing's.
+	doors = {
+		width = 14, -- as wide as a step and a landing, unless a room says less
+		height = 16,
+		rooms = {
+			registre = {
+				center = { x = 5024.268, y = 196.333, z = -128.048 },
+				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				solid = false,
+			},
+			cale = {
+				center = { x = 5024.268, y = 295.333, z = -128.048 },
+				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				solid = false,
+			},
+			caisses = {
+				center = { x = 5023.408, y = 394.333, z = -127.776 },
+				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				solid = true,
+				width = 12.3,
+			},
+			arbre = {
+				center = { x = 5023.408, y = 493.333, z = -127.776 },
+				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				solid = true,
+				width = 12.3,
+			},
+			titres = {
+				center = { x = 4952.446, y = 542.833, z = -46.634 },
+				facing = { x = 0.03242, y = 0, z = -0.99947 },
+				solid = true,
+				width = 12.3,
+			},
+			boss = {
+				center = { x = 5023.408, y = 592.333, z = -127.776 },
+				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				solid = true,
+				width = 12.3,
+			},
 		},
+		-- the touch part in front of a door: as wide as it, `touchDepth` deep
+		-- from the wall's face towards the landing (the leaves stand in the
+		-- first stud), `touchHeight` high from the landing's top
+		touchDepth = 2.5,
+		touchHeight = 6,
+		-- seconds before the same door answers the same player's touch again
+		touchCooldown = 1,
+		-- seconds between two refusal messages of the doors to one player
+		refusalGap = 2,
 	},
 
-	-- the door prompts: one invisible part on the landing of each grey room
-	-- ("Entrer") and one inside it ("Sortir"); none for a real room
+	-- the "Sortir" prompt inside each grey room (none for a real room)
 	door = {
 		partSize = 2, -- the invisible, non-colliding prompt part, a cube
 		promptDistance = 8, -- studs, ProximityPrompt.MaxActivationDistance
-		-- studs from the root part to the prompt part's centre for the server
-		-- to accept a prompt: a bit more than promptDistance
+		-- studs from the root part to a door's touch part or the exit part's
+		-- centre for the server to accept them: a bit more than promptDistance
 		reach = 12,
 		exitInset = 6, -- studs from the room's -z edge to the exit part
 		entryGap = 5, -- an entering player stands this far from the exit, inwards
@@ -99,7 +151,7 @@ local QuaisWorldLayout = {
 	-- `facing` the world unit vector the readable face (the Front face of the
 	-- part, CFrame.lookAt(center, center + facing)) looks to.
 	-- The registre's stands 1.5 studs off the back wall (z = -162.3, straight
-	-- ahead of the player coming in through the grille), centred on the room's
+	-- ahead of the player coming in through the door), centred on the room's
 	-- x, facing +z (the entry), measured in the Studio place; its top at
 	-- y 201.6 stays under the roof beams. Every sign is 20 x 10 studs. The grey rooms have no walls: each sign stands free 4
 	-- studs inside the room's +z edge (the side away from the exit and the

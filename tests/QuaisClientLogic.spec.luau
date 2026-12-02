@@ -218,27 +218,44 @@ return {
 		assert(effectOf("vitesse") == "x2", tostring(effectOf("vitesse")))
 	end,
 
-	["doorLook: the registre door's price, green when paid, red when not, hidden when not due"] = function()
-		local s = QuaisSession.new()
-		s.stairs = QuaisTuning.Stairs.roomSteps.registre
-		s.money = BigNum.ZERO
-		local look = QuaisView.doorLook(QuaisSession.snapshot(s), "registre")
-		assert(look and not look.enabled and look.text ~= "", "red while poor")
-		s.money = BigNum.new(1e9)
-		look = QuaisView.doorLook(QuaisSession.snapshot(s), "registre")
-		assert(look and look.enabled, "green when paid")
-		assert(string.find(look.text, QuaisText.currencies.argent, 1, true) ~= nil, look.text)
-		s.stairs = QuaisTuning.Stairs.roomSteps.registre - 1
-		assert(
-			QuaisView.doorLook(QuaisSession.snapshot(s), "registre") == nil,
-			"steps not owned: nothing"
-		)
-		s.stairs = QuaisTuning.Stairs.roomSteps.registre
-		assert(QuaisSession.buyDoor(s, "registre"))
-		assert(
-			QuaisView.doorLook(QuaisSession.snapshot(s), "registre") == nil,
-			"door open: nothing"
-		)
+	["doorLook: every door shows its price, locked, poor, buyable, then open"] = function()
+		for _, room in QuaisRequests.ROOMS do
+			local need = (QuaisTuning.Stairs.roomSteps :: any)[room] :: number
+			local s = QuaisSession.new()
+			s.money = BigNum.new(1e12)
+			local function look(): QuaisView.DoorLook
+				return assert(QuaisView.doorLook(QuaisSession.snapshot(s), room), room)
+			end
+			-- from the start, far below: the price is already there
+			s.stairs = 0
+			local l = look()
+			assert(l.state == "locked", `{room}: {l.state}`)
+			assert(string.find(l.price, QuaisText.currencies.argent, 1, true) ~= nil, l.price)
+			assert(l.hint == string.format(QuaisText.ui.doorSteps, tostring(need)), l.hint)
+			-- one step short: its landing
+			s.stairs = need - 1
+			l = look()
+			assert(l.state == "locked" and l.hint == QuaisText.ui.doorStep, l.hint)
+			-- the landing bought: green while the money pays it, red when not
+			s.stairs = need
+			l = look()
+			assert(l.state == "buyable" and l.hint == QuaisText.ui.doorBuy, `{room}: {l.state}`)
+			s.money = BigNum.ZERO
+			l = look()
+			assert(l.state == "poor" and l.hint == QuaisText.ui.doorPoor, `{room}: {l.state}`)
+			assert(l.price ~= "", "the price stays")
+			-- bought: open, nothing written
+			s.money = BigNum.new(1e12)
+			assert(QuaisSession.buyDoor(s, room))
+			l = look()
+			assert(l.state == "open" and l.price == "" and l.hint == "", `{room}: {l.state}`)
+		end
+		for _, bad in { "grenier", 1, {}, 0 / 0 } :: { any } do
+			assert(QuaisView.doorLook({}, bad) == nil)
+		end
+		-- nothing from the server yet: still a look, never an error
+		local l = assert(QuaisView.doorLook(nil, "cale"))
+		assert(l.state == "locked")
 	end,
 
 	["buyMaxButton: MAX lit only while the price button can buy"] = function()

@@ -114,6 +114,14 @@ export type TitlesView = {
 
 export type TreeLabel = { text: string, enabled: boolean }
 
+--- A room's door on its landing (doorLook): `price` the door's price in the
+--- money ("" once open), `hint` the line under it ("" once open).
+export type DoorLook = {
+	state: "locked" | "poor" | "buyable" | "open",
+	price: string,
+	hint: string,
+}
+
 export type RouletteView = {
 	visible: boolean, -- in the titres only
 	canRoll: boolean, -- a manual roll would be accepted now
@@ -570,28 +578,39 @@ local function roomPercent(s: { [any]: any }, room: string): number
 	return percentOf(levels, maxLevels)
 end
 
+--- The door of `room` on its landing, as drawn there (QuaisDoorController):
+--- "open" once it is bought (its leaves open, no plate). A shut door always
+--- shows its price, with a line under it: "locked" while the room's steps
+--- (its landing included) are not all owned, the line telling how many are
+--- missing (and a red "Verrouillé" tag on the plate); "poor" when the money
+--- does not pay it (the price in red); "buyable" (the price in green). nil
+--- for anything not a room.
+function QuaisView.doorLook(snap: any, room: any): DoorLook?
+	local s = tbl(snap)
+	local need = if type(room) == "string" then (QuaisTuning.Stairs.roomSteps :: any)[room] else nil
+	if type(need) ~= "number" then
+		return nil
+	end
+	if tbl(s.doors)[room] == true then
+		return { state = "open", price = "", hint = "" }
+	end
+	local price = tbl(s.doorPrices)[room]
+	local text = string.format(T.ui.price, textOf(price), T.currencies.argent)
+	local missing = need - math.max(0, math.floor(num(tbl(s.stairs).count, 0) + EPS))
+	if missing > 0 then
+		local hint = if missing == 1
+			then T.ui.doorStep
+			else string.format(T.ui.doorSteps, tostring(missing))
+		return { state = "locked", price = text, hint = hint }
+	elseif affords(s, "argent", price) then
+		return { state = "buyable", price = text, hint = T.ui.doorBuy }
+	end
+	return { state = "poor", price = text, hint = T.ui.doorPoor }
+end
+
 --- The six rooms in tower order: clickable when `teleport[room]`, a red "!"
 --- when `canUpgrade[room]`, for a locked room what it still needs, and for
 --- every room how much of it is done ("40 % terminé").
---- The label of a real room's door, drawn on the door: its price in the
---- money, `enabled` (green) when it can be paid, else red. nil when the door
---- is already open or the room's steps are not owned yet.
-function QuaisView.doorLook(snap: any, room: string): { text: string, enabled: boolean }?
-	local s = tbl(snap)
-	local need = (QuaisTuning.Stairs.roomSteps :: any)[room]
-	if type(need) ~= "number" or tbl(s.doors)[room] == true then
-		return nil
-	end
-	if num(tbl(s.stairs).count, 0) < need then
-		return nil
-	end
-	local price = tbl(s.doorPrices)[room]
-	return {
-		text = string.format(T.ui.price, textOf(price), T.currencies.argent),
-		enabled = affords(s, "argent", price),
-	}
-end
-
 function QuaisView.teleport(snap: any): { TeleportEntry }
 	local s = tbl(snap)
 	local teleport = tbl(s.teleport)

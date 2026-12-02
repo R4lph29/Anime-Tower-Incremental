@@ -1,16 +1,17 @@
 --!strict
 -- The world of Les Quais, as plain geometry: the real registre room of the
--- tower (the workshop behind its grille), the grey rooms (far from the user's
+-- tower (the workshop behind its door), the grey rooms (far from the user's
 -- map), their tree tiles, crate spots and boss, the tower of the Studio place
--- with its landings, and the door prompt spots between the tower and the grey
--- rooms. Pure, no Roblox service, no Vector3: a position is a { x, y, z }
--- table of studs. Numbers in QuaisWorldLayout. The staircase is the tower's
--- own (170 steps, drawn by the place's scripts): nothing here describes steps.
+-- with its landings, the door of each room on its landing and the exit prompt
+-- spots of the grey rooms. Pure, no Roblox service, no Vector3: a position is
+-- a { x, y, z } table of studs. Numbers in QuaisWorldLayout. The staircase is
+-- the tower's own (187 steps, drawn by the place's scripts): nothing here
+-- describes steps.
 --
 -- A Box is axis-aligned: `center` and full `size`. A room's box is the volume
 -- above its floor where a character counts as being in that room; the floor
 -- slab of a grey room is `floorPart`. A real room (`real`) is part of the
--- user's tower: it has no floor slab and no door prompt, it is entered on
+-- user's tower: it has no floor slab and no exit prompt, it is entered on
 -- foot through its own door. Everything returned is frozen.
 -- selene: allow(incorrect_standard_library_use)
 local QuaisRequests = require("./QuaisRequests")
@@ -35,6 +36,16 @@ export type Rng = { NextNumber: (self: any) -> number }
 -- The room panel's sign: `size` in its own frame (x across, y up, z its
 -- thickness), `facing` the horizontal unit vector its readable face looks to.
 export type Sign = { center: Pos, size: Pos, facing: Pos }
+-- A room's door on its landing: `center` the middle of the doorway on the
+-- wall's outer face, `facing` the horizontal unit vector to the landing,
+-- `solid` when the wall behind has no opening.
+export type Door = {
+	center: Pos,
+	facing: Pos,
+	width: number,
+	height: number,
+	solid: boolean,
+}
 
 local L = QuaisWorldLayout
 local ROOMS = QuaisRequests.ROOMS
@@ -137,18 +148,40 @@ local tower = box(
 	pos(L.tower.size.x, L.tower.size.y, L.tower.size.z)
 )
 local PART = L.door.partSize
+local DOORS = L.doors
 local landings: { [string]: Pos } = {}
-local landingParts: { [string]: Box } = {}
 local exitParts: { [string]: Box } = {}
 local entries: { [string]: Pos } = {}
-local buyParts: { [string]: Box } = {}
 local doorRooms: { string } = {}
+local doors: { [string]: Door } = {}
+local doorTouches: { [string]: Sign } = {}
 for _, room in rooms do
 	local top = (L.landings :: any)[room.id]
 	landings[room.id] = pos(top.x, top.y + STAND, top.z)
+	local d = (DOORS.rooms :: any)[room.id]
+	local c, f = d.center, d.facing
+	local width: number = d.width or DOORS.width
+	doors[room.id] = table.freeze({
+		center = pos(c.x, c.y, c.z),
+		facing = pos(f.x, f.y, f.z),
+		width = width,
+		height = DOORS.height,
+		solid = d.solid == true,
+	})
+	-- the touch part: from the wall's face touchDepth towards the landing,
+	-- touchHeight up from the landing's top, as wide as the door
+	local half = DOORS.touchDepth / 2
+	doorTouches[room.id] = table.freeze({
+		center = pos(
+			c.x + f.x * half,
+			c.y - DOORS.height / 2 + DOORS.touchHeight / 2,
+			c.z + f.z * half
+		),
+		size = pos(width, DOORS.touchHeight, DOORS.touchDepth),
+		facing = pos(f.x, f.y, f.z),
+	})
 end
 for _, room in greyRooms do
-	landingParts[room.id] = box(landings[room.id], pos(PART, PART, PART))
 	local exitZ = room.center.z - SIZE / 2 + L.door.exitInset
 	local exitAt = pos(room.center.x, room.floorY + STAND, exitZ)
 	exitParts[room.id] = box(exitAt, pos(PART, PART, PART))
@@ -157,8 +190,6 @@ for _, room in greyRooms do
 end
 table.freeze(doorRooms)
 for _, room in realRooms do
-	-- the purchase part of a real room's door: on its landing, in front of the grille
-	buyParts[room.id] = box(landings[room.id], pos(PART, PART, PART))
 	-- standing on its floor, just inside its door (the +z face)
 	local inset = (L.realRooms :: any)[room.id].entryInset
 	entries[room.id] =
@@ -242,8 +273,9 @@ function QuaisWorld.groundPart(): Box
 	return ground
 end
 
---- The ids of the grey rooms, in room order: the rooms that have door
---- prompts ("Entrer" on the landing, "Sortir" inside). Never a real room.
+--- The ids of the grey rooms, in room order: the rooms that have a "Sortir"
+--- prompt inside and that an open door moves the player into. Never a real
+--- room.
 function QuaisWorld.doorRooms(): { string }
 	return doorRooms
 end
@@ -268,17 +300,18 @@ function QuaisWorld.landing(room: any): Pos?
 	return byRoom(landings, room)
 end
 
---- The invisible part carrying the "Acheter" prompt of a real room's door
---- (the registre): standing in front of the grille buys the door. nil for a
---- grey room (its "Entrer" prompt does it).
-function QuaisWorld.buyPart(room: any): Box?
-	return byRoom(buyParts, room)
+--- The door of `room` on its tower landing (QuaisWorldLayout.doors), or nil
+--- for anything not a room. Every room has one, the registre included.
+function QuaisWorld.door(room: any): Door?
+	return byRoom(doors, room)
 end
 
---- The invisible part carrying the "Entrer" prompt on the landing of a grey
---- room, or nil (a real room, the registre, has no prompt).
-function QuaisWorld.landingPart(room: any): Box?
-	return byRoom(landingParts, room)
+--- The invisible touch part in front of the door of `room`: walking into it
+--- buys the door, or once open enters a grey room. `size` in its own frame
+--- (x across, y up, z from the wall to the landing); the server makes it
+--- CFrame.lookAt(center, center + facing). nil for anything not a room.
+function QuaisWorld.doorTouch(room: any): Sign?
+	return byRoom(doorTouches, room)
 end
 
 --- The invisible part carrying the "Sortir" prompt inside the grey room, or
@@ -289,7 +322,7 @@ end
 
 --- Where a character entering the room stands, inside it, root part height:
 --- in a grey room on its floor next to its exit; in a real room on its floor
---- just inside its door (the registre: 4 studs behind the grille). Nil for
+--- just inside its door (the registre: 4 studs behind the doorway). Nil for
 --- anything not a room.
 function QuaisWorld.roomEntry(room: any): Pos?
 	return byRoom(entries, room)

@@ -207,6 +207,11 @@ local QuaisText = {
 		alert = "!",
 		close = "X",
 		locked = "Verrouillé", -- the red tag on a door's price plate
+		-- the line under a door's price (QuaisView.doorLook)
+		doorBuy = "Avance pour acheter",
+		doorPoor = "Pas assez d'argent",
+		doorStep = "Encore 1 marche",
+		doorSteps = "Encore %s marches",
 		roll = "Lancer",
 		equip = "Équiper",
 		unequip = "Retirer",

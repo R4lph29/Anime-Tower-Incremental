@@ -3,21 +3,24 @@
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
 -- the five grey room floors with their names (far from the user's map), the
 -- ground under them, the boss dummy, one tile per tree node with an "Acheter"
--- prompt, and the door prompts of the grey rooms (QuaisWorld.doorRooms):
--- "Entrer" on their tower landing, "Sortir" inside; and the room panel's
--- signs, `Workspace.Quais.Signs.Sign_<room>` (QuaisWorld.sign), one per room,
--- the client draws the panel on. Glue only.
+-- prompt, an invisible touch part in front of each room's door on its tower
+-- landing (`Workspace.Quais.Portes.Porte_<room>`, QuaisWorld.doorTouch: walking
+-- into it buys the door, or enters the grey room once it is open), the
+-- "Sortir" prompt inside each grey room (QuaisWorld.doorRooms); and the room
+-- panel's signs, `Workspace.Quais.Signs.Sign_<room>` (QuaisWorld.sign), one
+-- per room, the client draws the panel on. Glue only. The doors themselves
+-- (frame, leaves, name, price) are drawn by each client: QuaisDoorController.
 --
--- The registre is played in the real first-floor room of the tower (the
--- workshop behind the grille that the place's AccesAtelierArlong opens once
--- the tower's BuyDoor is paid): no floor and no prompt are made for it, the
--- player walks in through the grille; only its sign stands inside, 1.5 studs
--- off the back wall (a part of Workspace.Quais.Signs, not of the tower).
+-- The registre is played in the real first-floor room of the tower: no floor
+-- and no exit prompt are made for it, the player walks in through its open
+-- door; only its sign stands inside, 1.5 studs off the back wall (a part of
+-- Workspace.Quais.Signs, not of the tower).
 --
--- No staircase and no SpawnLocation: the stairs are the tower's own (170
+-- No staircase and no SpawnLocation: the stairs are the tower's own (187
 -- steps, drawn by the place's scripts) and the place keeps its spawn. Every
--- instance made here lives under Workspace.Quais, the door prompt parts on the
+-- instance made here lives under Workspace.Quais, the door touch parts on the
 -- landings included: nothing is edited in, or parented to, the user's models.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -93,6 +96,25 @@ local function doorPart(parent: Instance, name: string, b: Box): Part
 	return part
 end
 
+-- The touch part in front of a door: anchored, invisible, nothing collides with
+-- it or queries it; only touched. Its local z runs from the wall to the
+-- landing (CFrame.lookAt along `facing`).
+local function touchPart(parent: Instance, name: string, touch: QuaisWorld.Sign): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = true
+	part.CanQuery = false
+	part.Transparency = 1
+	part.Size = Vector3.new(touch.size.x, touch.size.y, touch.size.z)
+	local c, f = touch.center, touch.facing
+	local at = Vector3.new(c.x, c.y, c.z)
+	part.CFrame = CFrame.lookAt(at, at + Vector3.new(f.x, f.y, f.z))
+	part.Parent = parent
+	return part
+end
+
 -- The room panel's sign of `room`: a dark board nothing touches or collides
 -- with, its Front face (local -Z, where the client's SurfaceGui draws,
 -- QuaisPanelController) looking along the layout's `facing`. CanQuery stays
@@ -151,29 +173,27 @@ local function build(): Folder
 	local doors = Instance.new("Folder")
 	doors.Name = "Portes"
 	doors.Parent = folder
+	-- each room's door: walking into it buys it, then enters a grey room (the
+	-- registre's is walked through); the door itself is drawn by each client
+	for _, room in QuaisWorld.rooms() do
+		local touch = QuaisWorld.doorTouch(room.id)
+		if touch then
+			local id = room.id
+			touchPart(doors, `Porte_{id}`, touch).Touched:Connect(function(hit: BasePart)
+				local character = hit.Parent
+				local player = character and Players:GetPlayerFromCharacter(character)
+				if player then
+					Knit.GetService("QuaisService"):TouchDoorFor(player, id)
+				end
+			end)
+		end
+	end
 	for _, id in QuaisWorld.doorRooms() do
 		local room = QuaisWorld.room(id) :: QuaisWorld.Room
-		local enter = doorPart(doors, `Entrer_{id}`, QuaisWorld.landingPart(id) :: Box)
-		addPrompt(enter, "Entrer", room.name).Triggered:Connect(function(player: Player)
-			Knit.GetService("QuaisService"):EnterFor(player, id)
-		end)
 		local exit = doorPart(doors, `Sortir_{id}`, QuaisWorld.exitPart(id) :: Box)
 		addPrompt(exit, "Sortir", room.name).Triggered:Connect(function(player: Player)
 			Knit.GetService("QuaisService"):ExitFor(player, id)
 		end)
-	end
-
-	-- a real room's door: standing in front of it buys the door (BuyDoor, paid
-	-- once; the place's own script then opens the grille)
-	local buy = QuaisWorld.buyPart("registre")
-	if buy then
-		local id = "registre"
-		local part = doorPart(doors, `Achat_{id}`, buy)
-		addPrompt(part, "Acheter", (QuaisWorld.room(id) :: QuaisWorld.Room).name).Triggered:Connect(
-			function(player: Player)
-				Knit.GetService("QuaisService"):BuyDoorFor(player, id)
-			end
-		)
 	end
 
 	-- the room panel's signs, one per room (the registre's in the real room,

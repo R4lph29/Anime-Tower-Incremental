@@ -22,7 +22,7 @@ Every method answers `(ok: boolean, reason: string?)`; `ok == true` means it
 was done (reason is nil). Nothing is ever thrown back to the client. Checks run
 in this order, and a refusal changes nothing:
 
-1. rate limit, per player, all methods and prompts together: 20 per second,
+1. rate limit, per player, all methods, door touches and prompts together: 20 per second,
    burst 30 (`QuaisTuning.Server`) -> `"rate_limited"` (the tower's `Action`
    remote has a bucket of its own, see below);
 2. argument types and ranges (QuaisRequests) -> `"bad_request"` (also for an
@@ -34,7 +34,7 @@ in this order, and a refusal changes nothing:
 
 | Method | Arguments | Refusal reasons (besides rate_limited, error) |
 |---|---|---|
-| `BuyStair()` | none | `max_level` (all 170 bought), `not_enough_money` |
+| `BuyStair()` | none | `max_level` (all 187 bought), `not_enough_money` |
 | `BuyDoor(room)` | a room id | `bad_request` (not one of the six rooms), `locked` (the room's steps `QuaisTuning.Stairs.roomSteps` not owned yet), `not_enough_money` (price `QuaisTuning.Doors[room]`). An open door answers `ok` and charges nothing: a door is paid once. Bought from anywhere. |
 | `Buy(button, expectedLevel)` | `button`: a button id (below); `expectedLevel`: whole number, `buttons[button].level + 1` | `bad_request` (unknown button, level not a whole number in 1..maxLevel), `wrong_room`, `max_level`, `stale_level` (level is not current + 1: a repeated click pays once), `not_enough_money`, `not_enough_jetons` |
 | `BuyMax(button)` | a button id (below) | `bad_request` (unknown button), `wrong_room`, `max_level` (already at the max), `not_enough_money` / `not_enough_jetons` (only when not even one level is affordable). Buys as many levels as the money (or jetons) pays for, one by one at each level's own price; answers `ok` when at least one level was bought. The panel's "MAX" button sends it. |
@@ -63,7 +63,7 @@ frame and the room is the `QuaisWorld.roomAt` of it, if unlocked
 (`snapshot.room`). A room is unlocked when its steps are owned AND its door is
 open (`BuyDoor`; a free door, price 0, must still be bought). Standing in a
 room not reached yet, or behind a shut door, counts as walking (standing in
-the real registre room while its grille is shut too). The tower's stairs and
+the real registre room while its door is shut too). The tower's stairs and
 landings are in the zone but in no room (walking).
 
 Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
@@ -130,8 +130,8 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `jetons` | parts + `amount` | Jetons de quai held |
 | `incomePerSecond` | parts | money per second in the current room |
 | `jetonsPerSecond` | parts | jetons per second (estimate) in the current room |
-| `stairs.count` | number | stairs bought (0..170) |
-| `stairs.total` | number | 170 |
+| `stairs.count` | number | stairs bought (0..187) |
+| `stairs.total` | number | 187 |
 | `stairs.maxed` | boolean | all bought |
 | `stairs.price` | parts | price of the next stair (MAX when maxed) |
 | `room` | string, absent while walking | the server's room: `registre`, `cale`, `caisses`, `arbre`, `titres`, `boss` |
@@ -188,12 +188,14 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 - `{ kind = "boss_won" }`: Capitaine Ronce beaten;
 - `{ kind = "boss_lost" }`: the fight is lost (three touches, leaving the boss
   room, or dying);
-- `{ kind = "refused", id = room, reason, text }`: a door prompt ("Entrer" or
-  "Sortir") of that room was refused. `reason` is stable ASCII (`locked`,
-  `not_enough_money`, `too_far`, `no_character`, `rate_limited`,
+- `{ kind = "refused", id = room, reason, text }`: walking into the door of
+  that room, or its "Sortir" prompt, was refused. `reason` is stable ASCII
+  (`locked`, `not_enough_money`, `too_far`, `no_character`, `rate_limited`,
   `bad_request`, `error`); `text` is the server's French message
-  (`QuaisServerLogic.promptMessage`: "Marches manquantes (50 nécessaires)",
-  "Pas assez d'argent", "Trop loin", "Trop de demandes", "Indisponible").
+  (`QuaisServerLogic.promptMessage`: "Marches manquantes (55 nécessaires)",
+  "Pas assez d'argent", "Trop loin", "Trop de demandes", "Indisponible"). A
+  player leaning on a shut door gets at most one such notice every 2 s
+  (`QuaisWorldLayout.doors.refusalGap`).
 
 For the other kinds the text shown is the client's choice:
 `QuaisView.notice(notice)` gives it (French texts in
@@ -208,34 +210,50 @@ and `refusal(reason)` (the French text of a method's refusal reason). Every
 text comes from `QuaisText`; affordability is decided with the exact fields
 as above. The GUI draws what these return and decides nothing itself.
 
-## Rooms, landings and door prompts
+## Rooms, landings and doors
 
-There is one staircase: the 170 steps of the Studio place's tower, drawn and
+There is one staircase: the 187 steps of the Studio place's tower, drawn and
 sold by its own scripts (`StepsClient`, through `UIPack.Remotes.Action`, see
-below). Nothing in the Quais code draws steps.
+below). Every 11th step is a landing (a step like the others, in the price
+sequence); the rooms' landings are steps 11, 55, 99, 143, 165 and 187
+(`QuaisTuning.Stairs.roomSteps`). Nothing in the Quais code draws steps.
+
+**Every room has a door on the tower wall, at the corner of its landing**
+(`QuaisWorld.door(room)`, numbers in `QuaisWorldLayout.doors`): 16 studs high,
+14 wide in the real openings of the registre and the cale, 12.3 wide on the
+solid walls of the others, where the place's indigo corner pillar takes the
+rest. Every door has a price, and **walking into it buys it**: in front of
+each door the server puts an anchored, invisible, non-colliding, touchable
+part `Workspace.Quais.Portes.Porte_<room>` (`QuaisWorld.doorTouch(room)`,
+as wide as the door, 2.5 studs out of the wall, 6 high from the landing). Its
+`Touched` calls `QuaisServerLogic.touchDoor`: within reach (12 studs of its
+centre), a shut door is bought with the `BuyDoor` rules (its landing step
+owned, the price paid, once); then an open grey room's door moves the
+character into the grey room next to its exit (`QuaisWorld.roomEntry(room)`),
+and the registre's lets the player walk in. The same door answers the same
+player once a second (`touchCooldown`); a refusal comes as a `refused` notice.
+
+The doors themselves are drawn by each client (`QuaisDoorController`, local
+parts under `Workspace.QuaisDoors`, from `QuaisView.doorLook`): a sand stone
+frame, two turquoise leaves (ForgeGUI art) that collide while shut and swing
+in once bought, the room's name on a banner, and while shut a price plate
+that is always shown: the price in green when the money pays it, in red when
+not, with "Encore N marches" and a red "Verrouillé" tag while the room's
+steps are not all owned. On solid walls a dark passage stands behind the
+leaves. The place's own grille of the registre and its four "Portes pleines"
+of those landings are kept in `ServerStorage`.
 
 **The registre is the real first-floor room of the tower**
 (`QuaisWorldLayout.realRooms.registre`, `QuaisWorld.room("registre").real`):
-the decorated workshop behind the grille that the place's own script
-`AccesAtelierArlong` opens once the door is bought (the tower's `BuyDoor`
-action, attribute `DoorOpen`). Its box is the room's inner faces measured in
-the place: x 5011.0 to 5041.1, z -162.3 (back wall) to -129.2 (the grille),
-floor top y 188.3, ceiling y 206.3. The player walks in through the grille:
-nothing is built for it under `Workspace.Quais` but its sign
-(`Workspace.Quais.Signs.Sign_registre`, below) and its door's purchase part
-`Workspace.Quais.Portes.Achat_registre` (`QuaisWorld.buyPart`, on the landing
-in front of the grille): its "Acheter" prompt sends `BuyDoor("registre")`
-(paid once; the place's script then opens the grille). The price is stuck on
-the door by the client (`QuaisDoorController`, `QuaisView.doorLook`): a local
-dark plate against the grille's outer face (`QuaisWorldLayout.doorPlate`)
-with the room's name, the price and a red "Verrouillé" tag; the price is green
-when the money pays it, red when not, hidden once the door is open or the
-steps are not owned. It has no floor slab (`floorPart` nil) and no
-"Entrer"/"Sortir" prompt (`landingPart` / `exitPart` nil; `enterRoom` /
-`exitRoom` answer `bad_request`). `QuaisWorld.roomEntry("registre")`
-is a standing spot inside it, 3 studs above its floor and 4 studs behind the
-grille. Its landing (step 10, `QuaisWorld.landing("registre")`) is in front of
-the grille, outside the room.
+the decorated workshop behind its door. Its box is the room's inner faces
+measured in the place: x 5011.0 to 5041.1, z -162.3 (back wall) to -129.2
+(the doorway), floor top y 188.3, ceiling y 206.3. Nothing is built for it
+under `Workspace.Quais` but its sign (`Workspace.Quais.Signs.Sign_registre`,
+below) and its door's touch part. It has no floor slab (`floorPart` nil) and
+no "Sortir" prompt (`exitPart` nil; `exitRoom` answers `bad_request`).
+`QuaisWorld.roomEntry("registre")` is a standing spot inside it, 3 studs
+above its floor and 4 studs behind the doorway. Its landing (step 11,
+`QuaisWorld.landing("registre")`) is in front of the door, outside the room.
 
 Each other room is a grey room built by the server under `Workspace.Quais`,
 far from the user's map (`QuaisWorldLayout.origin` = (12000, 0, 0)): the five
@@ -243,14 +261,13 @@ grey room floors with their names, the ground under them, the boss dummy
 `CapitaineRonce`, the tree tiles under `Workspace.Quais.Arbre`. There is no
 grey staircase and no SpawnLocation (the place keeps its own spawn).
 
-`Workspace.Quais.Portes` holds two anchored, invisible, non-colliding parts
-per grey room (`QuaisWorld.doorRooms()`: cale, caisses, arbre, titres, boss;
-never the registre), each with a server ProximityPrompt (MaxActivationDistance
+`Workspace.Quais.Portes` also holds one anchored, invisible, non-colliding
+part per grey room (`QuaisWorld.doorRooms()`: cale, caisses, arbre, titres,
+boss; never the registre) with a server ProximityPrompt (MaxActivationDistance
 `QuaisWorldLayout.door.promptDistance` = 8):
 
 | Part | Where | Prompt | Does |
 |---|---|---|---|
-| `Entrer_<room>` | on the room's tower landing (`QuaisWorld.landingPart(room)`, the landing reached at the room's step threshold 50/90/130/150/170) | ActionText "Entrer", ObjectText the room's French name (La Cale, Les Caisses, L'Arbre, Les Titres, Le Boss) | door shut: buys it (`BuyDoor` rules, paid once); door open: moves the character into the grey room, next to its exit (`QuaisWorld.roomEntry(room)`) |
 | `Sortir_<room>` | inside the grey room (`QuaisWorld.exitPart(room)`) | ActionText "Sortir", ObjectText the room's name | moves the character back onto the room's landing (`QuaisWorld.landing(room)`); leaving the boss room mid fight loses the fight |
 
 ### The room panel's signs (Task 19)
@@ -278,16 +295,17 @@ sight). The one mouse target nearby is a crate's ClickDetector in the
 caisses, and crates spawn at least 6 studs from the room's edges, in front
 of the sign as seen from the entry.
 
-The room of a prompt is bound by the server; the client never names its own
-room. A prompt is accepted only from within `QuaisWorldLayout.door.reach`
-(12 studs) of its part and goes through the per-player rate limiter. A prompt
-gives the client no answer: a refusal comes as a `Notice` of kind `refused`
-(above), a success shows as the move and the next snapshot.
+The room of a door's touch part or of a prompt is bound by the server; the
+client never names its own room. Both are accepted only from within
+`QuaisWorldLayout.door.reach` (12 studs) of their part and go through the
+per-player rate limiter. Neither gives the client an answer: a refusal comes
+as a `Notice` of kind `refused` (above), a success shows as the move and the
+next snapshot.
 
 The tower room itself (`QuaisWorld.tower()`, the Studio place's
 `Piece carree`) and the landings are in the zone (`world.inZone`) but in no
 room, except the real registre room inside it. `Teleport(room)` moves the
-character onto a landing (for the registre: in front of the grille, never
+character onto a landing (for the registre: in front of its door, never
 through it); the window of the
 spec ("Téléportation") lists the rooms with `teleport[room]` (clickable) and
 `canUpgrade[room]` (red "!"). Each entry also shows how much of the room is
@@ -311,7 +329,9 @@ locally:
   the hit itself, at landing, against the character's position at that frame.
 - **the HUD**: money and its per second, jetons only when `world.inZone`,
   stair counter, boss bar, the teleport window (`teleport`, `canUpgrade`,
-  calling `Teleport(room)`), and the `refused` notices of the door prompts.
+  calling `Teleport(room)`), and the `refused` notices of the doors and the
+  exit prompts.
+- **the doors**: see "Rooms, landings and doors" above (`QuaisDoorController`).
   The Titres, Index and Téléportation windows open from the left menu (see
   "The UI kit's look" below), not from the HUD.
 - **the room panel, on the room's sign** (Task 19): the button panels with
@@ -352,7 +372,7 @@ and call.
 | Attribute | Type | Value |
 |---|---|---|
 | `Cash` | number | the session's money (`QuaisServerLogic.cashOf`): the exact whole number when the money is within floating-point noise of one (so `Cash >= StepConfig.price(n)` exactly when the server would sell stair n), else the plain value, which may carry real decimals; `math.huge` past 1e300 |
-| `Steps` | number | stairs owned, 0..170 (= `snapshot.stairs.count`) |
+| `Steps` | number | stairs owned, 0..187 (= `snapshot.stairs.count`) |
 | `DoorOpen` | boolean | the registre door is open (= `snapshot.doors.registre`) |
 
 `player.leaderstats.Cash` (a NumberValue, created by the server if missing)
@@ -458,8 +478,8 @@ around it keeps its size, so nothing else moves.
 
 A player who falls off the tower's stairs is put back on the step he fell
 from (`src/shared/Core/QuaisFall.luau`, tuning in `QuaisTuning.Stairs.fall`).
-The server reads the place's `ReplicatedStorage.StairParts` (the 170 steps by
-their `Idx` attribute and the "Bloc palier" blocks by `Need`) as plain boxes;
+The server reads the place's `ReplicatedStorage.StairParts` (the 187 steps,
+landings included, by their `Idx` attribute) as plain boxes;
 the client's local stair clones are never seen by it. A step counts only once
 owned (`Steps >= Idx`). Standing on a step or a palier records it as the safe
 spot; more than 7 studs below it, within 70 studs, on no step, the root part is

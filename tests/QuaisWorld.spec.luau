@@ -145,19 +145,14 @@ return {
 			math.abs(z1 - REAL_REGISTRE.zMin) < 1e-3 and math.abs(z2 - REAL_REGISTRE.zMax) < 1e-3
 		)
 		assert(math.abs(room.floorY - REAL_REGISTRE.floor) < 1e-3)
-		-- no grey geometry and no prompt for it
+		-- no grey geometry and no exit prompt for it, but a door like the others
 		assert(QuaisWorld.floorPart("registre") == nil, "a grey registre floor is left")
-		assert(QuaisWorld.landingPart("registre") == nil, "an Entrer_registre part is left")
 		assert(QuaisWorld.exitPart("registre") == nil, "a Sortir_registre part is left")
-		-- the purchase part: on the landing in front of the grille, 2 studs cube
-		local buy = assert(QuaisWorld.buyPart("registre"), "no Achat_registre part")
-		local landing = QuaisWorld.landing("registre")
-		assert(landing ~= nil and math.abs(buy.center.x - landing.x) < 1e-6)
-		assert(
-			math.abs(buy.center.z - landing.z) < 1e-6
-				and buy.size.x == QuaisWorldLayout.door.partSize
-		)
-		assert(QuaisWorld.buyPart("cale") == nil, "a grey room has no purchase part")
+		local door = assert(QuaisWorld.door("registre"), "no registre door")
+		assert(not door.solid, "the registre's wall has a real opening")
+		-- the door is the room's +z face, a stud and a bit in front of it
+		assert(door.center.z > z2 and door.center.z - z2 < 1.5, tostring(door.center.z))
+		assert(door.center.x > x1 + 7 and door.center.x < x2 - 7, "the doorway opens into the room")
 		-- inside the tower room of the Studio place
 		assert(inside(QuaisWorld.tower(), room.center, { "x", "y", "z" }))
 		for _, corner in { { x1, y1, z1 }, { x2, y2, z2 } } do
@@ -235,16 +230,106 @@ return {
 		assert(not overlaps(QuaisWorld.groundPart(), real))
 	end,
 
-	["door prompts: the five grey rooms, no registre prompt"] = function()
+	["exit prompts: the five grey rooms, no registre prompt"] = function()
 		local doors = QuaisWorld.doorRooms()
 		assert(#doors == 5, `{#doors} door rooms`)
 		local grey = greyRooms()
 		for i, id in doors do
 			assert(id ~= "registre", "a registre prompt is left")
 			assert(id == grey[i].id, `door {i} is {id}`)
-			assert(QuaisWorld.landingPart(id) and QuaisWorld.exitPart(id), id)
+			assert(QuaisWorld.exitPart(id), id)
 		end
 		assert(table.isfrozen(doors))
+	end,
+
+	["doors: one per room, 16 high, on the wall at the corner of its landing"] = function()
+		local D = QuaisWorldLayout.doors
+		assert(D.width == LANDING_BLOCK and D.height == 16, "as wide as a landing, 16 high")
+		-- 14 wide in the real openings; 12.3 against the corner pillar elsewhere
+		local WIDTHS =
+			{ registre = 14, cale = 14, caisses = 12.3, arbre = 12.3, titres = 12.3, boss = 12.3 }
+		for _, id in QuaisRequests.ROOMS do
+			local door = assert(QuaisWorld.door(id), id)
+			assert(table.isfrozen(door), id)
+			assert(door.width == WIDTHS[id] and door.height == 16, id)
+			local top = LANDING_TOPS[id]
+			-- standing on the landing: the doorway's middle 8 studs over its top
+			assert(math.abs(door.center.y - (top[2] + 8)) < 0.01, `{id}: {door.center.y}`)
+			-- facing horizontally, a unit vector
+			local f = door.facing
+			assert(f.y == 0 and math.abs(f.x * f.x + f.z * f.z - 1) < 1e-3, id)
+			-- the wall is 7 studs (half a landing) behind the landing's centre,
+			-- give or take the plaster, along the facing
+			local dx, dz = top[1] - door.center.x, top[3] - door.center.z
+			local ahead = dx * f.x + dz * f.z
+			assert(ahead > 6.5 and ahead < 7.2, `{id}: the landing's centre is {ahead} ahead`)
+			-- across the facing (towards the corner: (f.z, -f.x)), the door's
+			-- outer edge is the landing's; its corner edge in the landing, short
+			-- of the 2-stud corner pillar where the wall is solid
+			local across = -(dx * f.z - dz * f.x)
+			local outer, corner = across - door.width / 2, across + door.width / 2
+			assert(math.abs(outer + LANDING_BLOCK / 2) < 0.05, `{id}: outer edge at {outer}`)
+			assert(corner < LANDING_BLOCK / 2 + 0.05, `{id}: corner edge at {corner}`)
+			if door.solid then
+				assert(corner < 5.34, `{id}: the door goes into the corner pillar ({corner})`)
+			end
+			-- the doorway is in the tower, on no room
+			assert(inside(QuaisWorld.tower(), door.center, { "x", "y", "z" }), id)
+		end
+		-- real openings under the registre and the cale; walls elsewhere
+		for id, solid in
+			{
+				registre = false,
+				cale = false,
+				caisses = true,
+				arbre = true,
+				titres = true,
+				boss = true,
+			}
+		do
+			assert((QuaisWorld.door(id) :: QuaisWorld.Door).solid == solid, id)
+		end
+		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
+			assert(QuaisWorld.door(bad) == nil and QuaisWorld.doorTouch(bad) == nil)
+		end
+	end,
+
+	["door touch parts: in front of each door, on its landing, reached from the landing"] = function()
+		local D = QuaisWorldLayout.doors
+		local reach = QuaisWorldLayout.door.reach
+		for _, id in QuaisRequests.ROOMS do
+			local door = assert(QuaisWorld.door(id))
+			local touch = assert(QuaisWorld.doorTouch(id), id)
+			assert(table.isfrozen(touch), id)
+			assert(touch.size.x == door.width and touch.size.y == D.touchHeight, id)
+			assert(touch.size.z == D.touchDepth, id)
+			assert(touch.facing.x == door.facing.x and touch.facing.z == door.facing.z, id)
+			-- half its depth in front of the wall, its foot on the landing's top
+			local f = door.facing
+			local ahead = (touch.center.x - door.center.x) * f.x
+				+ (touch.center.z - door.center.z) * f.z
+			-- (the measured facing is a unit vector to 1e-5)
+			assert(math.abs(ahead - D.touchDepth / 2) < 1e-3, `{id}: {ahead}`)
+			local foot = touch.center.y - touch.size.y / 2
+			assert(math.abs(foot - LANDING_TOPS[id][2]) < 0.01, `{id}: foot at {foot}`)
+			-- a player pressed against the door, at either jamb, is within reach
+			local landing = assert(QuaisWorld.landing(id))
+			for _, side in { 1, -1 } do
+				local off = side * (door.width / 2 - 0.5)
+				local leaning = {
+					x = door.center.x + f.x * 1.2 + f.z * off,
+					y = landing.y,
+					z = door.center.z + f.z * 1.2 - f.x * off,
+				}
+				assert(QuaisWorld.within(leaning, touch.center, reach), id)
+			end
+			-- the landing's own middle is not in the touch part: coming back
+			-- out of a grey room does not walk into the door again
+			local away = (landing.x - door.center.x) * f.x + (landing.z - door.center.z) * f.z
+			assert(away > D.touchDepth + 2, `{id}: the landing's middle in the touch part`)
+			-- in no room: walking into it is still on the landing
+			assert(QuaisWorld.roomAt(touch.center) == nil, id)
+		end
 	end,
 
 	["rooms and floors do not overlap"] = function()
@@ -305,17 +390,9 @@ return {
 			assert(inside(tower, p, { "x", "y", "z" }), `{id} landing outside the tower`)
 			assert(QuaisWorld.roomAt(p) == nil, `{id} landing counts as a room`)
 			assert(QuaisWorld.inZone(p), `{id} landing out of the zone`)
-			-- the prompt part sits on the landing, within the 14 block (the
-			-- registre has none: it is entered through the grille)
-			if id ~= "registre" then
-				local part = assert(QuaisWorld.landingPart(id))
-				assert(QuaisWorld.within(part.center, p, 0.5), `{id} prompt part off the landing`)
-				assert(part.size.x <= LANDING_BLOCK and part.size.z <= LANDING_BLOCK)
-			end
 		end
 		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
 			assert(QuaisWorld.landing(bad) == nil)
-			assert(QuaisWorld.landingPart(bad) == nil)
 			assert(QuaisWorld.roomEntry(bad) == nil)
 			assert(QuaisWorld.exitPart(bad) == nil)
 		end

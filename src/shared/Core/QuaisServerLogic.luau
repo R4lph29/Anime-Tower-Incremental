@@ -48,8 +48,9 @@ export type Rng = QuaisSession.Rng
 export type ServerReason =
 	"rate_limited" -- too many requests from this player
 	| "bad_request" -- unknown method, or arguments of the wrong type or range
-	| "too_far" -- the character is out of reach of the crate, the boss or the prompt
+	| "too_far" -- the character is out of reach of the crate, the boss, the door or the prompt
 	| "no_character" -- no living character to move
+	| "repeat" -- the same door touched again within touchCooldown: ignored
 	| "error" -- a bug: logged on the server
 
 export type Pending = { attack: BossAttacks.Attack, landsIn: number }
@@ -60,7 +61,7 @@ export type BossState = {
 	nextId: number,
 }
 
---- `refused`: a door prompt was refused (prompts have no answer of their
+--- `refused`: a door or an exit prompt was refused (they have no answer of their
 --- own); `id` is the room, `reason` the stable reason, `text` it in French.
 export type Notice = {
 	kind: "title" | "boss_won" | "boss_lost" | "refused",
@@ -90,6 +91,10 @@ export type Context = {
 	ready: boolean,
 	-- Ready asked for one snapshot at once (taken by snapshotDue)
 	sendNow: boolean,
+	-- room -> server clock of the last door touch answered (touchDoor)
+	doorTouches: { [string]: number },
+	-- server clock of the last door refusal told (one per refusalGap)
+	doorRefusedAt: number?,
 }
 
 local Boss = QuaisTuning.Boss
@@ -141,6 +146,8 @@ function QuaisServerLogic.newContext(rng: Rng, worldRng: Rng): Context
 		pending = {},
 		ready = false,
 		sendNow = false,
+		doorTouches = {},
+		doorRefusedAt = nil,
 	}
 end
 
@@ -537,12 +544,15 @@ function QuaisServerLogic.request(
 	return ok, reason, extra
 end
 
--- Door prompts ---------------------------------------------------------------------
--- An "Entrer" prompt on each tower landing and a "Sortir" prompt inside each
--- grey room (QuaisWorldService). A prompt has no answer of its own: a refusal
--- is told by a Notice { kind = "refused", id = room, reason, text }.
+-- Doors and exit prompts -----------------------------------------------------------
+-- A touch part in front of each room's door on its landing and a "Sortir"
+-- prompt inside each grey room (QuaisWorldService). Neither has an answer of
+-- its own: a refusal is told by a Notice { kind = "refused", id = room,
+-- reason, text }.
 
 local DOOR_REACH = QuaisWorldLayout.door.reach
+local TOUCH_COOLDOWN = QuaisWorldLayout.doors.touchCooldown
+local REFUSAL_GAP = QuaisWorldLayout.doors.refusalGap
 
 local PROMPT_MESSAGES: { [string]: string } = {
 	not_enough_money = "Pas assez d'argent",
@@ -564,8 +574,8 @@ function QuaisServerLogic.promptMessage(reason: string?, room: string?): string
 	return PROMPT_MESSAGES[reason or ""] or "Indisponible"
 end
 
--- Rate limit, room and reach checks shared by both prompts; then `run`. A
--- refusal queues a notice. Never throws.
+-- Rate limit, room and reach checks of a prompt; then `run`. A refusal queues
+-- a notice. Never throws.
 local function prompt(
 	ctx: Context,
 	now: number,
@@ -607,28 +617,75 @@ local function prompt(
 	return true, nil, target
 end
 
---- The "Entrer" prompt on the landing of the grey room `room` (bound by the
---- server, never named by a client). With the door shut, buys it
---- (QuaisSession.buyDoor); with the door open, returns (true, nil,
---- roomEntry(room)): where the service puts the character. Refused when the
---- character is not at that landing, and "bad_request" for the registre: it
---- is the real room of the tower, entered on foot through its grille.
-function QuaisServerLogic.enterRoom(
+--- The character walked into the door of `room` on its landing (its touch
+--- part, bound by the server, never named by a client). A shut door is bought
+--- (QuaisSession.buyDoor: the room's steps, its landing included, owned, and
+--- the price paid). Then a grey room's door answers (true, nil,
+--- roomEntry(room)): where the service puts the character; the registre's
+--- (the real room of the tower) answers (true, nil, nil): the door opens and
+--- the player walks in. Touches keep coming while a character leans on a
+--- door: the same door answers the same player once per touchCooldown, the
+--- others answer (false, "repeat") and do nothing; and of the refusals, one
+--- notice per refusalGap goes out. Never throws.
+function QuaisServerLogic.touchDoor(
 	ctx: Context,
 	now: number,
 	pos: Pos?,
 	room: any
 ): (boolean, string?, Pos?)
-	return prompt(ctx, now, pos, room, QuaisWorld.landingPart, function(id)
-		local s = ctx.session
-		if not s.doors[id] then
-			local ok, reason = QuaisSession.buyDoor(s, id)
-			if not ok then
-				return false, reason
+	local touch = if QuaisRequests.validateRoom(room) then QuaisWorld.doorTouch(room) else nil
+	if touch == nil then
+		return false, "bad_request", nil
+	end
+	local last = ctx.doorTouches[room]
+	if last ~= nil and now - last < TOUCH_COOLDOWN then
+		return false, "repeat", nil
+	end
+	ctx.doorTouches[room] = now
+	local ok, reason, target
+	if not ctx.limiter:allow(now) then
+		ok, reason = false, "rate_limited"
+	elseif pos == nil then
+		ok, reason = false, "no_character"
+	elseif not QuaisWorld.within(pos, touch.center, DOOR_REACH) then
+		ok, reason = false, "too_far"
+	else
+		local ran, a, b = pcall(function(): (boolean, string?)
+			local s = ctx.session
+			if not s.doors[room] then
+				return QuaisSession.buyDoor(s, room)
+			end
+			return true, nil
+		end)
+		if not ran then
+			warn(`[Quais] door of {room} failed: {a}`)
+			ok, reason = false, "error"
+		else
+			ok, reason = a, b
+		end
+		if ok then
+			-- nil for a real room: no move, the player walks through
+			target = QuaisWorld.roomEntry(room)
+			local found = QuaisWorld.room(room)
+			if found and found.real then
+				target = nil
 			end
 		end
-		return true, nil, QuaisWorld.roomEntry(id)
-	end)
+	end
+	if not ok then
+		local told = ctx.doorRefusedAt
+		if told == nil or now - told >= REFUSAL_GAP then
+			ctx.doorRefusedAt = now
+			queueNotice(ctx, {
+				kind = "refused",
+				id = room,
+				reason = reason,
+				text = QuaisServerLogic.promptMessage(reason, room),
+			})
+		end
+		return false, reason, nil
+	end
+	return true, nil, target
 end
 
 --- The "Sortir" prompt inside the grey room `room`: back to its tower landing,
