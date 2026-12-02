@@ -7,8 +7,9 @@ local QuaisTuning = require("../Config/QuaisTuning")
 local Tuning = QuaisTuning.Titres
 local Entries = Tuning.list
 
-local MAX_EQUIPPED = 2
-local MAX_LUCK = 4
+local MAX_EQUIPPED = Tuning.maxEquipped
+-- the roll's luck never exceeds what the Chance button can give
+local MAX_LUCK = Tuning.chance.maxMultiplier
 
 -- Anything with NextNumber(): a Roblox `Random` fits, and so does a seeded
 -- stub in headless tests (Lune has no global Random).

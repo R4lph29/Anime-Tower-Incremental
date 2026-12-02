@@ -49,7 +49,9 @@ local SUFFIXES = {
 }
 
 local function normalize(m: number, e: number): BigNum
-	if m <= 0 or m ~= m then
+	-- zero, negative, NaN and both infinities: zero (+infinity would give a
+	-- NaN mantissa, and cmp would then order by exponent alone)
+	if m <= 0 or m ~= m or m == math.huge then
 		return { m = 0, e = 0 }
 	end
 	local shift = math.floor(math.log10(m))

@@ -27,6 +27,15 @@ return {
 		assert(BigNum.cmp(BigNum.sub(huge, BigNum.new(1)), huge) == 0)
 	end,
 
+	["infinity and NaN normalize to zero, never a NaN mantissa"] = function()
+		for _, bad in { math.huge, -math.huge, 0 / 0 } do
+			local a = BigNum.new(bad)
+			assert(a.m == 0 and a.e == 0, `{bad}: {a.m} {a.e}`)
+			local b = BigNum.fromParts(bad, 5)
+			assert(b.m == b.m and b.e == b.e, `{bad}: NaN parts`)
+		end
+	end,
+
 	["mul goes past what a number holds"] = function()
 		local a = BigNum.mul(BigNum.fromParts(5, 200), BigNum.fromParts(4, 200))
 		assert(close(a.m, 2) and a.e == 401)

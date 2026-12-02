@@ -116,6 +116,7 @@ local QuaisText = {
 		door = "Porte à acheter : %s",
 		freeDoor = "gratuite",
 		steps = "Marches manquantes",
+		percent = "%s %% terminé", -- "40 % terminé"
 	},
 
 	cale = {

@@ -1,7 +1,8 @@
 --!strict
 -- Les Quais, client: the Téléportation window (button of the HUD), from
--- QuaisView.teleport. The six rooms in tower order; a disabled entry is
--- greyed and shows its hint; a red "!" on entries with an alert. A click
+-- QuaisView.teleport. The six rooms in tower order, each with its completion
+-- ("40 % terminé") under its name; a disabled entry is greyed and shows its
+-- hint; a red "!" on entries with an alert. A click
 -- sends Teleport(room); the window closes when the server moved the player.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -55,8 +56,14 @@ function QuaisTeleportController:KnitStart()
 		})
 		local name = Gui.label(button, {
 			Font = Enum.Font.GothamBold,
-			Position = UDim2.new(0, 10, 0, 0),
-			Size = UDim2.new(0.5, -10, 1, 0),
+			Position = UDim2.new(0, 10, 0, 2),
+			Size = UDim2.new(0.5, -10, 0.55, -2),
+		})
+		local percent = Gui.label(button, {
+			TextSize = 12,
+			TextColor3 = Gui.colors.muted,
+			Position = UDim2.new(0, 10, 0.55, 0),
+			Size = UDim2.new(0.5, -10, 0.45, -2),
 		})
 		local hint = Gui.label(button, {
 			TextSize = 13,
@@ -78,11 +85,19 @@ function QuaisTeleportController:KnitStart()
 			Visible = false,
 		})
 		Gui.corner(alert, 10)
-		return { frame = button, button = button, name = name, hint = hint, alert = alert }
+		return {
+			frame = button,
+			button = button,
+			name = name,
+			percent = percent,
+			hint = hint,
+			alert = alert,
+		}
 	end
 
 	local function updateEntry(entry: any, item: QuaisView.TeleportEntry)
 		Gui.setText(entry.name, item.name)
+		Gui.setText(entry.percent, item.percentText)
 		Gui.setText(entry.hint, item.hint or "")
 		Gui.setEnabled(entry.button, item.enabled)
 		entry.name.TextColor3 = if item.enabled then Gui.colors.text else Gui.colors.muted

@@ -337,6 +337,83 @@ return {
 		assert(not list[2].alert, "nothing to buy in the cale")
 	end,
 
+	["teleport: 0 % terminé on a new session"] = function()
+		local list = QuaisView.teleport(snap(QuaisSession.new()))
+		for _, entry in list do
+			assert(entry.percent == 0, `{entry.room}: {entry.percent}`)
+			assert(entry.percentText == "0 % terminé", entry.percentText)
+		end
+	end,
+
+	["teleport: a partial percentage per room, rounded down"] = function()
+		local s = sessionIn(nil)
+		-- registre: levels bought / max levels of its three buttons
+		s.state.registre.rendement = 15
+		s.state.registre.frequence = 4
+		s.state.registre.vitesse = 5
+		local registreMax = 0
+		for _, info in QuaisRequests.BUTTONS do
+			if info.room == "registre" then
+				registreMax += info.maxLevel
+			end
+		end
+		-- arbre: owned / total nodes
+		s.state.arbre.depart_argent = true
+		s.state.arbre.plus_argent_2 = true
+		-- cale: found contraband / caps over the rarities
+		s.state.cale = { commune = 25, rare = 3 }
+		local caps = 0
+		for _, entry in QuaisTuning.Cale.contraband do
+			caps += entry.cap
+		end
+		local list = QuaisView.teleport(snap(s))
+		local byRoom = {}
+		for _, entry in list do
+			byRoom[entry.room] = entry
+		end
+		local registre = math.floor(100 * 24 / registreMax)
+		assert(byRoom.registre.percent == registre, tostring(byRoom.registre.percent))
+		assert(byRoom.registre.percentText == `{registre} % terminé`, byRoom.registre.percentText)
+		assert(
+			byRoom.arbre.percent == math.floor(200 / #ArbreLayout),
+			tostring(byRoom.arbre.percent)
+		)
+		assert(byRoom.cale.percent == math.floor(100 * 28 / caps), tostring(byRoom.cale.percent))
+		assert(byRoom.caisses.percent == 0 and byRoom.titres.percent == 0)
+		assert(byRoom.boss.percent == 0, "not defeated")
+		for _, entry in list do
+			assert(entry.percent == math.floor(entry.percent), "a whole number")
+		end
+	end,
+
+	["teleport: 100 % terminé once everything of a room is done"] = function()
+		local s = sessionIn(nil)
+		for _, info in QuaisRequests.BUTTONS do
+			if info.id == "titresChance" then
+				s.state.titres.chanceLevel = info.maxLevel
+			elseif info.id == "titresVitesse" then
+				s.state.titres.vitesseLevel = info.maxLevel
+			elseif info.room == "caisses" then
+				(s.state.caisses :: any)[info.id] = info.maxLevel
+			else
+				(s.state.registre :: any)[info.id] = info.maxLevel
+			end
+		end
+		for _, node in ArbreLayout do
+			s.state.arbre[node.id] = true
+		end
+		local full = {}
+		for _, entry in QuaisTuning.Cale.contraband do
+			full[entry.id] = entry.cap
+		end
+		s.state.cale = full
+		s.bossDefeated = true
+		for _, entry in QuaisView.teleport(snap(s)) do
+			assert(entry.percent == 100, `{entry.room}: {entry.percent}`)
+			assert(entry.percentText == "100 % terminé", entry.percentText)
+		end
+	end,
+
 	-- cale index ---------------------------------------------------------------
 	["caleIndex: odds, progress, an unfound rarity hides its buff"] = function()
 		local s = QuaisSession.new()
@@ -468,6 +545,7 @@ return {
 		for _, entry in list do
 			assert(entry.enabled == false and entry.alert == false)
 			assert(type(entry.name) == "string")
+			assert(entry.percent == 0 and entry.percentText == "0 % terminé", entry.room)
 		end
 		assert(#QuaisView.caleIndex({}) == #QuaisTuning.Cale.contraband)
 		local titles = QuaisView.titles({})

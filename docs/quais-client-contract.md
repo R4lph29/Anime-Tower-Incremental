@@ -22,8 +22,9 @@ Every method answers `(ok: boolean, reason: string?)`; `ok == true` means it
 was done (reason is nil). Nothing is ever thrown back to the client. Checks run
 in this order, and a refusal changes nothing:
 
-1. rate limit, per player, all methods together: 20 per second, burst 30
-   (`QuaisTuning.Server`) -> `"rate_limited"`;
+1. rate limit, per player, all methods and prompts together: 20 per second,
+   burst 30 (`QuaisTuning.Server`) -> `"rate_limited"` (the tower's `Action`
+   remote has a bucket of its own, see below);
 2. argument types and ranges (QuaisRequests) -> `"bad_request"` (also for an
    unknown method name);
 3. reach checks done by the server from its own positions -> `"too_far"`;
@@ -234,7 +235,12 @@ The tower room itself (`QuaisWorld.tower()`, the Studio place's
 `Piece carree`) and the landings are in the zone (`world.inZone`) but in no
 room. `Teleport(room)` moves the character onto a landing; the window of the
 spec ("Téléportation") lists the rooms with `teleport[room]` (clickable) and
-`canUpgrade[room]` (red "!").
+`canUpgrade[room]` (red "!"). Each entry also shows how much of the room is
+done ("40 % terminé", `QuaisView.teleport`), computed by the client from
+fields the snapshot already carries: levels bought over max levels of the
+room's `buttons` (registre, caisses, titres), `tree.owned` over all the nodes
+(arbre), the `contraband` counts over their caps (cale), and 100 once
+`boss.defeated` (boss). No snapshot field exists for it.
 
 ## What the client renders itself
 
@@ -283,8 +289,10 @@ A RemoteFunction of the Studio place (not in the Rojo tree; the server finds
 it within 10 s of starting and never creates it; if it is absent the server
 warns once and runs without it). `Action:InvokeServer(name)` answers
 `(success: boolean, message: string?)`; only `name` is read, any other
-argument is ignored. It goes through the same per-player rate limiter as the
-Knit methods.
+argument is ignored. It goes through its own per-player rate limiter (same
+rate and burst, a separate bucket from the Knit methods and prompts), so the
+stair script re-sending `BuyStep` on every touch cannot starve the Quais
+clicks.
 
 | `name` | Does | Messages on refusal |
 |---|---|---|

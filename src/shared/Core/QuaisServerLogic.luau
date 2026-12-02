@@ -75,7 +75,10 @@ export type Context = {
 	session: Session,
 	rng: Rng, -- the session's rng (contraband, golden crates, rolls)
 	worldRng: Rng, -- crate spots and boss attacks
-	limiter: RateLimiter.RateLimiter,
+	limiter: RateLimiter.RateLimiter, -- client methods and prompts
+	-- the tower's Action remote (BuyStep is re-sent on every Touched): its own
+	-- bucket, so touch spam on the stairs cannot starve the Quais clicks
+	towerLimiter: RateLimiter.RateLimiter,
 	crates: { [number]: Pos }, -- crate id -> where the server put it
 	boss: BossState,
 	snapshotClock: number,
@@ -130,6 +133,7 @@ function QuaisServerLogic.newContext(rng: Rng, worldRng: Rng): Context
 		rng = rng,
 		worldRng = worldRng,
 		limiter = RateLimiter.new(Server.requestsPerSecond, Server.requestBurst),
+		towerLimiter = RateLimiter.new(Server.requestsPerSecond, Server.requestBurst),
 		crates = {},
 		boss = QuaisServerLogic.newBoss(),
 		snapshotClock = 0,
@@ -678,11 +682,11 @@ function QuaisServerLogic.towerAction(s: Session, name: any): (boolean, string?)
 	return action(s)
 end
 
---- A tower action from a client: the player's rate limiter (shared with the
---- client methods), then towerAction. Never throws: a bug answers
---- (false, "Erreur") and warns.
+--- A tower action from a client: the player's tower rate limiter (separate
+--- from the one of the client methods and prompts), then towerAction. Never
+--- throws: a bug answers (false, "Erreur") and warns.
 function QuaisServerLogic.towerRequest(ctx: Context, now: number, name: any): (boolean, string?)
-	if not ctx.limiter:allow(now) then
+	if not ctx.towerLimiter:allow(now) then
 		return false, "Trop de demandes"
 	end
 	local ran, ok, message = pcall(QuaisServerLogic.towerAction, ctx.session, name)

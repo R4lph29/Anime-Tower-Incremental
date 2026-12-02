@@ -60,6 +60,8 @@ export type TeleportEntry = {
 	enabled: boolean,
 	alert: boolean,
 	hint: string?,
+	percent: number, -- whole, 0..100: how much of the room is done
+	percentText: string, -- "40 % terminé"
 }
 
 export type CaleRow = {
@@ -112,7 +114,7 @@ export type RouletteView = {
 }
 
 local ROOMS = QuaisRequests.ROOMS
-local SLOTS = 2
+local SLOTS = QuaisTuning.Titres.maxEquipped
 local EPS = 1e-9
 local T = QuaisText
 
@@ -450,8 +452,56 @@ end
 
 -- Teleport window ----------------------------------------------------------------
 
+-- Whole percent of `done` out of `total`, rounded down (100 only when all is
+-- done); 0 when there is nothing to count.
+local function percentOf(done: number, total: number): number
+	if total <= 0 then
+		return 0
+	end
+	return math.clamp(math.floor(100 * done / total + EPS), 0, 100)
+end
+
+-- How much of a room is done, 0..100, from the snapshot alone: the levels
+-- bought over the max levels of its buttons (registre, caisses, titres), the
+-- owned nodes over all nodes (arbre), the contraband found over the caps
+-- (cale), and 100 once Capitaine Ronce is beaten (boss). A missing field
+-- counts as 0.
+local function roomPercent(s: { [any]: any }, room: string): number
+	if room == "arbre" then
+		local owned = stringSet(tbl(s.tree).owned)
+		local count = 0
+		for _, node in ArbreLayout do
+			if owned[node.id] then
+				count += 1
+			end
+		end
+		return percentOf(count, #ArbreLayout)
+	elseif room == "cale" then
+		local found, caps = 0, 0
+		for _, entry in QuaisView.caleIndex(s) do
+			found += entry.count
+			caps += entry.cap
+		end
+		return percentOf(found, caps)
+	elseif room == "boss" then
+		return if tbl(s.boss).defeated == true then 100 else 0
+	end
+	local levels, maxLevels = 0, 0
+	local buttons = tbl(s.buttons)
+	for _, info in QuaisRequests.BUTTONS do
+		if info.room == room then
+			local b = tbl(buttons[info.id])
+			local maxLevel = math.max(0, math.floor(num(b.maxLevel, info.maxLevel) + EPS))
+			levels += math.clamp(math.floor(num(b.level, 0) + EPS), 0, maxLevel)
+			maxLevels += maxLevel
+		end
+	end
+	return percentOf(levels, maxLevels)
+end
+
 --- The six rooms in tower order: clickable when `teleport[room]`, a red "!"
---- when `canUpgrade[room]`, and for a locked room what it still needs.
+--- when `canUpgrade[room]`, for a locked room what it still needs, and for
+--- every room how much of it is done ("40 % terminé").
 function QuaisView.teleport(snap: any): { TeleportEntry }
 	local s = tbl(snap)
 	local teleport = tbl(s.teleport)
@@ -459,6 +509,7 @@ function QuaisView.teleport(snap: any): { TeleportEntry }
 	local count = num(tbl(s.stairs).count, 0)
 	local out: { TeleportEntry } = {}
 	for _, room in ROOMS do
+		local percent = roomPercent(s, room)
 		local enabled = teleport[room] == true
 		local hint: string? = nil
 		if not enabled then
@@ -480,6 +531,8 @@ function QuaisView.teleport(snap: any): { TeleportEntry }
 			enabled = enabled,
 			alert = canUpgrade[room] == true,
 			hint = hint,
+			percent = percent,
+			percentText = string.format(T.teleport.percent, whole(percent)),
 		})
 	end
 	return out

@@ -799,7 +799,7 @@ return {
 		assert(deepEqual(before, QuaisSession.snapshot(s)), "nothing changed")
 	end,
 
-	["towerRequest: same rate limiter as the client methods, never throws"] = function()
+	["towerRequest: its own rate limiter, never throws"] = function()
 		local ctx = newContext()
 		ctx.session.money = BigNum.new(1e40)
 		local refused = 0
@@ -812,9 +812,10 @@ return {
 		end
 		assert(refused == 10, `{refused} refused`)
 		assert(ctx.session.stairs == Server.requestBurst)
-		-- the tower and the client methods share one bucket
-		local _, reason = QuaisServerLogic.request(ctx, 5, nil, "BuyStair")
-		assert(reason == "rate_limited")
+		-- a spent tower bucket (touch-spammed BuyStep) leaves the client methods
+		-- and prompts alone
+		local accepted, reason = QuaisServerLogic.request(ctx, 5, nil, "BuyStair")
+		assert(accepted and reason == nil, tostring(reason))
 		assert(QuaisServerLogic.towerRequest(ctx, 6, "BuyStep"), "time refills")
 		local ok, message = QuaisServerLogic.towerRequest(ctx, 7, { 1 } :: any)
 		assert(not ok and message == "Indisponible")
@@ -823,6 +824,21 @@ return {
 		broken.session = {} :: any
 		ok, message = QuaisServerLogic.towerRequest(broken, 1, "BuyStep")
 		assert(not ok and type(message) == "string")
+	end,
+
+	["towerRequest: a spent client bucket leaves the tower actions alone"] = function()
+		local ctx = newContext()
+		ctx.session.money = BigNum.new(1e40)
+		local limited = 0
+		for _ = 1, Server.requestBurst + 5 do
+			local _, reason = QuaisServerLogic.request(ctx, 5, nil, "BuyStair")
+			if reason == "rate_limited" then
+				limited += 1
+			end
+		end
+		assert(limited == 5, `{limited} limited`)
+		local ok, message = QuaisServerLogic.towerRequest(ctx, 5, "BuyStep")
+		assert(ok and message == nil, tostring(message))
 	end,
 
 	["towerAttributes: Cash, Steps and DoorOpen from the session"] = function()

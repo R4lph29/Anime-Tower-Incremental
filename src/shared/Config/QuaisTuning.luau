@@ -121,6 +121,7 @@ local QuaisTuning = {
 			},
 			{ id = "amiral_des_marees", oneIn = 100000, effect = { key = "moneyMult", value = 3 } },
 		},
+		maxEquipped = 2, -- titles worn at once (the two slots of the inventory)
 		chance = {
 			maxLevel = 20,
 			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
