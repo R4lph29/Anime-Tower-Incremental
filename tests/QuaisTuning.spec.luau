@@ -1,10 +1,10 @@
 --!strict
 -- The data of Les Quais that no rule module checks on its own: the definition
--- of the Cale (QuaisTuning.Cale, a CaleDef) and its texts.
+-- of the Smugglers' Den (QuaisTuning.SmugglersDen, a ChestsDef) and its texts.
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local QuaisText = require("../src/shared/Config/QuaisText")
 
--- the ten items of the Cale of zone 1, from the most common to the rarest
+-- the ten items of the Smugglers' Den of zone 1, from the most common to the rarest
 local IDS = {
 	"nail",
 	"rope",
@@ -52,8 +52,8 @@ local function isFinite(n: any): boolean
 end
 
 return {
-	["cale: the definition of zone 1, its strike and its shiny"] = function()
-		local def = QuaisTuning.Cale
+	["smugglers den: the definition of zone 1, its strike and its shiny"] = function()
+		local def = QuaisTuning.SmugglersDen
 		assert(def.id == "quais", tostring(def.id))
 		assert(isFinite(def.strikeInterval) and def.strikeInterval > 0, "strikeInterval")
 		assert(isFinite(def.moneyFraction) and def.moneyFraction > 0, "moneyFraction")
@@ -62,8 +62,8 @@ return {
 		assert((def :: any).contraband == nil, "the old contraband is gone")
 	end,
 
-	["cale: ten items, unique ids, in the order of the design"] = function()
-		local items = QuaisTuning.Cale.items
+	["smugglers den: ten items, unique ids, in the order of the design"] = function()
+		local items = QuaisTuning.SmugglersDen.items
 		assert(#items == 10, tostring(#items))
 		local seen: { [string]: boolean } = {}
 		for i, item in items do
@@ -73,8 +73,8 @@ return {
 		end
 	end,
 
-	["cale: odds strictly rarer from 1, caps above 0 and smaller for rarer items"] = function()
-		local items = QuaisTuning.Cale.items
+	["smugglers den: odds strictly rarer from 1, caps above 0 and smaller for rarer items"] = function()
+		local items = QuaisTuning.SmugglersDen.items
 		assert(items[1].oneIn == 1, "the most common item is found at every strike")
 		for i, item in items do
 			assert(isFinite(item.oneIn) and item.oneIn >= 1, item.id)
@@ -89,8 +89,8 @@ return {
 		end
 	end,
 
-	["cale: every item raises the currencies of the design, and only those"] = function()
-		for _, item in QuaisTuning.Cale.items do
+	["smugglers den: every item raises the currencies of the design, and only those"] = function()
+		for _, item in QuaisTuning.SmugglersDen.items do
 			local bonus = item.bonus :: any
 			local expected: { [string]: boolean } = {}
 			for _, key in CURRENCIES[item.id] do
@@ -112,16 +112,16 @@ return {
 		end
 	end,
 
-	["cale: the money bonus at MAX grows with rarity, the Midnight Pearl is the strongest"] = function()
+	["smugglers den: the money bonus at MAX grows with rarity, the Midnight Pearl is the strongest"] = function()
 		local previous = 0
-		for _, item in QuaisTuning.Cale.items do
+		for _, item in QuaisTuning.SmugglersDen.items do
 			local money = item.bonus.money or 0
 			if money > 0 then
 				assert(money > previous, item.id .. " money bonus does not grow")
 				previous = money
 			end
 		end
-		local items = QuaisTuning.Cale.items
+		local items = QuaisTuning.SmugglersDen.items
 		local pearl = items[#items]
 		for _, key in KEYS do
 			for _, item in items do
@@ -131,37 +131,40 @@ return {
 		end
 	end,
 
-	["cale: the old chest tuning is gone"] = function()
+	["smugglers den: the old chest tuning is gone"] = function()
 		local income = QuaisTuning.Income :: any
-		assert(income.caleChestInterval == nil)
-		assert(income.caleChestMoneyFraction == nil)
+		assert(income.denChestInterval == nil)
+		assert(income.denChestMoneyFraction == nil)
 		assert(income.contrabandBonusPerFind == nil)
 	end,
 
-	["text: every cale item has its name, and the board and index have their texts"] = function()
-		for _, item in QuaisTuning.Cale.items do
-			assert(QuaisText.caleItems[item.id] == NAMES[item.id], item.id)
+	["text: every chest item has its name, and the board and index have their texts"] = function()
+		for _, item in QuaisTuning.SmugglersDen.items do
+			assert(QuaisText.chestItems[item.id] == NAMES[item.id], item.id)
 		end
 		local count = 0
-		for _ in QuaisText.caleItems do
+		for _ in QuaisText.chestItems do
 			count += 1
 		end
 		assert(count == 10, "a name for an item that does not exist")
-		local ui = QuaisText.ui.cale
-		assert(ui.names[QuaisTuning.Cale.id] == "The Hold", "the name of the Cale of zone 1")
+		local ui = QuaisText.ui.chests
+		assert(
+			ui.names[QuaisTuning.SmugglersDen.id] == "Smuggler Chests",
+			"the title of the Chests floor of zone 1"
+		)
 		for _, key in { "strikes", "moneyPerStrike", "odds", "common", "progress", "maxed" } do
-			assert(type((ui :: any)[key]) == "string", "ui.cale." .. key)
+			assert(type((ui :: any)[key]) == "string", "ui.chests." .. key)
 		end
 		for _, key in { "shiny", "bonus", "hidden", "index", "found", "maxedProgress", "separator" } do
-			assert(type((ui :: any)[key]) == "string", "ui.cale." .. key)
+			assert(type((ui :: any)[key]) == "string", "ui.chests." .. key)
 		end
 		for _, key in KEYS do
-			assert(type((ui.currencies :: any)[key]) == "string", "ui.cale.currencies." .. key)
+			assert(type((ui.currencies :: any)[key]) == "string", "ui.chests.currencies." .. key)
 		end
 		assert(string.format(ui.odds, "20") == "1/20", ui.odds)
 		assert(string.format(ui.bonus, ui.currencies.money, "1.5") == "Money x1.5", ui.bonus)
-		-- the English names of the Chest Breaker (design, "Noms en jeu")
-		assert(ui.subtitle == "Chest Breaker", ui.subtitle)
+		-- the English names of the Chests (design, "Noms en jeu")
+		assert(ui.subtitle == "Chests", ui.subtitle)
 		assert(ui.chest == "Smuggler's Chest", ui.chest)
 		assert(ui.title == "Smuggler's Loot", ui.title)
 		assert(string.format(ui.strikes, "5.2K") == "5.2K chests broken", ui.strikes)
@@ -170,6 +173,7 @@ return {
 		assert(string.format(ui.progress, "7", "30") == "7/30", ui.progress)
 		assert(string.format(ui.shiny, "2", "50") == "Shiny 2/50", ui.shiny)
 		assert(ui.currencies.luck == "Luck" and ui.currencies.jetons == "Tokens")
-		assert(QuaisText.rooms.cale == "The Hold")
+		assert(QuaisText.rooms.den == "Smugglers' Den")
+		assert(ui.index == "Chest Index" and QuaisText.panel.chestIndex == ui.index, ui.index)
 	end,
 }

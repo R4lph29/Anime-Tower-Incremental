@@ -8,9 +8,10 @@
 -- refused action changes nothing at all. Time only moves through `tick`.
 --
 -- Where the loops run (spec, "Où tournent les boucles"): the Registre pays
--- everywhere, walking included (room nil); the Cale strikes only in "cale", while
--- the server says the player stands in its strike square (setStriking); crates
--- spawn only in "caisses"; the roulette turns only in "titres".
+-- everywhere, walking included (room nil); the Smugglers' Den strikes only in
+-- "den", while the server says the player stands in its strike square
+-- (setStriking); crates spawn only in "caisses"; the roulette turns only in
+-- "titres".
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
 
@@ -20,7 +21,7 @@ type BigNum = BigNum.BigNum
 local Registre = require("./Registre")
 
 -- selene: allow(incorrect_standard_library_use)
-local Cale = require("./Cale")
+local Chests = require("./Chests")
 
 -- selene: allow(incorrect_standard_library_use)
 local Caisses = require("./Caisses")
@@ -101,8 +102,8 @@ export type Session = {
 	nextCrateId: number,
 	registreClock: number, -- seconds towards the next Registre payout
 	strikeClock: number, -- seconds towards the next strike, while striking
-	striking: boolean, -- standing in the strike square of the cale (setStriking)
-	strikes: number, -- strikes done in the Cale, in all
+	striking: boolean, -- standing in the strike square of the Smugglers' Den (setStriking)
+	strikes: number, -- strikes done in the Smugglers' Den, in all
 	lastFind: LastFind?, -- nil until a strike finds something
 	spawnClock: number, -- seconds towards the next crate
 	rollCooldown: number, -- seconds before the next roll
@@ -115,7 +116,7 @@ local Stairs = QuaisTuning.Stairs
 local IncomeTuning = QuaisTuning.Income
 local BossTuning = QuaisTuning.Boss
 local TitresTuning = QuaisTuning.Titres
-local CaleDef = QuaisTuning.Cale
+local SmugglersDen = QuaisTuning.SmugglersDen
 
 local ROOMS = QuaisRequests.ROOMS
 local TOTAL_STAIRS = Stairs.total
@@ -138,7 +139,7 @@ function QuaisSession.new(): Session
 		state = {
 			registre = { rendement = 0, frequence = 0, vitesse = 0 },
 			caisses = { valeur = 0, apparition = 0, boost = 0 },
-			cale = { counts = {}, shiny = {} },
+			smugglersDen = { counts = {}, shiny = {} },
 			arbre = {},
 			titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
 		},
@@ -249,27 +250,30 @@ local function recordFind(s: Session, id: string, shiny: boolean)
 	s.lastFind = { seq = seq, id = id, shiny = shiny }
 end
 
--- One strike of the Cale: its money (Income.moneyPerStrike, with the multipliers
+-- One strike of the Smugglers' Den: its money (Income.moneyPerStrike, with the multipliers
 -- before this strike's find), then at most one item (the tree's strikeLuck only),
--- then the shiny versions of the items found. Every rule is Core/Cale's.
+-- then the shiny versions of the items found. Every rule is Core/Chests's.
 local function strike(s: Session, rng: Rng)
 	s.money = BigNum.add(s.money, Income.moneyPerStrike(s.state))
 	s.strikes += 1
 	local luck = Arbre.effectsOf(s.state.arbre).strikeLuck or 1
-	local id = Cale.rollStrike(CaleDef, rng, luck, s.state.cale)
+	local id = Chests.rollStrike(SmugglersDen, rng, luck, s.state.smugglersDen)
 	if id then
-		s.state.cale = Cale.applyFind(CaleDef, s.state.cale, id, false)
+		s.state.smugglersDen = Chests.applyFind(SmugglersDen, s.state.smugglersDen, id, false)
 		recordFind(s, id, false)
 	end
-	for _, shinyId in Cale.rollShiny(CaleDef, rng, s.state.cale) do
-		s.state.cale = Cale.applyFind(CaleDef, s.state.cale, shinyId, true)
+	for _, shinyId in Chests.rollShiny(SmugglersDen, rng, s.state.smugglersDen) do
+		s.state.smugglersDen = Chests.applyFind(SmugglersDen, s.state.smugglersDen, shinyId, true)
 		recordFind(s, shinyId, true)
 	end
 end
 
--- Luck of a title roll: the Chance button (at most x4) times the Cale's luck.
+-- Luck of a title roll: the Chance button (at most x4) times the chests' luck.
 local function titresLuck(s: Session): number
-	return Titres.rollLuck(s.state.titres.chanceLevel, Cale.multipliers(CaleDef, s.state.cale).luck)
+	return Titres.rollLuck(
+		s.state.titres.chanceLevel,
+		Chests.multipliers(SmugglersDen, s.state.smugglersDen).luck
+	)
 end
 
 local function spawnCrates(s: Session, rng: Rng, step: number)
@@ -308,7 +312,7 @@ local function doRoll(s: Session, rng: Rng): string
 end
 
 --- Advances the session by `dt` seconds (clamped to [0, 1]; NaN -> 0).
---- `rng` draws the Cale's finds, the golden crates and the auto rolls.
+--- `rng` draws the chest finds, the golden crates and the auto rolls.
 function QuaisSession.tick(s: Session, dt: number, rng: Rng)
 	local step = cleanDt(dt)
 	if step <= 0 then
@@ -325,7 +329,7 @@ function QuaisSession.tick(s: Session, dt: number, rng: Rng)
 		s.money = BigNum.add(s.money, gain)
 	end
 
-	if s.room == "cale" then
+	if s.room == "den" then
 		if s.striking then
 			local strikeInterval = Income.strikeInterval(s.state)
 			s.strikeClock += step
@@ -396,7 +400,7 @@ end
 --- Moves the player to `room` (nil: walking). A room must be reached first:
 --- its steps owned and its door open (buyDoor).
 --- Any change of room clears the crates and stops the strike (a teleport or a
---- death lands out of the cale). Leaving during a boss fight loses it: the
+--- death lands out of the Smugglers' Den). Leaving during a boss fight loses it: the
 --- fight ends (no reward) and the restart delay starts.
 function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 	if room ~= nil then
@@ -421,14 +425,15 @@ function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 	return true
 end
 
---- Whether the player stands in the strike square of the cale: the server checks
---- the character's position every frame. Striking is only in the cale (true
---- elsewhere is refused; false is always fine). Any change puts the strike clock
---- back to 0, so stepping out of the square and back in never gives a free strike.
+--- Whether the player stands in the strike square of the Smugglers' Den: the
+--- server checks the character's position every frame. Striking is only in the
+--- Smugglers' Den (true elsewhere is refused; false is always fine). Any change
+--- puts the strike clock back to 0, so stepping out of the square and back in
+--- never gives a free strike.
 function QuaisSession.setStriking(s: Session, on: any): (boolean, Reason?)
 	if type(on) ~= "boolean" then
 		return false, "unknown"
-	elseif on and s.room ~= "cale" then
+	elseif on and s.room ~= "den" then
 		return false, "wrong_room"
 	end
 	if on ~= s.striking then
@@ -527,7 +532,7 @@ end
 -- Crates --------------------------------------------------------------------------
 
 --- Picks up an alive crate: jetons per crate x the jetons multiplier (titles
---- and the Cale; x goldenMultiplier for a golden one). A crate pays once.
+--- and the chests; x goldenMultiplier for a golden one). A crate pays once.
 function QuaisSession.collectCrate(s: Session, crateId: any): (boolean, Reason?)
 	if not QuaisRequests.validateCrateId(crateId) then
 		return false, "unknown"
@@ -681,7 +686,7 @@ end
 --- Whether the player can afford, right now, at least one purchase that
 --- belongs to `room`: a level of one of its buttons (not maxed), or a tree
 --- node that can be bought (arbre). False for a room not unlocked (steps and
---- door), a room with nothing to buy (cale, boss), or anything not a room.
+--- door), a room with nothing to buy (den, boss), or anything not a room.
 --- Doors, stairs and roulette rolls are not upgrades. A visual cue only (the
 --- red "!" of the teleport window, spec "Téléportation").
 function QuaisSession.canUpgrade(s: Session, room: any): boolean
@@ -785,12 +790,12 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		then math.max(0, (QuaisSession.roomUnlockStairs(nextRoom) :: number) - s.stairs)
 		else 0
 
-	-- the Cale: its items from the most common to the rarest, counts as the
+	-- the Smugglers' Den: its items from the most common to the rarest, counts as the
 	-- rules read them (whole, within the caps)
-	local caleItems: { any } = {}
-	for _, item in CaleDef.items do
-		local count, shiny = Cale.countOf(CaleDef, state.cale, item.id)
-		table.insert(caleItems, {
+	local chestItems: { any } = {}
+	for _, item in SmugglersDen.items do
+		local count, shiny = Chests.countOf(SmugglersDen, state.smugglersDen, item.id)
+		table.insert(chestItems, {
 			id = item.id,
 			oneIn = item.oneIn,
 			count = count,
@@ -799,22 +804,22 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			shinyCap = item.cap,
 		})
 	end
-	local caleMult = Cale.multipliers(CaleDef, state.cale)
+	local chestsMult = Chests.multipliers(SmugglersDen, state.smugglersDen)
 	local lastFind = s.lastFind
-	local cale = {
-		name = (QuaisText.ui.cale.names :: any)[CaleDef.id] or CaleDef.id,
-		striking = s.striking and s.room == "cale",
+	local smugglersDen = {
+		name = (QuaisText.ui.chests.names :: any)[SmugglersDen.id] or SmugglersDen.id,
+		striking = s.striking and s.room == "den",
 		strikes = finite(s.strikes),
 		moneyPerStrike = finite(BigNum.toNumber(Income.moneyPerStrike(state))),
-		items = caleItems,
+		items = chestItems,
 		-- absent until a strike finds something
 		lastFinds = if lastFind
 			then { seq = lastFind.seq, id = lastFind.id, shiny = lastFind.shiny }
 			else nil,
 		mult = {
-			money = finite(caleMult.money),
-			jetons = finite(caleMult.jetons),
-			luck = finite(caleMult.luck),
+			money = finite(chestsMult.money),
+			jetons = finite(chestsMult.jetons),
+			luck = finite(chestsMult.luck),
 		},
 	}
 
@@ -870,10 +875,10 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			price = parts(rollPrice()),
 			cooldown = finite(s.rollCooldown),
 			interval = Titres.rollInterval(state.titres.vitesseLevel),
-			luck = finite(titresLuck(s)), -- the Chance button (x4 at most) x the Cale's luck
+			luck = finite(titresLuck(s)), -- the Chance button (x4 at most) x the chests' luck
 		},
 		autoRoll = s.autoRoll,
-		cale = cale,
+		smugglersDen = smugglersDen,
 		tree = { owned = owned, buyable = buyable, prices = nodePrices },
 		titles = {
 			owned = table.clone(s.ownedTitles),

@@ -15,7 +15,7 @@
 --
 -- The grey rooms keep their stacked shape: two columns of square rooms side
 -- by side along x, going up in turn left, right, left... (the bottom left slot,
--- once the grey registre, stays empty; cale right, caisses left...),
+-- once the grey registre, stays empty; den right, caisses left...),
 -- floorSpacing apart in height. No stairs join them.
 
 local QuaisWorldLayout = {
@@ -59,7 +59,7 @@ local QuaisWorldLayout = {
 	-- wall corner kept)
 	landings = {
 		registre = { x = 5024.04, y = 188.33, z = -121.05 }, -- step 11
-		cale = { x = 5024.04, y = 287.33, z = -121.05 }, -- step 55
+		den = { x = 5024.04, y = 287.33, z = -121.05 }, -- step 55
 		caisses = { x = 5024.04, y = 386.33, z = -121.05 }, -- step 99
 		arbre = { x = 5024.04, y = 485.33, z = -121.05 }, -- step 143
 		titres = { x = 4951.81, y = 534.83, z = -53.36 }, -- step 165
@@ -77,7 +77,7 @@ local QuaisWorldLayout = {
 	-- horizontal unit vector from the wall to the landing (the tower is turned
 	-- 1.86 degrees). Measured in the Studio place: the front edge of the Seuil
 	-- for the rooms with a real opening (E01 under the registre, E05 under the
-	-- cale), the plaster (Enduit) of the wall for the others (`solid`: no
+	-- den), the plaster (Enduit) of the wall for the others (`solid`: no
 	-- opening, a dark passage is drawn behind the leaves). y = landing top + 8.
 	-- Where the wall is solid, an indigo pillar of the place (Piliers_bois,
 	-- Pilier_05_E10 / E14 / E18, Pilier_12_E16) fills the corner: 2 x 2,
@@ -93,7 +93,7 @@ local QuaisWorldLayout = {
 				facing = { x = -0.03242, y = 0, z = 0.99947 },
 				solid = false,
 			},
-			cale = {
+			den = {
 				center = { x = 5024.268, y = 295.333, z = -128.048 },
 				facing = { x = -0.03242, y = 0, z = 0.99947 },
 				solid = false,
@@ -157,15 +157,15 @@ local QuaisWorldLayout = {
 	-- studs inside the room's +z edge (the side away from the exit and the
 	-- entry spot, which are near the -z edge), centred on the room's x, its
 	-- middle 10 studs above the floor, facing -z (towards the entry). Grey
-	-- room centres: x 12000 (caisses, titres) or 12090 (cale, arbre, boss),
-	-- z 0, floor y 10 (cale), 20, 30, 40, 50 (boss); see QuaisWorld.
+	-- room centres: x 12000 (caisses, titres) or 12090 (den, arbre, boss),
+	-- z 0, floor y 10 (den), 20, 30, 40, 50 (boss); see QuaisWorld.
 	signs = {
 		registre = {
 			center = { x = 5026.05, y = 196.6, z = -160.55 },
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
-		cale = {
+		den = {
 			center = { x = 12090, y = 20, z = 26 },
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = -1 },
@@ -193,10 +193,10 @@ local QuaisWorldLayout = {
 	},
 	signColor = { 14, 22, 48 },
 
-	-- the French names shown on the floors and the prompts, by room id
+	-- the names shown on the floors and the prompts, by room id
 	names = {
 		registre = "Le Registre",
-		cale = "The Hold",
+		den = "Smugglers' Den",
 		caisses = "Les Caisses",
 		arbre = "L'Arbre",
 		titres = "Les Titres",

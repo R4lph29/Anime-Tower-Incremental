@@ -17,7 +17,7 @@ local LANDING_BLOCK = 14
 -- top surface of each room's landing, measured in the Studio place
 local LANDING_TOPS: { [string]: { number } } = {
 	registre = { 5024.04, 188.33, -121.05 },
-	cale = { 5024.04, 287.33, -121.05 },
+	den = { 5024.04, 287.33, -121.05 },
 	caisses = { 5024.04, 386.33, -121.05 },
 	arbre = { 5024.04, 485.33, -121.05 },
 	titres = { 4951.81, 534.83, -53.36 },
@@ -247,7 +247,7 @@ return {
 		assert(D.width == LANDING_BLOCK and D.height == 16, "as wide as a landing, 16 high")
 		-- 14 wide in the real openings; 12.3 against the corner pillar elsewhere
 		local WIDTHS =
-			{ registre = 14, cale = 14, caisses = 12.3, arbre = 12.3, titres = 12.3, boss = 12.3 }
+			{ registre = 14, den = 14, caisses = 12.3, arbre = 12.3, titres = 12.3, boss = 12.3 }
 		for _, id in QuaisRequests.ROOMS do
 			local door = assert(QuaisWorld.door(id), id)
 			assert(table.isfrozen(door), id)
@@ -276,11 +276,11 @@ return {
 			-- the doorway is in the tower, on no room
 			assert(inside(QuaisWorld.tower(), door.center, { "x", "y", "z" }), id)
 		end
-		-- real openings under the registre and the cale; walls elsewhere
+		-- real openings under the registre and the Smugglers' Den; walls elsewhere
 		for id, solid in
 			{
 				registre = false,
-				cale = false,
+				den = false,
 				caisses = true,
 				arbre = true,
 				titres = true,

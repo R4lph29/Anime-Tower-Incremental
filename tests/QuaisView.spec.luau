@@ -120,8 +120,8 @@ local function everyView(value: any)
 	QuaisView.hud(value)
 	QuaisView.panel(value)
 	QuaisView.teleport(value)
-	QuaisView.caleIndex(value)
-	QuaisView.caleBoard(value)
+	QuaisView.chestIndex(value)
+	QuaisView.lootBoard(value)
 	QuaisView.boss(value)
 	QuaisView.titles(value)
 	QuaisView.treeLabel(value, "depart_argent")
@@ -141,8 +141,8 @@ return {
 			local n = QuaisText.nodes[node.id]
 			assert(n and type(n.name) == "string" and type(n.description) == "string", node.id)
 		end
-		for _, item in QuaisTuning.Cale.items do
-			assert(type(QuaisText.caleItems[item.id]) == "string", item.id)
+		for _, item in QuaisTuning.SmugglersDen.items do
+			assert(type(QuaisText.chestItems[item.id]) == "string", item.id)
 		end
 		for _, entry in QuaisTuning.Titres.list do
 			assert(type(QuaisText.titles[entry.id]) == "string", entry.id)
@@ -185,14 +185,14 @@ return {
 		assert(hud.room == nil, "walking")
 		s.doors.registre = true
 		hud = QuaisView.hud(snap(s))
-		local missing = steps.cale - steps.registre - 1
-		assert(hud.nextRoom == `The Hold : encore {missing} marches`, hud.nextRoom)
-		s.stairs = steps.cale - 1
-		assert(QuaisView.hud(snap(s)).nextRoom == "The Hold : encore 1 marche")
-		local open = sessionIn("cale")
+		local missing = steps.den - steps.registre - 1
+		assert(hud.nextRoom == `Smugglers' Den : encore {missing} marches`, hud.nextRoom)
+		s.stairs = steps.den - 1
+		assert(QuaisView.hud(snap(s)).nextRoom == "Smugglers' Den : encore 1 marche")
+		local open = sessionIn("den")
 		hud = QuaisView.hud(snap(open))
 		assert(hud.nextRoom == nil, "all open")
-		assert(hud.room == "The Hold")
+		assert(hud.room == "Smugglers' Den")
 	end,
 
 	-- panel --------------------------------------------------------------------
@@ -299,13 +299,13 @@ return {
 		assert(rowById(QuaisView.panel(snap(s)).rows, "plus_coffres_1").state == "buy")
 	end,
 
-	["panel: walking gives an empty panel; cale and boss give info"] = function()
+	["panel: walking gives an empty panel; the Smugglers' Den and boss give info"] = function()
 		local walking = QuaisView.panel(snap(sessionIn(nil)))
 		assert(walking.title == QuaisText.panel.walking)
 		assert(#walking.rows == 0)
-		local cale = QuaisView.panel(snap(sessionIn("cale")))
-		assert(cale.title == "The Hold" and #cale.rows > 0)
-		for _, row in cale.rows do
+		local den = QuaisView.panel(snap(sessionIn("den")))
+		assert(den.title == "Smugglers' Den" and #den.rows > 0)
+		for _, row in den.rows do
 			assert(row.state == "info" and not row.canBuy)
 		end
 		local boss = QuaisView.panel(snap(sessionIn("boss")))
@@ -343,7 +343,7 @@ return {
 			anyAlert = anyAlert or list[i].alert
 		end
 		assert(anyAlert, "rendement (100) is affordable")
-		assert(not list[2].alert, "nothing to buy in the cale")
+		assert(not list[2].alert, "nothing to buy in the Smugglers' Den")
 	end,
 
 	["teleport: 0 % terminé on a new session"] = function()
@@ -369,10 +369,10 @@ return {
 		-- arbre: owned / total nodes
 		s.state.arbre.depart_argent = true
 		s.state.arbre.plus_argent_2 = true
-		-- cale: items found / caps over the items
-		s.state.cale = { counts = { nail = 25, rope = 3 }, shiny = {} }
+		-- den: items found / caps over the items
+		s.state.smugglersDen = { counts = { nail = 25, rope = 3 }, shiny = {} }
 		local caps = 0
-		for _, item in QuaisTuning.Cale.items do
+		for _, item in QuaisTuning.SmugglersDen.items do
 			caps += item.cap
 		end
 		local list = QuaisView.teleport(snap(s))
@@ -387,7 +387,7 @@ return {
 			byRoom.arbre.percent == math.floor(200 / #ArbreLayout),
 			tostring(byRoom.arbre.percent)
 		)
-		assert(byRoom.cale.percent == math.floor(100 * 28 / caps), tostring(byRoom.cale.percent))
+		assert(byRoom.den.percent == math.floor(100 * 28 / caps), tostring(byRoom.den.percent))
 		assert(byRoom.caisses.percent == 0 and byRoom.titres.percent == 0)
 		assert(byRoom.boss.percent == 0, "not defeated")
 		for _, entry in list do
@@ -412,10 +412,10 @@ return {
 			s.state.arbre[node.id] = true
 		end
 		local full = {}
-		for _, item in QuaisTuning.Cale.items do
+		for _, item in QuaisTuning.SmugglersDen.items do
 			full[item.id] = item.cap
 		end
-		s.state.cale = { counts = full, shiny = {} }
+		s.state.smugglersDen = { counts = full, shiny = {} }
 		s.bossDefeated = true
 		for _, entry in QuaisView.teleport(snap(s)) do
 			assert(entry.percent == 100, `{entry.room}: {entry.percent}`)
@@ -423,20 +423,20 @@ return {
 		end
 	end,
 
-	-- cale board ---------------------------------------------------------------
-	["caleBoard: the title, ten rows in the order of the definition"] = function()
-		local board = assert(QuaisView.caleBoard(snap(QuaisSession.new())))
+	-- loot board ---------------------------------------------------------------
+	["lootBoard: the title, ten rows in the order of the definition"] = function()
+		local board = assert(QuaisView.lootBoard(snap(QuaisSession.new())))
 		assert(board.title == "Smuggler's Loot", board.title)
-		assert(#board.rows == #QuaisTuning.Cale.items)
-		for i, item in QuaisTuning.Cale.items do
+		assert(#board.rows == #QuaisTuning.SmugglersDen.items)
+		for i, item in QuaisTuning.SmugglersDen.items do
 			assert(board.rows[i].id == item.id, item.id)
-			assert(board.rows[i].name == QuaisText.caleItems[item.id], item.id)
+			assert(board.rows[i].name == QuaisText.chestItems[item.id], item.id)
 		end
 		assert(board.rows[1].name == "Bent Nail" and board.rows[10].name == "Midnight Pearl")
 	end,
 
-	["caleBoard: the odds are short, the common item says Common"] = function()
-		local rows = assert(QuaisView.caleBoard(snap(QuaisSession.new()))).rows
+	["lootBoard: the odds are short, the common item says Common"] = function()
+		local rows = assert(QuaisView.lootBoard(snap(QuaisSession.new()))).rows
 		assert(rowById(rows, "nail").odds == "Common", rowById(rows, "nail").odds)
 		assert(rowById(rows, "rope").odds == "1/5", rowById(rows, "rope").odds)
 		assert(rowById(rows, "salt").odds == "1/20", rowById(rows, "salt").odds)
@@ -446,39 +446,39 @@ return {
 		assert(rowById(rows, "pearl").odds == "1/1M", rowById(rows, "pearl").odds)
 	end,
 
-	["caleBoard: a count over its cap, then MAX"] = function()
+	["lootBoard: a count over its cap, then MAX"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts.salt = 7
-		local salt = rowById(assert(QuaisView.caleBoard(snap(s))).rows, "salt")
+		s.state.smugglersDen.counts.salt = 7
+		local salt = rowById(assert(QuaisView.lootBoard(snap(s))).rows, "salt")
 		assert(salt.state == "7/30" and salt.maxed == false, salt.state)
-		local nail = rowById(assert(QuaisView.caleBoard(snap(s))).rows, "nail")
+		local nail = rowById(assert(QuaisView.lootBoard(snap(s))).rows, "nail")
 		assert(nail.state == "0/50" and nail.maxed == false, nail.state)
-		s.state.cale.counts.salt = 30
-		salt = rowById(assert(QuaisView.caleBoard(snap(s))).rows, "salt")
+		s.state.smugglersDen.counts.salt = 30
+		salt = rowById(assert(QuaisView.lootBoard(snap(s))).rows, "salt")
 		assert(salt.state == "MAX" and salt.maxed == true, salt.state)
 	end,
 
-	["caleBoard: chests broken and money per hit, as short numbers"] = function()
+	["lootBoard: chests broken and money per hit, as short numbers"] = function()
 		local s = QuaisSession.new()
-		local board = assert(QuaisView.caleBoard(snap(s)))
+		local board = assert(QuaisView.lootBoard(snap(s)))
 		assert(board.strikes == "0 chests broken", board.strikes)
 		-- 10 x 0.5 at the start
 		assert(board.moneyPerStrike == "5 money per hit", board.moneyPerStrike)
 		s.strikes = 5200
 		local view = snap(s)
-		view.cale.moneyPerStrike = 1200
-		board = assert(QuaisView.caleBoard(view))
+		view.smugglersDen.moneyPerStrike = 1200
+		board = assert(QuaisView.lootBoard(view))
 		assert(board.strikes == "5.2K chests broken", board.strikes)
 		assert(board.moneyPerStrike == "1.2K money per hit", board.moneyPerStrike)
-		view.cale.strikes = 1234567
-		view.cale.moneyPerStrike = 1e9
-		board = assert(QuaisView.caleBoard(view))
+		view.smugglersDen.strikes = 1234567
+		view.smugglersDen.moneyPerStrike = 1e9
+		board = assert(QuaisView.lootBoard(view))
 		assert(board.strikes == "1.23M chests broken", board.strikes)
 		assert(board.moneyPerStrike == "1B money per hit", board.moneyPerStrike)
 	end,
 
-	["caleBoard: a colour per row, the rarest unlike the common"] = function()
-		local rows = assert(QuaisView.caleBoard(snap(QuaisSession.new()))).rows
+	["lootBoard: a colour per row, the rarest unlike the common"] = function()
+		local rows = assert(QuaisView.lootBoard(snap(QuaisSession.new()))).rows
 		for _, row in rows do
 			for _, key in { "r", "g", "b" } do
 				local c = row.color[key]
@@ -489,13 +489,13 @@ return {
 		assert(nail.r ~= pearl.r or nail.g ~= pearl.g or nail.b ~= pearl.b)
 	end,
 
-	["caleBoard: no snapshot, no board; a broken one never raises"] = function()
-		for _, value in { nil, 1, "x", true, {}, { cale = 5 }, { cale = "x" } } do
-			assert(QuaisView.caleBoard(value) == nil, tostring(value))
+	["lootBoard: no snapshot, no board; a broken one never raises"] = function()
+		for _, value in { nil, 1, "x", true, {}, { smugglersDen = 5 }, { smugglersDen = "x" } } do
+			assert(QuaisView.lootBoard(value) == nil, tostring(value))
 		end
 		local nan = 0 / 0
-		local board = assert(QuaisView.caleBoard({
-			cale = {
+		local board = assert(QuaisView.lootBoard({
+			smugglersDen = {
 				strikes = nan,
 				moneyPerStrike = -math.huge,
 				items = { { id = "nail", count = nan, cap = "x" }, 5, { id = {} } },
@@ -503,17 +503,19 @@ return {
 		}))
 		assert(board.strikes == "0 chests broken", board.strikes)
 		assert(board.moneyPerStrike == "0 money per hit", board.moneyPerStrike)
-		assert(#board.rows == #QuaisTuning.Cale.items)
+		assert(#board.rows == #QuaisTuning.SmugglersDen.items)
 		assert(rowById(board.rows, "nail").state == "0/50")
 		-- a count past its cap is shown at its cap
-		board = assert(QuaisView.caleBoard({ cale = { items = { { id = "pearl", count = 99 } } } }))
+		board = assert(
+			QuaisView.lootBoard({ smugglersDen = { items = { { id = "pearl", count = 99 } } } })
+		)
 		assert(rowById(board.rows, "pearl").state == "MAX")
 	end,
 
-	["panel: the cale shows its chest, the money per hit and its index"] = function()
-		local s = sessionIn("cale")
+	["panel: the Smugglers' Den shows its chest, the money per hit and its index"] = function()
+		local s = sessionIn("den")
 		s.strikes = 5200
-		s.state.cale.counts = { nail = 3, rope = 1 }
+		s.state.smugglersDen.counts = { nail = 3, rope = 1 }
 		local rows = QuaisView.panel(snap(s)).rows
 		assert(
 			deepEqual(rowIds(rows), { "chest", "hit", "index" }),
@@ -523,20 +525,20 @@ return {
 		assert(chest.label == "Smuggler's Chest", chest.label)
 		assert(chest.detail == "5.2K chests broken", chest.detail)
 		local hit = rowById(rows, "hit")
-		assert(hit.label == "Chest Breaker", hit.label)
+		assert(hit.label == "Chests", hit.label)
 		assert(string.find(hit.detail, " money per hit", 1, true), hit.detail)
 		local index = rowById(rows, "index")
-		assert(index.label == "Hold Index", index.label)
+		assert(index.label == "Chest Index", index.label)
 		assert(index.detail == "2 / 10 items found", index.detail)
 	end,
 
-	-- cale index ---------------------------------------------------------------
-	["caleIndex: one card per item, with odds and progress"] = function()
+	-- chest index --------------------------------------------------------------
+	["chestIndex: one card per item, with odds and progress"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts.nail = 12
-		local cards = QuaisView.caleIndex(snap(s))
-		assert(#cards == #QuaisTuning.Cale.items)
-		for i, item in QuaisTuning.Cale.items do
+		s.state.smugglersDen.counts.nail = 12
+		local cards = QuaisView.chestIndex(snap(s))
+		assert(#cards == #QuaisTuning.SmugglersDen.items)
+		for i, item in QuaisTuning.SmugglersDen.items do
 			assert(cards[i].id == item.id, item.id)
 		end
 		local nail = rowById(cards, "nail")
@@ -545,15 +547,15 @@ return {
 		assert(nail.progress == "12/50" and nail.maxed == false, nail.progress)
 		assert(rowById(cards, "salt").odds == "1/20")
 		assert(rowById(cards, "pearl").odds == "1/1M")
-		s.state.cale.counts.nail = 50
-		nail = rowById(QuaisView.caleIndex(snap(s)), "nail")
+		s.state.smugglersDen.counts.nail = 50
+		nail = rowById(QuaisView.chestIndex(snap(s)), "nail")
 		assert(nail.progress == "MAX 50/50" and nail.maxed == true, nail.progress)
 	end,
 
-	["caleIndex: the bonuses are the item's multipliers at MAX, as texts"] = function()
+	["chestIndex: the bonuses are the item's multipliers at MAX, as texts"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts = { nail = 12, spyglass = 1, map = 1 }
-		local cards = QuaisView.caleIndex(snap(s))
+		s.state.smugglersDen.counts = { nail = 12, spyglass = 1, map = 1 }
+		local cards = QuaisView.chestIndex(snap(s))
 		local nail = rowById(cards, "nail")
 		assert(deepEqual(nail.bonuses, { "Money x1.1" }), table.concat(nail.bonuses, ","))
 		assert(nail.buff == "Money x1.1", nail.buff)
@@ -570,10 +572,10 @@ return {
 		assert(map.buff == "Money x4 · Tokens x2.5 · Luck x2", map.buff)
 	end,
 
-	["caleIndex: an item never found keeps its name and odds, hides the rest"] = function()
+	["chestIndex: an item never found keeps its name and odds, hides the rest"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts.nail = 1
-		local rope = rowById(QuaisView.caleIndex(snap(s)), "rope")
+		s.state.smugglersDen.counts.nail = 1
+		local rope = rowById(QuaisView.chestIndex(snap(s)), "rope")
 		assert(not rope.found and rope.count == 0 and rope.maxed == false)
 		assert(rope.name == "Frayed Rope" and rope.odds == "1/5")
 		assert(rope.progress == "0/40", rope.progress)
@@ -581,19 +583,19 @@ return {
 		assert(rope.shiny == "", rope.shiny)
 	end,
 
-	["caleIndex: the shiny line of a found item, its own count and cap"] = function()
+	["chestIndex: the shiny line of a found item, its own count and cap"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts.nail = 5
-		local nail = rowById(QuaisView.caleIndex(snap(s)), "nail")
+		s.state.smugglersDen.counts.nail = 5
+		local nail = rowById(QuaisView.chestIndex(snap(s)), "nail")
 		assert(nail.shiny == "Shiny 0/50", nail.shiny)
-		s.state.cale.shiny.nail = 2
-		nail = rowById(QuaisView.caleIndex(snap(s)), "nail")
+		s.state.smugglersDen.shiny.nail = 2
+		nail = rowById(QuaisView.chestIndex(snap(s)), "nail")
 		assert(nail.shiny == "Shiny 2/50", nail.shiny)
 		-- the shiny cap is the snapshot's (shinyCap), not the item's cap
 		local view = snap(s)
-		view.cale.items[1].shinyCap = 8
-		view.cale.items[1].shiny = 99
-		nail = rowById(QuaisView.caleIndex(view), "nail")
+		view.smugglersDen.items[1].shinyCap = 8
+		view.smugglersDen.items[1].shiny = 99
+		nail = rowById(QuaisView.chestIndex(view), "nail")
 		assert(nail.shiny == "Shiny 8/8", nail.shiny)
 	end,
 
@@ -679,7 +681,7 @@ return {
 		assert(QuaisView.notice({ kind = "boss_won" }) == QuaisText.notices.boss_won)
 		assert(QuaisView.notice({ kind = "boss_lost" }) == QuaisText.notices.boss_lost)
 		assert(
-			QuaisView.notice({ kind = "refused", id = "cale", text = "Trop loin" }) == "Trop loin"
+			QuaisView.notice({ kind = "refused", id = "den", text = "Trop loin" }) == "Trop loin"
 		)
 		assert(QuaisView.notice({ kind = "refused" }) == QuaisText.notices.refused)
 		assert(QuaisView.notice({ kind = "nope" }) == nil)
@@ -701,7 +703,7 @@ return {
 			assert(type(entry.name) == "string")
 			assert(entry.percent == 0 and entry.percentText == "0 % terminé", entry.room)
 		end
-		assert(#QuaisView.caleIndex({}) == #QuaisTuning.Cale.items)
+		assert(#QuaisView.chestIndex({}) == #QuaisTuning.SmugglersDen.items)
 		local titles = QuaisView.titles({})
 		assert(#titles.owned == 0 and titles.equippedCount == 0 and titles.slots == 2)
 		local boss = QuaisView.boss({})
@@ -723,7 +725,7 @@ return {
 			buttons = { rendement = { level = "a", price = "b" }, frequence = 3 },
 			tree = { owned = "x", buyable = { 1, 2 }, prices = { depart_argent = 9 } },
 			titles = { owned = { 5, {} }, equipped = "x" },
-			cale = { items = { { id = "nail", count = nan, cap = "x" }, 5, { id = {} } } },
+			smugglersDen = { items = { { id = "nail", count = nan, cap = "x" }, 5, { id = {} } } },
 			boss = { hpFraction = nan, lives = math.huge, restartIn = -1 },
 			roll = { price = {}, cooldown = nan },
 			teleport = { registre = "yes" },
@@ -867,8 +869,8 @@ return {
 		s.money = BigNum.new(1e6)
 		s.ownedTitles = { "docker" }
 		s.state.titres.equipped = { "docker" }
-		s.state.cale.counts.nail = 3
-		for _, room in { "arbre", "registre", "caisses", "titres", "cale", "boss" } do
+		s.state.smugglersDen.counts.nail = 3
+		for _, room in { "arbre", "registre", "caisses", "titres", "den", "boss" } do
 			QuaisSession.setRoom(s, room :: any)
 			local view = serverSnap(s, standIn(room))
 			local before = deepCopy(view)

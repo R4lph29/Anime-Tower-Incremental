@@ -4,30 +4,30 @@
 -- the simulator tools/sim_quais/simulate.luau (record at the end of the file);
 -- effect values are still the first draft.
 
---- One item of a Cale: found at a strike with odds 1 in `oneIn` (before luck),
+--- One item of a Chests floor: found at a strike with odds 1 in `oneIn` (before luck),
 --- held up to `cap` (its shiny version has its own count, up to the same cap).
 --- `bonus` is what it adds at MAX to each currency's multiplier: money (every
 --- money income), jetons (the jetons of the Caisses), luck (the luck of the
---- Titres roulette). Below MAX it gives bonus x count / cap (Core/Cale).
-export type CaleItem = {
+--- Titres roulette). Below MAX it gives bonus x count / cap (Core/Chests).
+export type ChestItem = {
 	id: string,
 	oneIn: number,
 	cap: number,
 	bonus: { money: number?, jetons: number?, luck: number? },
 }
 
---- Everything proper to one Cale, the Chest Breaker floor that comes back in
---- every zone: one strike (a hammer hit on its floating chest) every
+--- Everything proper to one Chests floor, the floor that comes back in every
+--- zone under its own name (zone 1: the Smugglers' Den): one strike (a hammer hit on its floating chest) every
 --- `strikeInterval` seconds while the player stands in its square, paying `moneyFraction` of one Registre payout; its items from the
 --- most common to the rarest; the shiny version of a found item, 1 in
 --- `shiny.oneIn` per strike, worth `shiny.factor` times the item's bonus. The
---- rules (Core/Cale) read a definition and nothing else: a new Cale is a new
---- definition. Its display name and item names live in QuaisText.
-export type CaleDef = {
+--- rules (Core/Chests) read a definition and nothing else: a new Chests floor
+--- is a new definition. Its display name and item names live in QuaisText.
+export type ChestsDef = {
 	id: string,
 	strikeInterval: number,
 	moneyFraction: number,
-	items: { CaleItem },
+	items: { ChestItem },
 	shiny: { oneIn: number, factor: number },
 }
 
@@ -47,7 +47,7 @@ local QuaisTuning = {
 		total = 187,
 		roomSteps = {
 			registre = 11,
-			cale = 55,
+			den = 55,
 			caisses = 99,
 			arbre = 143,
 			titres = 165,
@@ -71,7 +71,7 @@ local QuaisTuning = {
 	-- DoorConfig reads the registre's.
 	Doors = {
 		registre = 100,
-		cale = 2500,
+		den = 2500,
 		caisses = 90000,
 		arbre = 3200000,
 		titres = 20000000,
@@ -109,12 +109,13 @@ local QuaisTuning = {
 			costGrowth = 4,
 		},
 	},
-	-- Stage 2, la Cale of zone 1 (a CaleDef, see the type above): the player
+	-- Stage 2, the Smugglers' Den, the Chests floor of zone 1 (a ChestsDef, see
+	-- the type above): the player
 	-- hits the floating chest on his own while he stands in the square. Odds and caps are
 	-- the first draft of the design; the bonuses at MAX are a first draft too
 	-- (the money ones grow with rarity, the Midnight Pearl is the strongest in
 	-- every currency); the simulator sets the real numbers.
-	Cale = {
+	SmugglersDen = {
 		id = "quais",
 		strikeInterval = 1, -- seconds between two strikes, before the tree's strikeSpeed
 		moneyFraction = 0.5, -- money of one strike, as a fraction of one Registre payout
@@ -141,7 +142,7 @@ local QuaisTuning = {
 			},
 		},
 		shiny = { oneIn = 200, factor = 2 },
-	} :: CaleDef,
+	} :: ChestsDef,
 	-- Stage 3, les Caisses: crates to click, three buttons paid in Jetons de
 	-- quai. Level n of a button costs baseCost x costGrowth^n (jetons).
 	Caisses = {
@@ -220,13 +221,13 @@ local QuaisTuning = {
 		restartDelay = 20, -- seconds before a lost fight starts again
 		-- The most a player can REACH in the zone, which sets the boss hp: every
 		-- button and tree node at its max, these two titles equipped (the best
-		-- moneyMult among titles with oneIn <= 600) and these Cale counts (the
+		-- moneyMult among titles with oneIn <= 600) and these Smugglers' Den counts (the
 		-- five most common items at MAX, no shiny: the strike target before the
 		-- boss; the rarer items are for the returns), income of the Registre
 		-- alone (only the Registre pays in the boss room).
 		reference = {
 			titles = { "maitre_de_quai", "docker" },
-			cale = { nail = 50, rope = 40, salt = 30, hook = 25, compass = 20 },
+			smugglersDen = { nail = 50, rope = 40, salt = 30, hook = 25, compass = 20 },
 		},
 		-- Ground attacks of the greybox (BossAttacks). World-feel placeholders,
 		-- NOT simulated: the simulator only knows touchChance above.
@@ -274,7 +275,7 @@ Changed (old -> new):
   12..55 9.46K, 56..99 318K, 100..143 10.7M, 144..165 53.0M, 166..187 307M.
   Landing steps: 11 costs 22, 55 749, 99 25.2K, 143 848K, 165 4.92M, 187
   28.6M.
-- Doors: cale 0 -> 2.5K, caisses 0 -> 90K, arbre 0 -> 3.2M, titres 0 -> 20M,
+- Doors: den 0 -> 2.5K, caisses 0 -> 90K, arbre 0 -> 3.2M, titres 0 -> 20M,
   boss 0 -> 120M (registre 100, the Studio copy in DoorConfig). Each is about
   a third of its flight.
 - Rebirth.moneyMultiplier = 10, read by Income.moneyMultiplier through
@@ -282,7 +283,7 @@ Changed (old -> new):
 - Simulator: the bot goes to the boss once the boss door is open (it used to
   go as soon as every step was owned, with the door still shut). It reports
   the money per second when the boss is reached (bossIncome, Registre income
-  anywhere; bossIncomeCale in the cale) and the zone at its max with and
+  anywhere; bossIncomeDen in the den) and the zone at its max with and
   without one rebirth. The session test bot (tests/QuaisSession.spec.luau)
   does the same.
 - Unchanged: Registre, Caisses, Titres, tree, Income, Boss.
@@ -291,7 +292,7 @@ Seed 0: boss beaten at 74.0 min, 1 attempt, 13 hits. Per floor: opens (min),
 stay before the next floor opens (min), entries after the next floor opened,
 last purchase (min):
   registre  0.6   4.7  20 returns  last buy 69.5
-  cale      5.3  12.1  14 returns  (money room, no button)
+  den       5.3  12.1  14 returns  (money room, no button)
   caisses  17.4  25.8   3 returns  last buy 69.4
   arbre    43.2  17.6   -          last buy 55.2
   titres   60.9  12.3   -          last buy 62.0
@@ -299,10 +300,10 @@ last purchase (min):
 Vitesse maxed at 69.5 min; longest stretch without an upgrade 6.2 min.
 
 Seeds 0..9: median 76.7 min (min 69.6, max 80.8), boss hit share median
-8.1 %. Median stay per floor: registre 4.7, cale 11.9, caisses 27.4, arbre
+8.1 %. Median stay per floor: registre 4.7, den 11.9, caisses 27.4, arbre
 17.5, titres 14.3 min.
 Money per second when the boss is reached: median 1.51M, lowest 1.33M (every
-seed above the 1 M target), 1.97M in the cale. Zone at its max (boss
+seed above the 1 M target), 1.97M in the den. Zone at its max (boss
 reference): 2.79M/s; after one rebirth 27.9M/s (target 10M/s).
 Tried: growth 1.083 put one seed under 1 M/s at the boss (967K); 1.0835 gave
 a median of 77.6 min with the boss door fix; boss door 60M or 90M and titres
@@ -345,7 +346,7 @@ the registre is entered (0.58 min). Per floor: opens (min), stay before the
 next floor opens (min), entries after the next floor opened, last purchase
 (min):
   registre  0.6   4.5  21 returns  last buy 68.6
-  cale      5.1  11.3  14 returns  (money room, no button)
+  den       5.1  11.3  14 returns  (money room, no button)
   caisses  16.4  26.3   3 returns  last buy 68.5
   arbre    42.8  17.2   -          last buy 54.8 (only 4 nodes the simulator
                                    buys: the tree needs more nodes to stay in
@@ -376,7 +377,7 @@ the times are the same as in the 2026-12-02 run below (no drift).
 Seeds 0..9: median 69.9 min, min 63.8, max 77.2; every seed wins in 1 attempt
 (16 to 21 hits). The registre is reached at 0.50 min on every seed.
 Seed 0: boss beaten at 68.2 min. Timeline (minute of the first arrival):
-registre 0.50, cale 7.93, caisses 22.4, arbre 45.4, titres 57.7, boss 66.8.
+registre 0.50, den 7.93, caisses 22.4, arbre 45.4, titres 57.7, boss 66.8.
 
 Stair prices (whole numbers, 3 digits at most): steps 1..12 cost 10 11 12 13
 14 15 16 18 19 21 23 25, so the price rises at every step from the first.
@@ -391,9 +392,9 @@ simulator and policy (tools/sim_quais/simulate.luau, "achat le plus
 rentable"). These numbers replace the Task 13 run, kept below for history.
 
 Seed 0: boss beaten at 68.2 min, 1 attempt, 21 hits (4.9 % of the hp per
-hit). Timeline (minute of the first arrival): registre 0.50, cale 7.9,
+hit). Timeline (minute of the first arrival): registre 0.50, den 7.9,
 caisses 22.4, arbre 45.4, titres 57.7, boss 66.8. Doors bought at: registre
-0.42 (25 money: flight 15 + door 10 at the starting 1/s), cale 7.6,
+0.42 (25 money: flight 15 + door 10 at the starting 1/s), den 7.6,
 caisses 22.1, arbre 44.8, titres 57.2, boss 66.3.
 Purchases: stairs 170, doors 6, rendement 29/30, frequence 7/8, vitesse
 10/10 (max at 61.7 min, 90 % of the run), valeur 14/30, apparition 5/12,
@@ -422,9 +423,9 @@ affordable, before the next flight. Every price below is unchanged; the
 numbers of this run replace the Task 12 run that follows (kept for history).
 
 Seed 0: boss beaten at 69.7 min, 1 attempt, 21 hits (4.9 % of the hp per
-hit). Timeline (minute of the first arrival): registre 2.02, cale 9.4,
+hit). Timeline (minute of the first arrival): registre 2.02, den 9.4,
 caisses 23.8, arbre 46.9, titres 59.1, boss 68.3. Doors bought at: registre
-1.93 (115 money: flight 15 + door 100 at the starting 1/s), cale 9.1,
+1.93 (115 money: flight 15 + door 100 at the starting 1/s), den 9.1,
 caisses 23.6, arbre 46.3, titres 58.7, boss 67.8.
 Purchases: stairs 170, doors 6, rendement 29/30, frequence 7/8, vitesse
 10/10 (max at 63.2 min, 91 % of the run), valeur 14/30, apparition 5/12,
@@ -483,7 +484,7 @@ Final values:
   caisses_dorees_1 600 jetons.
 
 Seed 0: boss beaten at 68.0 min, 1 attempt, 21 hits (4.9 % of the hp per hit).
-Timeline (minute of the first arrival): registre 0.33, cale 7.8, caisses 22.2,
+Timeline (minute of the first arrival): registre 0.33, den 7.8, caisses 22.2,
 arbre 45.3, titres 57.5, boss 66.7, won 68.0.
 Purchases: stairs 170, rendement 29/30, frequence 7/8, vitesse 10/10 (max at
 61.5 min, 90 % of the run), valeur 14/30, apparition 5/12, boost 14/30, tree

@@ -17,7 +17,7 @@ local function reference(): any
 	return cached
 end
 
-local ROOM_ORDER = { "registre", "cale", "caisses", "arbre", "titres", "boss" }
+local ROOM_ORDER = { "registre", "den", "caisses", "arbre", "titres", "boss" }
 
 local function sameMap(a: { [string]: number }, b: { [string]: number }): boolean
 	for k, v in a do

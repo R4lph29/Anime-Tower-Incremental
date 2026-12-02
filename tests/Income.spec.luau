@@ -3,22 +3,22 @@ local BigNum = require("../src/shared/Core/BigNum")
 local Income = require("../src/shared/Core/Income")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local BossReference = require("../src/shared/Core/BossReference")
-local Cale = require("../src/shared/Core/Cale")
+local Chests = require("../src/shared/Core/Chests")
 
 local function newState(): Income.PlayerQuaisState
 	return {
 		registre = { rendement = 0, frequence = 0, vitesse = 0 },
 		caisses = { valeur = 0, apparition = 0, boost = 0 },
-		cale = { counts = {}, shiny = {} },
+		smugglersDen = { counts = {}, shiny = {} },
 		arbre = {},
 		titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
 	}
 end
 
-local CALE = QuaisTuning.Cale
+local DEN = QuaisTuning.SmugglersDen
 
 local function capOf(id: string): number
-	for _, item in CALE.items do
+	for _, item in DEN.items do
 		if item.id == id then
 			return item.cap
 		end
@@ -61,9 +61,9 @@ return {
 			assert(Income.rebirthMultiplier(bad) == 1, tostring(bad))
 		end
 		local state = newState()
-		local before = num(Income.perSecond(state, "cale"))
+		local before = num(Income.perSecond(state, "den"))
 		state.rebirths = 1
-		assert(close(num(Income.perSecond(state, "cale")), before * x))
+		assert(close(num(Income.perSecond(state, "den")), before * x))
 		assert(Income.moneyMultiplier(state) == x)
 	end,
 	-- Target of zone 1 (2026-12-02): the zone at its max (the boss reference:
@@ -88,51 +88,54 @@ return {
 	end,
 	["registre pays in every room including nil"] = function()
 		local state = newState()
-		for _, room in { "registre", "cale", "caisses", "arbre", "titres", "boss" } do
+		for _, room in { "registre", "den", "caisses", "arbre", "titres", "boss" } do
 			assert(num(Income.perSecond(state, room :: any)) > 0, room)
 		end
 		assert(num(Income.perSecond(state, nil)) > 0)
 	end,
-	["the cale adds the strike money only while striking in the cale"] = function()
+	["the Smugglers' Den adds the strike money only while striking in it"] = function()
 		local state = newState()
 		local base = num(Income.perSecond(state, nil))
 		assert(close(num(Income.perSecond(state, "registre")), base))
 		assert(
 			close(num(Income.perSecond(state, "caisses", true)), base),
-			"striking counts in the cale only"
+			"striking counts in the Smugglers' Den only"
 		)
-		assert(close(num(Income.perSecond(state, "cale")), base), "in the cale, out of the square")
-		assert(close(num(Income.perSecond(state, "cale", false)), base))
+		assert(
+			close(num(Income.perSecond(state, "den")), base),
+			"in the Smugglers' Den, out of the square"
+		)
+		assert(close(num(Income.perSecond(state, "den", false)), base))
 		-- 1 strike / 1 s x (10 x 0.5) = 5 extra
-		local strike = QuaisTuning.Income.baseTickMoney * CALE.moneyFraction / CALE.strikeInterval
-		assert(close(num(Income.perSecond(state, "cale", true)), base + strike))
-		assert(close(num(Income.perSecond(state, "cale", true)), base + 5))
+		local strike = QuaisTuning.Income.baseTickMoney * DEN.moneyFraction / DEN.strikeInterval
+		assert(close(num(Income.perSecond(state, "den", true)), base + strike))
+		assert(close(num(Income.perSecond(state, "den", true)), base + 5))
 	end,
 	["the money of a strike is moneyFraction x the Registre payout x the money multiplier"] = function()
 		local state = newState()
-		assert(close(num(Income.moneyPerStrike(state)), 10 * CALE.moneyFraction))
+		assert(close(num(Income.moneyPerStrike(state)), 10 * DEN.moneyFraction))
 		state.registre.rendement = 4
 		state.caisses.boost = 30 -- x7
 		local payout = 10 * QuaisTuning.Registre.rendement.growth ^ 4
-		assert(close(num(Income.moneyPerStrike(state)), payout * CALE.moneyFraction * 7))
+		assert(close(num(Income.moneyPerStrike(state)), payout * DEN.moneyFraction * 7))
 		-- the frequence of the Registre does not change one strike
 		state.registre.frequence = 5
-		assert(close(num(Income.moneyPerStrike(state)), payout * CALE.moneyFraction * 7))
+		assert(close(num(Income.moneyPerStrike(state)), payout * DEN.moneyFraction * 7))
 	end,
-	["the tree's strike speed shortens the strike interval and raises the cale income"] = function()
+	["the tree's strike speed shortens the strike interval and raises the Smugglers' Den income"] = function()
 		local state = newState()
-		assert(Income.strikeInterval(state) == CALE.strikeInterval)
+		assert(Income.strikeInterval(state) == DEN.strikeInterval)
 		state.arbre = { plus_coffres_1 = true }
-		assert(close(Income.strikeInterval(state), CALE.strikeInterval / 1.25))
+		assert(close(Income.strikeInterval(state), DEN.strikeInterval / 1.25))
 		-- 1.25 strikes / 1 s x (10 x 0.5) = 6.25 extra
-		assert(close(num(Income.perSecond(state, "cale", true)), 10 + 6.25))
+		assert(close(num(Income.perSecond(state, "den", true)), 10 + 6.25))
 	end,
 	["caisses give jetons only in room caisses"] = function()
 		local state = newState()
 		assert(num(Income.jetonsPerSecond(state, "caisses")) > 0)
 		-- level 0: one crate per 1.5 s, 1 jeton each
 		assert(close(num(Income.jetonsPerSecond(state, "caisses")), 1 / 1.5))
-		for _, room in { "registre", "cale", "arbre", "titres", "boss" } do
+		for _, room in { "registre", "den", "arbre", "titres", "boss" } do
 			assert(BigNum.isZero(Income.jetonsPerSecond(state, room :: any)), room)
 		end
 		assert(BigNum.isZero(Income.jetonsPerSecond(state, nil)))
@@ -143,49 +146,49 @@ return {
 		state.titres.equipped = { "arrimeur" }
 		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * 1.25))
 	end,
-	["the cale jetons multiplier scales the jetons, with the titles"] = function()
+	["the chests jetons multiplier scales the jetons, with the titles"] = function()
 		local state = newState()
 		local base = num(Income.jetonsPerSecond(state, "caisses"))
 		assert(Income.jetonsMultiplier(state) == 1)
-		state.cale.counts.compass = capOf("compass") -- jetons +0.25 at MAX
-		local cale = Cale.multipliers(CALE, state.cale).jetons
-		assert(cale > 1, "the compass raises the jetons")
-		assert(close(Income.jetonsMultiplier(state), cale))
-		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * cale))
+		state.smugglersDen.counts.compass = capOf("compass") -- jetons +0.25 at MAX
+		local chests = Chests.multipliers(DEN, state.smugglersDen).jetons
+		assert(chests > 1, "the compass raises the jetons")
+		assert(close(Income.jetonsMultiplier(state), chests))
+		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * chests))
 		state.titres.equipped = { "arrimeur" }
-		assert(close(Income.jetonsMultiplier(state), cale * 1.25))
-		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * cale * 1.25))
-		assert(BigNum.isZero(Income.jetonsPerSecond(state, "cale")), "jetons only in the caisses")
+		assert(close(Income.jetonsMultiplier(state), chests * 1.25))
+		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * chests * 1.25))
+		assert(BigNum.isZero(Income.jetonsPerSecond(state, "den")), "jetons only in the caisses")
 	end,
-	["moneyMultiplier multiplies boost, arbre, titres and the cale money"] = function()
+	["moneyMultiplier multiplies boost, arbre, titres and the chests money"] = function()
 		local state = newState()
 		state.caisses.boost = 30 -- 7
 		state.arbre = { depart_argent = true, plus_argent_2 = true } -- 3
 		assert(close(Income.moneyMultiplier(state), 21))
 		state.titres.equipped = { "docker" } -- 1.1
 		assert(close(Income.moneyMultiplier(state), 21 * 1.1))
-		state.cale.counts.nail = capOf("nail") -- money +0.1 at MAX
-		local cale = Cale.multipliers(CALE, state.cale).money
-		assert(close(cale, 1.1), tostring(cale))
-		assert(close(Income.moneyMultiplier(state), 21 * 1.1 * cale))
+		state.smugglersDen.counts.nail = capOf("nail") -- money +0.1 at MAX
+		local chests = Chests.multipliers(DEN, state.smugglersDen).money
+		assert(close(chests, 1.1), tostring(chests))
+		assert(close(Income.moneyMultiplier(state), 21 * 1.1 * chests))
 	end,
-	["cale counts above the cap are clamped"] = function()
+	["chest counts above the cap are clamped"] = function()
 		local state = newState()
-		state.cale.counts.pearl = capOf("pearl")
+		state.smugglersDen.counts.pearl = capOf("pearl")
 		local atCap = Income.moneyMultiplier(state)
-		state.cale.counts.pearl = 1000
+		state.smugglersDen.counts.pearl = 1000
 		assert(Income.moneyMultiplier(state) == atCap)
-		assert(close(atCap, Cale.multipliers(CALE, { counts = { pearl = 3 }, shiny = {} }).money))
+		assert(close(atCap, Chests.multipliers(DEN, { counts = { pearl = 3 }, shiny = {} }).money))
 		assert(atCap > 1)
 	end,
-	["unknown cale ids are ignored"] = function()
+	["unknown chest item ids are ignored"] = function()
 		local state = newState()
-		state.cale = { counts = { fantome = 99 }, shiny = { fantome = 99 } }
+		state.smugglersDen = { counts = { fantome = 99 }, shiny = { fantome = 99 } }
 		assert(Income.moneyMultiplier(state) == 1 and Income.jetonsMultiplier(state) == 1)
 	end,
-	["hostile cale counts never lower the multipliers"] = function()
+	["hostile chest counts never lower the multipliers"] = function()
 		local state = newState()
-		for _, cale in
+		for _, finds in
 			{
 				{ counts = { nail = -50, rope = 0 / 0 }, shiny = { hook = -1 } },
 				{ commune = 10 }, -- the old shape: a bare count table
@@ -193,30 +196,30 @@ return {
 				{},
 			} :: { any }
 		do
-			state.cale = cale
+			state.smugglersDen = finds
 			assert(Income.moneyMultiplier(state) == 1)
 			assert(Income.jetonsMultiplier(state) == 1)
 		end
 	end,
-	["the boss reference holds Cale counts a player can reach, within the caps"] = function()
-		local reference = QuaisTuning.Boss.reference.cale
+	["the boss reference holds Smugglers' Den counts a player can reach, within the caps"] = function()
+		local reference = QuaisTuning.Boss.reference.smugglersDen
 		local n = 0
 		for id, count in reference do
 			n += 1
 			assert(count >= 0 and count <= capOf(id), id)
 		end
-		assert(n > 0, "the reference counts some Cale items")
+		assert(n > 0, "the reference counts some chest items")
 		local state = BossReference.state()
 		for id, count in reference do
-			assert(state.cale.counts[id] == count, id)
+			assert(state.smugglersDen.counts[id] == count, id)
 		end
-		assert(next(state.cale.shiny) == nil, "no shiny in the reference")
+		assert(next(state.smugglersDen.shiny) == nil, "no shiny in the reference")
 		assert(
 			close(
-				Income.moneyMultiplier(state) / Cale.multipliers(CALE, state.cale).money,
+				Income.moneyMultiplier(state) / Chests.multipliers(DEN, state.smugglersDen).money,
 				7 * 3 * 2 * 1.1
 			),
-			"the reference: boost x7, tree x3, maitre_de_quai x2 and docker x1.1, then the cale"
+			"the reference: boost x7, tree x3, maitre_de_quai x2 and docker x1.1, then the chests"
 		)
 	end,
 	["higher levels increase income"] = function()
@@ -232,9 +235,9 @@ return {
 		local state = newState()
 		state.registre = { rendement = -5, frequence = -3, vitesse = 0 / 0 }
 		state.caisses = { valeur = 0 / 0, apparition = -1, boost = 0 / 0 }
-		state.cale = { counts = { nail = math.huge }, shiny = { nail = 0 / 0 } }
+		state.smugglersDen = { counts = { nail = math.huge }, shiny = { nail = 0 / 0 } }
 		state.arbre = { plus_coffres_1 = true }
-		for _, room in { "cale", "caisses" } do
+		for _, room in { "den", "caisses" } do
 			local income = Income.perSecond(state, room :: any, true)
 			local jetons = Income.jetonsPerSecond(state, room :: any)
 			for _, value in { num(income), num(jetons) } do
@@ -250,11 +253,11 @@ return {
 		state.registre = { rendement = 30, frequence = 8, vitesse = 10 }
 		state.caisses = { valeur = 30, apparition = 12, boost = 30 }
 		state.arbre = { depart_argent = true, plus_argent_2 = true }
-		for _, item in CALE.items do
-			state.cale.counts[item.id] = item.cap
-			state.cale.shiny[item.id] = item.cap
+		for _, item in DEN.items do
+			state.smugglersDen.counts[item.id] = item.cap
+			state.smugglersDen.shiny[item.id] = item.cap
 		end
-		local income = Income.perSecond(state, "cale", true)
+		local income = Income.perSecond(state, "den", true)
 		assert(income.m == income.m and income.m > 0 and income.m < 10)
 		assert(income.e == income.e and math.abs(income.e) < 1000)
 		assert(num(income) > 1000)
@@ -262,17 +265,19 @@ return {
 	["does not mutate the state"] = function()
 		local state = newState()
 		state.arbre = { depart_argent = true }
-		state.cale = { counts = { nail = 5 }, shiny = { nail = 1 } }
+		state.smugglersDen = { counts = { nail = 5 }, shiny = { nail = 1 } }
 		state.titres.equipped = { "docker" }
-		Income.perSecond(state, "cale", true)
+		Income.perSecond(state, "den", true)
 		Income.jetonsPerSecond(state, "caisses")
 		Income.moneyMultiplier(state)
 		Income.jetonsMultiplier(state)
 		Income.moneyPerStrike(state)
 		Income.strikeInterval(state)
 		assert(state.registre.rendement == 0 and state.caisses.boost == 0)
-		assert(state.cale.counts.nail == 5 and next(state.cale.counts, "nail") == nil)
-		assert(state.cale.shiny.nail == 1 and next(state.cale.shiny, "nail") == nil)
+		assert(
+			state.smugglersDen.counts.nail == 5 and next(state.smugglersDen.counts, "nail") == nil
+		)
+		assert(state.smugglersDen.shiny.nail == 1 and next(state.smugglersDen.shiny, "nail") == nil)
 		assert(state.arbre.depart_argent == true and #state.titres.equipped == 1)
 	end,
 }

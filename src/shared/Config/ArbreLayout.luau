@@ -41,8 +41,8 @@ local layout: { Node } = {
 		currency = "argent",
 		effect = { key = "moneyMult", kind = "mul", value = 2 },
 	},
-	-- the two nodes of the Cale: its strike speed (divides the strike interval) and
-	-- its strike luck (Cale.rollStrike); ids kept from the chests they replace
+	-- the two nodes of the Smugglers' Den: its strike speed (divides the strike interval) and
+	-- its strike luck (Chests.rollStrike); ids kept from the chests they replace
 	{
 		id = "plus_coffres_1",
 		neighbours = { "depart_argent", "chance_contrebande_1" },

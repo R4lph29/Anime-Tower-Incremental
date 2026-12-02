@@ -74,7 +74,7 @@ type Seen = { titles: { [string]: boolean }, fighting: boolean, defeated: boolea
 
 export type Context = {
 	session: Session,
-	rng: Rng, -- the session's rng (Cale finds, golden crates, rolls)
+	rng: Rng, -- the session's rng (chest finds, golden crates, rolls)
 	worldRng: Rng, -- crate spots and boss attacks
 	limiter: RateLimiter.RateLimiter, -- client methods and prompts
 	-- the tower's Action remote (BuyStep is re-sent on every Touched): its own

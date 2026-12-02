@@ -24,7 +24,7 @@ Marchands, rebirth, boutique Robux, sauvegarde, téléportation entre salles,
 zones 2 à 10, décor, effets et sons finis. La sauvegarde est juste après ce
 lot ; sans elle une partie est perdue en quittant.
 
-La salle de collection de la zone, c'est la Cale (étage 2) : elle fait partie
+La salle de collection de la zone, c'est le Smugglers' Den (étage 2) : il fait partie
 de ce lot.
 
 ## Niveau de finition de ce lot
@@ -81,7 +81,7 @@ l'argent et les titres.
 | # | Salle | Boucle | Payé avec | Donne |
 |---|---|---|---|---|
 | 1 | Le Registre | Trois boutons de l'argent | Argent | Rendement, fréquence, vitesse de déplacement (plafond ×2) |
-| 2 | La Cale | AFK : un coffre à la fois | Gratuit | Un peu d'argent, un tirage de contrebande |
+| 2 | Le Smugglers' Den | AFK : un coffre à la fois | Gratuit | Un peu d'argent, un tirage de contrebande |
 | 3 | Les Caisses | Courir ramasser les caisses au sol | Jetons de quai | Jetons, multiplicateur d'argent |
 | 4 | L'Arbre | Acheter des cases reliées | Jetons ou argent | Bonus fixes |
 | 5 | Les Titres | Roulette, deux boutons de chance et vitesse | Argent | Titres rares à multiplicateur |
@@ -95,7 +95,7 @@ l'argent et les titres.
 - **Vitesse de déplacement** : plafond ×2.
 - Ce sont ces trois boutons qui sont dépassés au passage à la zone suivante.
 
-### Étage 2 : La Cale (AFK)
+### Étage 2 : Le Smugglers' Den (AFK)
 
 - Le joueur ouvre un coffre à la fois. Chaque coffre rapporte un peu d'argent
   et tire une contrebande au hasard.
@@ -104,8 +104,8 @@ l'argent et les titres.
 - Chaque exemplaire trouvé fait monter le buff de son objet (argent ou
   chance), jusqu'à un maximum par objet (ex. 50/50).
 - Le perso peut rester AFK ici : la boucle ne demande aucune action.
-- **Index de la Cale** (voir section dédiée) : les objets y sont classés par
-  niveau de Cale, avec leur buff. Un objet découvert montre son buff ; un objet
+- **Chest Index** (voir section dédiée) : les objets y sont classés par
+  niveau d'étage Chests, avec leur buff. Un objet découvert montre son buff ; un objet
   manquant reste visible pour que le joueur sache ce qui lui manque.
 
 ### Étage 3 : Les Caisses (la boucle de mouvement)
@@ -125,12 +125,12 @@ l'argent et les titres.
 
 - Un arbre de cases reliées ; une case n'est achetable que si sa voisine
   est achetée.
-- Effets : ×1,5 puis ×2 d'argent, plus de coffres à la Cale, plus de caisses
+- Effets : ×1,5 puis ×2 d'argent, plus de coffres au Smugglers' Den, plus de caisses
   au sol, une meilleure chance de contrebande, une portée de ramassage plus
   grande.
 - Le joueur choisit lui-même la case qu'il achète, en marchant dessus.
 - Chaque case a son prix dans une seule monnaie : Jetons pour les cases qui
-  touchent aux caisses et à la Cale, argent pour les cases « plus d'argent »
+  touchent aux caisses et au Smugglers' Den, argent pour les cases « plus d'argent »
   (mon choix, à régler au simulateur).
 
 ### Étage 5 : Les Titres
@@ -177,7 +177,7 @@ l'argent et les titres.
 ## Où tournent les boucles (décidé le 2026-12-01)
 
 - Le revenu du Registre tombe partout, y compris dans l'escalier.
-- La Cale n'ouvre des coffres que si le joueur est dans la salle.
+- Le Smugglers' Den n'ouvre des coffres que si le joueur est dans la salle.
 - Les caisses n'apparaissent que si le joueur est dans leur salle.
 - La roulette ne tourne que si le joueur est dans la salle des Titres.
 
@@ -192,7 +192,7 @@ l'argent et les titres.
 
 ## Décisions prises seul (à corriger)
 
-- Les caisses sont l'étage de mouvement, la cale est l'étage AFK.
+- Les caisses sont l'étage de mouvement, le Smugglers' Den est l'étage AFK.
 - Les noms, icônes, objets et décor sont originaux.
 - Les nombres de niveaux (30, 12, 30, ×7) sont un point de départ.
 
@@ -238,7 +238,7 @@ ce qui suit remplace ce que les sections plus haut disent de l'escalier.
 - **Un seul escalier** : les 170 marches de la tour, achetées une par une avec
   le script existant. L'escalier gris de 25 marches disparaît.
 - **Paliers des salles** (mon choix, à corriger) : Registre à la marche 10,
-  Cale 50, Caisses 90, Arbre 130, Titres 150, Boss 170.
+  Smugglers' Den 50, Caisses 90, Arbre 130, Titres 150, Boss 170.
 - **Entrée des salles** (mon choix, à corriger) : une porte sur le palier
   envoie dans une salle grise construite à l'écart, comme la porte d'entrée de
   la tour.
@@ -252,10 +252,10 @@ ce qui suit remplace ce que les sections plus haut disent de l'escalier.
 - Les prix des marches sont réglés de nouveau au simulateur sur 170 marches,
   avec la même cible de 1 h 10.
 
-## Index de la Cale (décidé le 2026-12-02)
+## Chest Index (décidé le 2026-12-02)
 
-- Une fenêtre par zone, avec les objets de la Cale de cette zone, classés par
-  niveau de Cale comme sur la capture des fossiles (« Fossiles de terre »,
+- Une fenêtre par zone, avec les objets de l'étage Chests de cette zone, classés par
+  niveau d'étage Chests comme sur la capture des fossiles (« Fossiles de terre »,
   « Fossiles de pierre », etc.).
 - Chaque carte montre : le nom, la rareté (« 1 sur 20 »), et le buff
   (« Argent : 15x » ou « Chance : 1.6x »), plus la barre de progression jusqu'à
@@ -264,7 +264,7 @@ ce qui suit remplace ce que les sections plus haut disent de l'escalier.
   que le joueur voie ce qui lui manque.
 - L'index ne contient aucun bouton de boutique ni de quête : il sert seulement
   à voir les buffs et les manques.
-- Pour cette lot, l'index est une vue de l'état des buffs de la Cale ; la
+- Pour cette lot, l'index est une vue de l'état des buffs du Smugglers' Den ; la
   partie graphique (icônes, couleurs) vient dans le lot d'habillage.
 
 ## Téléportation (décidé le 2026-12-02)

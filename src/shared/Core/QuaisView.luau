@@ -37,7 +37,7 @@ local Caisses = require("./Caisses")
 local Titres = require("./Titres")
 
 -- selene: allow(incorrect_standard_library_use)
-local Cale = require("./Cale")
+local Chests = require("./Chests")
 
 type BigNum = BigNum.BigNum
 
@@ -80,10 +80,10 @@ export type TeleportEntry = {
 --- A colour as plain numbers, 0..255 each (no engine type in the view).
 export type Color = { r: number, g: number, b: number }
 
---- One line of the board on the wall of a Cale (caleBoard): `odds` "1/20"
+--- One line of the loot board on the wall of a Chests floor (lootBoard): `odds` "1/20"
 --- ("Common" for the item found at every hit), `state` "7/30" then "MAX",
 --- `color` the colour of the item's rarity.
-export type CaleBoardRow = {
+export type LootBoardRow = {
 	id: string,
 	name: string,
 	odds: string,
@@ -92,21 +92,21 @@ export type CaleBoardRow = {
 	color: Color,
 }
 
---- The board of a Cale: its title, "5.2K chests broken", one row per item
+--- The loot board of a Chests floor: its title, "5.2K chests broken", one row per item
 --- from the most common to the rarest, "1.2K money per hit".
-export type CaleBoard = {
+export type LootBoard = {
 	title: string,
 	strikes: string,
-	rows: { CaleBoardRow },
+	rows: { LootBoardRow },
 	moneyPerStrike: string,
 }
 
---- One card of the index of a Cale (caleIndex). `progress` is "7/30" then
+--- One card of the index of a Chests floor (chestIndex). `progress` is "7/30" then
 --- "MAX 30/30"; `bonuses` what the item gives at MAX, one text per currency
 --- ("Money x1.5"), and `buff` the same on one line; `shiny` is "Shiny 2/50".
 --- An item never found keeps its name, odds and progress: its bonuses are
 --- { "???" }, its buff "???" and its shiny "".
-export type CaleRow = {
+export type ChestIndexRow = {
 	id: string,
 	name: string,
 	odds: string,
@@ -352,7 +352,7 @@ function QuaisView.hud(snap: any): Hud
 	}
 end
 
--- The Cale: its board and its index ---------------------------------------------
+-- The Chests floor: its loot board and its index ---------------------------------
 
 local CURRENCIES = { "money", "jetons", "luck" }
 
@@ -379,49 +379,50 @@ local function rarityColor(oneIn: number): Color
 end
 
 -- "Common" for the item found at every hit, else "1/20", "1/1K", "1/1M".
-local function caleOdds(oneIn: number): string
+local function itemOdds(oneIn: number): string
 	if oneIn <= 1 then
-		return T.ui.cale.common
+		return T.ui.chests.common
 	end
-	return string.format(T.ui.cale.odds, short(oneIn))
+	return string.format(T.ui.chests.odds, short(oneIn))
 end
 
--- What an item gives at MAX, one text per currency it raises, from the Cale
+-- What an item gives at MAX, one text per currency it raises, from the Chests
 -- rules: { "Money x4", "Tokens x2.5", "Luck x2" }.
-local function bonusesOf(item: QuaisTuning.CaleItem): { string }
-	local def = QuaisTuning.Cale
-	local mult = Cale.multipliers(def, { counts = { [item.id] = item.cap }, shiny = {} }) :: any
+local function bonusesOf(item: QuaisTuning.ChestItem): { string }
+	local def = QuaisTuning.SmugglersDen
+	local mult = Chests.multipliers(def, { counts = { [item.id] = item.cap }, shiny = {} }) :: any
 	local out: { string } = {}
 	for _, key in CURRENCIES do
 		if mult[key] > 1 + EPS then
-			local label = (T.ui.cale.currencies :: any)[key]
-			table.insert(out, string.format(T.ui.cale.bonus, label, decimal(mult[key])))
+			local label = (T.ui.chests.currencies :: any)[key]
+			table.insert(out, string.format(T.ui.chests.bonus, label, decimal(mult[key])))
 		end
 	end
 	return out
 end
 
 type Held = {
-	item: QuaisTuning.CaleItem,
+	item: QuaisTuning.ChestItem,
 	count: number,
 	cap: number,
 	shiny: number,
 	shinyCap: number,
 }
 
--- Every item of the Cale definition, from the most common to the rarest, with
--- what the snapshot (`cale.items`, an array of rows with an id) says is held:
+-- Every item of the Smugglers' Den's definition, from the most common to the
+-- rarest, with what the snapshot (`smugglersDen.items`, an array of rows with an
+-- id) says is held:
 -- whole counts, never below 0 nor above their cap; a missing or broken row
 -- counts as nothing held.
-local function caleHeld(snap: any): { Held }
+local function heldItems(snap: any): { Held }
 	local rows: { [string]: { [any]: any } } = {}
-	for _, row in tbl(tbl(tbl(snap).cale).items) do
+	for _, row in tbl(tbl(tbl(snap).smugglersDen).items) do
 		if type(row) == "table" and type(row.id) == "string" then
 			rows[row.id] = row
 		end
 	end
 	local out: { Held } = {}
-	for _, item in QuaisTuning.Cale.items do
+	for _, item in QuaisTuning.SmugglersDen.items do
 		local row = tbl(rows[item.id])
 		local cap = math.max(0, math.floor(num(row.cap, item.cap) + EPS))
 		local shinyCap = math.max(0, math.floor(num(row.shinyCap, cap) + EPS))
@@ -436,68 +437,68 @@ local function caleHeld(snap: any): { Held }
 	return out
 end
 
---- The board on the wall of the Cale: "Smuggler's Loot", the chests broken,
+--- The loot board on the wall of the Smugglers' Den: "Smuggler's Loot", the chests broken,
 --- one row per item from the most common to the rarest (odds, then its count
 --- over its cap or "MAX", in the colour of its rarity) and the money of one
---- hit. nil when the snapshot has no `cale` (nothing to show yet).
-function QuaisView.caleBoard(snap: any): CaleBoard?
-	local cale = tbl(snap).cale
-	if type(cale) ~= "table" then
+--- hit. nil when the snapshot has no `smugglersDen` (nothing to show yet).
+function QuaisView.lootBoard(snap: any): LootBoard?
+	local den = tbl(snap).smugglersDen
+	if type(den) ~= "table" then
 		return nil
 	end
-	local rows: { CaleBoardRow } = {}
-	for _, held in caleHeld(snap) do
+	local rows: { LootBoardRow } = {}
+	for _, held in heldItems(snap) do
 		local item = held.item
 		local maxed = held.cap > 0 and held.count >= held.cap
 		table.insert(rows, {
 			id = item.id,
-			name = (T.caleItems :: any)[item.id] or item.id,
-			odds = caleOdds(item.oneIn),
+			name = (T.chestItems :: any)[item.id] or item.id,
+			odds = itemOdds(item.oneIn),
 			state = if maxed
-				then T.ui.cale.maxed
-				else string.format(T.ui.cale.progress, whole(held.count), whole(held.cap)),
+				then T.ui.chests.maxed
+				else string.format(T.ui.chests.progress, whole(held.count), whole(held.cap)),
 			maxed = maxed,
 			color = rarityColor(item.oneIn),
 		})
 	end
 	return {
-		title = T.ui.cale.title,
-		strikes = string.format(T.ui.cale.strikes, short(math.floor(num(cale.strikes, 0) + EPS))),
+		title = T.ui.chests.title,
+		strikes = string.format(T.ui.chests.strikes, short(math.floor(num(den.strikes, 0) + EPS))),
 		rows = rows,
 		moneyPerStrike = string.format(
-			T.ui.cale.moneyPerStrike,
-			short(num(cale.moneyPerStrike, 0))
+			T.ui.chests.moneyPerStrike,
+			short(num(den.moneyPerStrike, 0))
 		),
 	}
 end
 
---- One card per item of the Cale, from the most common to the rarest: what
+--- One card per item of the Smugglers' Den, from the most common to the rarest: what
 --- it gives at MAX and its shiny count; an item never found keeps its name,
 --- odds and progress and hides the rest ("???").
-function QuaisView.caleIndex(snap: any): { CaleRow }
-	local out: { CaleRow } = {}
-	for _, held in caleHeld(snap) do
+function QuaisView.chestIndex(snap: any): { ChestIndexRow }
+	local out: { ChestIndexRow } = {}
+	for _, held in heldItems(snap) do
 		local item = held.item
 		local found = held.count > 0
 		local maxed = held.cap > 0 and held.count >= held.cap
-		local bonuses = if found then bonusesOf(item) else { T.ui.cale.hidden }
+		local bonuses = if found then bonusesOf(item) else { T.ui.chests.hidden }
 		table.insert(out, {
 			id = item.id,
-			name = (T.caleItems :: any)[item.id] or item.id,
-			odds = caleOdds(item.oneIn),
+			name = (T.chestItems :: any)[item.id] or item.id,
+			odds = itemOdds(item.oneIn),
 			count = held.count,
 			cap = held.cap,
 			progress = string.format(
-				if maxed then T.ui.cale.maxedProgress else T.ui.cale.progress,
+				if maxed then T.ui.chests.maxedProgress else T.ui.chests.progress,
 				whole(held.count),
 				whole(held.cap)
 			),
 			maxed = maxed,
 			found = found,
 			bonuses = bonuses,
-			buff = table.concat(bonuses, T.ui.cale.separator),
+			buff = table.concat(bonuses, T.ui.chests.separator),
 			shiny = if found
-				then string.format(T.ui.cale.shiny, whole(held.shiny), whole(held.shinyCap))
+				then string.format(T.ui.chests.shiny, whole(held.shiny), whole(held.shinyCap))
 				else "",
 		})
 	end
@@ -675,23 +676,23 @@ local function nodeRow(s: { [any]: any }, node: ArbreLayout.Node): Row
 	}
 end
 
--- The rows of the cale: its chest and the chests broken, the money per hit,
+-- The rows of the Smugglers' Den: its chest and the chests broken, the money per hit,
 -- and how many items of its index are found. Nothing to buy here.
-local function caleRows(s: { [any]: any }): { Row }
-	local board = QuaisView.caleBoard({ cale = tbl(s.cale) }) :: CaleBoard
+local function chestsRows(s: { [any]: any }): { Row }
+	local board = QuaisView.lootBoard({ smugglersDen = tbl(s.smugglersDen) }) :: LootBoard
 	local found = 0
-	for _, card in QuaisView.caleIndex(s) do
+	for _, card in QuaisView.chestIndex(s) do
 		if card.found then
 			found += 1
 		end
 	end
 	return {
-		infoRow("chest", T.ui.cale.chest, board.strikes),
-		infoRow("hit", T.ui.cale.subtitle, board.moneyPerStrike),
+		infoRow("chest", T.ui.chests.chest, board.strikes),
+		infoRow("hit", T.ui.chests.subtitle, board.moneyPerStrike),
 		infoRow(
 			"index",
-			T.ui.cale.index,
-			string.format(T.ui.cale.found, whole(found), whole(#QuaisTuning.Cale.items))
+			T.ui.chests.index,
+			string.format(T.ui.chests.found, whole(found), whole(#QuaisTuning.SmugglersDen.items))
 		),
 	}
 end
@@ -716,8 +717,8 @@ function QuaisView.panel(snap: any): Panel
 		for _, node in ArbreLayout do
 			table.insert(rows, nodeRow(s, node))
 		end
-	elseif room == "cale" then
-		rows = caleRows(s)
+	elseif room == "den" then
+		rows = chestsRows(s)
 	else
 		local boss = QuaisView.boss(s)
 		local row = infoRow("boss", T.panel.boss, boss.status)
@@ -740,8 +741,8 @@ end
 
 -- How much of a room is done, 0..100, from the snapshot alone: the levels
 -- bought over the max levels of its buttons (registre, caisses, titres), the
--- owned nodes over all nodes (arbre), the Cale items found over the caps
--- (cale), and 100 once Capitaine Ronce is beaten (boss). A missing field
+-- owned nodes over all nodes (arbre), the chest items found over the caps
+-- (den), and 100 once Capitaine Ronce is beaten (boss). A missing field
 -- counts as 0.
 local function roomPercent(s: { [any]: any }, room: string): number
 	if room == "arbre" then
@@ -753,9 +754,9 @@ local function roomPercent(s: { [any]: any }, room: string): number
 			end
 		end
 		return percentOf(count, #ArbreLayout)
-	elseif room == "cale" then
+	elseif room == "den" then
 		local found, caps = 0, 0
-		for _, held in caleHeld(s) do
+		for _, held in heldItems(s) do
 			found += held.count
 			caps += held.cap
 		end

@@ -208,15 +208,15 @@ return {
 		s.doors.registre = true
 		QuaisServerLogic.syncRoom(s, standIn("registre"))
 		assert(s.room == "registre")
-		QuaisServerLogic.syncRoom(s, standIn("cale"))
-		assert(s.room == nil, "the cale is locked at the registre's stair")
-		s.stairs = QuaisSession.roomUnlockStairs("cale") :: number
-		s.doors.cale = true
-		QuaisServerLogic.syncRoom(s, standIn("cale"))
-		assert(s.room == "cale")
+		QuaisServerLogic.syncRoom(s, standIn("den"))
+		assert(s.room == nil, "the Smugglers' Den is locked at the registre's stair")
+		s.stairs = QuaisSession.roomUnlockStairs("den") :: number
+		s.doors.den = true
+		QuaisServerLogic.syncRoom(s, standIn("den"))
+		assert(s.room == "den")
 		QuaisServerLogic.syncRoom(s, QuaisWorld.landing("caisses"))
 		assert(s.room == nil, "on the tower's stairs")
-		QuaisServerLogic.syncRoom(s, standIn("cale"))
+		QuaisServerLogic.syncRoom(s, standIn("den"))
 		QuaisServerLogic.syncRoom(s, nil)
 		assert(s.room == nil, "no character")
 		QuaisServerLogic.syncRoom(s, { x = NAN, y = NAN, z = NAN })
@@ -617,18 +617,18 @@ return {
 	["Teleport: refused with a closed door, accepted with an open one"] = function()
 		local ctx = newContext()
 		local pos = standIn("registre")
-		ctx.session.stairs = QuaisSession.roomUnlockStairs("cale") :: number
-		local ok, reason, target = QuaisServerLogic.request(ctx, 1, pos, "Teleport", "cale")
+		ctx.session.stairs = QuaisSession.roomUnlockStairs("den") :: number
+		local ok, reason, target = QuaisServerLogic.request(ctx, 1, pos, "Teleport", "den")
 		assert(not ok and reason == "locked" and target == nil, tostring(reason))
-		ctx.session.doors.cale = true
-		ok, reason, target = QuaisServerLogic.request(ctx, 2, pos, "Teleport", "cale")
+		ctx.session.doors.den = true
+		ok, reason, target = QuaisServerLogic.request(ctx, 2, pos, "Teleport", "den")
 		assert(ok and reason == nil, tostring(reason))
-		local landing = assert(QuaisWorld.landing("cale"))
+		local landing = assert(QuaisWorld.landing("den"))
 		assert(target and target.x == landing.x and target.y == landing.y and target.z == landing.z)
 		-- the landing is on the tower: no room, but the zone
 		QuaisServerLogic.step(ctx, 0.01, target)
 		assert(ctx.session.room == nil)
-		ok, reason = QuaisServerLogic.request(ctx, 3, nil, "Teleport", "cale")
+		ok, reason = QuaisServerLogic.request(ctx, 3, nil, "Teleport", "den")
 		assert(not ok and reason == "no_character", tostring(reason))
 	end,
 
@@ -670,19 +670,19 @@ return {
 	["door touch: a shut grey door is bought once and the player enters"] = function()
 		local ctx = newContext()
 		local s = ctx.session
-		local at = atDoor("cale")
-		s.stairs = QuaisSession.roomUnlockStairs("cale") :: number
-		s.money = BigNum.new(QuaisTuning.Doors.cale + 50)
-		local ok, reason, target = QuaisServerLogic.touchDoor(ctx, 1, at, "cale")
+		local at = atDoor("den")
+		s.stairs = QuaisSession.roomUnlockStairs("den") :: number
+		s.money = BigNum.new(QuaisTuning.Doors.den + 50)
+		local ok, reason, target = QuaisServerLogic.touchDoor(ctx, 1, at, "den")
 		assert(ok and reason == nil, tostring(reason))
-		assert(s.doors.cale and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "door bought")
-		local entry = assert(QuaisWorld.roomEntry("cale"))
+		assert(s.doors.den and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "door bought")
+		local entry = assert(QuaisWorld.roomEntry("den"))
 		assert(target and target.x == entry.x and target.y == entry.y and target.z == entry.z)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "no notice on success")
 		QuaisServerLogic.step(ctx, 0.01, target)
-		assert(s.room == "cale", "standing at the entry is being in the room")
+		assert(s.room == "den", "standing at the entry is being in the room")
 		-- through the open door again: nothing more to pay
-		ok, reason, target = QuaisServerLogic.touchDoor(ctx, 3, at, "cale")
+		ok, reason, target = QuaisServerLogic.touchDoor(ctx, 3, at, "den")
 		assert(ok and target ~= nil, tostring(reason))
 		assert(math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "bought once")
 	end,
@@ -733,15 +733,15 @@ return {
 	["door touch: leaning on a door answers once a second, one refusal every 2 s"] = function()
 		local ctx = newContext()
 		local s = ctx.session
-		s.stairs = QuaisSession.roomUnlockStairs("cale") :: number
+		s.stairs = QuaisSession.roomUnlockStairs("den") :: number
 		s.money = BigNum.ZERO
-		local at = atDoor("cale")
+		local at = atDoor("den")
 		local refused, repeats = 0, 0
 		-- 16 touches a second for 5 s, as the limbs of a walking character
 		-- (a sixteenth of a second: exact in binary)
 		for i = 0, 79 do
 			local now = 100 + i / 16
-			local ok, reason = QuaisServerLogic.touchDoor(ctx, now, at, "cale")
+			local ok, reason = QuaisServerLogic.touchDoor(ctx, now, at, "den")
 			assert(not ok)
 			if reason == "repeat" then
 				repeats += 1
@@ -766,28 +766,28 @@ return {
 		local ctx = newContext()
 		ctx.session.money = BigNum.new(1e40)
 		ctx.session.stairs = QuaisSession.TOTAL_STAIRS -- every door shut, all payable
-		-- standing in the registre, not at the cale door
-		local ok, reason = QuaisServerLogic.touchDoor(ctx, 1, standIn("registre"), "cale")
+		-- standing in the registre, not at the Smugglers' Den door
+		local ok, reason = QuaisServerLogic.touchDoor(ctx, 1, standIn("registre"), "den")
 		assert(not ok and reason == "too_far", tostring(reason))
-		ok, reason = QuaisServerLogic.touchDoor(ctx, 2, nil, "cale")
+		ok, reason = QuaisServerLogic.touchDoor(ctx, 2, nil, "den")
 		assert(not ok and reason == "no_character", tostring(reason))
-		ok, reason = QuaisServerLogic.touchDoor(ctx, 3, atDoor("cale"), "grenier")
+		ok, reason = QuaisServerLogic.touchDoor(ctx, 3, atDoor("den"), "grenier")
 		assert(not ok and reason == "bad_request", tostring(reason))
 		for _, bad in { 1, nil, {}, 0 / 0 } :: { any } do
-			ok, reason = QuaisServerLogic.touchDoor(ctx, 4, atDoor("cale"), bad)
+			ok, reason = QuaisServerLogic.touchDoor(ctx, 4, atDoor("den"), bad)
 			assert(not ok and reason == "bad_request", tostring(reason))
 		end
-		ok, reason = QuaisServerLogic.exitRoom(ctx, 5, QuaisWorld.landing("cale"), "cale")
+		ok, reason = QuaisServerLogic.exitRoom(ctx, 5, QuaisWorld.landing("den"), "den")
 		assert(not ok and reason == "too_far", tostring(reason))
-		assert(not ctx.session.doors.cale, "nothing bought from afar")
+		assert(not ctx.session.doors.den, "nothing bought from afar")
 		QuaisServerLogic.drainNotices(ctx)
 		-- doors, prompts and methods share the player's one rate limiter
 		for _ = 1, Server.requestBurst + 5 do
 			QuaisServerLogic.request(ctx, 10, nil, "BuyStair")
 		end
-		ok, reason = QuaisServerLogic.touchDoor(ctx, 10, atDoor("cale"), "cale")
+		ok, reason = QuaisServerLogic.touchDoor(ctx, 10, atDoor("den"), "den")
 		assert(not ok and reason == "rate_limited", tostring(reason))
-		assert(not ctx.session.doors.cale)
+		assert(not ctx.session.doors.den)
 	end,
 
 	["exit prompt: back to the landing; leaving the boss mid fight loses it"] = function()
@@ -850,11 +850,11 @@ return {
 			math.abs(BigNum.toNumber(s.money) - (1000 - QuaisTuning.Doors.registre)) < 1e-6,
 			"paid once"
 		)
-		assert(not s.doors.cale, "the tower's door is the registre's only")
+		assert(not s.doors.den, "the tower's door is the registre's only")
 		-- the tower's door takes no argument: a room sent along is ignored
 		s.stairs = QuaisSession.TOTAL_STAIRS
-		assert((QuaisServerLogic.towerAction :: any)(s, "BuyDoor", "cale"))
-		assert(not s.doors.cale)
+		assert((QuaisServerLogic.towerAction :: any)(s, "BuyDoor", "den"))
+		assert(not s.doors.den)
 
 		local poor = QuaisSession.new()
 		poor.stairs = QuaisSession.roomUnlockStairs("registre") :: number
@@ -939,7 +939,7 @@ return {
 		s.money = BigNum.new(1234.5)
 		s.stairs = 42
 		s.doors.registre = true
-		s.doors.cale = true
+		s.doors.den = true
 		a = QuaisServerLogic.towerAttributes(s)
 		assert(a.Cash == BigNum.toNumber(s.money) and a.Steps == 42 and a.DoorOpen == true)
 		local count = 0
@@ -1051,14 +1051,14 @@ return {
 		local ctx = joinedContext()
 		rich(ctx)
 		QuaisServerLogic.step(ctx, 0.1, standIn("titres"))
-		QuaisServerLogic.exitRoom(ctx, 1, nil, "cale") -- refused: no character
+		QuaisServerLogic.exitRoom(ctx, 1, nil, "den") -- refused: no character
 		local ok, _, title = QuaisServerLogic.request(ctx, 2, standIn("titres"), "RollTitle")
 		assert(ok)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0)
 		assert(QuaisServerLogic.request(ctx, 3, standIn("titres"), "Ready"))
 		local notices = QuaisServerLogic.drainNotices(ctx)
 		assert(#notices == 2, `{#notices} notices`)
-		assert(notices[1].kind == "refused" and notices[1].id == "cale")
+		assert(notices[1].kind == "refused" and notices[1].id == "den")
 		assert(notices[2].kind == "title" and notices[2].id == title)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "said once")
 	end,

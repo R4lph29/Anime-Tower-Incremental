@@ -1,8 +1,9 @@
 --!strict
 -- Income of Les Quais: money and Jetons per second, from the levels of every
 -- stage. Pure rules, no Roblox service; numbers in QuaisTuning.Income and the
--- Cale definition QuaisTuning.Cale (its rules in Core/Cale). Which room a
--- player stands in, and whether he strikes in the Cale's square, is passed in;
+-- Chests definition of the Smugglers' Den QuaisTuning.SmugglersDen (its rules in
+-- Core/Chests). Which room a player stands in, and whether he strikes in the
+-- Smugglers' Den's square, is passed in;
 -- service level (Task 10) decides when crates really exist.
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
@@ -16,7 +17,7 @@ local Registre = require("./Registre")
 local Caisses = require("./Caisses")
 
 -- selene: allow(incorrect_standard_library_use)
-local Cale = require("./Cale")
+local Chests = require("./Chests")
 
 -- selene: allow(incorrect_standard_library_use)
 local Arbre = require("./Arbre")
@@ -30,17 +31,17 @@ local QuaisTuning = require("../Config/QuaisTuning")
 export type PlayerQuaisState = {
 	registre: { rendement: number, frequence: number, vitesse: number },
 	caisses: { valeur: number, apparition: number, boost: number },
-	cale: Cale.Finds, -- what was found in the Cale of the zone
+	smugglersDen: Chests.Finds, -- what was found in the Smugglers' Den, the Chests floor of the zone
 	arbre: { [string]: boolean },
 	titres: { equipped: { string }, chanceLevel: number, vitesseLevel: number },
 	-- rebirths done (none yet in the game: absent counts as 0)
 	rebirths: number?,
 }
 
-export type Room = "registre" | "cale" | "caisses" | "arbre" | "titres" | "boss"
+export type Room = "registre" | "den" | "caisses" | "arbre" | "titres" | "boss"
 
 local Tuning = QuaisTuning.Income
-local CaleDef = QuaisTuning.Cale
+local SmugglersDen = QuaisTuning.SmugglersDen
 
 local Income = {}
 
@@ -76,47 +77,50 @@ function Income.rebirthMultiplier(rebirths: number?): number
 end
 
 --- Multiplier applied to every money income: Caisses boost x tree x titles x
---- the Cale's money multiplier x rebirths.
+--- the Smugglers' Den's money multiplier x rebirths.
 function Income.moneyMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
 		Caisses.moneyBoost(state.caisses.boost),
 		Arbre.effectsOf(state.arbre).moneyMult or 1,
 		Titres.effectsOf(state.titres.equipped).moneyMult,
-		Cale.multipliers(CaleDef, state.cale).money,
+		Chests.multipliers(SmugglersDen, state.smugglersDen).money,
 		Income.rebirthMultiplier(state.rebirths),
 	})
 end
 
 --- Multiplier applied to every jetons income (a crate picked up, the jetons
---- per second): titles x the Cale's jetons multiplier.
+--- per second): titles x the Smugglers' Den's jetons multiplier.
 function Income.jetonsMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
 		Titres.effectsOf(state.titres.equipped).jetonsMult,
-		Cale.multipliers(CaleDef, state.cale).jetons,
+		Chests.multipliers(SmugglersDen, state.smugglersDen).jetons,
 	})
 end
 
---- Seconds between two strikes in the Cale: its strikeInterval divided by the
---- tree's strikeSpeed (Cale.strikeInterval).
+--- Seconds between two strikes in the Smugglers' Den: its strikeInterval divided by the
+--- tree's strikeSpeed (Chests.strikeInterval).
 function Income.strikeInterval(state: PlayerQuaisState): number
-	return Cale.strikeInterval(CaleDef, Arbre.effectsOf(state.arbre).strikeSpeed or 1)
+	return Chests.strikeInterval(SmugglersDen, Arbre.effectsOf(state.arbre).strikeSpeed or 1)
 end
 
---- Money of one strike: the Cale's moneyFraction of one Registre payout, times
+--- Money of one strike: the Smugglers' Den's moneyFraction of one Registre payout, times
 --- the money multiplier.
 function Income.moneyPerStrike(state: PlayerQuaisState): BigNum
-	return BigNum.mulN(registrePayout(state), CaleDef.moneyFraction * Income.moneyMultiplier(state))
+	return BigNum.mulN(
+		registrePayout(state),
+		SmugglersDen.moneyFraction * Income.moneyMultiplier(state)
+	)
 end
 
 --- Money per second. The Registre pays in every room (nil = on the stairs);
---- the strikes of the Cale only count while `room` is "cale" and the player
+--- the strikes of the Smugglers' Den only count while `room` is "den" and the player
 --- stands in its strike square (`striking`).
 function Income.perSecond(state: PlayerQuaisState, room: Room?, striking: boolean?): BigNum
 	local registre = BigNum.mulN(
 		registrePayout(state),
 		Income.moneyMultiplier(state) / Registre.interval(state.registre.frequence)
 	)
-	if room == "cale" and striking == true then
+	if room == "den" and striking == true then
 		return BigNum.add(
 			registre,
 			BigNum.mulN(Income.moneyPerStrike(state), 1 / Income.strikeInterval(state))

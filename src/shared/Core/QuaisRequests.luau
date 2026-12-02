@@ -61,7 +61,7 @@ QuaisRequests.BUTTONS = table.freeze({
 }) :: { ButtonInfo }
 
 --- The six rooms, bottom to top.
-QuaisRequests.ROOMS = table.freeze({ "registre", "cale", "caisses", "arbre", "titres", "boss" })
+QuaisRequests.ROOMS = table.freeze({ "registre", "den", "caisses", "arbre", "titres", "boss" })
 
 local buttonById: { [string]: ButtonInfo } = {}
 for _, button in QuaisRequests.BUTTONS do

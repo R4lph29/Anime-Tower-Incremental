@@ -8,7 +8,7 @@ local Tuning = QuaisTuning.Titres
 local Entries = Tuning.list
 
 local MAX_EQUIPPED = Tuning.maxEquipped
--- the most the Chance button gives; the Cale's luck goes on top (rollLuck)
+-- the most the Chance button gives; the chests' luck goes on top (rollLuck)
 local MAX_LUCK = Tuning.chance.maxMultiplier
 
 -- Anything with NextNumber(): a Roblox `Random` fits, and so does a seeded
@@ -101,16 +101,16 @@ function Titres.luckMultiplier(level: number): number
 	return 1 + (cfg.maxMultiplier - 1) * l / cfg.maxLevel
 end
 
---- Luck of a roll: min(4, the Chance button's multiplier) x the Cale's luck
---- multiplier (Cale.multipliers(...).luck), which goes on top of the
---- button's cap (spec of the Cale, "Chance et plafond des Titres"). A Cale
---- luck that is not a finite number >= 1 counts as 1.
-function Titres.rollLuck(chanceLevel: number, caleLuck: number): number
-	local bonus = if type(caleLuck) == "number"
-			and caleLuck == caleLuck
-			and caleLuck >= 1
-			and caleLuck < math.huge
-		then caleLuck
+--- Luck of a roll: min(4, the Chance button's multiplier) x the chests' luck
+--- multiplier (Chests.multipliers(...).luck), which goes on top of the
+--- button's cap (spec of the Smugglers' Den, "Chance et plafond des Titres").
+--- A chests luck that is not a finite number >= 1 counts as 1.
+function Titres.rollLuck(chanceLevel: number, chestsLuck: number): number
+	local bonus = if type(chestsLuck) == "number"
+			and chestsLuck == chestsLuck
+			and chestsLuck >= 1
+			and chestsLuck < math.huge
+		then chestsLuck
 		else 1
 	return math.min(MAX_LUCK, Titres.luckMultiplier(chanceLevel)) * bonus
 end

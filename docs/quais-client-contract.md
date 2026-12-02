@@ -134,7 +134,7 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `stairs.total` | number | 187 |
 | `stairs.maxed` | boolean | all bought |
 | `stairs.price` | parts | price of the next stair (MAX when maxed) |
-| `room` | string, absent while walking | the server's room: `registre`, `cale`, `caisses`, `arbre`, `titres`, `boss` |
+| `room` | string, absent while walking | the server's room: `registre`, `den`, `caisses`, `arbre`, `titres`, `boss` |
 | `walking` | boolean | true when `room` is absent (on the stairs, outside, locked room, no character) |
 | `unlockedRooms` | {string} | rooms reached (steps owned and door open), bottom to top |
 | `nextRoom` | string, absent when all open | the next room to unlock |
@@ -142,7 +142,7 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `doors[room]` | boolean | for each of the six rooms: its door is open |
 | `doorPrices[room]` | parts | money price of each room's door (paid once) |
 | `teleport[room]` | boolean | the room can be teleported to: its door is open (spec, "Téléportation"); a locked room is not clickable |
-| `canUpgrade[room]` | boolean | for each of the six rooms: the room is unlocked and the player can afford right now at least one purchase that belongs to it (a level of one of its buttons, or a buyable tree node for the arbre); drives the red "!" of the teleport window. Always false for `cale` and `boss` (nothing to buy there). Doors, stairs and roulette rolls do not count. A visual cue only |
+| `canUpgrade[room]` | boolean | for each of the six rooms: the room is unlocked and the player can afford right now at least one purchase that belongs to it (a level of one of its buttons, or a buyable tree node for the arbre); drives the red "!" of the teleport window. Always false for `den` and `boss` (nothing to buy there). Doors, stairs and roulette rolls do not count. A visual cue only |
 | `buttons[id]` | table | for each of the eight button ids: |
 | `.level`, `.maxLevel` | number | current level, cap |
 | `.maxed` | boolean | at the cap |
@@ -205,7 +205,7 @@ For the other kinds the text shown is the client's choice:
 
 `src/shared/Core/QuaisView.luau` (pure, tested in `tests/QuaisView.spec.luau`)
 turns a snapshot into what the interface shows: `hud`, `panel`, `teleport`,
-`caleIndex`, `boss`, `titles`, `treeLabel(snap, nodeId)`, `roulette`, `notice`
+`chestIndex`, `boss`, `titles`, `treeLabel(snap, nodeId)`, `roulette`, `notice`
 and `refusal(reason)` (the French text of a method's refusal reason). Every
 text comes from `QuaisText`; affordability is decided with the exact fields
 as above. The GUI draws what these return and decides nothing itself.
@@ -220,7 +220,7 @@ sequence); the rooms' landings are steps 11, 55, 99, 143, 165 and 187
 
 **Every room has a door on the tower wall, at the corner of its landing**
 (`QuaisWorld.door(room)`, numbers in `QuaisWorldLayout.doors`): 16 studs high,
-14 wide in the real openings of the registre and the cale, 12.3 wide on the
+14 wide in the real openings of the registre and the den, 12.3 wide on the
 solid walls of the others, where the place's indigo corner pillar takes the
 rest. Every door has a price, and **walking into it buys it**: in front of
 each door the server puts an anchored, invisible, non-colliding, touchable
@@ -262,7 +262,7 @@ grey room floors with their names, the ground under them, the boss dummy
 grey staircase and no SpawnLocation (the place keeps its own spawn).
 
 `Workspace.Quais.Portes` also holds one anchored, invisible, non-colliding
-part per grey room (`QuaisWorld.doorRooms()`: cale, caisses, arbre, titres,
+part per grey room (`QuaisWorld.doorRooms()`: den, caisses, arbre, titres,
 boss; never the registre) with a server ProximityPrompt (MaxActivationDistance
 `QuaisWorldLayout.door.promptDistance` = 8):
 
@@ -273,7 +273,7 @@ boss; never the registre) with a server ProximityPrompt (MaxActivationDistance
 ### The room panel's signs (Task 19)
 
 `Workspace.Quais.Signs` holds one part per room, `Sign_<room>` (registre,
-cale, caisses, arbre, titres, boss), from `QuaisWorld.sign(room)`
+den, caisses, arbre, titres, boss), from `QuaisWorld.sign(room)`
 (`QuaisWorldLayout.signs`): anchored, `CanCollide` and `CanTouch` false,
 **`CanQuery` true** (the mouse reaches a SurfaceGui's buttons through a ray
 against its part: with `CanQuery` false no click arrives, measured in
@@ -284,7 +284,7 @@ that its **Front** face looks along `facing`:
 | Room | Centre | Facing |
 |---|---|---|
 | registre | (5026.05, 196.6, -160.55): 1.5 studs off the back wall z = -162.3 of the real room, straight ahead of the entry, top at y 201.6 under the roof beams | +z (the entry) |
-| cale, arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
+| den, arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
 | caisses, titres | (12000, floor + 10, 26) | -z |
 
 The client draws the room panel on it (see "The room panel" below); the
@@ -312,8 +312,8 @@ spec ("Téléportation") lists the rooms with `teleport[room]` (clickable) and
 done ("40 % terminé", `QuaisView.teleport`), computed by the client from
 fields the snapshot already carries: levels bought over max levels of the
 room's `buttons` (registre, caisses, titres), `tree.owned` over all the nodes
-(arbre), the `contraband` counts over their caps (cale), and 100 once
-`boss.defeated` (boss). No snapshot field exists for it.
+(arbre), the item counts of `smugglersDen.items` over their caps (den), and
+100 once `boss.defeated` (boss). No snapshot field exists for it.
 
 ## What the client renders itself
 

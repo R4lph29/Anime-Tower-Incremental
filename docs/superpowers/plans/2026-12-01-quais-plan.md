@@ -17,7 +17,7 @@
 - Le serveur valide chaque achat et chaque gain ; le client ne calcule jamais une quantité qui compte.
 - Tout est par joueur sauf l'argent du jeu (qui reste par joueur aussi : pas d'état partagé entre joueurs).
 - Un étage ne s'affiche que quand le joueur est dans sa salle, sauf le Registre (revenu partout) et l'argent (HUD permanent).
-- Les noms de zone et d'objets sont ceux du document (« Registre », « Cale », « Caisses », « Arbre », « Titres », « Capitaine Ronce »).
+- Les noms de zone et d'objets sont ceux du document (« Registre », « Smugglers' Den », « Caisses », « Arbre », « Titres », « Capitaine Ronce »).
 - Aucune valeur de `Tuning` n'est écrite en dur dans un service : elle vient de `src/shared/Config/`.
 
 ## Review Focus
@@ -130,15 +130,15 @@ git commit -m "feat(quais): Registre rules"
 
 ---
 
-### Task 3: Étage 2, la Cale (coffres et contrebande)
+### Task 3: Étage 2, le Smugglers' Den (coffres et contrebande)
 
 **Files:**
-- Create: `src/shared/Core/Cale.luau`
-- Test: `tests/Cale.spec.luau`
+- Create: `src/shared/Core/Chests.luau`
+- Test: `tests/Chests.spec.luau`
 
 **Interfaces:**
 - Consumes: `BigNum`, `QuaisTuning`.
-- Produces: `Cale.rollContraband(rng: Random, luck: number): string?` (id de la contrebande ou nil) ; `Cale.contrabandCap(itemId: string): number` ; `Cale.applyFind(counts: {[string]: number}, itemId: string): {[string]: number}` (refuse de dépasser le plafond).
+- Produces: `Chests.rollContraband(rng: Random, luck: number): string?` (id de la contrebande ou nil) ; `Chests.contrabandCap(itemId: string): number` ; `Chests.applyFind(counts: {[string]: number}, itemId: string): {[string]: number}` (refuse de dépasser le plafond).
 
 - [ ] **Step 1: Tests qui échouent**
 
@@ -147,15 +147,15 @@ return {
 	["find count never exceeds the cap"] = function()
 		local counts = {}
 		for _ = 1, 500 do
-			counts = Cale.applyFind(counts, "commune")
+			counts = Chests.applyFind(counts, "commune")
 		end
-		assert(counts.commune <= Cale.contrabandCap("commune"))
+		assert(counts.commune <= Chests.contrabandCap("commune"))
 	end,
 	["luck zero gives a rarity no rarer than the table allows"] = function()
 		local rng = Random.new(1)
 		for _ = 1, 200 do
-			local id = Cale.rollContraband(rng, 0)
-			assert(id == nil or Cale.contrabandCap(id) ~= nil)
+			local id = Chests.rollContraband(rng, 0)
+			assert(id == nil or Chests.contrabandCap(id) ~= nil)
 		end
 	end,
 }
@@ -176,8 +176,8 @@ Run: `lune run test` — Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add src/shared/Core/Cale.luau tests/Cale.spec.luau
-git commit -m "feat(quais): Cale contraband rules"
+git add src/shared/Core/Chests.luau tests/Chests.spec.luau
+git commit -m "feat(quais): Chests contraband rules"
 ```
 
 ---
@@ -377,7 +377,7 @@ git commit -m "feat(quais): boss fight rules"
 - Test: `tests/Income.spec.luau`
 
 **Interfaces:**
-- Consumes: `BigNum`, `Registre`, `Caisses`, `Arbre`, `Titres`, `Cale`.
+- Consumes: `BigNum`, `Registre`, `Caisses`, `Arbre`, `Titres`, `Chests`.
 - Produces: `Income.perSecond(state: PlayerQuaisState): BigNum` où `PlayerQuaisState` regroupe les niveaux de chaque étage ; `Income.multiplier(parts: {number}): number` (produit de tous les multiplicateurs).
 
 - [ ] **Step 1: Tests qui échouent**
@@ -399,7 +399,7 @@ Run: `lune run test` — Expected: FAIL.
 
 - [ ] **Step 3: Implémenter**
 
-`perSecond` additionne le revenu du Registre (partout) à celui des coffres de la Cale et des caisses (sur place seulement, donc `perSecond` reçoit un drapeau `inRoom`). Les multiplicateurs passent par `Income.multiplier`.
+`perSecond` additionne le revenu du Registre (partout) à celui des coffres du Smugglers' Den et des caisses (sur place seulement, donc `perSecond` reçoit un drapeau `inRoom`). Les multiplicateurs passent par `Income.multiplier`.
 
 - [ ] **Step 4: Relancer, vérifier le succès**
 

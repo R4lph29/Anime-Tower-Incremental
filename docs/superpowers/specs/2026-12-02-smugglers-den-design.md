@@ -1,35 +1,42 @@
-# La Cale (étage « Chest Breaker ») : design
+# Smugglers' Den (étage « Chests ») : design
 
 Date : 2026-12-02. Statut : à valider.
 
-> **Changement du 2026-12-02** : l'action de la Cale n'est plus une fouille à la
-> pelle. Le personnage se tient dans le carré et **frappe un coffre flottant au
-> marteau, en boucle** (« Chest Breaker »). Tout le jeu est en **anglais** : les
-> textes vus par le joueur sont donnés ici en anglais, ce document reste en
-> français.
+> **Changement du 2026-12-02** : l'action du Smugglers' Den n'est plus une
+> fouille à la pelle. Le personnage se tient dans le carré et **frappe un coffre
+> flottant au marteau, en boucle**. Tout le jeu est en **anglais** : les textes
+> vus par le joueur sont donnés ici en anglais, ce document reste en français.
+>
+> **Noms du 2026-12-03** : l'étage de zone 1 s'appelle « Smugglers' Den » et la
+> mécanique « Chests » (un nom de genre, comme « Fossils » dans le jeu de
+> référence). Le panneau de l'étage s'intitule « Smuggler Chests ».
 
 ## Noms en jeu (anglais)
 
 | Quoi | Texte en jeu | Id dans le code |
 |---|---|---|
-| La mécanique | Chest Breaker | `strike` (un coup) |
-| L'étage (zone 1) | The Hold, sous-titre « Chest Breaker » | `cale`, définition `quais` |
+| La mécanique | Chests | module `Chests.luau`, `strike` (un coup) |
+| L'étage (zone 1) | Smugglers' Den | salle `den`, définition `QuaisTuning.SmugglersDen` (id `quais`) |
+| Le titre de l'étage | Smuggler Chests, sous-titre « Chests » | `QuaisText.ui.chests.names` |
 | Le coffre | Smuggler's Chest | |
-| Le titre du panneau | Smuggler's Loot | |
+| Le panneau du butin | Smuggler's Loot | `QuaisView.lootBoard` |
+| L'index | Chest Index | `QuaisView.chestIndex` |
 | L'argent par coup | « %s money per hit » | `moneyPerStrike` |
 | Le compteur | « %s chests broken » | `strikes` |
 
-Dans le code, l'étage garde son id `cale` et le module `Cale.luau` ; seul ce que
-le joueur lit est en anglais.
+Dans le code, l'étage a l'id de salle `den`, ses règles sont dans le module
+`Chests.luau` et sa définition est `QuaisTuning.SmugglersDen` ; tout ce que le
+joueur lit est en anglais.
 
 ## Intention
 
-La Cale devient un **type d'étage** qui revient dans toutes les zones, une ou
-deux fois par zone. Chaque zone lui donne un nom propre (zone 1 : « The Hold »).
-Le joueur y **frappe tout seul un coffre flottant tant qu'il reste dans le
-carré**, et le coffre lâche des objets. Chaque objet ramassé plusieurs fois
-monte un multiplicateur jusqu'à un maximum. Ces multiplicateurs touchent les
-monnaies des autres jeux de la zone. C'est ce qui donne envie de revenir frapper.
+Les étages Chests sont un **type d'étage** qui revient dans toutes les zones,
+une ou deux fois par zone. Chaque zone leur donne un nom propre (zone 1 :
+« Smugglers' Den »). Le joueur y **frappe tout seul un coffre flottant tant
+qu'il reste dans le carré**, et le coffre lâche des objets. Chaque objet ramassé
+plusieurs fois monte un multiplicateur jusqu'à un maximum. Ces multiplicateurs
+touchent les monnaies des autres jeux de la zone. C'est ce qui donne envie de
+revenir frapper.
 
 Référence : un autre jeu Roblox de collecte automatique à taux (captures du
 2026-12-02). On reprend la mécanique de genre (action automatique, liste
@@ -38,8 +45,9 @@ ni son décor.
 
 ## Ce que le joueur vit
 
-1. Il passe la porte de The Hold et descend dans la cale du bateau, sa vraie
-   salle dans la tour (étage 2), pas une salle grise lointaine.
+1. Il passe la porte du Smugglers' Den et descend dans le repaire des
+   contrebandiers, sa vraie salle dans la tour (étage 2), pas une salle grise
+   lointaine.
 2. Au fond, un **carré** marqué au sol, entouré de caisses, de cordages et de
    lanternes. Au-dessus du carré flotte le **Smuggler's Chest**, le coffre des
    contrebandiers : il tourne lentement et monte et descend un peu.
@@ -52,16 +60,16 @@ ni son décor.
    - le joueur gagne de l'argent (« X money per hit ») ;
    - un objet peut **jaillir du coffre**, avec son nom, coloré selon sa rareté.
 5. Sur un mur de la salle, un **panneau** intitulé « Smuggler's Loot » liste les
-   objets de cette Cale : nom, taux (« 1/20 », « Common » pour le plus commun),
-   compte et plafond (« 7/30 »), puis « MAX ». En bas : l'argent par coup. En
-   haut : le compteur « X chests broken ».
-6. L'**Index** de la Cale (menu de gauche) montre une carte par objet : nom,
+   objets du Smugglers' Den : nom, taux (« 1/20 », « Common » pour le plus
+   commun), compte et plafond (« 7/30 »), puis « MAX ». En bas : l'argent par
+   coup. En haut : le compteur « X chests broken ».
+6. Le **Chest Index** (menu de gauche) montre une carte par objet : nom,
    taux, bonus au maximum (« Money x1.5 »), barre « MAX x/y », ligne « Shiny ».
 
 Il n'y a **pas de barre de progression** : ni sur le coffre, ni en haut de
 l'écran.
 
-## Les objets (zone 1, « The Hold », thème : butin des contrebandiers)
+## Les objets (zone 1, « Smugglers' Den », thème : butin des contrebandiers)
 
 10 objets, du plus commun au plus rare. Les taux, plafonds et bonus ci-dessous
 sont un premier jet : le simulateur fixe les vrais chiffres.
@@ -107,49 +115,50 @@ sont un premier jet : le simulateur fixe les vrais chiffres.
   coffres passifs (« Plus de coffres », « Chance de contrebande ») deviennent
   « Strike Speed » (`strikeSpeed`) et « Strike Luck » (`strikeLuck`). Les titres
   qui donnent de la chance la donnent aussi ici.
-- La Cale **n'a pas de monnaie à elle**.
+- Le Smugglers' Den **n'a pas de monnaie à lui**.
 
 ## Un modèle réutilisable
 
-Tout ce qui est propre à une Cale tient dans une **définition** : nom affiché,
-liste d'objets (id, nom, taux, plafond, bonus par monnaie), intervalle entre
-deux coups, argent par coup, réglages du Shiny. Le code (tirage, compte,
-multiplicateurs, panneau, index, carré, coffre, animation) lit la définition.
-Ajouter une Cale dans une autre zone = écrire une nouvelle définition et poser
-un carré avec son coffre.
+Tout ce qui est propre à un étage Chests tient dans une **définition** (un
+`ChestsDef`) : nom affiché, liste d'objets (id, nom, taux, plafond, bonus par
+monnaie), intervalle entre deux coups, argent par coup, réglages du Shiny. Le
+code (tirage, compte, multiplicateurs, panneau, index, carré, coffre, animation)
+lit la définition. Ajouter un étage Chests dans une autre zone = écrire une
+nouvelle définition et poser un carré avec son coffre.
 
 ## Ce qui disparaît
 
-- Les coffres passifs, le bouton « Tirer » et le bouton « Auto » de l'ancienne
-  Cale. (Le Smuggler's Chest n'est pas un de ces coffres : on ne l'ouvre pas,
+- Les coffres passifs, le bouton « Tirer » et le bouton « Auto » de l'ancien
+  étage 2. (Le Smuggler's Chest n'est pas un de ces coffres : on ne l'ouvre pas,
   on le frappe.)
 - Les quatre contrebandes actuelles (commune, rare, épique, légendaire). Le jeu
   ne sauvegarde encore rien entre deux parties : aucune conversion à faire.
-- La salle grise lointaine de la Cale (le jeu se joue dans sa vraie salle).
+- La salle grise lointaine de l'étage 2 (le jeu se joue dans sa vraie salle).
 - La pelle, le sable et toute idée de fouille (première version de ce design).
 
 ## Chance et plafond des Titres
 
 La chance de la roulette des Titres est plafonnée à ×4 par son bouton. Le bonus
-« Chance » de la Cale s'applique **par-dessus** ce plafond (chance des Titres =
-min(4, bouton) × bonus Cale), sinon il ne servirait à rien une fois le bouton au
-maximum. Mon choix.
+« Chance » des coffres s'applique **par-dessus** ce plafond (chance des Titres =
+min(4, bouton) × bonus Chance des coffres), sinon il ne servirait à rien une
+fois le bouton au maximum. Mon choix.
 
 ## Objectifs d'économie (inchangés)
 
 - Au moins 1 M/s d'argent à l'arrivée au boss (simulateur, 10 graines).
 - Zone refaite au max après un rebirth : au moins 10 M/s.
-- Le temps passé dans la Cale reste du même ordre qu'aujourd'hui (environ
-  12 minutes au premier passage), avec des retours pour monter les MAX.
-- Les PV du boss tiennent compte de ce qu'un joueur peut atteindre dans la Cale.
+- Le temps passé dans le Smugglers' Den reste du même ordre qu'aujourd'hui
+  (environ 12 minutes au premier passage), avec des retours pour monter les MAX.
+- Les PV du boss tiennent compte de ce qu'un joueur peut atteindre dans le
+  Smugglers' Den.
 
 ## Hors sujet (pas maintenant)
 
 - Le rebirth (son propre plan, après les étages).
-- Les Cales des autres zones (seulement la définition de zone 1 ; le modèle les
-  permettra).
+- Les étages Chests des autres zones (seulement la définition de zone 1 ; le
+  modèle les permettra).
 - Une barre de progression, un classement, une boutique.
-- Une monnaie propre à la Cale.
+- Une monnaie propre au Smugglers' Den.
 
 ## Laissé au constructeur
 
@@ -166,11 +175,12 @@ maximum. Mon choix.
 
 ## Approches envisagées
 
-1. **Refaire la Cale sur le moteur actuel** (retenue) : garder le tirage de
-   `Cale.luau` et le chemin serveur → instantané → client, remplacer coffres
-   passifs et contrebandes par coups et objets, et sortir les données dans une
-   définition. Moins de risques, les tests existants servent de base.
-2. **Nouveau système à part**, l'ancienne Cale supprimée ensuite : plus propre
+1. **Refaire l'étage 2 sur le moteur actuel** (retenue) : garder le tirage du
+   module de l'étage (aujourd'hui `Chests.luau`) et le chemin serveur →
+   instantané → client, remplacer coffres passifs et contrebandes par coups et
+   objets, et sortir les données dans une définition. Moins de risques, les
+   tests existants servent de base.
+2. **Nouveau système à part**, l'ancien étage 2 supprimé ensuite : plus propre
    sur le papier, mais tout est à refaire (session, sauvegarde, simulateur, vue)
    pour le même résultat.
 3. **Seulement l'habillage** (carré, coffre, animation, panneau) sur les coffres

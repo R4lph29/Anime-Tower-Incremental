@@ -41,13 +41,13 @@ return {
 		assert(fx.moneyMult == 1)
 		assert(fx.strikeSpeed == 1)
 		assert(fx.strikeLuck == 1)
-		assert(fx.contrabandLuck == nil and fx.caleChests == nil, "the chest effects are gone")
+		assert(fx.contrabandLuck == nil and fx.denChests == nil, "the chest effects are gone")
 		assert(fx.maxAliveBonus == 0)
 		assert(fx.pickupRange == 0)
 		assert(fx.goldenShare == 0)
 	end,
 
-	["the two cale nodes speed up the strike and raise its luck"] = function()
+	["the two Smugglers' Den nodes speed up the strike and raise its luck"] = function()
 		local fx = Arbre.effectsOf({ plus_coffres_1 = true })
 		assert(near(fx.strikeSpeed, 1.25) and fx.strikeLuck == 1, tostring(fx.strikeSpeed))
 		fx = Arbre.effectsOf({ plus_coffres_1 = true, chance_contrebande_1 = true })

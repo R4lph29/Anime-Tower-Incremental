@@ -119,11 +119,11 @@ return {
 		end
 	end,
 
-	["rollLuck: min(4, Chance button) x the Cale luck, on top of the cap"] = function()
+	["rollLuck: min(4, Chance button) x the chests luck, on top of the cap"] = function()
 		assert(Titres.rollLuck(0, 1) == 1)
 		assert(Titres.rollLuck(20, 1) == 4)
 		assert(Titres.rollLuck(999, 1) == 4, "the button alone stops at 4")
-		assert(Titres.rollLuck(20, 1.5) == 6, "the Cale luck goes over the cap")
+		assert(Titres.rollLuck(20, 1.5) == 6, "the chests luck goes over the cap")
 		assert(Titres.rollLuck(10, 2) == Titres.luckMultiplier(10) * 2)
 		for _, bad in { 0 / 0, 0, -3, 0.5, math.huge, "2", {} } :: { any } do
 			assert(Titres.rollLuck(20, bad) == 4, tostring(bad))

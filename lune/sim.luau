@@ -20,7 +20,7 @@ local BossReference = require("../src/shared/Core/BossReference")
 
 local POLICY = "achat le plus rentable"
 local SEEDS = 10
-local ROOMS = { "registre", "cale", "caisses", "arbre", "titres", "boss" }
+local ROOMS = { "registre", "den", "caisses", "arbre", "titres", "boss" }
 
 for _, arg in process.args do
 	local path, value = string.match(arg, "^([%w%._]+)=([%d%.eE%-]+)$")
@@ -136,14 +136,14 @@ end
 print("maxed at: " .. (if #maxed > 0 then table.concat(maxed, ", ") else "none"))
 print(string.format("longest stretch without an upgrade: %.1f min", r0.longestGap))
 
-local minutes, shares, firsts, incomes, incomesCale = {}, {}, {}, {}, {}
+local minutes, shares, firsts, incomes, incomesDen = {}, {}, {}, {}, {}
 local stays: { [string]: { number } } = {}
 local backs: { [string]: { number } } = {}
 for _, r in runs do
 	table.insert(minutes, if r.bossWon then r.minutes else math.huge)
 	table.insert(shares, r.bossHitShare)
 	table.insert(incomes, r.bossIncome)
-	table.insert(incomesCale, r.bossIncomeCale)
+	table.insert(incomesDen, r.bossIncomeDen)
 	table.insert(firsts, (r.firstUpgrade or 0) - (r.timeline.registre or 0))
 	for i, room in ROOMS do
 		local nextRoom = ROOMS[i + 1]
@@ -190,10 +190,10 @@ print("median stay per floor: " .. table.concat(line, ", "))
 table.sort(incomes)
 print(
 	string.format(
-		"money per second at the boss: anywhere median %s (lowest %s), in the cale median %s",
+		"money per second at the boss: anywhere median %s (lowest %s), in the den median %s",
 		BigNum.format(BigNum.new(median(incomes))),
 		BigNum.format(BigNum.new(incomes[1])),
-		BigNum.format(BigNum.new(median(incomesCale)))
+		BigNum.format(BigNum.new(median(incomesDen)))
 	)
 )
 local maxState = BossReference.state()

@@ -97,7 +97,7 @@ return {
 	end,
 
 	["the six rooms are valid, anything else is not"] = function()
-		for _, room in { "registre", "cale", "caisses", "arbre", "titres", "boss" } do
+		for _, room in { "registre", "den", "caisses", "arbre", "titres", "boss" } do
 			assert(QuaisRequests.validateRoom(room), room)
 		end
 		assert(not QuaisRequests.validateRoom("Registre"))

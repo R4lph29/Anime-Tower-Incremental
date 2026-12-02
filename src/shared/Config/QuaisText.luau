@@ -1,16 +1,16 @@
 --!strict
 -- Every text of the Quais interface, in one table: room names, button and
--- tree node names and descriptions, Cale item and title names, effect labels,
+-- tree node names and descriptions, chest item and title names, effect labels,
 -- state labels and the patterns QuaisView fills in (string.format, %s / %d).
 -- Pure data; QuaisView reads it, the GUI shows what QuaisView returns.
--- The game is going to English: everything of the Cale (the Chest Breaker
--- floor) is in English already, the other texts are still French.
+-- The game is going to English: everything of the Smugglers' Den (the Chests
+-- floor of zone 1) is in English already, the other texts are still French.
 
 local QuaisText = {
 	-- the same names as on the floors and prompts (QuaisWorldLayout.names)
 	rooms = {
 		registre = "Le Registre",
-		cale = "The Hold",
+		den = "Smugglers' Den",
 		caisses = "Les Caisses",
 		arbre = "L'Arbre",
 		titres = "Les Titres",
@@ -42,7 +42,7 @@ local QuaisText = {
 		plus_coffres_1 = { name = "Strike Speed", description = "You hit the chest x%s faster" },
 		chance_contrebande_1 = {
 			name = "Strike Luck",
-			description = "Rare items of The Hold x%s more often",
+			description = "Rare chest items x%s more often",
 		},
 		plus_caisses_1 = { name = "Plus de caisses", description = "+%s caisses au sol" },
 		portee_ramassage_1 = {
@@ -57,8 +57,8 @@ local QuaisText = {
 		jetons = "jetons",
 	},
 
-	-- the items of the Cale of zone 1, by id (QuaisTuning.Cale.items)
-	caleItems = {
+	-- the chest items of zone 1 (the Smugglers' Den), by id (QuaisTuning.SmugglersDen.items)
+	chestItems = {
 		nail = "Bent Nail",
 		rope = "Frayed Rope",
 		salt = "Salt Crystal",
@@ -112,7 +112,7 @@ local QuaisText = {
 		rouletteDetail = "Chance x%s · un tirage toutes les %s s · tirage auto : %s",
 		autoOn = "activé",
 		autoOff = "désactivé",
-		caleIndex = "Hold Index", -- the title of the index window (as ui.cale.index)
+		chestIndex = "Chest Index", -- the title of the index window (as ui.chests.index)
 		boss = "Capitaine Ronce",
 	},
 
@@ -218,12 +218,13 @@ local QuaisText = {
 		lives = "Vies : %s",
 		waiting = "Connexion au serveur...",
 		price = "%s %s",
-		-- the board on the wall of a Cale and its index (left menu)
-		cale = {
-			names = { quais = "The Hold" }, -- the display name of each Cale, by CaleDef id
-			subtitle = "Chest Breaker", -- the mechanic, under the name of the floor
+		-- the Chests floors: the board on the wall of one and its index (left menu)
+		chests = {
+			-- the title of each Chests floor, "[floor] Chests", by ChestsDef id
+			names = { quais = "Smuggler Chests" },
+			subtitle = "Chests", -- the mechanic, under the name of the floor
 			chest = "Smuggler's Chest", -- the floating chest the hammer hits
-			title = "Smuggler's Loot", -- the title of the board
+			title = "Smuggler's Loot", -- the title of the loot board
 			strikes = "%s chests broken", -- "5.2K chests broken"
 			moneyPerStrike = "%s money per hit", -- "1.2K money per hit"
 			odds = "1/%s", -- "1/20", "1/1K", "1/1M"
@@ -235,7 +236,7 @@ local QuaisText = {
 			bonus = "%s x%s", -- "Money x1.5"
 			separator = " · ", -- between the bonuses of one item
 			hidden = "???", -- an item never found
-			index = "Hold Index",
+			index = "Chest Index",
 			found = "%s / %s items found",
 			currencies = { money = "Money", jetons = "Tokens", luck = "Luck" },
 		},

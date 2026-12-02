@@ -1,6 +1,6 @@
 --!strict
--- Les Quais, client: the Index de la Cale (button "Index" of the left menu), from
--- QuaisView.caleIndex. One card per rarity, from the most common to the
+-- Les Quais, client: the Chest Index (button "Index" of the left menu), from
+-- QuaisView.chestIndex. One card per rarity, from the most common to the
 -- rarest: name, odds, progress and buff ("???" while not found).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -28,7 +28,7 @@ function QuaisIndexController:KnitStart()
 	local quais = Knit.GetController("QuaisController")
 	local trove = quais.Trove
 
-	local w = Gui.window(quais.Root, "Index", QuaisText.panel.caleIndex, {
+	local w = Gui.window(quais.Root, "Index", QuaisText.panel.chestIndex, {
 		size = UDim2.new(0.4, 0, 0.55, 0),
 		position = UDim2.new(0.5, 0, 0.5, 0),
 		anchor = Vector2.new(0.5, 0.5),
@@ -39,7 +39,7 @@ function QuaisIndexController:KnitStart()
 
 	local cards = Gui.keyedList()
 
-	local function createCard(_item: QuaisView.CaleRow): any
+	local function createCard(_item: QuaisView.ChestIndexRow): any
 		local frame = Gui.row(w.body, ROW_HEIGHT)
 		Gui.padding(frame, 6)
 		local name = Gui.label(frame, {
@@ -69,7 +69,7 @@ function QuaisIndexController:KnitStart()
 		return { frame = frame, name = name, odds = odds, progress = progress, buff = buff }
 	end
 
-	local function updateCard(card: any, item: QuaisView.CaleRow)
+	local function updateCard(card: any, item: QuaisView.ChestIndexRow)
 		Gui.setText(card.name, item.name)
 		Gui.setText(card.odds, item.odds)
 		Gui.setText(card.progress, item.progress)
@@ -78,7 +78,7 @@ function QuaisIndexController:KnitStart()
 	end
 
 	local function render(snap: any)
-		Gui.sync(cards, QuaisView.caleIndex(snap), "id", createCard, updateCard)
+		Gui.sync(cards, QuaisView.chestIndex(snap), "id", createCard, updateCard)
 	end
 
 	render(quais:GetSnapshot())

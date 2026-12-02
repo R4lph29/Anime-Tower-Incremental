@@ -254,7 +254,7 @@ return {
 			assert(QuaisView.doorLook({}, bad) == nil)
 		end
 		-- nothing from the server yet: still a look, never an error
-		local l = assert(QuaisView.doorLook(nil, "cale"))
+		local l = assert(QuaisView.doorLook(nil, "den"))
 		assert(l.state == "locked")
 	end,
 

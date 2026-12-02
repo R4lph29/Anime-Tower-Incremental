@@ -1,14 +1,14 @@
 --!strict
--- The rules of a Cale (Core/Cale): the strike roll, the shiny roll, the counts
--- and their caps, the multipliers. Checked on the Cale of zone 1
--- (QuaisTuning.Cale) and on a small made-up definition, since every rule
+-- The rules of a Chests floor (Core/Chests): the strike roll, the shiny roll, the counts
+-- and their caps, the multipliers. Checked on the Smugglers' Den of zone 1
+-- (QuaisTuning.SmugglersDen) and on a small made-up definition, since every rule
 -- reads the definition it is given.
-local Cale = require("../src/shared/Core/Cale")
+local Chests = require("../src/shared/Core/Chests")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
-type Finds = Cale.Finds
+type Finds = Chests.Finds
 
-local DEF = QuaisTuning.Cale
+local DEF = QuaisTuning.SmugglersDen
 local ITEMS = DEF.items
 
 -- Lune has no global Random: a seeded LCG (Numerical Recipes constants) with
@@ -36,7 +36,7 @@ local function empty(): Finds
 	return { counts = {}, shiny = {} }
 end
 
-local function itemOf(id: string): QuaisTuning.CaleItem
+local function itemOf(id: string): QuaisTuning.ChestItem
 	for _, item in ITEMS do
 		if item.id == id then
 			return item
@@ -68,7 +68,7 @@ local function tally(
 	local rng = newRng(seed)
 	local counts: { [string]: number } = {}
 	for _ = 1, strikes do
-		local id = Cale.rollStrike(DEF, rng, luck, finds or empty())
+		local id = Chests.rollStrike(DEF, rng, luck, finds or empty())
 		if id then
 			counts[id] = (counts[id] or 0) + 1
 		end
@@ -80,8 +80,8 @@ local function close(a: number, b: number): boolean
 	return math.abs(a - b) <= 1e-9 * math.max(1, math.abs(b))
 end
 
--- a made-up Cale of two items: the rules know nothing but the definition
-local TINY: QuaisTuning.CaleDef = {
+-- a made-up Chests floor of two items: the rules know nothing but the definition
+local TINY: QuaisTuning.ChestsDef = {
 	id = "tiny",
 	strikeInterval = 2,
 	moneyFraction = 1,
@@ -99,12 +99,12 @@ return {
 			local rng = newRng(17)
 			local finds = empty()
 			for _ = 1, 10000 do
-				local id = Cale.rollStrike(DEF, rng, luck, finds)
+				local id = Chests.rollStrike(DEF, rng, luck, finds)
 				if id then
-					finds = Cale.applyFind(DEF, finds, id, false)
+					finds = Chests.applyFind(DEF, finds, id, false)
 				end
-				for _, shiny in Cale.rollShiny(DEF, rng, finds) do
-					finds = Cale.applyFind(DEF, finds, shiny, true)
+				for _, shiny in Chests.rollShiny(DEF, rng, finds) do
+					finds = Chests.applyFind(DEF, finds, shiny, true)
 				end
 				for _, item in ITEMS do
 					assert((finds.counts[item.id] or 0) <= item.cap, `{item.id} past its cap`)
@@ -118,11 +118,11 @@ return {
 	["an item at MAX is never drawn: the next more common one takes its place"] = function()
 		local finds = empty()
 		-- an rng at 0 hits the rarest item that is not at MAX
-		assert(Cale.rollStrike(DEF, constRng(0), 1, finds) == "pearl")
+		assert(Chests.rollStrike(DEF, constRng(0), 1, finds) == "pearl")
 		finds.counts.pearl = itemOf("pearl").cap
-		assert(Cale.rollStrike(DEF, constRng(0), 1, finds) == "map")
+		assert(Chests.rollStrike(DEF, constRng(0), 1, finds) == "map")
 		finds.counts.map = itemOf("map").cap
-		assert(Cale.rollStrike(DEF, constRng(0), 1, finds) == "ring")
+		assert(Chests.rollStrike(DEF, constRng(0), 1, finds) == "ring")
 		-- over many strikes, an item at MAX never comes out
 		finds = empty()
 		finds.counts.rope = itemOf("rope").cap
@@ -134,21 +134,21 @@ return {
 
 	["the common item comes out at every strike while it is not at MAX"] = function()
 		for _, value in { 0.5, 0.99, 0.999999 } do
-			assert(Cale.rollStrike(DEF, constRng(value), 1, empty()) == "nail", tostring(value))
+			assert(Chests.rollStrike(DEF, constRng(value), 1, empty()) == "nail", tostring(value))
 		end
 	end,
 
 	["everything at MAX: the strike finds nothing, the shinies go on"] = function()
 		local finds = allMaxed(false)
 		for _, value in { 0, 0.3, 0.999999 } do
-			assert(Cale.rollStrike(DEF, constRng(value), 1, finds) == nil, tostring(value))
-			assert(Cale.rollStrike(DEF, constRng(value), math.huge, finds) == nil)
+			assert(Chests.rollStrike(DEF, constRng(value), 1, finds) == nil, tostring(value))
+			assert(Chests.rollStrike(DEF, constRng(value), math.huge, finds) == nil)
 		end
-		local shinies = Cale.rollShiny(DEF, constRng(0), finds)
+		local shinies = Chests.rollShiny(DEF, constRng(0), finds)
 		assert(#shinies == #ITEMS, "every found item may still turn shiny")
 		local all = allMaxed(true)
-		assert(#Cale.rollShiny(DEF, constRng(0), all) == 0, "every shiny at MAX")
-		assert(Cale.maxed(DEF, all) == #ITEMS)
+		assert(#Chests.rollShiny(DEF, constRng(0), all) == 0, "every shiny at MAX")
+		assert(Chests.maxed(DEF, all) == #ITEMS)
 	end,
 
 	["luck 0, -5 and NaN strike as luck 1"] = function()
@@ -173,10 +173,10 @@ return {
 
 	["a huge luck still draws a valid item, never one at MAX"] = function()
 		for _, luck in { math.huge, 1e300 } do
-			assert(Cale.rollStrike(DEF, constRng(0.999), luck, empty()) == "pearl")
+			assert(Chests.rollStrike(DEF, constRng(0.999), luck, empty()) == "pearl")
 			local finds = empty()
 			finds.counts.pearl = 3
-			assert(Cale.rollStrike(DEF, constRng(0.999), luck, finds) == "map")
+			assert(Chests.rollStrike(DEF, constRng(0.999), luck, finds) == "map")
 		end
 	end,
 
@@ -184,36 +184,36 @@ return {
 		for _, finds in
 			{ {}, { counts = "x", shiny = 5 }, { counts = { nail = 0 / 0 } } } :: { any }
 		do
-			assert(Cale.rollStrike(DEF, constRng(0.5), 1, finds) == "nail")
-			assert(#Cale.rollShiny(DEF, constRng(0), finds) == 0)
-			assert(Cale.maxed(DEF, finds) == 0)
+			assert(Chests.rollStrike(DEF, constRng(0.5), 1, finds) == "nail")
+			assert(#Chests.rollShiny(DEF, constRng(0), finds) == 0)
+			assert(Chests.maxed(DEF, finds) == 0)
 		end
 		local over: any = { counts = { nail = 1e9, rope = -3 }, shiny = {} }
-		assert(Cale.rollStrike(DEF, constRng(0.5), 1, over) == nil, "nail over its cap is at MAX")
-		assert(Cale.maxed(DEF, over) == 1)
+		assert(Chests.rollStrike(DEF, constRng(0.5), 1, over) == nil, "nail over its cap is at MAX")
+		assert(Chests.maxed(DEF, over) == 1)
 	end,
 
 	-- rollShiny --------------------------------------------------------------
 	["a shiny is never rolled for an item never found"] = function()
-		assert(#Cale.rollShiny(DEF, constRng(0), empty()) == 0)
+		assert(#Chests.rollShiny(DEF, constRng(0), empty()) == 0)
 		local finds = empty()
 		finds.counts.hook = 1
-		local shinies = Cale.rollShiny(DEF, constRng(0), finds)
+		local shinies = Chests.rollShiny(DEF, constRng(0), finds)
 		assert(#shinies == 1 and shinies[1] == "hook", "only the found item")
 		finds.shiny.hook = itemOf("hook").cap
-		assert(#Cale.rollShiny(DEF, constRng(0), finds) == 0, "its shiny at MAX")
+		assert(#Chests.rollShiny(DEF, constRng(0), finds) == 0, "its shiny at MAX")
 	end,
 
 	["a shiny comes out 1 in shiny.oneIn"] = function()
 		local finds = empty()
 		finds.counts.nail = 1
 		local chance = 1 / DEF.shiny.oneIn
-		assert(#Cale.rollShiny(DEF, constRng(chance * 0.99), finds) == 1)
-		assert(#Cale.rollShiny(DEF, constRng(chance * 1.01), finds) == 0)
+		assert(#Chests.rollShiny(DEF, constRng(chance * 0.99), finds) == 1)
+		assert(#Chests.rollShiny(DEF, constRng(chance * 1.01), finds) == 0)
 		local rng = newRng(9)
 		local hits = 0
 		for _ = 1, 100000 do
-			hits += #Cale.rollShiny(DEF, rng, finds)
+			hits += #Chests.rollShiny(DEF, rng, finds)
 		end
 		local expected = 100000 * chance
 		assert(math.abs(hits - expected) < expected * 0.15, `{hits} vs {expected}`)
@@ -222,11 +222,11 @@ return {
 	-- applyFind --------------------------------------------------------------
 	["applyFind adds one, never mutates its input"] = function()
 		local input: Finds = { counts = { nail = 2 }, shiny = { nail = 1 } }
-		local out = Cale.applyFind(DEF, input, "nail", false)
+		local out = Chests.applyFind(DEF, input, "nail", false)
 		assert(input.counts.nail == 2 and input.shiny.nail == 1, "input changed")
 		assert(out ~= input and out.counts ~= input.counts and out.shiny ~= input.shiny)
 		assert(out.counts.nail == 3 and out.shiny.nail == 1)
-		local shiny = Cale.applyFind(DEF, out, "nail", true)
+		local shiny = Chests.applyFind(DEF, out, "nail", true)
 		assert(shiny.counts.nail == 3 and shiny.shiny.nail == 2)
 		assert(out.shiny.nail == 1, "input changed")
 	end,
@@ -234,23 +234,23 @@ return {
 	["applyFind stops at the cap, ignores unknown ids and a shiny never found"] = function()
 		local finds = empty()
 		for _ = 1, 500 do
-			finds = Cale.applyFind(DEF, finds, "pearl", false)
-			finds = Cale.applyFind(DEF, finds, "pearl", true)
+			finds = Chests.applyFind(DEF, finds, "pearl", false)
+			finds = Chests.applyFind(DEF, finds, "pearl", true)
 		end
 		assert(finds.counts.pearl == 3 and finds.shiny.pearl == 3)
 		for _, id in { "nope", "commune", 3, {}, nil } :: { any } do
-			local out = Cale.applyFind(DEF, finds, id, false)
+			local out = Chests.applyFind(DEF, finds, id, false)
 			assert(out.counts.nope == nil and out.counts.pearl == 3, tostring(id))
 		end
-		local out = Cale.applyFind(DEF, empty(), "map", true)
+		local out = Chests.applyFind(DEF, empty(), "map", true)
 		assert(out.shiny.map == nil, "a shiny of an item never found")
-		local over = Cale.applyFind(DEF, { counts = { nail = 1e9 }, shiny = {} }, "nail", false)
+		local over = Chests.applyFind(DEF, { counts = { nail = 1e9 }, shiny = {} }, "nail", false)
 		assert(over.counts.nail == itemOf("nail").cap, "a hostile count comes back to the cap")
 	end,
 
 	-- multipliers -------------------------------------------------------------
 	["multipliers: nothing found gives 1 everywhere"] = function()
-		local m = Cale.multipliers(DEF, empty())
+		local m = Chests.multipliers(DEF, empty())
 		assert(m.money == 1 and m.jetons == 1 and m.luck == 1)
 	end,
 
@@ -258,7 +258,7 @@ return {
 		for _, item in ITEMS do
 			local finds = empty()
 			finds.counts[item.id] = item.cap
-			local m = Cale.multipliers(DEF, finds)
+			local m = Chests.multipliers(DEF, finds)
 			assert(close(m.money, 1 + (item.bonus.money or 0)), item.id .. " money")
 			assert(close(m.jetons, 1 + (item.bonus.jetons or 0)), item.id .. " jetons")
 			assert(close(m.luck, 1 + (item.bonus.luck or 0)), item.id .. " luck")
@@ -266,7 +266,7 @@ return {
 		local nail = itemOf("nail")
 		local half = empty()
 		half.counts.nail = nail.cap / 2
-		assert(close(Cale.multipliers(DEF, half).money, 1 + (nail.bonus.money :: number) / 2))
+		assert(close(Chests.multipliers(DEF, half).money, 1 + (nail.bonus.money :: number) / 2))
 	end,
 
 	["multipliers: the bonuses add up per currency"] = function()
@@ -277,7 +277,7 @@ return {
 			jetons += item.bonus.jetons or 0
 			luck += item.bonus.luck or 0
 		end
-		local m = Cale.multipliers(DEF, finds)
+		local m = Chests.multipliers(DEF, finds)
 		assert(close(m.money, money) and close(m.jetons, jetons) and close(m.luck, luck))
 	end,
 
@@ -286,7 +286,7 @@ return {
 		local finds = empty()
 		finds.counts.map = map.cap
 		finds.shiny.map = map.cap
-		local m = Cale.multipliers(DEF, finds)
+		local m = Chests.multipliers(DEF, finds)
 		local factor = DEF.shiny.factor
 		assert(close(m.money, 1 + (map.bonus.money :: number) * (1 + factor)))
 		assert(close(m.luck, 1 + (map.bonus.luck :: number) * (1 + factor)))
@@ -302,13 +302,13 @@ return {
 			"x",
 		}
 		for i, finds in cases do
-			local m = Cale.multipliers(DEF, finds)
+			local m = Chests.multipliers(DEF, finds)
 			assert(m.money == 1 and m.jetons == 1 and m.luck == 1, `case {i}`)
 		end
 		local huge = empty()
 		huge.counts.pearl = math.huge
 		huge.shiny.pearl = 1e300
-		local m = Cale.multipliers(DEF, huge)
+		local m = Chests.multipliers(DEF, huge)
 		local pearl = itemOf("pearl")
 		local factor = DEF.shiny.factor
 		assert(close(m.money, 1 + (pearl.bonus.money :: number) * (1 + factor)), "capped")
@@ -319,36 +319,36 @@ return {
 
 	["maxed counts the items at MAX"] = function()
 		local finds = empty()
-		assert(Cale.maxed(DEF, finds) == 0)
+		assert(Chests.maxed(DEF, finds) == 0)
 		finds.counts.nail = itemOf("nail").cap
 		finds.counts.rope = itemOf("rope").cap - 1
 		finds.shiny.hook = itemOf("hook").cap
-		assert(Cale.maxed(DEF, finds) == 1)
+		assert(Chests.maxed(DEF, finds) == 1)
 	end,
 
 	["strikeInterval: the definition's interval divided by the strike speed"] = function()
-		assert(Cale.strikeInterval(DEF, 1) == DEF.strikeInterval)
-		assert(close(Cale.strikeInterval(DEF, 1.25), DEF.strikeInterval / 1.25))
-		assert(Cale.strikeInterval(TINY, 2) == 1)
+		assert(Chests.strikeInterval(DEF, 1) == DEF.strikeInterval)
+		assert(close(Chests.strikeInterval(DEF, 1.25), DEF.strikeInterval / 1.25))
+		assert(Chests.strikeInterval(TINY, 2) == 1)
 		for _, bad in { 0, -2, 0 / 0, math.huge, "x" } :: { any } do
-			assert(Cale.strikeInterval(DEF, bad) == DEF.strikeInterval, tostring(bad))
+			assert(Chests.strikeInterval(DEF, bad) == DEF.strikeInterval, tostring(bad))
 		end
 	end,
 
-	-- one model for every Cale --------------------------------------------------
+	-- one model for every Chests floor -------------------------------------------
 	["the rules read the definition they are given"] = function()
 		local finds = empty()
-		assert(Cale.rollStrike(TINY, constRng(0), 1, finds) == "ancre")
-		assert(Cale.rollStrike(TINY, constRng(0.5), 1, finds) == "sable")
-		finds = Cale.applyFind(TINY, finds, "ancre", false)
-		finds = Cale.applyFind(TINY, finds, "ancre", false)
+		assert(Chests.rollStrike(TINY, constRng(0), 1, finds) == "ancre")
+		assert(Chests.rollStrike(TINY, constRng(0.5), 1, finds) == "sable")
+		finds = Chests.applyFind(TINY, finds, "ancre", false)
+		finds = Chests.applyFind(TINY, finds, "ancre", false)
 		assert(finds.counts.ancre == 1, "cap 1")
-		assert(Cale.applyFind(TINY, finds, "nail", false).counts.nail == nil, "not a tiny item")
-		finds = Cale.applyFind(TINY, finds, "ancre", true)
-		local m = Cale.multipliers(TINY, finds)
+		assert(Chests.applyFind(TINY, finds, "nail", false).counts.nail == nil, "not a tiny item")
+		finds = Chests.applyFind(TINY, finds, "ancre", true)
+		local m = Chests.multipliers(TINY, finds)
 		assert(m.money == 1 and close(m.jetons, 1 + 4 * 4) and close(m.luck, 1 + 2 * 4))
-		assert(Cale.maxed(TINY, finds) == 1)
-		assert(#Cale.rollShiny(TINY, constRng(0.2), { counts = { sable = 1 }, shiny = {} }) == 1)
-		assert(#Cale.rollShiny(TINY, constRng(0.3), { counts = { sable = 1 }, shiny = {} }) == 0)
+		assert(Chests.maxed(TINY, finds) == 1)
+		assert(#Chests.rollShiny(TINY, constRng(0.2), { counts = { sable = 1 }, shiny = {} }) == 1)
+		assert(#Chests.rollShiny(TINY, constRng(0.3), { counts = { sable = 1 }, shiny = {} }) == 0)
 	end,
 }
