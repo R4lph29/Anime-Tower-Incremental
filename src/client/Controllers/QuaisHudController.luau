@@ -110,7 +110,7 @@ function QuaisHudController:KnitStart()
 		if not hasBanknote then
 			hasBanknote = Gui.kitBanknote(iconSlot, trove)
 		end
-		Gui.setText(money, hud.money)
+		Gui.setMoney(money, hud.money)
 		Gui.setText(perSecond, hud.moneyPerSecond)
 		if hud.jetons then
 			Gui.setText(jetons, string.format(T.jetons, hud.jetons.text, hud.jetons.perSecond))

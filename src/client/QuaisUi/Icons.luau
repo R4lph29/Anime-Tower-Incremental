@@ -20,7 +20,10 @@ export type Source = "money" | "Teleport" | "Spin" | "Inventory"
 export type Entry = { source: Source, fallback: { number }, assetId: number? }
 
 -- button id -> uploaded image asset id (a whole number), read first
-local ASSET_IDS: { [string]: number } = {}
+local ASSET_IDS: { [string]: number } = {
+	frequence = 116117393660027, -- the stopwatch
+	vitesse = 82349409688755, -- the winged shoes
+}
 
 local Icons: { [string]: Entry } = {
 	-- registre

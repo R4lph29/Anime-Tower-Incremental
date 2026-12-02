@@ -12,6 +12,7 @@
 -- Contextual stroke on itself (Gui.textStroke), and a text object that also
 -- needs a border gets it from a transparent child frame (Gui.outline).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local QuaisClientLogic = require(ReplicatedStorage.Shared.Core.QuaisClientLogic)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
@@ -94,6 +95,8 @@ Gui.colors = {
 }
 
 Gui.GLASS = 0.04 -- BackgroundTransparency of the dark body of windows: readable over the world
+--- The game's money note (uploaded from the user's icon pack).
+Gui.MONEY_ASSET = 94650007796151 :: number?
 Gui.TEXT_STROKE = 2.4 -- thickness of the outline of every text
 Gui.LIP = 4 -- pixels, the lip at a button's foot
 
@@ -452,6 +455,39 @@ function Gui.setText(object: TextLabel | TextButton, text: string)
 	end
 end
 
+--- The skill's "proc" effect for money: the object scales 1 -> 1.12 -> 1
+--- (0.07 s out, 0.16 s back, Back Out), each time it is called. Its own
+--- UIScale ("Proc"), created on first use.
+function Gui.proc(object: GuiObject)
+	local scale = object:FindFirstChild("Proc")
+	if scale == nil then
+		scale = Instance.new("UIScale")
+		scale.Name = "Proc"
+		scale.Parent = object
+	end
+	local sc = scale :: UIScale
+	TweenService:Create(
+		sc,
+		TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Scale = 1.12 }
+	):Play()
+	task.delay(0.07, function()
+		TweenService:Create(
+			sc,
+			TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+			{ Scale = 1 }
+		):Play()
+	end)
+end
+
+--- The money amount: its text, and a proc each time it changes (income).
+function Gui.setMoney(label: TextLabel, text: string)
+	if label.Text ~= text and label.Text ~= "" then
+		Gui.proc(label)
+	end
+	Gui.setText(label, text)
+end
+
 function Gui.setVisible(object: GuiObject, visible: boolean)
 	if object.Visible ~= visible then
 		object.Visible = visible
@@ -711,7 +747,8 @@ end
 --- its fallback; the clone goes into `trove`. Never yields. True when the
 --- slot holds the kit's banknote.
 function Gui.kitBanknote(slot: GuiObject, trove: any): boolean
-	if not Gui.isFallback(slot) then
+	-- the game's own note (MONEY_ASSET) is the money icon: the kit's is not used
+	if Gui.MONEY_ASSET ~= nil or not Gui.isFallback(slot) then
 		return true
 	end
 	local ok, icon = pcall(Kit.icon, "money")
@@ -770,7 +807,19 @@ function Gui.moneyBar(
 		Size = UDim2.new(0, slotSize, 0, slotSize),
 		ZIndex = 2,
 	}, bar)
-	Gui.iconFallback(iconSlot)
+	-- the game's money: the uploaded green note when it exists, else the kit's
+	if Gui.MONEY_ASSET then
+		local note: ImageLabel = Gui.make("ImageLabel", {
+			Name = "Note",
+			BackgroundTransparency = 1,
+			Image = `rbxassetid://{Gui.MONEY_ASSET}`,
+			Size = UDim2.fromScale(1, 1),
+			ScaleType = Enum.ScaleType.Fit,
+		}, iconSlot)
+		note.ZIndex = iconSlot.ZIndex
+	else
+		Gui.iconFallback(iconSlot)
+	end
 
 	local amount = Gui.label(bar, {
 		Name = "Amount",

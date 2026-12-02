@@ -279,10 +279,18 @@ function QuaisPanelController:KnitStart()
 		column.detail.Position = UDim2.new(0, 0, 0, layout.effect.y)
 		column.detail.Size = UDim2.new(1, 0, 0, layout.effect.height)
 		textMax(column.detail, layout.effect.text)
-		column.button.Size = UDim2.new(0.68, -4, 0, layout.button.height)
+		column.button.Size = UDim2.new(0.5, -4, 0, layout.button.height)
 		textMax(column.button, layout.button.text)
-		column.maxButton.Size = UDim2.new(0.32, 0, 0, layout.button.height)
+		column.maxButton.Size = UDim2.new(0.5, 0, 0, layout.button.height)
 		textMax(column.maxButton, layout.button.text)
+		-- a full column carries its price above the buttons
+		column.isFull = layout.price ~= nil
+		column.price.Visible = column.isFull
+		if layout.price then
+			column.price.Position = UDim2.new(0, 0, 0, layout.price.y)
+			column.price.Size = UDim2.new(1, 0, 0, layout.price.height)
+			textMax(column.price, layout.price.text)
+		end
 	end
 
 	local function createColumn(item: QuaisView.Row): any
@@ -338,6 +346,15 @@ function QuaisPanelController:KnitStart()
 			Position = UDim2.new(1, 0, 1, 0),
 		})
 		Gui.scaleText(maxButton, spec.button.text, MIN)
+		-- the price, written above the buttons of a full column
+		local priceLine = Gui.label(frame, {
+			Name = "Price",
+			FontFace = Gui.fontBold,
+			TextColor3 = Gui.colors.text,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Visible = false,
+		})
+		Gui.textStroke(priceLine, Gui.TEXT_STROKE, Gui.themes.gray.textOutline)
 		local column = {
 			frame = frame,
 			name = name,
@@ -345,6 +362,8 @@ function QuaisPanelController:KnitStart()
 			iconSlot = iconSlot,
 			iconIsFallback = true,
 			detail = detail,
+			price = priceLine,
+			isFull = false,
 			button = button,
 			maxButton = maxButton,
 		}
@@ -359,10 +378,21 @@ function QuaisPanelController:KnitStart()
 		Gui.setText(column.detail, item.effect or "")
 		local look = QuaisClientLogic.buyButton(item)
 		local theme: Gui.ThemeName = if look.colorKey == "button" then "cash" else "gray"
-		Gui.setText(column.button, look.text)
+		-- a full column: the price is above, the button says "Acheter"
+		local text = look.text
+		if column.isFull and item.state ~= "maxed" then
+			text = QuaisText.ui.buy
+		end
+		Gui.setText(column.button, text)
 		Gui.setEnabled(column.button, look.enabled, theme, theme)
-		local maxLook = QuaisClientLogic.buyMaxButton(item)
-		local maxTheme: Gui.ThemeName = if maxLook.colorKey == "button" then "cash" else "gray"
+		if column.isFull then
+			Gui.setText(
+				column.price,
+				if item.state == "maxed" then "" else QuaisClientLogic.priceText(item)
+			)
+		end
+		local maxLook = QuaisClientLogic.maximumButton(item)
+		local maxTheme: Gui.ThemeName = if maxLook.colorKey == "button" then "gold" else "gray"
 		Gui.setText(column.maxButton, maxLook.text)
 		Gui.setEnabled(column.maxButton, maxLook.enabled, maxTheme, maxTheme)
 		-- the kit showed up after the column was made: borrow its icon now
@@ -582,7 +612,7 @@ function QuaisPanelController:KnitStart()
 		end
 
 		kitBanknotes()
-		Gui.setText(money.amount, hud.money)
+		Gui.setMoney(money.amount, hud.money)
 		Gui.setText(money.perSecond, hud.moneyPerSecond)
 
 		local panel = QuaisView.panel(snap)

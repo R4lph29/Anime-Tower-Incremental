@@ -175,6 +175,18 @@ function QuaisClientLogic.rowControl(row: any): RowControl
 	return { button = false, enabled = false, text = text }
 end
 
+--- The price of a row as written on its column ("51M argent"), "" when none.
+function QuaisClientLogic.priceText(row: any): string
+	if type(row) ~= "table" or type(row.price) ~= "string" then
+		return ""
+	end
+	local currency = if type(row.currency) == "string" then row.currency else ""
+	local text = string.format(QuaisText.ui.price, row.price, currency)
+	text = string.gsub(text, "^%s+", "")
+	text = string.gsub(text, "%s+$", "")
+	return text
+end
+
 --- The small "MAX" button beside the price button of a purchasable column:
 --- lit while the price button can buy (canBuy), grey otherwise.
 function QuaisClientLogic.buyMaxButton(row: any): ButtonLook
@@ -182,6 +194,14 @@ function QuaisClientLogic.buyMaxButton(row: any): ButtonLook
 		return { text = QuaisText.ui.buyMax, enabled = true, colorKey = "button" }
 	end
 	return { text = QuaisText.ui.buyMax, enabled = false, colorKey = "disabled" }
+end
+
+--- The gold "Maximum" button of a purchasable column: lit while canBuy.
+function QuaisClientLogic.maximumButton(row: any): ButtonLook
+	if type(row) == "table" and row.state == "buy" and row.canBuy == true then
+		return { text = QuaisText.ui.maximum, enabled = true, colorKey = "button" }
+	end
+	return { text = QuaisText.ui.maximum, enabled = false, colorKey = "disabled" }
 end
 
 --- The wide button at the bottom of a purchasable column of the room panel

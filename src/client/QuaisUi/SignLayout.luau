@@ -56,7 +56,8 @@ local SignLayout = {
 			name = { y = 0, height = 44, text = 44 },
 			level = { y = 44, height = 34, text = 34 },
 			icon = { y = 78, size = 150 },
-			effect = { y = 230, height = 62, text = 36 }, -- the value, one line
+			effect = { y = 230, height = 40, text = 34 }, -- the value, one line
+			price = { y = 272, height = 32, text = 26 }, -- above the buttons
 			button = { height = 90, text = 40 }, -- at the column's foot
 		},
 		compact = {
