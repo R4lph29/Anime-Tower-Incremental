@@ -587,6 +587,30 @@ return {
 		assert(not ok and reason == "no_character", tostring(reason))
 	end,
 
+	["Teleport follows snapshot.teleport for every room and state"] = function()
+		local ctx = newContext()
+		local s = ctx.session
+		local pos = standIn("registre")
+		local now = 0
+		-- door open without its steps cannot happen through the rules, but the
+		-- method and the snapshot must still agree on it
+		for _, stairs in { 0, 49, 50, 170 } do
+			for _, open in { false, true } do
+				s.stairs = stairs
+				for _, id in QuaisRequests.ROOMS do
+					s.doors[id] = open
+				end
+				local snap = QuaisSession.snapshot(s)
+				for _, id in QuaisRequests.ROOMS do
+					now += 1
+					local ok, reason = QuaisServerLogic.request(ctx, now, pos, "Teleport", id)
+					assert(ok == snap.teleport[id], `{id} at {stairs}, door {open}`)
+					assert(ok or reason == "locked", tostring(reason))
+				end
+			end
+		end
+	end,
+
 	["Teleport: refused mid boss fight, and the fight goes on"] = function()
 		local ctx = newContext()
 		rich(ctx)
@@ -614,7 +638,7 @@ return {
 		assert(s.room == "registre", "standing at the entry is being in the room")
 		-- through the open door again: nothing more to pay
 		ok = QuaisServerLogic.enterRoom(ctx, 2, at, "registre")
-		assert(ok and BigNum.toNumber(s.money) >= 50, "paid once")
+		assert(ok and BigNum.toNumber(s.money) == 50, "paid once")
 	end,
 
 	["enter prompt: refused before the stair threshold, with a French notice"] = function()

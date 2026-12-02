@@ -408,7 +408,8 @@ local HANDLERS: { [string]: Handler } = {
 			return QuaisSession.buyDoor(ctx.session, room)
 		end,
 	},
-	-- to the tower's landing of a room whose door is open; the third value is
+	-- to the tower's landing of a room one can teleport to (steps owned and
+	-- door open, QuaisSession.canTeleport); the third value is
 	-- where the service moves the character (never sent to the client)
 	Teleport = {
 		valid = QuaisRequests.validateRoom,
@@ -418,8 +419,8 @@ local HANDLERS: { [string]: Handler } = {
 				return false, "no_character"
 			elseif s.fight ~= nil then
 				return false, "fighting"
-			elseif not s.doors[room] then
-				return false, "locked"
+			elseif not QuaisSession.canTeleport(s, room) then
+				return false, "locked" -- the rule of snapshot.teleport
 			end
 			return true, nil, QuaisWorld.landing(room)
 		end,

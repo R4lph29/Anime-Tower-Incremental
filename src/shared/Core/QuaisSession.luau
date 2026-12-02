@@ -173,6 +173,14 @@ local function isUnlocked(s: Session, room: string): boolean
 	return needed ~= nil and s.stairs >= needed and s.doors[room] == true
 end
 
+--- Whether the player can be teleported to `room`: the same rule as entering
+--- it (steps owned and door open). One rule for `snapshot.teleport` and the
+--- server's Teleport method (spec, "Téléportation"). False for anything not a
+--- room.
+function QuaisSession.canTeleport(s: Session, room: any): boolean
+	return QuaisRequests.validateRoom(room) and isUnlocked(s, room)
+end
+
 local function stairCost(index: number): BigNum
 	return Pricing.stairCost(index, Stairs.base, Stairs.growth)
 end
@@ -696,7 +704,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		end
 		doors[room] = s.doors[room] == true
 		-- a room is teleported to through its open door (spec, "Téléportation")
-		teleport[room] = isUnlocked(s, room)
+		teleport[room] = QuaisSession.canTeleport(s, room)
 		doorPrices[room] = parts(BigNum.new(QuaisSession.doorPrice(room) :: number))
 	end
 	-- 0 once the steps are owned but the door is still shut

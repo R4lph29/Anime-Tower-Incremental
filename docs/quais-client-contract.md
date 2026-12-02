@@ -44,7 +44,7 @@ in this order, and a refusal changes nothing:
 | `UnequipTitle(titleId)` | a title id | `bad_request`, `not_equipped` |
 | `StartBoss()` | none | `wrong_room`, `defeated` (beaten for good), `fighting`, `cooldown` (restart delay after a lost fight: `boss.restartIn`) |
 | `BossHit()` | none | `not_fighting`, `too_far` (root part more than `QuaisTuning.Boss.hitRange` = 12 studs from `QuaisWorld.bossCenter()`), `cooldown` (`boss.hitCooldown`) |
-| `Teleport(room)` | a room id | `bad_request` (not one of the six rooms), `no_character`, `fighting` (a boss fight is on), `locked` (that room's door is not open: `doors[room]`). On success the server moves the character onto that room's tower landing (`QuaisWorld.landing(room)`); only `(ok, reason)` come back, never a position. |
+| `Teleport(room)` | a room id | `bad_request` (not one of the six rooms), `no_character`, `fighting` (a boss fight is on), `locked` (`teleport[room]` is false: the room's steps or its door are missing; one rule, `QuaisSession.canTeleport`). On success the server moves the character onto that room's tower landing (`QuaisWorld.landing(room)`); only `(ok, reason)` come back, never a position. |
 
 Button ids: `rendement`, `frequence`, `vitesse` (registre, money);
 `valeur`, `apparition`, `boost` (caisses, jetons); `titresChance`,
