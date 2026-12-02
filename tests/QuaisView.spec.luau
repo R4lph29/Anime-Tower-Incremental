@@ -270,7 +270,7 @@ return {
 
 	["panel: arbre rows follow tree.buyable, the currency and the money"] = function()
 		local s = sessionIn("arbre")
-		s.money = BigNum.new(1e6)
+		s.money = BigNum.new(1e7)
 		local panel = QuaisView.panel(snap(s))
 		assert(#panel.rows == #ArbreLayout)
 		for i, node in ArbreLayout do
@@ -282,7 +282,7 @@ return {
 		s.state.arbre.depart_argent = true
 		panel = QuaisView.panel(snap(s))
 		assert(rowById(panel.rows, "depart_argent").state == "maxed")
-		assert(rowById(panel.rows, "plus_argent_2").state == "buy") -- 200000 argent
+		assert(rowById(panel.rows, "plus_argent_2").state == "buy") -- 2000000 argent
 		local coffres = rowById(panel.rows, "plus_coffres_1")
 		assert(coffres.state == "poor", coffres.state) -- 150 jetons, none held
 		assert(coffres.currency == QuaisText.currencies.jetons)
@@ -315,7 +315,8 @@ return {
 			assert(list[i].room == room and list[i].name == QuaisText.rooms[room])
 			assert(list[i].enabled == false)
 		end
-		assert(list[1].hint == "Porte à acheter : 10", list[1].hint)
+		assert(list[1].hint == `Porte à acheter : {QuaisTuning.Doors.registre}`, list[1].hint)
+		assert(list[1].hint == "Porte à acheter : 100", list[1].hint)
 		assert(list[2].hint == "Marches manquantes", list[2].hint)
 		s.doors.registre = true
 		list = QuaisView.teleport(snap(s))
@@ -324,7 +325,7 @@ return {
 
 	["teleport: alert copied from canUpgrade"] = function()
 		local s = sessionIn(nil)
-		s.money = BigNum.new(50)
+		s.money = BigNum.new(QuaisTuning.Registre.rendement.baseCost * 5)
 		local view = snap(s)
 		local list = QuaisView.teleport(view)
 		local anyAlert = false
@@ -333,7 +334,7 @@ return {
 			assert(list[i].alert == view.canUpgrade[room], room)
 			anyAlert = anyAlert or list[i].alert
 		end
-		assert(anyAlert, "rendement (10) is affordable")
+		assert(anyAlert, "rendement (100) is affordable")
 		assert(not list[2].alert, "nothing to buy in the cale")
 	end,
 
@@ -507,7 +508,7 @@ return {
 		local s = sessionIn("arbre")
 		s.money = BigNum.new(1e6)
 		local label = QuaisView.treeLabel(snap(s), "depart_argent")
-		assert(label.text == "Acheter · 20.0K" and label.enabled, label.text)
+		assert(label.text == "Acheter · 200K" and label.enabled, label.text)
 		label = QuaisView.treeLabel(snap(s), "plus_argent_2")
 		assert(label.text == "Verrouillé" and not label.enabled, label.text)
 		s.state.arbre.depart_argent = true

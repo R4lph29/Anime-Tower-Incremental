@@ -205,7 +205,7 @@ return {
 	-- teleport alert -------------------------------------------------------------
 	["anyAlert: true when one teleport entry has the red !"] = function()
 		local s = sessionIn(nil)
-		s.money = BigNum.new(50)
+		s.money = BigNum.new(QuaisTuning.Registre.rendement.baseCost * 5)
 		assert(L.anyAlert(QuaisView.teleport(QuaisSession.snapshot(s))))
 		assert(not L.anyAlert(QuaisView.teleport(QuaisSession.snapshot(QuaisSession.new()))))
 		assert(not L.anyAlert(nil) and not L.anyAlert({ 1, "x" }))

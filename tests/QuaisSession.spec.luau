@@ -685,7 +685,7 @@ return {
 	-- doors -------------------------------------------------------------------
 	["the door prices are the tuning's: only the registre door costs money"] = function()
 		local Doors = QuaisTuning.Doors
-		assert(Doors.registre == 10, tostring(Doors.registre))
+		assert(Doors.registre == 100, tostring(Doors.registre))
 		for _, room in { "cale", "caisses", "arbre", "titres", "boss" } do
 			assert(Doors[room] == 0, room)
 		end
@@ -1149,7 +1149,8 @@ return {
 		assert(#s.ownedTitles >= 1)
 		-- the three rolls the money covered were paid, nothing more
 		assert(moneyNumber(s) < QuaisTuning.Titres.rollCost, tostring(moneyNumber(s)))
-		assert(moneyNumber(s) < 50, tostring(moneyNumber(s)))
+		-- (what is left is under a few seconds of income, not another roll)
+		assert(moneyNumber(s) < QuaisTuning.Income.baseTickMoney * 50, tostring(moneyNumber(s)))
 	end,
 
 	["auto roll keeps one roll per interval"] = function()

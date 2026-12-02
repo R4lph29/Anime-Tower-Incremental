@@ -11,7 +11,7 @@ local QuaisTuning = {
 	-- A walk between two rooms lasts (steps between them) x walkSecondsPerStep
 	-- at walking speed x1 (the Registre vitesse button divides it).
 	Stairs = {
-		base = 1,
+		base = 10,
 		growth = 1.086,
 		total = 170,
 		roomSteps = {
@@ -29,7 +29,7 @@ local QuaisTuning = {
 	-- open door, even a free one (QuaisSession.buyDoor). The registre door is
 	-- the tower's door of the Studio place (DoorConfig reads it).
 	Doors = {
-		registre = 10,
+		registre = 100,
 		cale = 0,
 		caisses = 0,
 		arbre = 0,
@@ -42,7 +42,7 @@ local QuaisTuning = {
 		rendement = {
 			maxLevel = 30,
 			growth = 1.25, -- payout per tick = base x growth^level
-			baseCost = 10,
+			baseCost = 100,
 			costGrowth = 1.63,
 		},
 		frequence = {
@@ -50,14 +50,14 @@ local QuaisTuning = {
 			startInterval = 1, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.2, -- floor, avoids one payout per frame
-			baseCost = 40,
+			baseCost = 400,
 			costGrowth = 6.5,
 		},
 		vitesse = {
 			maxLevel = 10,
 			stepPerLevel = 0.1, -- multiplier = 1 + level x step
 			cap = 2,
-			baseCost = 20,
+			baseCost = 200,
 			costGrowth = 3.1,
 		},
 	},
@@ -125,7 +125,7 @@ local QuaisTuning = {
 		chance = {
 			maxLevel = 20,
 			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 3200,
+			baseCost = 32000,
 			costGrowth = 1.48,
 		},
 		vitesse = {
@@ -133,10 +133,10 @@ local QuaisTuning = {
 			startInterval = 2.4, -- seconds between rolls at level 0
 			step = 0.2, -- seconds removed per level
 			minInterval = 0.8, -- floor
-			baseCost = 3900,
+			baseCost = 39000,
 			costGrowth = 2.37,
 		},
-		rollCost = 950, -- money paid for one roll of the roulette
+		rollCost = 9500, -- money paid for one roll of the roulette
 	},
 
 	-- Stage 6, Capitaine Ronce.
@@ -182,7 +182,7 @@ local QuaisTuning = {
 
 	-- Income of the zone.
 	Income = {
-		baseTickMoney = 1, -- money per Registre tick at rendement level 0
+		baseTickMoney = 10, -- money per Registre tick at rendement level 0
 		caleChestInterval = 1.0, -- seconds between two chest openings in the Cale
 		caleChestMoneyFraction = 0.5, -- money of one chest, as a fraction of one Registre payout
 		-- Each find adds this to the contraband money multiplier (additive).
@@ -191,6 +191,29 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-03, MONEY ECONOMY x10 (decided after a playtest: the game
+must start at 10 money per second and stair prices must rise at every step
+instead of staying at 1 then 2). Every MONEY quantity is multiplied by 10:
+Stairs.base 1 -> 10, Doors.registre 10 -> 100, Registre baseCost 10/40/20 ->
+100/400/200, Titres chance 3200 -> 32000, vitesse 3900 -> 39000, rollCost 950
+-> 9500, Income.baseTickMoney 1 -> 10, and in ArbreLayout the two argent nodes
+20000 -> 200000 and 200000 -> 2000000. Jetons prices, growth factors, levels
+and every other value are unchanged. Same simulator and policy as the runs
+below ("achat le plus rentable", seeds 0..9). Everything scales together, so
+the times are the same as in the 2026-12-02 run below (no drift).
+
+Seeds 0..9: median 69.9 min, min 63.8, max 77.2; every seed wins in 1 attempt
+(16 to 21 hits). The registre is reached at 0.50 min on every seed.
+Seed 0: boss beaten at 68.2 min. Timeline (minute of the first arrival):
+registre 0.50, cale 7.93, caisses 22.4, arbre 45.4, titres 57.7, boss 66.8.
+
+Stair prices (whole numbers, 3 digits at most): steps 1..12 cost 10 11 12 13
+14 15 16 18 19 21 23 25, so the price rises at every step from the first.
+Steps 1..10 cost 149 in all (14.9 s at the starting 10 per second), stair 50
+570, 90 15.4K, 130 419K, 150 2.18M, 170 11.4M. The registre door costs 100.
+tests/StepConfig.spec.luau checks stair n + 1 > stair n for n = 1..169.
+]]
 
 --[[ Run of 2026-12-02 after commit ba0c765 (registre door 100 -> 10, the only
 change; every other price and tuning value as in the Task 13 run below). Same

@@ -138,8 +138,8 @@ return {
 
 	-- the first flight (10 steps) and the registre door are bought as soon as
 	-- the starting income pays them, then the walk: 0.50 min on every seed with
-	-- the 10 door (15 s flight + 10 s door + 5 s walk; it was 2.02 min with the
-	-- 100 door of Task 13, see the record in QuaisTuning)
+	-- the 100 door at the 10 per second start (14.9 s flight + 10 s door + 5 s
+	-- walk, see the records in QuaisTuning)
 	["over 10 seeds the registre is reached as soon as its flight and door are paid"] = function()
 		local Stairs = QuaisTuning.Stairs
 		local steps = Stairs.roomSteps.registre

@@ -1,6 +1,7 @@
 --!strict
 local BigNum = require("../src/shared/Core/BigNum")
 local Income = require("../src/shared/Core/Income")
+local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
 local function newState(): Income.PlayerQuaisState
 	return {
@@ -38,7 +39,9 @@ return {
 	["empty state gives the exact base income"] = function()
 		local state = newState()
 		assert(Income.moneyMultiplier(state) == 1)
-		assert(close(num(Income.perSecond(state, nil)), 1))
+		-- one payout per second at level 0: the game starts at 10 money per second
+		assert(close(num(Income.perSecond(state, nil)), QuaisTuning.Income.baseTickMoney))
+		assert(close(num(Income.perSecond(state, nil)), 10))
 	end,
 	["registre pays in every room including nil"] = function()
 		local state = newState()
@@ -52,14 +55,16 @@ return {
 		local base = num(Income.perSecond(state, nil))
 		assert(close(num(Income.perSecond(state, "registre")), base))
 		assert(close(num(Income.perSecond(state, "caisses")), base))
-		-- 1 chest / 1 s x (1 x 0.5) = 0.5 extra
-		assert(close(num(Income.perSecond(state, "cale")), base + 0.5))
+		-- 1 chest / 1 s x (10 x 0.5) = 5 extra
+		local chest = QuaisTuning.Income.baseTickMoney * QuaisTuning.Income.caleChestMoneyFraction
+		assert(close(num(Income.perSecond(state, "cale")), base + chest))
+		assert(close(num(Income.perSecond(state, "cale")), base + 5))
 	end,
 	["tree chests increase the cale income"] = function()
 		local state = newState()
 		state.arbre = { plus_coffres_1 = true }
-		-- 2 chests / 1 s x 0.5 = 1 extra
-		assert(close(num(Income.perSecond(state, "cale")), 1 + 1))
+		-- 2 chests / 1 s x (10 x 0.5) = 10 extra
+		assert(close(num(Income.perSecond(state, "cale")), 10 + 10))
 	end,
 	["caisses give jetons only in room caisses"] = function()
 		local state = newState()

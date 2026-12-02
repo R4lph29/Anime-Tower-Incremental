@@ -14,7 +14,7 @@ return {
 	end,
 
 	["DoorConfig keeps its public fields and values"] = function()
-		assert(DoorConfig.Price == 10)
+		assert(DoorConfig.Price == 100)
 		assert(DoorConfig.StepsNeeded == 10)
 		local count = 0
 		for _ in DoorConfig :: any do

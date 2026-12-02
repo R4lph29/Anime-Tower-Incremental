@@ -10,8 +10,10 @@ local QuaisSession = require("../src/shared/Core/QuaisSession")
 
 local Stairs = QuaisTuning.Stairs
 
+-- the price the Quais charge, as the whole number it is (BigNum keeps m x 10^e,
+-- which can sit a float epsilon away from the integer)
 local function charged(n: number): number
-	return BigNum.toNumber(Pricing.stairCost(n, Stairs.base, Stairs.growth))
+	return math.floor(BigNum.toNumber(Pricing.stairCost(n, Stairs.base, Stairs.growth)) + 0.5)
 end
 
 return {
@@ -93,7 +95,18 @@ return {
 	end,
 
 	["DoorConfig is the Studio copy"] = function()
-		assert(DoorConfig.Price == 10)
+		assert(DoorConfig.Price == 100)
 		assert(DoorConfig.StepsNeeded == 10)
+	end,
+
+	["every stair costs strictly more than the one before, and the first costs 10"] = function()
+		assert(Stairs.total == 170)
+		assert(charged(1) == 10 and StepConfig.price(1) == 10, `stair 1: {charged(1)}`)
+		for n = 1, Stairs.total - 1 do
+			local a, b = charged(n), charged(n + 1)
+			assert(b > a, `stair {n + 1} costs {b}, not more than stair {n} ({a})`)
+		end
+		-- 1..169 is every n whose successor exists
+		assert(charged(170) > charged(169))
 	end,
 }
