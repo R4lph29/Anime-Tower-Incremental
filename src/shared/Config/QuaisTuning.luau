@@ -4,7 +4,7 @@
 -- the simulator tools/sim_quais/simulate.luau (record at the end of the file);
 -- effect values are still the first draft.
 
---- One item of a Cale: found at a dig with odds 1 in `oneIn` (before luck),
+--- One item of a Cale: found at a strike with odds 1 in `oneIn` (before luck),
 --- held up to `cap` (its shiny version has its own count, up to the same cap).
 --- `bonus` is what it adds at MAX to each currency's multiplier: money (every
 --- money income), jetons (the jetons of the Caisses), luck (the luck of the
@@ -16,16 +16,16 @@ export type CaleItem = {
 	bonus: { money: number?, jetons: number?, luck: number? },
 }
 
---- Everything proper to one Cale, the dig floor that comes back in every zone:
---- one dig every `digInterval` seconds while the player stands in its dig
---- square, paying `moneyFraction` of one Registre payout; its items from the
+--- Everything proper to one Cale, the Chest Breaker floor that comes back in
+--- every zone: one strike (a hammer hit on its floating chest) every
+--- `strikeInterval` seconds while the player stands in its square, paying `moneyFraction` of one Registre payout; its items from the
 --- most common to the rarest; the shiny version of a found item, 1 in
---- `shiny.oneIn` per dig, worth `shiny.factor` times the item's bonus. The
+--- `shiny.oneIn` per strike, worth `shiny.factor` times the item's bonus. The
 --- rules (Core/Cale) read a definition and nothing else: a new Cale is a new
 --- definition. Its display name and item names live in QuaisText.
 export type CaleDef = {
 	id: string,
-	digInterval: number,
+	strikeInterval: number,
 	moneyFraction: number,
 	items: { CaleItem },
 	shiny: { oneIn: number, factor: number },
@@ -110,31 +110,31 @@ local QuaisTuning = {
 		},
 	},
 	-- Stage 2, la Cale of zone 1 (a CaleDef, see the type above): the player
-	-- digs on his own while he stands in the ballast square. Odds and caps are
+	-- hits the floating chest on his own while he stands in the square. Odds and caps are
 	-- the first draft of the design; the bonuses at MAX are a first draft too
-	-- (the money ones grow with rarity, the black pearl is the strongest in
+	-- (the money ones grow with rarity, the Midnight Pearl is the strongest in
 	-- every currency); the simulator sets the real numbers.
 	Cale = {
 		id = "quais",
-		digInterval = 1, -- seconds between two digs, before the tree's digSpeed
-		moneyFraction = 0.5, -- money of one dig, as a fraction of one Registre payout
+		strikeInterval = 1, -- seconds between two strikes, before the tree's strikeSpeed
+		moneyFraction = 0.5, -- money of one strike, as a fraction of one Registre payout
 		items = {
-			{ id = "clou", oneIn = 1, cap = 50, bonus = { money = 0.1 } },
-			{ id = "piece", oneIn = 5, cap = 40, bonus = { money = 0.15 } },
-			{ id = "bouteille", oneIn = 20, cap = 30, bonus = { luck = 0.25 } },
-			{ id = "dent", oneIn = 80, cap = 25, bonus = { money = 0.25 } },
-			{ id = "boussole", oneIn = 300, cap = 20, bonus = { jetons = 0.25 } },
-			{ id = "longuevue", oneIn = 1000, cap = 15, bonus = { money = 0.5, jetons = 0.5 } },
-			{ id = "epices", oneIn = 5000, cap = 10, bonus = { money = 1, luck = 0.5 } },
-			{ id = "boussole_or", oneIn = 25000, cap = 6, bonus = { money = 2, jetons = 1 } },
+			{ id = "nail", oneIn = 1, cap = 50, bonus = { money = 0.1 } },
+			{ id = "rope", oneIn = 5, cap = 40, bonus = { money = 0.15 } },
+			{ id = "salt", oneIn = 20, cap = 30, bonus = { luck = 0.25 } },
+			{ id = "hook", oneIn = 80, cap = 25, bonus = { money = 0.25 } },
+			{ id = "compass", oneIn = 300, cap = 20, bonus = { jetons = 0.25 } },
+			{ id = "spyglass", oneIn = 1000, cap = 15, bonus = { money = 0.5, jetons = 0.5 } },
+			{ id = "spice", oneIn = 5000, cap = 10, bonus = { money = 1, luck = 0.5 } },
+			{ id = "ring", oneIn = 25000, cap = 6, bonus = { money = 2, jetons = 1 } },
 			{
-				id = "carte",
+				id = "map",
 				oneIn = 100000,
 				cap = 4,
 				bonus = { money = 3, jetons = 1.5, luck = 1 },
 			},
 			{
-				id = "perle",
+				id = "pearl",
 				oneIn = 1000000,
 				cap = 3,
 				bonus = { money = 5, jetons = 3, luck = 2 },
@@ -221,12 +221,12 @@ local QuaisTuning = {
 		-- The most a player can REACH in the zone, which sets the boss hp: every
 		-- button and tree node at its max, these two titles equipped (the best
 		-- moneyMult among titles with oneIn <= 600) and these Cale counts (the
-		-- five most common items at MAX, no shiny: the dig target before the
+		-- five most common items at MAX, no shiny: the strike target before the
 		-- boss; the rarer items are for the returns), income of the Registre
 		-- alone (only the Registre pays in the boss room).
 		reference = {
 			titles = { "maitre_de_quai", "docker" },
-			cale = { clou = 50, piece = 40, bouteille = 30, dent = 25, boussole = 20 },
+			cale = { nail = 50, rope = 40, salt = 30, hook = 25, compass = 20 },
 		},
 		-- Ground attacks of the greybox (BossAttacks). World-feel placeholders,
 		-- NOT simulated: the simulator only knows touchChance above.

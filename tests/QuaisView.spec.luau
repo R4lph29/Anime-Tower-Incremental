@@ -185,13 +185,13 @@ return {
 		s.doors.registre = true
 		hud = QuaisView.hud(snap(s))
 		local missing = steps.cale - steps.registre - 1
-		assert(hud.nextRoom == `La Cale : encore {missing} marches`, hud.nextRoom)
+		assert(hud.nextRoom == `The Hold : encore {missing} marches`, hud.nextRoom)
 		s.stairs = steps.cale - 1
-		assert(QuaisView.hud(snap(s)).nextRoom == "La Cale : encore 1 marche")
+		assert(QuaisView.hud(snap(s)).nextRoom == "The Hold : encore 1 marche")
 		local open = sessionIn("cale")
 		hud = QuaisView.hud(snap(open))
 		assert(hud.nextRoom == nil, "all open")
-		assert(hud.room == "La Cale")
+		assert(hud.room == "The Hold")
 	end,
 
 	-- panel --------------------------------------------------------------------
@@ -303,7 +303,7 @@ return {
 		assert(walking.title == QuaisText.panel.walking)
 		assert(#walking.rows == 0)
 		local cale = QuaisView.panel(snap(sessionIn("cale")))
-		assert(cale.title == "La Cale" and #cale.rows > 0)
+		assert(cale.title == "The Hold" and #cale.rows > 0)
 		for _, row in cale.rows do
 			assert(row.state == "info" and not row.canBuy)
 		end
@@ -369,7 +369,7 @@ return {
 		s.state.arbre.depart_argent = true
 		s.state.arbre.plus_argent_2 = true
 		-- cale: items found / caps over the items
-		s.state.cale = { counts = { clou = 25, piece = 3 }, shiny = {} }
+		s.state.cale = { counts = { nail = 25, rope = 3 }, shiny = {} }
 		local caps = 0
 		for _, item in QuaisTuning.Cale.items do
 			caps += item.cap
@@ -425,31 +425,31 @@ return {
 	-- cale index ---------------------------------------------------------------
 	["caleIndex: odds, progress, an unfound item hides its buff"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts.clou = 12
+		s.state.cale.counts.nail = 12
 		local rows = QuaisView.caleIndex(snap(s))
 		assert(#rows == #QuaisTuning.Cale.items)
-		local clou = rowById(rows, "clou")
-		assert(clou.found and clou.count == 12 and clou.cap == 50)
-		assert(clou.progress == "12/50", clou.progress)
-		assert(clou.odds == "1 sur 1", clou.odds)
-		assert(clou.buff ~= "???" and string.find(clou.buff, "Argent", 1, true), clou.buff)
-		assert(clou.name == QuaisText.caleItems.clou)
-		local piece = rowById(rows, "piece")
-		assert(not piece.found and piece.count == 0 and piece.buff == "???")
-		assert(piece.odds == "1 sur 5", piece.odds)
-		assert(piece.progress == "0/40")
-		assert(rowById(rows, "perle").odds == "1 sur 1 000 000")
-		s.state.cale.counts.clou = 50
-		assert(rowById(QuaisView.caleIndex(snap(s)), "clou").progress == "MAX 50/50")
+		local nail = rowById(rows, "nail")
+		assert(nail.found and nail.count == 12 and nail.cap == 50)
+		assert(nail.progress == "12/50", nail.progress)
+		assert(nail.odds == "1 sur 1", nail.odds)
+		assert(nail.buff ~= "???" and string.find(nail.buff, "Money", 1, true), nail.buff)
+		assert(nail.name == QuaisText.caleItems.nail)
+		local rope = rowById(rows, "rope")
+		assert(not rope.found and rope.count == 0 and rope.buff == "???")
+		assert(rope.odds == "1 sur 5", rope.odds)
+		assert(rope.progress == "0/40")
+		assert(rowById(rows, "pearl").odds == "1 sur 1 000 000")
+		s.state.cale.counts.nail = 50
+		assert(rowById(QuaisView.caleIndex(snap(s)), "nail").progress == "MAX 50/50")
 	end,
 
 	["caleIndex: the buff is the item's bonus at MAX, from the Cale definition"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts = { clou = 12, carte = 1 }
+		s.state.cale.counts = { nail = 12, map = 1 }
 		local rows = QuaisView.caleIndex(snap(s))
-		assert(rowById(rows, "clou").buff == "Argent : ×1.1", rowById(rows, "clou").buff)
-		local carte = rowById(rows, "carte").buff
-		assert(carte == "Argent : ×4 · Jetons : ×2.5 · Chance : ×2", carte)
+		assert(rowById(rows, "nail").buff == "Money x1.1", rowById(rows, "nail").buff)
+		local map = rowById(rows, "map").buff
+		assert(map == "Money x4 · Tokens x2.5 · Luck x2", map)
 	end,
 
 	-- titles -------------------------------------------------------------------
@@ -578,7 +578,7 @@ return {
 			buttons = { rendement = { level = "a", price = "b" }, frequence = 3 },
 			tree = { owned = "x", buyable = { 1, 2 }, prices = { depart_argent = 9 } },
 			titles = { owned = { 5, {} }, equipped = "x" },
-			cale = { items = { { id = "clou", count = nan, cap = "x" }, 5, { id = {} } } },
+			cale = { items = { { id = "nail", count = nan, cap = "x" }, 5, { id = {} } } },
 			boss = { hpFraction = nan, lives = math.huge, restartIn = -1 },
 			roll = { price = {}, cooldown = nan },
 			teleport = { registre = "yes" },
@@ -722,7 +722,7 @@ return {
 		s.money = BigNum.new(1e6)
 		s.ownedTitles = { "docker" }
 		s.state.titres.equipped = { "docker" }
-		s.state.cale.counts.clou = 3
+		s.state.cale.counts.nail = 3
 		for _, room in { "arbre", "registre", "caisses", "titres", "cale", "boss" } do
 			QuaisSession.setRoom(s, room :: any)
 			local view = serverSnap(s, standIn(room))

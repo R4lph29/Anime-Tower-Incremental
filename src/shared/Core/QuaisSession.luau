@@ -8,8 +8,8 @@
 -- refused action changes nothing at all. Time only moves through `tick`.
 --
 -- Where the loops run (spec, "Où tournent les boucles"): the Registre pays
--- everywhere, walking included (room nil); the Cale digs only in "cale", while
--- the server says the player stands in its dig square (setDigging); crates
+-- everywhere, walking included (room nil); the Cale strikes only in "cale", while
+-- the server says the player stands in its strike square (setStriking); crates
 -- spawn only in "caisses"; the roulette turns only in "titres".
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
@@ -81,7 +81,7 @@ export type Reason =
 
 export type Crate = { id: number, golden: boolean }
 
---- The last item a dig found (a shiny version counts as a find of its own):
+--- The last item a strike found (a shiny version counts as a find of its own):
 --- `seq` goes up by one at every find, so the client knows a new one came.
 export type LastFind = { seq: number, id: string, shiny: boolean }
 
@@ -100,10 +100,10 @@ export type Session = {
 	crates: { Crate },
 	nextCrateId: number,
 	registreClock: number, -- seconds towards the next Registre payout
-	digClock: number, -- seconds towards the next dig, while digging
-	digging: boolean, -- standing in the dig square of the cale (setDigging)
-	digs: number, -- digs done in the Cale, in all
-	lastFind: LastFind?, -- nil until a dig finds something
+	strikeClock: number, -- seconds towards the next strike, while striking
+	striking: boolean, -- standing in the strike square of the cale (setStriking)
+	strikes: number, -- strikes done in the Cale, in all
+	lastFind: LastFind?, -- nil until a strike finds something
 	spawnClock: number, -- seconds towards the next crate
 	rollCooldown: number, -- seconds before the next roll
 	fight: Fight?,
@@ -152,9 +152,9 @@ function QuaisSession.new(): Session
 		crates = {},
 		nextCrateId = 1,
 		registreClock = 0,
-		digClock = 0,
-		digging = false,
-		digs = 0,
+		strikeClock = 0,
+		striking = false,
+		strikes = 0,
 		lastFind = nil,
 		spawnClock = 0,
 		rollCooldown = 0,
@@ -249,14 +249,14 @@ local function recordFind(s: Session, id: string, shiny: boolean)
 	s.lastFind = { seq = seq, id = id, shiny = shiny }
 end
 
--- One dig of the Cale: its money (Income.moneyPerDig, with the multipliers
--- before this dig's find), then at most one item (the tree's digLuck only),
+-- One strike of the Cale: its money (Income.moneyPerStrike, with the multipliers
+-- before this strike's find), then at most one item (the tree's strikeLuck only),
 -- then the shiny versions of the items found. Every rule is Core/Cale's.
-local function dig(s: Session, rng: Rng)
-	s.money = BigNum.add(s.money, Income.moneyPerDig(s.state))
-	s.digs += 1
-	local luck = Arbre.effectsOf(s.state.arbre).digLuck or 1
-	local id = Cale.rollDig(CaleDef, rng, luck, s.state.cale)
+local function strike(s: Session, rng: Rng)
+	s.money = BigNum.add(s.money, Income.moneyPerStrike(s.state))
+	s.strikes += 1
+	local luck = Arbre.effectsOf(s.state.arbre).strikeLuck or 1
+	local id = Cale.rollStrike(CaleDef, rng, luck, s.state.cale)
 	if id then
 		s.state.cale = Cale.applyFind(CaleDef, s.state.cale, id, false)
 		recordFind(s, id, false)
@@ -326,12 +326,12 @@ function QuaisSession.tick(s: Session, dt: number, rng: Rng)
 	end
 
 	if s.room == "cale" then
-		if s.digging then
-			local digInterval = Income.digInterval(s.state)
-			s.digClock += step
-			while s.digClock + EPS >= digInterval do
-				s.digClock = math.max(0, s.digClock - digInterval)
-				dig(s, rng)
+		if s.striking then
+			local strikeInterval = Income.strikeInterval(s.state)
+			s.strikeClock += step
+			while s.strikeClock + EPS >= strikeInterval do
+				s.strikeClock = math.max(0, s.strikeClock - strikeInterval)
+				strike(s, rng)
 			end
 		end
 	elseif s.room == "caisses" then
@@ -395,7 +395,7 @@ end
 
 --- Moves the player to `room` (nil: walking). A room must be reached first:
 --- its steps owned and its door open (buyDoor).
---- Any change of room clears the crates and stops the dig (a teleport or a
+--- Any change of room clears the crates and stops the strike (a teleport or a
 --- death lands out of the cale). Leaving during a boss fight loses it: the
 --- fight ends (no reward) and the restart delay starts.
 function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
@@ -416,24 +416,24 @@ function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 	end
 	s.crates = {}
 	s.spawnClock = 0
-	s.digging = false
-	s.digClock = 0
+	s.striking = false
+	s.strikeClock = 0
 	return true
 end
 
---- Whether the player stands in the dig square of the cale: the server checks
---- the character's position every frame. Digging is only in the cale (true
---- elsewhere is refused; false is always fine). Any change puts the dig clock
---- back to 0, so stepping out of the square and back in never gives a free dig.
-function QuaisSession.setDigging(s: Session, on: any): (boolean, Reason?)
+--- Whether the player stands in the strike square of the cale: the server checks
+--- the character's position every frame. Striking is only in the cale (true
+--- elsewhere is refused; false is always fine). Any change puts the strike clock
+--- back to 0, so stepping out of the square and back in never gives a free strike.
+function QuaisSession.setStriking(s: Session, on: any): (boolean, Reason?)
 	if type(on) ~= "boolean" then
 		return false, "unknown"
 	elseif on and s.room ~= "cale" then
 		return false, "wrong_room"
 	end
-	if on ~= s.digging then
-		s.digging = on
-		s.digClock = 0
+	if on ~= s.striking then
+		s.striking = on
+		s.strikeClock = 0
 	end
 	return true
 end
@@ -803,11 +803,11 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 	local lastFind = s.lastFind
 	local cale = {
 		name = (QuaisText.ui.cale.names :: any)[CaleDef.id] or CaleDef.id,
-		digging = s.digging and s.room == "cale",
-		digs = finite(s.digs),
-		moneyPerDig = finite(BigNum.toNumber(Income.moneyPerDig(state))),
+		striking = s.striking and s.room == "cale",
+		strikes = finite(s.strikes),
+		moneyPerStrike = finite(BigNum.toNumber(Income.moneyPerStrike(state))),
 		items = caleItems,
-		-- absent until a dig finds something
+		-- absent until a strike finds something
 		lastFinds = if lastFind
 			then { seq = lastFind.seq, id = lastFind.id, shiny = lastFind.shiny }
 			else nil,
@@ -846,7 +846,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 	return {
 		money = parts(s.money),
 		jetons = jetonsParts(s.jetons),
-		incomePerSecond = parts(Income.perSecond(state, s.room, s.digging)),
+		incomePerSecond = parts(Income.perSecond(state, s.room, s.striking)),
 		jetonsPerSecond = parts(Income.jetonsPerSecond(state, s.room)),
 		stairs = {
 			count = s.stairs,

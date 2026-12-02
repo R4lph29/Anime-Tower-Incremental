@@ -1,14 +1,16 @@
 --!strict
--- Every French text of the Quais interface, in one table: room names, button
--- and tree node names and descriptions, Cale item and title names, effect labels,
+-- Every text of the Quais interface, in one table: room names, button and
+-- tree node names and descriptions, Cale item and title names, effect labels,
 -- state labels and the patterns QuaisView fills in (string.format, %s / %d).
 -- Pure data; QuaisView reads it, the GUI shows what QuaisView returns.
+-- The game is going to English: everything of the Cale (the Chest Breaker
+-- floor) is in English already, the other texts are still French.
 
 local QuaisText = {
 	-- the same names as on the floors and prompts (QuaisWorldLayout.names)
 	rooms = {
 		registre = "Le Registre",
-		cale = "La Cale",
+		cale = "The Hold",
 		caisses = "Les Caisses",
 		arbre = "L'Arbre",
 		titres = "Les Titres",
@@ -37,10 +39,10 @@ local QuaisText = {
 	nodes = {
 		depart_argent = { name = "Départ", description = "Argent x%s" },
 		plus_argent_2 = { name = "Plus d'argent", description = "Argent x%s" },
-		plus_coffres_1 = { name = "Vitesse de fouille", description = "Tu creuses x%s plus vite" },
+		plus_coffres_1 = { name = "Strike Speed", description = "You hit the chest x%s faster" },
 		chance_contrebande_1 = {
-			name = "Chance de fouille",
-			description = "Objets rares de la Cale x%s plus souvent",
+			name = "Strike Luck",
+			description = "Rare items of The Hold x%s more often",
 		},
 		plus_caisses_1 = { name = "Plus de caisses", description = "+%s caisses au sol" },
 		portee_ramassage_1 = {
@@ -57,16 +59,16 @@ local QuaisText = {
 
 	-- the items of the Cale of zone 1, by id (QuaisTuning.Cale.items)
 	caleItems = {
-		clou = "Clou rouillé",
-		piece = "Pièce de cuivre",
-		bouteille = "Bouteille à message",
-		dent = "Dent de requin",
-		boussole = "Boussole cassée",
-		longuevue = "Longue-vue",
-		epices = "Coffret d'épices",
-		boussole_or = "Boussole dorée",
-		carte = "Carte au trésor",
-		perle = "Perle noire",
+		nail = "Bent Nail",
+		rope = "Frayed Rope",
+		salt = "Salt Crystal",
+		hook = "Rusty Hook",
+		compass = "Cracked Compass",
+		spyglass = "Brass Spyglass",
+		spice = "Spice Tin",
+		ring = "Captain's Ring",
+		map = "Treasure Map",
+		pearl = "Midnight Pearl",
 	},
 
 	-- titles of the roulette (QuaisTuning.Titres.list)
@@ -110,11 +112,7 @@ local QuaisText = {
 		rouletteDetail = "Chance x%s · un tirage toutes les %s s · tirage auto : %s",
 		autoOn = "activé",
 		autoOff = "désactivé",
-		caleChests = "Fouille",
-		caleChestsDetail = "Tu creuses tant que tu restes dans le carré de lest",
-		caleIncome = "Revenu ici",
-		caleIndex = "Index de la Cale",
-		caleIndexDetail = "%s / %s objets trouvés",
+		caleIndex = "Hold Index", -- the title of the index window (as ui.cale.index)
 		boss = "Capitaine Ronce",
 	},
 
@@ -229,19 +227,26 @@ local QuaisText = {
 		price = "%s %s",
 		-- the board on the wall of a Cale and its index (left menu)
 		cale = {
-			names = { quais = "La Cale" }, -- the display name of each Cale, by CaleDef id
-			digs = "%s fouilles", -- "5.2K fouilles"
-			moneyPerDig = "%s argent par fouille", -- "1.2K argent par fouille"
+			names = { quais = "The Hold" }, -- the display name of each Cale, by CaleDef id
+			subtitle = "Chest Breaker", -- the mechanic, under the name of the floor
+			chest = "Smuggler's Chest", -- the floating chest the hammer hits
+			title = "Smuggler's Loot", -- the title of the board
+			hint = "Stand in the square to hit the chest",
+			strikes = "%s chests broken", -- "5.2K chests broken"
+			moneyPerStrike = "%s money per hit", -- "1.2K money per hit"
+			income = "Income here", -- the money per second, in the room's panel
 			odds = "1/%s", -- "1/20", "1/1K", "1/1M"
-			common = "Commun", -- the odds of the item found at every dig
+			common = "Common", -- the odds of the item found at every hit
 			progress = "%s/%s", -- "7/30"
 			maxed = "MAX",
-			shiny = "Brillant %s/%s",
-			bonus = "%s : ×%s", -- "Argent : ×1.5"
+			maxedProgress = "MAX %s/%s", -- the bar of an index card at its cap
+			shiny = "Shiny %s/%s",
+			bonus = "%s x%s", -- "Money x1.5"
 			separator = " · ", -- between the bonuses of one item
 			hidden = "???", -- an item never found
-			index = "Index de la Cale",
-			currencies = { money = "Argent", jetons = "Jetons", luck = "Chance" },
+			index = "Hold Index",
+			found = "%s / %s items found",
+			currencies = { money = "Money", jetons = "Tokens", luck = "Luck" },
 		},
 	},
 }

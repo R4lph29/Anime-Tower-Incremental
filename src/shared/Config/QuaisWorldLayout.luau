@@ -196,7 +196,7 @@ local QuaisWorldLayout = {
 	-- the French names shown on the floors and the prompts, by room id
 	names = {
 		registre = "Le Registre",
-		cale = "La Cale",
+		cale = "The Hold",
 		caisses = "Les Caisses",
 		arbre = "L'Arbre",
 		titres = "Les Titres",

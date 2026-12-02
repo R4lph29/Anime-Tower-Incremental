@@ -6,43 +6,43 @@ local QuaisText = require("../src/shared/Config/QuaisText")
 
 -- the ten items of the Cale of zone 1, from the most common to the rarest
 local IDS = {
-	"clou",
-	"piece",
-	"bouteille",
-	"dent",
-	"boussole",
-	"longuevue",
-	"epices",
-	"boussole_or",
-	"carte",
-	"perle",
+	"nail",
+	"rope",
+	"salt",
+	"hook",
+	"compass",
+	"spyglass",
+	"spice",
+	"ring",
+	"map",
+	"pearl",
 }
 
 local NAMES = {
-	clou = "Clou rouillé",
-	piece = "Pièce de cuivre",
-	bouteille = "Bouteille à message",
-	dent = "Dent de requin",
-	boussole = "Boussole cassée",
-	longuevue = "Longue-vue",
-	epices = "Coffret d'épices",
-	boussole_or = "Boussole dorée",
-	carte = "Carte au trésor",
-	perle = "Perle noire",
+	nail = "Bent Nail",
+	rope = "Frayed Rope",
+	salt = "Salt Crystal",
+	hook = "Rusty Hook",
+	compass = "Cracked Compass",
+	spyglass = "Brass Spyglass",
+	spice = "Spice Tin",
+	ring = "Captain's Ring",
+	map = "Treasure Map",
+	pearl = "Midnight Pearl",
 }
 
 -- the currencies each item raises (design, "Les objets")
 local CURRENCIES = {
-	clou = { "money" },
-	piece = { "money" },
-	bouteille = { "luck" },
-	dent = { "money" },
-	boussole = { "jetons" },
-	longuevue = { "money", "jetons" },
-	epices = { "money", "luck" },
-	boussole_or = { "money", "jetons" },
-	carte = { "money", "jetons", "luck" },
-	perle = { "money", "jetons", "luck" },
+	nail = { "money" },
+	rope = { "money" },
+	salt = { "luck" },
+	hook = { "money" },
+	compass = { "jetons" },
+	spyglass = { "money", "jetons" },
+	spice = { "money", "luck" },
+	ring = { "money", "jetons" },
+	map = { "money", "jetons", "luck" },
+	pearl = { "money", "jetons", "luck" },
 }
 
 local KEYS = { "money", "jetons", "luck" }
@@ -52,10 +52,10 @@ local function isFinite(n: any): boolean
 end
 
 return {
-	["cale: the definition of zone 1, its dig and its shiny"] = function()
+	["cale: the definition of zone 1, its strike and its shiny"] = function()
 		local def = QuaisTuning.Cale
 		assert(def.id == "quais", tostring(def.id))
-		assert(isFinite(def.digInterval) and def.digInterval > 0, "digInterval")
+		assert(isFinite(def.strikeInterval) and def.strikeInterval > 0, "strikeInterval")
 		assert(isFinite(def.moneyFraction) and def.moneyFraction > 0, "moneyFraction")
 		assert(isFinite(def.shiny.oneIn) and def.shiny.oneIn > 1, "shiny.oneIn")
 		assert(isFinite(def.shiny.factor) and def.shiny.factor > 1, "shiny.factor")
@@ -75,7 +75,7 @@ return {
 
 	["cale: odds strictly rarer from 1, caps above 0 and smaller for rarer items"] = function()
 		local items = QuaisTuning.Cale.items
-		assert(items[1].oneIn == 1, "the most common item is found at every dig")
+		assert(items[1].oneIn == 1, "the most common item is found at every strike")
 		for i, item in items do
 			assert(isFinite(item.oneIn) and item.oneIn >= 1, item.id)
 			assert(
@@ -112,7 +112,7 @@ return {
 		end
 	end,
 
-	["cale: the money bonus at MAX grows with rarity, the black pearl is the strongest"] = function()
+	["cale: the money bonus at MAX grows with rarity, the Midnight Pearl is the strongest"] = function()
 		local previous = 0
 		for _, item in QuaisTuning.Cale.items do
 			local money = item.bonus.money or 0
@@ -122,11 +122,11 @@ return {
 			end
 		end
 		local items = QuaisTuning.Cale.items
-		local perle = items[#items]
+		local pearl = items[#items]
 		for _, key in KEYS do
 			for _, item in items do
 				local value = (item.bonus :: any)[key] or 0
-				assert(value <= (perle.bonus :: any)[key], `{item.id}.{key} beats the pearl`)
+				assert(value <= (pearl.bonus :: any)[key], `{item.id}.{key} beats the pearl`)
 			end
 		end
 	end,
@@ -148,17 +148,28 @@ return {
 		end
 		assert(count == 10, "a name for an item that does not exist")
 		local ui = QuaisText.ui.cale
-		assert(ui.names[QuaisTuning.Cale.id] == "La Cale", "the name of the Cale of zone 1")
-		for _, key in { "digs", "moneyPerDig", "odds", "common", "progress", "maxed" } do
+		assert(ui.names[QuaisTuning.Cale.id] == "The Hold", "the name of the Cale of zone 1")
+		for _, key in { "strikes", "moneyPerStrike", "odds", "common", "progress", "maxed" } do
 			assert(type((ui :: any)[key]) == "string", "ui.cale." .. key)
 		end
-		for _, key in { "shiny", "bonus", "hidden", "index" } do
+		for _, key in { "shiny", "bonus", "hidden", "index", "hint", "income", "found" } do
 			assert(type((ui :: any)[key]) == "string", "ui.cale." .. key)
 		end
 		for _, key in KEYS do
 			assert(type((ui.currencies :: any)[key]) == "string", "ui.cale.currencies." .. key)
 		end
 		assert(string.format(ui.odds, "20") == "1/20", ui.odds)
-		assert(string.format(ui.bonus, ui.currencies.money, "1.5") == "Argent : ×1.5", ui.bonus)
+		assert(string.format(ui.bonus, ui.currencies.money, "1.5") == "Money x1.5", ui.bonus)
+		-- the English names of the Chest Breaker (design, "Noms en jeu")
+		assert(ui.subtitle == "Chest Breaker", ui.subtitle)
+		assert(ui.chest == "Smuggler's Chest", ui.chest)
+		assert(ui.title == "Smuggler's Loot", ui.title)
+		assert(string.format(ui.strikes, "5.2K") == "5.2K chests broken", ui.strikes)
+		assert(string.format(ui.moneyPerStrike, "1.2K") == "1.2K money per hit", ui.moneyPerStrike)
+		assert(ui.common == "Common" and ui.maxed == "MAX")
+		assert(string.format(ui.progress, "7", "30") == "7/30", ui.progress)
+		assert(string.format(ui.shiny, "2", "50") == "Shiny 2/50", ui.shiny)
+		assert(ui.currencies.luck == "Luck" and ui.currencies.jetons == "Tokens")
+		assert(QuaisText.rooms.cale == "The Hold")
 	end,
 }

@@ -1,6 +1,6 @@
 --!strict
--- A Cale, the dig floor that comes back in every zone: what a dig finds, the
--- counts and their caps, the shiny versions and the multipliers they give to
+-- A Cale, the Chest Breaker floor that comes back in every zone: what a strike
+-- (a hammer hit on its floating chest) finds, the counts and their caps, the shiny versions and the multipliers they give to
 -- money, jetons and the luck of the Titres. Pure rules, no Roblox service.
 -- Every function reads the Cale definition it is given (a CaleDef, see
 -- QuaisTuning; QuaisTuning.Cale for zone 1), never a global table, so a new
@@ -64,12 +64,12 @@ function Cale.countOf(def: CaleDef, finds: Finds, id: string): (number, number)
 	return countIn(f.counts, item.id, item.cap), countIn(f.shiny, item.id, item.cap)
 end
 
---- One dig finds at most one item. Walks from the rarest to the most common,
+--- One strike finds at most one item. Walks from the rarest to the most common,
 --- skipping every item already at MAX; an item hits with probability
 --- min(1, luck / oneIn) and the first hit wins (an item with oneIn 1 always
 --- hits). luck below 1, NaN or not a number counts as 1. nil when nothing hits,
 --- which is always the case once every item is at MAX.
-function Cale.rollDig(def: CaleDef, rng: Rng, luck: number, finds: Finds): string?
+function Cale.rollStrike(def: CaleDef, rng: Rng, luck: number, finds: Finds): string?
 	local multiplier = if type(luck) == "number" and luck == luck and luck > 1 then luck else 1
 	local counts = tbl(finds).counts
 	local items = def.items
@@ -85,7 +85,7 @@ function Cale.rollDig(def: CaleDef, rng: Rng, luck: number, finds: Finds): strin
 	return nil
 end
 
---- The shiny versions found at one dig: every item found at least once whose
+--- The shiny versions found at one strike: every item found at least once whose
 --- shiny is not at MAX comes out shiny with chance 1 / shiny.oneIn (one draw
 --- each, from the most common to the rarest; luck plays no part). Never an
 --- item that was never found.
@@ -146,17 +146,17 @@ function Cale.multipliers(def: CaleDef, finds: Finds): Multipliers
 	return out
 end
 
---- Seconds between two digs: the definition's digInterval divided by `speed`
---- (the tree's digSpeed). A speed that is not a finite number above 0 counts
+--- Seconds between two strikes: the definition's strikeInterval divided by `speed`
+--- (the tree's strikeSpeed). A speed that is not a finite number above 0 counts
 --- as 1.
-function Cale.digInterval(def: CaleDef, speed: number): number
+function Cale.strikeInterval(def: CaleDef, speed: number): number
 	local s = if type(speed) == "number"
 			and speed == speed
 			and speed > 0
 			and speed < math.huge
 		then speed
 		else 1
-	return def.digInterval / s
+	return def.strikeInterval / s
 end
 
 --- How many items are at MAX (their normal count at the cap).

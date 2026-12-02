@@ -39,21 +39,21 @@ return {
 	["effectsOf with nothing owned is neutral"] = function()
 		local fx = Arbre.effectsOf({})
 		assert(fx.moneyMult == 1)
-		assert(fx.digSpeed == 1)
-		assert(fx.digLuck == 1)
+		assert(fx.strikeSpeed == 1)
+		assert(fx.strikeLuck == 1)
 		assert(fx.contrabandLuck == nil and fx.caleChests == nil, "the chest effects are gone")
 		assert(fx.maxAliveBonus == 0)
 		assert(fx.pickupRange == 0)
 		assert(fx.goldenShare == 0)
 	end,
 
-	["the two cale nodes speed up the dig and raise its luck"] = function()
+	["the two cale nodes speed up the strike and raise its luck"] = function()
 		local fx = Arbre.effectsOf({ plus_coffres_1 = true })
-		assert(near(fx.digSpeed, 1.25) and fx.digLuck == 1, tostring(fx.digSpeed))
+		assert(near(fx.strikeSpeed, 1.25) and fx.strikeLuck == 1, tostring(fx.strikeSpeed))
 		fx = Arbre.effectsOf({ plus_coffres_1 = true, chance_contrebande_1 = true })
-		assert(near(fx.digSpeed, 1.25) and near(fx.digLuck, 1.5), tostring(fx.digLuck))
-		assert(QuaisText.nodes.plus_coffres_1.name == "Vitesse de fouille")
-		assert(QuaisText.nodes.chance_contrebande_1.name == "Chance de fouille")
+		assert(near(fx.strikeSpeed, 1.25) and near(fx.strikeLuck, 1.5), tostring(fx.strikeLuck))
+		assert(QuaisText.nodes.plus_coffres_1.name == "Strike Speed")
+		assert(QuaisText.nodes.chance_contrebande_1.name == "Strike Luck")
 		for _, id in { "plus_coffres_1", "chance_contrebande_1" } do
 			local description = QuaisText.nodes[id].description
 			assert(not string.find(string.lower(description), "coffre", 1, true), id)

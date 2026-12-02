@@ -487,12 +487,12 @@ local function caleRows(s: { [any]: any }): { Row }
 		end
 	end
 	return {
-		infoRow("coffres", T.panel.caleChests, T.panel.caleChestsDetail),
-		infoRow("revenu", T.panel.caleIncome, perSecond(s.incomePerSecond)),
+		infoRow("chest", T.ui.cale.subtitle, T.ui.cale.hint),
+		infoRow("income", T.ui.cale.income, perSecond(s.incomePerSecond)),
 		infoRow(
 			"index",
-			T.panel.caleIndex,
-			string.format(T.panel.caleIndexDetail, whole(found), whole(#QuaisTuning.Cale.items))
+			T.ui.cale.index,
+			string.format(T.ui.cale.found, whole(found), whole(#QuaisTuning.Cale.items))
 		),
 	}
 end
@@ -651,7 +651,7 @@ end
 local CURRENCIES = { "money", "jetons", "luck" }
 
 -- What an item gives at MAX, per currency, from the Cale rules:
--- "Argent : ×4 · Jetons : ×2.5 · Chance : ×2".
+-- "Money x4 · Tokens x2.5 · Luck x2".
 local function buffOf(item: QuaisTuning.CaleItem): string
 	local def = QuaisTuning.Cale
 	local mult = Cale.multipliers(def, { counts = { [item.id] = item.cap }, shiny = {} }) :: any

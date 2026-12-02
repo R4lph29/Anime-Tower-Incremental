@@ -2,7 +2,7 @@
 -- Income of Les Quais: money and Jetons per second, from the levels of every
 -- stage. Pure rules, no Roblox service; numbers in QuaisTuning.Income and the
 -- Cale definition QuaisTuning.Cale (its rules in Core/Cale). Which room a
--- player stands in, and whether he digs in the Cale's square, is passed in;
+-- player stands in, and whether he strikes in the Cale's square, is passed in;
 -- service level (Task 10) decides when crates really exist.
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
@@ -96,30 +96,30 @@ function Income.jetonsMultiplier(state: PlayerQuaisState): number
 	})
 end
 
---- Seconds between two digs in the Cale: its digInterval divided by the
---- tree's digSpeed (Cale.digInterval).
-function Income.digInterval(state: PlayerQuaisState): number
-	return Cale.digInterval(CaleDef, Arbre.effectsOf(state.arbre).digSpeed or 1)
+--- Seconds between two strikes in the Cale: its strikeInterval divided by the
+--- tree's strikeSpeed (Cale.strikeInterval).
+function Income.strikeInterval(state: PlayerQuaisState): number
+	return Cale.strikeInterval(CaleDef, Arbre.effectsOf(state.arbre).strikeSpeed or 1)
 end
 
---- Money of one dig: the Cale's moneyFraction of one Registre payout, times
+--- Money of one strike: the Cale's moneyFraction of one Registre payout, times
 --- the money multiplier.
-function Income.moneyPerDig(state: PlayerQuaisState): BigNum
+function Income.moneyPerStrike(state: PlayerQuaisState): BigNum
 	return BigNum.mulN(registrePayout(state), CaleDef.moneyFraction * Income.moneyMultiplier(state))
 end
 
 --- Money per second. The Registre pays in every room (nil = on the stairs);
---- the digs of the Cale only count while `room` is "cale" and the player
---- stands in its dig square (`digging`).
-function Income.perSecond(state: PlayerQuaisState, room: Room?, digging: boolean?): BigNum
+--- the strikes of the Cale only count while `room` is "cale" and the player
+--- stands in its strike square (`striking`).
+function Income.perSecond(state: PlayerQuaisState, room: Room?, striking: boolean?): BigNum
 	local registre = BigNum.mulN(
 		registrePayout(state),
 		Income.moneyMultiplier(state) / Registre.interval(state.registre.frequence)
 	)
-	if room == "cale" and digging == true then
+	if room == "cale" and striking == true then
 		return BigNum.add(
 			registre,
-			BigNum.mulN(Income.moneyPerDig(state), 1 / Income.digInterval(state))
+			BigNum.mulN(Income.moneyPerStrike(state), 1 / Income.strikeInterval(state))
 		)
 	end
 	return registre
