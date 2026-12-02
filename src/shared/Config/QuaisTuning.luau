@@ -4,6 +4,33 @@
 -- the simulator tools/sim_quais/simulate.luau (record at the end of the file);
 -- effect values are still the first draft.
 
+--- One item of a Cale: found at a dig with odds 1 in `oneIn` (before luck),
+--- held up to `cap` (its shiny version has its own count, up to the same cap).
+--- `bonus` is what it adds at MAX to each currency's multiplier: money (every
+--- money income), jetons (the jetons of the Caisses), luck (the luck of the
+--- Titres roulette). Below MAX it gives bonus x count / cap (Core/Cale).
+export type CaleItem = {
+	id: string,
+	oneIn: number,
+	cap: number,
+	bonus: { money: number?, jetons: number?, luck: number? },
+}
+
+--- Everything proper to one Cale, the dig floor that comes back in every zone:
+--- one dig every `digInterval` seconds while the player stands in its dig
+--- square, paying `moneyFraction` of one Registre payout; its items from the
+--- most common to the rarest; the shiny version of a found item, 1 in
+--- `shiny.oneIn` per dig, worth `shiny.factor` times the item's bonus. The
+--- rules (Core/Cale) read a definition and nothing else: a new Cale is a new
+--- definition. Its display name and item names live in QuaisText.
+export type CaleDef = {
+	id: string,
+	digInterval: number,
+	moneyFraction: number,
+	items: { CaleItem },
+	shiny: { oneIn: number, factor: number },
+}
+
 local QuaisTuning = {
 	-- The stairs of the zone: the 187 steps of the existing tower, bought one
 	-- by one in money; stair n costs base x growth^(n - 1) (Pricing.stairCost).
@@ -82,17 +109,39 @@ local QuaisTuning = {
 			costGrowth = 4,
 		},
 	},
-	-- Stage 2, la Cale: chests that may hold one contraband each. Entries are
-	-- ordered from the most common to the rarest; `oneIn` is the base odds
-	-- (1/oneIn per opening) and `cap` the most a player can ever hold.
+	-- Stage 2, la Cale of zone 1 (a CaleDef, see the type above): the player
+	-- digs on his own while he stands in the ballast square. Odds and caps are
+	-- the first draft of the design; the bonuses at MAX are a first draft too
+	-- (the money ones grow with rarity, the black pearl is the strongest in
+	-- every currency); the simulator sets the real numbers.
 	Cale = {
-		contraband = {
-			{ id = "commune", oneIn = 1, cap = 50 },
-			{ id = "rare", oneIn = 400, cap = 30 },
-			{ id = "epique", oneIn = 6000, cap = 10 },
-			{ id = "legendaire", oneIn = 100000, cap = 3 },
+		id = "quais",
+		digInterval = 1, -- seconds between two digs, before the tree's digSpeed
+		moneyFraction = 0.5, -- money of one dig, as a fraction of one Registre payout
+		items = {
+			{ id = "clou", oneIn = 1, cap = 50, bonus = { money = 0.1 } },
+			{ id = "piece", oneIn = 5, cap = 40, bonus = { money = 0.15 } },
+			{ id = "bouteille", oneIn = 20, cap = 30, bonus = { luck = 0.25 } },
+			{ id = "dent", oneIn = 80, cap = 25, bonus = { money = 0.25 } },
+			{ id = "boussole", oneIn = 300, cap = 20, bonus = { jetons = 0.25 } },
+			{ id = "longuevue", oneIn = 1000, cap = 15, bonus = { money = 0.5, jetons = 0.5 } },
+			{ id = "epices", oneIn = 5000, cap = 10, bonus = { money = 1, luck = 0.5 } },
+			{ id = "boussole_or", oneIn = 25000, cap = 6, bonus = { money = 2, jetons = 1 } },
+			{
+				id = "carte",
+				oneIn = 100000,
+				cap = 4,
+				bonus = { money = 3, jetons = 1.5, luck = 1 },
+			},
+			{
+				id = "perle",
+				oneIn = 1000000,
+				cap = 3,
+				bonus = { money = 5, jetons = 3, luck = 2 },
+			},
 		},
-	},
+		shiny = { oneIn = 200, factor = 2 },
+	} :: CaleDef,
 	-- Stage 3, les Caisses: crates to click, three buttons paid in Jetons de
 	-- quai. Level n of a button costs baseCost x costGrowth^n (jetons).
 	Caisses = {
@@ -204,10 +253,6 @@ local QuaisTuning = {
 	-- Income of the zone.
 	Income = {
 		baseTickMoney = 10, -- money per Registre tick at rendement level 0
-		caleChestInterval = 1.0, -- seconds between two chest openings in the Cale
-		caleChestMoneyFraction = 0.5, -- money of one chest, as a fraction of one Registre payout
-		-- Each find adds this to the contraband money multiplier (additive).
-		contrabandBonusPerFind = { commune = 0.01, rare = 0.05, epique = 0.2, legendaire = 0.5 },
 	},
 }
 

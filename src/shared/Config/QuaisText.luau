@@ -63,6 +63,20 @@ local QuaisText = {
 		legendaire = "Légendaire",
 	},
 
+	-- the items of the Cale of zone 1, by id (QuaisTuning.Cale.items)
+	caleItems = {
+		clou = "Clou rouillé",
+		piece = "Pièce de cuivre",
+		bouteille = "Bouteille à message",
+		dent = "Dent de requin",
+		boussole = "Boussole cassée",
+		longuevue = "Longue-vue",
+		epices = "Coffret d'épices",
+		boussole_or = "Boussole dorée",
+		carte = "Carte au trésor",
+		perle = "Perle noire",
+	},
+
 	-- titles of the roulette (QuaisTuning.Titres.list)
 	titles = {
 		docker = "Docker",
@@ -223,6 +237,21 @@ local QuaisText = {
 		lives = "Vies : %s",
 		waiting = "Connexion au serveur...",
 		price = "%s %s",
+		-- the board on the wall of a Cale and its index (left menu)
+		cale = {
+			names = { quais = "La Cale" }, -- the display name of each Cale, by CaleDef id
+			digs = "%s fouilles", -- "5.2K fouilles"
+			moneyPerDig = "%s argent par fouille", -- "1.2K argent par fouille"
+			odds = "1/%s", -- "1/20", "1/1K", "1/1M"
+			common = "Commun", -- the odds of the item found at every dig
+			progress = "%s/%s", -- "7/30"
+			maxed = "MAX",
+			shiny = "Brillant %s/%s",
+			bonus = "%s : ×%s", -- "Argent : ×1.5"
+			hidden = "???", -- an item never found
+			index = "Index de la Cale",
+			currencies = { money = "Argent", jetons = "Jetons", luck = "Chance" },
+		},
 	},
 }
 
