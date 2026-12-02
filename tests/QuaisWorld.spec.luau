@@ -11,16 +11,17 @@ local EPS = 1e-6
 local MAP_SIZE = 2048
 -- a character's root part stands this far above the surface it is on
 local STAND = 3
--- the landing blocks of the tower are this wide (Studio place)
-local LANDING_BLOCK = 11.385
+-- the landing blocks of the tower are this wide (Studio place, rebuilt by
+-- tools/studio/stairs_187.luau)
+local LANDING_BLOCK = 14
 -- top surface of each room's landing, measured in the Studio place
 local LANDING_TOPS: { [string]: { number } } = {
-	registre = { 5025.39, 188.33, -122.32 },
-	cale = { 5025.39, 287.33, -122.32 },
-	caisses = { 5025.39, 386.33, -122.32 },
-	arbre = { 5025.39, 485.33, -122.32 },
-	titres = { 4950.46, 534.83, -52.09 },
-	boss = { 5025.39, 584.33, -122.32 },
+	registre = { 5024.04, 188.33, -121.05 },
+	cale = { 5024.04, 287.33, -121.05 },
+	caisses = { 5024.04, 386.33, -121.05 },
+	arbre = { 5024.04, 485.33, -121.05 },
+	titres = { 4951.81, 534.83, -53.36 },
+	boss = { 5024.04, 584.33, -121.05 },
 }
 
 local function newRng(seed: number)
@@ -173,7 +174,7 @@ return {
 	["roomAt: the real registre room, not the landing in front of its grille"] = function()
 		local found = QuaisWorld.roomAt({ x = 5024.5, y = 192.2, z = -142.8 })
 		assert(found and found.id == "registre", "a player inside the workshop")
-		assert(QuaisWorld.roomAt({ x = 5025.39, y = 191.3, z = -122.32 }) == nil, "the landing")
+		assert(QuaisWorld.roomAt({ x = 5024.04, y = 191.3, z = -121.05 }) == nil, "the landing")
 		local landing = assert(QuaisWorld.landing("registre"))
 		assert(QuaisWorld.roomAt(landing) == nil, "standing on the registre landing")
 		-- just outside each face of the box
@@ -304,7 +305,7 @@ return {
 			assert(inside(tower, p, { "x", "y", "z" }), `{id} landing outside the tower`)
 			assert(QuaisWorld.roomAt(p) == nil, `{id} landing counts as a room`)
 			assert(QuaisWorld.inZone(p), `{id} landing out of the zone`)
-			-- the prompt part sits on the landing, within the 11.385 block (the
+			-- the prompt part sits on the landing, within the 14 block (the
 			-- registre has none: it is entered through the grille)
 			if id ~= "registre" then
 				local part = assert(QuaisWorld.landingPart(id))

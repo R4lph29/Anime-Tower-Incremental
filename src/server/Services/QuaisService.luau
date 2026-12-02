@@ -334,7 +334,9 @@ end
 -- once from the place's ReplicatedStorage.StairParts (the client draws the
 -- bought ones as local clones: the server never sees them, so it works from
 -- these templates and the number of steps owned). Empty when StairParts is
--- missing: the fall rule then does nothing.
+-- missing: the fall rule then does nothing. Since tools/studio/stairs_187.luau
+-- every landing is a step (a Model with an Idx); a bare "Bloc palier" with a
+-- Need is the older 170-step layout, still read.
 local stairSupports: { QuaisFall.Support }? = nil
 
 local function boxOf(item: Instance): (CFrame?, Vector3?)

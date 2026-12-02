@@ -3,8 +3,8 @@
 -- Studio place and of the doors between them, in studs. Pure data; QuaisWorld
 -- turns it into rooms, tiles, landings and prompt spots.
 --
--- The real staircase is the tower of the Studio place (170 steps, drawn and
--- sold by its own scripts). The registre is played in the real first-floor
+-- The real staircase is the tower of the Studio place (187 steps, every 11th
+-- a landing, drawn and sold by its own scripts). The registre is played in the real first-floor
 -- room of the tower (`realRooms`): the workshop behind the grille that the
 -- place's script AccesAtelierArlong opens once the door is bought (the tower's
 -- BuyDoor); it is entered on foot, with no prompt. Each other room of the
@@ -52,17 +52,19 @@ local QuaisWorldLayout = {
 		size = { x = 162.40, y = 462.17, z = 154.40 },
 	},
 
-	-- top surface of the tower's landing reached at each room's step
-	-- threshold (QuaisTuning.Stairs.roomSteps), measured in the Studio place
+	-- top surface of the tower's landing at each room's step threshold
+	-- (QuaisTuning.Stairs.roomSteps: the landing is that step), as rebuilt by
+	-- tools/studio/stairs_187.luau in the Studio place (14 x 14, the tower
+	-- wall corner kept)
 	landings = {
-		registre = { x = 5025.39, y = 188.33, z = -122.32 }, -- step 10
-		cale = { x = 5025.39, y = 287.33, z = -122.32 }, -- step 50
-		caisses = { x = 5025.39, y = 386.33, z = -122.32 }, -- step 90
-		arbre = { x = 5025.39, y = 485.33, z = -122.32 }, -- step 130
-		titres = { x = 4950.46, y = 534.83, z = -52.09 }, -- step 150
-		boss = { x = 5025.39, y = 584.33, z = -122.32 }, -- step 170
+		registre = { x = 5024.04, y = 188.33, z = -121.05 }, -- step 11
+		cale = { x = 5024.04, y = 287.33, z = -121.05 }, -- step 55
+		caisses = { x = 5024.04, y = 386.33, z = -121.05 }, -- step 99
+		arbre = { x = 5024.04, y = 485.33, z = -121.05 }, -- step 143
+		titres = { x = 4951.81, y = 534.83, z = -53.36 }, -- step 165
+		boss = { x = 5024.04, y = 584.33, z = -121.05 }, -- step 187
 	},
-	landingSize = 11.385, -- a landing block is this wide, square
+	landingSize = 14, -- a landing block is this wide, square (a step is as wide)
 
 	-- a character's root part stands this far above the surface it is on
 	standHeight = 3,
