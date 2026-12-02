@@ -204,7 +204,7 @@ return {
 	end,
 
 	-- panel columns --------------------------------------------------------------
-	["buyButton: price in green when affordable, Pas assez, AU MAXIMUM"] = function()
+	["buyButton: price in green when affordable, in grey when not, AU MAXIMUM"] = function()
 		local s = sessionIn("registre")
 		s.money = BigNum.new(1e9)
 		local row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
@@ -216,7 +216,7 @@ return {
 		row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
 		look = L.buyButton(row)
 		assert(not look.enabled and look.colorKey == "disabled")
-		assert(look.text == QuaisText.states.poor, look.text)
+		assert(look.text == `{row.price} {QuaisText.currencies.argent}`, look.text)
 
 		s.money = BigNum.new(1e9)
 		s.state.registre.rendement = QuaisTuning.Registre.rendement.maxLevel
@@ -245,6 +245,8 @@ return {
 		look = L.buyButton({ kind = "button", state = "buy", canBuy = false, price = "5" })
 		assert(not look.enabled and look.colorKey == "disabled" and look.text == "")
 		look = L.buyButton({ kind = "button", state = "poor", canBuy = true, price = "5" })
+		assert(not look.enabled and look.text == "5", look.text)
+		look = L.buyButton({ kind = "button", state = "poor", canBuy = false })
 		assert(not look.enabled and look.text == QuaisText.states.poor)
 		-- a buy row with no price or currency still gives a clean text
 		look = L.buyButton({ kind = "button", state = "buy", canBuy = true })

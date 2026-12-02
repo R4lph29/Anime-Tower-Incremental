@@ -186,13 +186,25 @@ function QuaisClientLogic.buyButton(row: any): ButtonLook
 	if row.state == "maxed" then
 		return { text = QuaisText.ui.maxed, enabled = false, colorKey = "maxed" }
 	end
-	if row.state == "buy" and row.canBuy == true then
+	local function priceText(): string
 		local price = if type(row.price) == "string" then row.price else ""
 		local currency = if type(row.currency) == "string" then row.currency else ""
 		local text = string.format(QuaisText.ui.price, price, currency)
 		text = string.gsub(text, "^%s+", "")
 		text = string.gsub(text, "%s+$", "")
-		return { text = text, enabled = true, colorKey = "button" }
+		return text
+	end
+	if row.state == "buy" and row.canBuy == true then
+		return { text = priceText(), enabled = true, colorKey = "button" }
+	end
+	if row.state == "poor" then
+		-- the price stays readable on the grey button: the player sees what
+		-- the next level costs before having the money
+		local text = priceText()
+		if text == "" then
+			text = QuaisText.states.poor
+		end
+		return { text = text, enabled = false, colorKey = "disabled" }
 	end
 	local text = (QuaisText.states :: any)[row.state]
 	if type(text) ~= "string" or row.state == "buy" or row.state == "info" then
