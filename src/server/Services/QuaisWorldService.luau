@@ -93,16 +93,18 @@ local function doorPart(parent: Instance, name: string, b: Box): Part
 	return part
 end
 
--- The room panel's sign of `room`: a dark board nothing touches, collides with
--- or hits with a ray, its Front face (local -Z, where the client's SurfaceGui
--- draws, QuaisPanelController) looking along the layout's `facing`.
+-- The room panel's sign of `room`: a dark board nothing touches or collides
+-- with, its Front face (local -Z, where the client's SurfaceGui draws,
+-- QuaisPanelController) looking along the layout's `facing`. CanQuery stays
+-- TRUE: the mouse reaches a SurfaceGui's buttons through a ray against its
+-- part (measured in Studio: with CanQuery false no click ever arrives).
 local function signPart(parent: Instance, room: string, sign: QuaisWorld.Sign): Part
 	local part = Instance.new("Part")
 	part.Name = `Sign_{room}`
 	part.Anchored = true
 	part.CanCollide = false
 	part.CanTouch = false
-	part.CanQuery = false
+	part.CanQuery = true
 	part.CastShadow = false
 	part.Material = Enum.Material.SmoothPlastic
 	part.TopSurface = Enum.SurfaceType.Smooth
