@@ -1,0 +1,197 @@
+--!strict
+-- Report of the Les Quais simulator: `lune run sim` (from the project root).
+--
+-- Plays seeds 0..9 with the tuning of QuaisTuning and prints, per floor, when
+-- it opens, how long the player stays before the next one, how often he comes
+-- back down to it (teleport) and when he last buys there; then the medians.
+-- Tuning values can be tried without editing the file:
+--   lune run sim Stairs.growth=1.1 Registre.rendement.baseCost=15
+-- (each `path=number` overwrites one QuaisTuning number for this run only;
+-- `Arbre.<node id>=number` the cost of one tree node of ArbreLayout).
+local process = require("@lune/process")
+
+local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local ArbreLayout = require("../src/shared/Config/ArbreLayout")
+local BigNum = require("../src/shared/Core/BigNum")
+local Pricing = require("../src/shared/Core/Pricing")
+local QuaisSim = require("../tools/sim_quais/simulate")
+
+local POLICY = "achat le plus rentable"
+local SEEDS = 10
+local ROOMS = { "registre", "cale", "caisses", "arbre", "titres", "boss" }
+
+for _, arg in process.args do
+	local path, value = string.match(arg, "^([%w%._]+)=([%d%.eE%-]+)$")
+	assert(path and value, `bad override "{arg}", expected path=number`)
+	-- Arbre.<node id>=cost: the price of one tree node (ArbreLayout)
+	local nodeId = string.match(path :: string, "^Arbre%.([%w_]+)$")
+	if nodeId then
+		local found = false
+		for _, node in ArbreLayout do
+			if node.id == nodeId then
+				(node :: any).cost = tonumber(value)
+				found = true
+			end
+		end
+		assert(found, `no tree node {nodeId}`)
+		print(`override {path} = {value}`)
+		continue
+	end
+	local node: any = QuaisTuning
+	local keys = string.split(path :: string, ".")
+	for i = 1, #keys - 1 do
+		node = node[keys[i]]
+		assert(type(node) == "table", `no table at {path}`)
+	end
+	local last = keys[#keys]
+	assert(type(node[last]) == "number", `{path} is not a number`)
+	node[last] = tonumber(value)
+	print(`override {path} = {value}`)
+end
+
+local function median(values: { number }): number
+	local sorted = table.clone(values)
+	table.sort(sorted)
+	local n = #sorted
+	if n == 0 then
+		return 0
+	end
+	return if n % 2 == 1 then sorted[(n + 1) / 2] else (sorted[n / 2] + sorted[n / 2 + 1]) / 2
+end
+
+local function flight(first: number, last: number): string
+	local Stairs = QuaisTuning.Stairs
+	local total = BigNum.ZERO
+	for index = first, last do
+		total = BigNum.add(total, Pricing.stairCost(index, Stairs.base, Stairs.growth))
+	end
+	return BigNum.format(total)
+end
+
+local runs = {}
+for seed = 0, SEEDS - 1 do
+	table.insert(runs, QuaisSim.run(POLICY, { seed = seed }))
+end
+local r0 = runs[1]
+
+print(
+	string.format(
+		"\nSeed 0: %s at %.1f min, %d attempt(s), %d hits",
+		if r0.bossWon then "won" else "LOST",
+		r0.minutes,
+		r0.bossAttempts,
+		r0.bossHits
+	)
+)
+print(
+	string.format(
+		"first upgrade at %.2f min (registre entered at %.2f)",
+		r0.firstUpgrade or -1,
+		r0.timeline.registre or -1
+	)
+)
+print("floor      opens   stays  returns  last buy  time there  flight to it")
+local previous = 0
+for i, room in ROOMS do
+	local opens = r0.timeline[room] or -1
+	local nextRoom = ROOMS[i + 1]
+	local closes = if nextRoom then r0.timeline[nextRoom] or r0.minutes else r0.minutes
+	local need = (QuaisTuning.Stairs.roomSteps :: any)[room]
+	print(
+		string.format(
+			"%-9s %6.1f  %6.1f  %7d  %8s  %9.1f m  %s",
+			room,
+			opens,
+			closes - opens,
+			r0.returns[room] or 0,
+			if r0.lastBuy[room] then string.format("%.1f", r0.lastBuy[room]) else "-",
+			(r0.roomSeconds[room] or 0) / 60,
+			flight(previous + 1, need)
+		)
+	)
+	previous = need
+end
+local p = r0.purchases
+print(
+	string.format(
+		"buys: rendement %d frequence %d vitesse %d | valeur %d apparition %d boost %d | arbre %d | chance %d vitesse %d rolls %d",
+		p.rendement,
+		p.frequence,
+		p.vitesse,
+		p.valeur,
+		p.apparition,
+		p.boost,
+		p.arbre,
+		p.titresChance,
+		p.titresVitesse,
+		p.titleRolls
+	)
+)
+local maxed = {}
+for key, minute in r0.maxedAt do
+	table.insert(maxed, string.format("%s %.1f", key, minute))
+end
+print("maxed at: " .. (if #maxed > 0 then table.concat(maxed, ", ") else "none"))
+print(string.format("longest stretch without an upgrade: %.1f min", r0.longestGap))
+
+local minutes, shares, firsts = {}, {}, {}
+local stays: { [string]: { number } } = {}
+local backs: { [string]: { number } } = {}
+for _, r in runs do
+	table.insert(minutes, if r.bossWon then r.minutes else math.huge)
+	table.insert(shares, r.bossHitShare)
+	table.insert(firsts, (r.firstUpgrade or 0) - (r.timeline.registre or 0))
+	for i, room in ROOMS do
+		local nextRoom = ROOMS[i + 1]
+		if nextRoom and r.timeline[room] and r.timeline[nextRoom] then
+			stays[room] = stays[room] or {}
+			table.insert(stays[room], r.timeline[nextRoom] - r.timeline[room])
+		end
+		backs[room] = backs[room] or {}
+		table.insert(backs[room], r.returns[room] or 0)
+	end
+end
+table.sort(minutes)
+print(
+	string.format(
+		"\nSeeds 0..%d: median %.1f min (min %.1f, max %.1f), boss hit share median %.1f %%",
+		SEEDS - 1,
+		median(minutes),
+		minutes[1],
+		minutes[#minutes],
+		median(shares) * 100
+	)
+)
+print(
+	string.format(
+		"first upgrade, seconds after entering the registre: median %.0f",
+		median(firsts) * 60
+	)
+)
+local line = {}
+for i, room in ROOMS do
+	if ROOMS[i + 1] then
+		table.insert(
+			line,
+			string.format(
+				"%s %.1f min (%d back)",
+				room,
+				median(stays[room] or {}),
+				median(backs[room])
+			)
+		)
+	end
+end
+print("median stay per floor: " .. table.concat(line, ", "))
+local Stairs = QuaisTuning.Stairs
+print(
+	string.format(
+		"stairs 1..10: %s; stair 50 %s, 90 %s, 130 %s, 150 %s, 170 %s",
+		flight(1, 10),
+		BigNum.format(Pricing.stairCost(50, Stairs.base, Stairs.growth)),
+		BigNum.format(Pricing.stairCost(90, Stairs.base, Stairs.growth)),
+		BigNum.format(Pricing.stairCost(130, Stairs.base, Stairs.growth)),
+		BigNum.format(Pricing.stairCost(150, Stairs.base, Stairs.growth)),
+		BigNum.format(Pricing.stairCost(170, Stairs.base, Stairs.growth))
+	)
+)

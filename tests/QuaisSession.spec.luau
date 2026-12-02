@@ -1046,7 +1046,7 @@ return {
 			return QuaisSession.buyNode(x, "depart_argent")
 		end)
 		assert(QuaisSession.buyNode(s, "plus_coffres_1"))
-		assert(s.jetons == 1000 - 150)
+		assert(s.jetons == 1000 - (Arbre.cost("plus_coffres_1") :: number))
 		s.jetons = 10
 		assertRefused(s, "node without jetons", function(x)
 			return QuaisSession.buyNode(x, "chance_contrebande_1")

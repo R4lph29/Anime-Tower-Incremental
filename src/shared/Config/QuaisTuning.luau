@@ -8,11 +8,12 @@ local QuaisTuning = {
 	-- The stairs of the zone: the 170 steps of the existing tower, bought one
 	-- by one in money; stair n costs base x growth^(n - 1) (Pricing.stairCost).
 	-- `roomSteps` is the number of steps a player must own to enter each room.
-	-- A walk between two rooms lasts (steps between them) x walkSecondsPerStep
-	-- at walking speed x1 (the Registre vitesse button divides it).
+	-- Climbing a flight lasts (its steps) x walkSecondsPerStep at walking speed
+	-- x1 (the Registre vitesse button divides it); a room already reached is
+	-- gone back to by teleport (the simulator's model, see its header).
 	Stairs = {
 		base = 10,
-		growth = 1.086,
+		growth = 1.094,
 		total = 170,
 		roomSteps = {
 			registre = 10,
@@ -47,28 +48,29 @@ local QuaisTuning = {
 		boss = 0,
 	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
-	-- costs baseCost x costGrowth^n (money).
+	-- costs baseCost x costGrowth^n (money): a first level bought within a
+	-- second or two of the start, the last levels as dear as ever.
 	Registre = {
 		rendement = {
 			maxLevel = 30,
 			growth = 1.25, -- payout per tick = base x growth^level
-			baseCost = 100,
-			costGrowth = 1.63,
+			baseCost = 10,
+			costGrowth = 1.82,
 		},
 		frequence = {
 			maxLevel = 8,
 			startInterval = 1, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.2, -- floor, avoids one payout per frame
-			baseCost = 400,
-			costGrowth = 6.5,
+			baseCost = 40,
+			costGrowth = 11,
 		},
 		vitesse = {
 			maxLevel = 10,
 			stepPerLevel = 0.1, -- multiplier = 1 + level x step
 			cap = 2,
-			baseCost = 200,
-			costGrowth = 3.1,
+			baseCost = 20,
+			costGrowth = 4,
 		},
 	},
 	-- Stage 2, la Cale: chests that may hold one contraband each. Entries are
@@ -201,6 +203,59 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-02, CHEAP START, STAIRS PRICED ON THE COMBINED INCOME
+(decided after a playtest: the first upgrades cost too much; the stairs must
+cost more, against the money all the floors bring together, so that a player
+stays a while on each floor and teleports back down to keep upgrading the
+floors below; every floor stays in use for the whole zone).
+
+Simulator changes (tools/sim_quais/simulate.luau, same policy "achat le plus
+rentable", seeds 0..9): going back to a room already reached is the game's
+free teleport (2 s) plus a walk from the landing into the room (4 s at speed
+x1); only the first arrival in a room climbs its flight. New report fields:
+firstUpgrade, visits, returns (entries into a room after the next room up
+opened), lastBuy (minute of the last purchase made in each room),
+roomSeconds. `lune run sim` prints the report; `lune run sim path=value`
+tries a value without editing this file.
+
+Changed (old -> new):
+- Registre: rendement 100 x 1.63^n -> 10 x 1.82^n, frequence 400 x 6.5^n ->
+  40 x 11^n, vitesse 200 x 3.1^n -> 20 x 4^n. The first levels cost 10, 40 and
+  20 (1 to 4 s of the starting 10 per second); the last levels cost about what
+  they did (rendement 29: 340M against 143M, frequence 7: 780M against 196M,
+  vitesse 9: 5.2M against 5.3M), so the Registre is bought until the boss.
+- Stairs: growth 1.086 -> 1.094 (base 10). Steps 1..10 cost 155 in all (149
+  before); stair 50 816 (570), 90 29.7K (15.4K), 130 1.08M (419K), 150
+  6.51M (2.18M), 170 39.3M (11.4M). Flights: 11..50 9.23K, 51..90 335K,
+  91..130 12.2M, 131..150 63.1M, 151..170 381M.
+- Tree: plus_argent_2 2M -> 20M argent (bought late in the arbre's stay
+  instead of at once); every jetons node x3 (plus_coffres_1 450,
+  chance_contrebande_1 180, plus_caisses_1 600, portee_ramassage_1 1200,
+  caisses_dorees_1 1800).
+- Unchanged: doors (registre 100), Caisses buttons, Titres, Income, Boss.
+
+Seed 0: boss beaten at 72.8 min, 1 attempt, 14 hits. First upgrade the second
+the registre is entered (0.58 min). Per floor: opens (min), stay before the
+next floor opens (min), entries after the next floor opened, last purchase
+(min):
+  registre  0.6   4.5  21 returns  last buy 68.6
+  cale      5.1  11.3  14 returns  (money room, no button)
+  caisses  16.4  26.3   3 returns  last buy 68.5
+  arbre    42.8  17.2   -          last buy 54.8 (only 4 nodes the simulator
+                                   buys: the tree needs more nodes to stay in
+                                   use until the boss)
+  titres   59.9  11.9   -          last buy 61.0 (rolls)
+  boss     71.9
+Purchases: rendement 29/30, frequence 7/8, vitesse 10/10 (max at 68.6 min,
+94 % of the run), valeur 18/30, apparition 7/12, boost 19/30, tree 4 nodes,
+titres chance 12/20, vitesse 7/8, rolls 30. Longest stretch without an
+upgrade: 6.7 min.
+
+Seeds 0..9: median 74.0 min, min 67.2, max 78.0; every seed wins in 1
+attempt; boss hit share median 7.9 %. Every test of tests/QuaisSim.spec.luau
+passes (vitesse useful thanks to the walk into the rooms).
+]]
 
 --[[ Run of 2026-12-03, MONEY ECONOMY x10 (decided after a playtest: the game
 must start at 10 money per second and stair prices must rise at every step

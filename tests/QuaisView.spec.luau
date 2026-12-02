@@ -270,7 +270,11 @@ return {
 
 	["panel: arbre rows follow tree.buyable, the currency and the money"] = function()
 		local s = sessionIn("arbre")
-		s.money = BigNum.new(1e7)
+		local costs: { [string]: number } = {}
+		for _, node in ArbreLayout do
+			costs[node.id] = node.cost
+		end
+		s.money = BigNum.new(costs.plus_argent_2)
 		local panel = QuaisView.panel(snap(s))
 		assert(#panel.rows == #ArbreLayout)
 		for i, node in ArbreLayout do
@@ -282,12 +286,12 @@ return {
 		s.state.arbre.depart_argent = true
 		panel = QuaisView.panel(snap(s))
 		assert(rowById(panel.rows, "depart_argent").state == "maxed")
-		assert(rowById(panel.rows, "plus_argent_2").state == "buy") -- 2000000 argent
+		assert(rowById(panel.rows, "plus_argent_2").state == "buy") -- its argent price, held
 		local coffres = rowById(panel.rows, "plus_coffres_1")
-		assert(coffres.state == "poor", coffres.state) -- 150 jetons, none held
+		assert(coffres.state == "poor", coffres.state) -- a jetons price, none held
 		assert(coffres.currency == QuaisText.currencies.jetons)
 		assert(rowById(panel.rows, "chance_contrebande_1").state == "locked")
-		s.jetons = 150
+		s.jetons = costs.plus_coffres_1
 		assert(rowById(QuaisView.panel(snap(s)).rows, "plus_coffres_1").state == "buy")
 	end,
 

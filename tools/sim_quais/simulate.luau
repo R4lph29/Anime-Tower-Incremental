@@ -22,9 +22,13 @@
 --   fractional prices; see the record at the end of QuaisTuning.)
 -- - The player starts outside every room, at the bottom of the tower (step 0),
 --   earning the Registre income only, and goes to the registre once it opens.
---   Then the player is in exactly one room, or walking. Changing room takes
---   (steps between the two rooms) x Stairs.walkSecondsPerStep /
---   Registre.speedMultiplier(vitesse) seconds; the walk ends inside a second,
+--   Then the player is in exactly one room, or on the way. Going to a room
+--   already reached is a teleport (the game's free Téléportation window, to
+--   the room's landing) then a walk in through its door: TELEPORT_SECONDS +
+--   WALK_IN_SECONDS / Registre.speedMultiplier(vitesse). The first arrival in
+--   a room is a climb: the same, with (steps from the highest landing reached
+--   to the room) x Stairs.walkSecondsPerStep added to the walk (no teleport
+--   when the player starts outside every room). The way ends inside a second,
 --   and the rest of that second counts in the new room.
 -- - The Registre pays everywhere (Income.perSecond(state, nil)); the Cale
 --   chests pay only in "cale" (Income.perSecond(state, "cale")); Jetons only
@@ -148,6 +152,18 @@ export type Result = {
 	stairMinutes: { number },
 	-- minute at which each room's door was bought
 	doorMinutes: { [string]: number },
+	-- minute of the first upgrade bought (a button, a node or a title roll;
+	-- not a stair or a door)
+	firstUpgrade: number?,
+	-- entries into each room
+	visits: { [string]: number },
+	-- entries into each room after the next room up had opened: the player
+	-- came back down to it (teleport) to keep playing it
+	returns: { [string]: number },
+	-- minute of the last purchase made in each room (buttons, nodes, rolls)
+	lastBuy: { [string]: number },
+	-- seconds spent in each room, before the boss
+	roomSeconds: { [string]: number },
 }
 
 export type Options = {
@@ -159,6 +175,8 @@ export type Options = {
 local POLICIES = { ["achat le plus rentable"] = true }
 
 local MIN_STAY = 20 -- seconds in an earning room before leaving it
+local TELEPORT_SECONDS = 2 -- open the window, click, land on the landing
+local WALK_IN_SECONDS = 4 -- from the landing to where the room is played, at speed x1
 local PAYBACK_HORIZON = 600 -- a purchase that pays back slower is not worth it
 local SHARE_FLOOR = 0.1 -- smallest time share assumed for a room (or for walking)
 local JETONS_TITLE_WEIGHT = 0.5 -- a jetonsMult title counts for half a moneyMult one
@@ -362,6 +380,7 @@ local function run(policy: string, options: Options?): Result
 	local walking = false
 	local target: Room = "registre"
 	local walkLeft = 0
+	-- seconds of walking (the part of the trips Registre vitesse shortens)
 	local walked = 0
 	-- seconds spent in each earning room, and when it opened (time shares)
 	local timeIn: { [string]: number } = { cale = 0, caisses = 0, titres = 0 }
@@ -379,6 +398,13 @@ local function run(policy: string, options: Options?): Result
 	local bossHits = 0
 	local stairHitShares: { number } = {}
 	local stairMinutes: { number } = {}
+	local firstUpgrade: number? = nil
+	local visits: { [string]: number } = {}
+	local returns: { [string]: number } = {}
+	local lastBuy: { [string]: number } = {}
+	local roomSeconds: { [string]: number } = {}
+	-- step of the highest landing the player has stood on (0: the bottom)
+	local reached = 0
 
 	local shift = if options and options.seed then options.seed else 0
 	local rngCale = newRng(SEED_CALE + shift)
@@ -656,6 +682,10 @@ local function run(policy: string, options: Options?): Result
 		end
 		local key = c.key
 		purchases[key] += 1
+		if firstUpgrade == nil then
+			firstUpgrade = t / 60
+		end
+		lastBuy[c.room] = t / 60
 		if key == "rendement" or key == "frequence" or key == "vitesse" then
 			local r = q.registre :: any
 			r[key] += 1
@@ -850,14 +880,20 @@ local function run(policy: string, options: Options?): Result
 				walking = false
 				room = target
 				inRoom = -walkLeft
-				walked += 1 - inRoom
 				enteredAt = t
+				reached = math.max(reached, stepOf(target))
+				visits[target] = (visits[target] or 0) + 1
+				-- back down: a room above this one is already open
+				local index = table.find(ROOMS, target) :: number
+				local above = ROOMS[index + 1]
+				if above ~= nil and timeline[above] ~= nil then
+					returns[target] = (returns[target] or 0) + 1
+				end
 				if timeline[target] == nil and target ~= "boss" then
 					timeline[target] = t / 60
 				end
 			else
 				inRoom = 0
-				walked += 1
 			end
 		end
 
@@ -874,6 +910,9 @@ local function run(policy: string, options: Options?): Result
 
 		if inRoom > 0 and room ~= nil and timeIn[room] ~= nil then
 			timeIn[room] += inRoom
+		end
+		if inRoom > 0 and room ~= nil then
+			roomSeconds[room] = (roomSeconds[room] or 0) + inRoom
 		end
 
 		-- room loops
@@ -902,6 +941,10 @@ local function run(policy: string, options: Options?): Result
 				if rollWorthwhile() and BigNum.gte(money, cost) then
 					money = BigNum.sub(money, cost)
 					purchases.titleRolls += 1
+					lastBuy.titres = t / 60
+					if firstUpgrade == nil then
+						firstUpgrade = t / 60
+					end
 					local luck = Titres.luckMultiplier(q.titres.chanceLevel)
 					local id = Titres.roll(rngTitres, luck)
 					if table.find(owned, id) == nil then
@@ -947,9 +990,15 @@ local function run(policy: string, options: Options?): Result
 				if nextRoom ~= nil and nextRoom ~= room then
 					walking = true
 					target = nextRoom
-					walkLeft = math.abs(stepOf(nextRoom) - stepOf(room))
-						* Stairs.walkSecondsPerStep
+					-- a room already reached: teleport; a new one: climb to it
+					-- from the highest landing reached (a teleport there first)
+					local steps = if timeline[nextRoom] ~= nil
+						then 0
+						else math.max(0, stepOf(nextRoom) - reached)
+					local walk = (WALK_IN_SECONDS + steps * Stairs.walkSecondsPerStep)
 						/ Registre.speedMultiplier(q.registre.vitesse)
+					walked += walk
+					walkLeft = (if room == nil then 0 else TELEPORT_SECONDS) + walk
 				end
 			end
 		end
@@ -968,6 +1017,11 @@ local function run(policy: string, options: Options?): Result
 		stairHitShares = stairHitShares,
 		stairMinutes = stairMinutes,
 		doorMinutes = doorMinutes,
+		firstUpgrade = firstUpgrade,
+		visits = visits,
+		returns = returns,
+		lastBuy = lastBuy,
+		roomSeconds = roomSeconds,
 	}
 end
 
