@@ -818,6 +818,58 @@ return {
 		assertSerialisable(snap, "doors snapshot")
 	end,
 
+	["canUpgrade: false with no money, true once one purchase of that room is affordable"] = function()
+		local s = QuaisSession.new()
+		s.stairs = TOTAL
+		for _, room in ALL_ROOMS do
+			s.doors[room] = true
+		end
+		for _, room in ALL_ROOMS do
+			assert(QuaisSession.canUpgrade(s, room) == false, `{room} with no money`)
+			assert(QuaisSession.snapshot(s).canUpgrade[room] == false, room)
+		end
+		-- exactly the first rendement level: the registre, and only it (in money)
+		s.money = Pricing.upgradeCost(
+			QuaisTuning.Registre.rendement.baseCost,
+			QuaisTuning.Registre.rendement.costGrowth,
+			0
+		)
+		assert(QuaisSession.canUpgrade(s, "registre"))
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.canUpgrade.registre == true)
+		assert(snap.canUpgrade.cale == false and snap.canUpgrade.boss == false)
+		-- a hair below the price is not enough
+		s.money = BigNum.sub(s.money, BigNum.new(1e-3))
+		assert(not QuaisSession.canUpgrade(s, "registre"))
+		-- jetons buy the caisses buttons
+		s.money = BigNum.new(0)
+		s.jetons = Pricing.jetonsCost(
+			QuaisTuning.Caisses.valeur.baseCost,
+			QuaisTuning.Caisses.valeur.costGrowth,
+			0
+		)
+		assert(QuaisSession.canUpgrade(s, "caisses"))
+		assert(not QuaisSession.canUpgrade(s, "registre"))
+		-- the tree: a buyable node in its currency
+		s.jetons = 0
+		s.money = BigNum.new(1e12)
+		assert(QuaisSession.canUpgrade(s, "arbre"))
+		assert(QuaisSession.canUpgrade(s, "titres"))
+		-- a maxed button is no purchase
+		s.state.registre.rendement = QuaisTuning.Registre.rendement.maxLevel
+		s.state.registre.frequence = QuaisTuning.Registre.frequence.maxLevel
+		s.state.registre.vitesse = QuaisTuning.Registre.vitesse.maxLevel
+		assert(not QuaisSession.canUpgrade(s, "registre"), "every registre button maxed")
+		-- a room behind a shut door shows nothing to buy there
+		s.state.registre.rendement = 0
+		s.doors.registre = false
+		assert(not QuaisSession.canUpgrade(s, "registre"), "door shut")
+		for _, bad in { "grenier", 1, {}, nil } :: { any } do
+			assert(QuaisSession.canUpgrade(s, bad) == false)
+		end
+		assertSerialisable(QuaisSession.snapshot(s), "canUpgrade snapshot")
+	end,
+
 	["an unknown room is refused, nil means walking"] = function()
 		local s = QuaisSession.new()
 		for _, room in { "grenier", 3, {}, 0 / 0, true } do

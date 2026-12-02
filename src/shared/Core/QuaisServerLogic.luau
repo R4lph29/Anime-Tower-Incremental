@@ -41,13 +41,15 @@ local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
 
 type Session = QuaisSession.Session
 type Pos = QuaisWorld.Pos
+type Box = QuaisWorld.Box
 export type Rng = QuaisSession.Rng
 
 --- Reasons added by the server on top of QuaisSession.Reason.
 export type ServerReason =
 	"rate_limited" -- too many requests from this player
 	| "bad_request" -- unknown method, or arguments of the wrong type or range
-	| "too_far" -- the character is out of reach of the crate or the boss
+	| "too_far" -- the character is out of reach of the crate, the boss or the prompt
+	| "no_character" -- no living character to move
 	| "error" -- a bug: logged on the server
 
 export type Pending = { attack: BossAttacks.Attack, landsIn: number }
@@ -58,7 +60,14 @@ export type BossState = {
 	nextId: number,
 }
 
-export type Notice = { kind: "title" | "boss_won" | "boss_lost", id: string? }
+--- `refused`: a door prompt was refused (prompts have no answer of their
+--- own); `id` is the room, `reason` the stable reason, `text` it in French.
+export type Notice = {
+	kind: "title" | "boss_won" | "boss_lost" | "refused",
+	id: string?,
+	reason: string?,
+	text: string?,
+}
 
 type Seen = { titles: { [string]: boolean }, fighting: boolean, defeated: boolean }
 
@@ -71,6 +80,7 @@ export type Context = {
 	boss: BossState,
 	snapshotClock: number,
 	seen: Seen, -- what the notices have already told
+	pending: { Notice }, -- notices queued by the prompts, sent by drainNotices
 }
 
 local Boss = QuaisTuning.Boss
@@ -114,6 +124,7 @@ function QuaisServerLogic.newContext(rng: Rng, worldRng: Rng): Context
 		boss = QuaisServerLogic.newBoss(),
 		snapshotClock = 0,
 		seen = seenOf(session),
+		pending = {},
 	}
 end
 
@@ -244,13 +255,15 @@ function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 	return false
 end
 
---- What happened since the last call: titles found (by a roll, manual or
---- automatic), a fight won or lost. Call after every step and request.
+--- What happened since the last call: door prompts refused, titles found (by
+--- a roll, manual or automatic), a fight won or lost. Call after every step,
+--- request and prompt.
 function QuaisServerLogic.drainNotices(ctx: Context): { Notice }
 	local s = ctx.session
 	local before = ctx.seen
 	local now = seenOf(s)
-	local out: { Notice } = {}
+	local out: { Notice } = ctx.pending
+	ctx.pending = {}
 	for _, id in s.ownedTitles do
 		if not before.titles[id] then
 			table.insert(out, { kind = "title", id = id })
@@ -395,6 +408,22 @@ local HANDLERS: { [string]: Handler } = {
 			return QuaisSession.buyDoor(ctx.session, room)
 		end,
 	},
+	-- to the tower's landing of a room whose door is open; the third value is
+	-- where the service moves the character (never sent to the client)
+	Teleport = {
+		valid = QuaisRequests.validateRoom,
+		run = function(ctx, pos, room)
+			local s = ctx.session
+			if pos == nil then
+				return false, "no_character"
+			elseif s.fight ~= nil then
+				return false, "fighting"
+			elseif not s.doors[room] then
+				return false, "locked"
+			end
+			return true, nil, QuaisWorld.landing(room)
+		end,
+	},
 }
 
 --- The client methods, in contract order.
@@ -410,11 +439,13 @@ QuaisServerLogic.METHODS = table.freeze({
 	"StartBoss",
 	"BossHit",
 	"BuyDoor",
+	"Teleport",
 })
 
 --- One client request: rate limit, then argument check, then the session.
 --- Returns (ok, reason?, extra?): the session's own answer unchanged, or a
---- ServerReason. `extra` is the title drawn by RollTitle. `now` is the
+--- ServerReason. `extra` is the title drawn by RollTitle, or the position a
+--- Teleport moves the character to (the service keeps it). `now` is the
 --- server's monotonic clock, `pos` the character's root part (nil: none).
 --- Never throws: a bug answers (false, "error") and warns.
 function QuaisServerLogic.request(
@@ -443,6 +474,110 @@ function QuaisServerLogic.request(
 		return false, "error"
 	end
 	return ok, reason, extra
+end
+
+-- Door prompts ---------------------------------------------------------------------
+-- An "Entrer" prompt on each tower landing and a "Sortir" prompt inside each
+-- grey room (QuaisWorldService). A prompt has no answer of its own: a refusal
+-- is told by a Notice { kind = "refused", id = room, reason, text }.
+
+local DOOR_REACH = QuaisWorldLayout.door.reach
+
+local PROMPT_MESSAGES: { [string]: string } = {
+	not_enough_money = "Pas assez d'argent",
+	rate_limited = "Trop de demandes",
+	too_far = "Trop loin",
+	fighting = "Combat en cours",
+}
+
+--- The French text of a prompt refusal for `room` (locked names the steps the
+--- room needs).
+function QuaisServerLogic.promptMessage(reason: string?, room: string?): string
+	if reason == "locked" then
+		local needed = QuaisSession.roomUnlockStairs(room)
+		if needed then
+			return `Marches manquantes ({needed} nécessaires)`
+		end
+		return "Marches manquantes"
+	end
+	return PROMPT_MESSAGES[reason or ""] or "Indisponible"
+end
+
+-- Rate limit, room and reach checks shared by both prompts; then `run`. A
+-- refusal queues a notice. Never throws.
+local function prompt(
+	ctx: Context,
+	now: number,
+	pos: Pos?,
+	room: any,
+	spot: (room: any) -> Box?,
+	run: (room: string) -> (boolean, string?, Pos?)
+): (boolean, string?, Pos?)
+	local ok, reason, target
+	if not ctx.limiter:allow(now) then
+		ok, reason = false, "rate_limited"
+	elseif not QuaisRequests.validateRoom(room) then
+		ok, reason = false, "bad_request"
+	elseif pos == nil then
+		ok, reason = false, "no_character"
+	elseif not QuaisWorld.within(pos, (spot(room) :: Box).center, DOOR_REACH) then
+		ok, reason = false, "too_far"
+	else
+		local ran, a, b, c = pcall(run, room)
+		if ran then
+			ok, reason, target = a, b, c
+		else
+			warn(`[Quais] prompt of {tostring(room)} failed: {a}`)
+			ok, reason = false, "error"
+		end
+	end
+	if not ok then
+		local id = if type(room) == "string" then room else nil
+		table.insert(ctx.pending, {
+			kind = "refused",
+			id = id,
+			reason = reason,
+			text = QuaisServerLogic.promptMessage(reason, id),
+		})
+		return false, reason, nil
+	end
+	return true, nil, target
+end
+
+--- The "Entrer" prompt on the landing of `room` (bound by the server, never
+--- named by a client). With the door shut, buys it (QuaisSession.buyDoor); with
+--- the door open, returns (true, nil, roomEntry(room)): where the service puts
+--- the character. Refused when the character is not at that landing.
+function QuaisServerLogic.enterRoom(
+	ctx: Context,
+	now: number,
+	pos: Pos?,
+	room: any
+): (boolean, string?, Pos?)
+	return prompt(ctx, now, pos, room, QuaisWorld.landingPart, function(id)
+		local s = ctx.session
+		if not s.doors[id] then
+			local ok, reason = QuaisSession.buyDoor(s, id)
+			if not ok then
+				return false, reason
+			end
+		end
+		return true, nil, QuaisWorld.roomEntry(id)
+	end)
+end
+
+--- The "Sortir" prompt inside the grey room `room`: back to its tower landing,
+--- (true, nil, landing(room)). Leaving the boss room mid fight loses the fight
+--- on the next step, as any other way out of the room does.
+function QuaisServerLogic.exitRoom(
+	ctx: Context,
+	now: number,
+	pos: Pos?,
+	room: any
+): (boolean, string?, Pos?)
+	return prompt(ctx, now, pos, room, QuaisWorld.exitPart, function(id)
+		return true, nil, QuaisWorld.landing(id)
+	end)
 end
 
 -- The tower ------------------------------------------------------------------------

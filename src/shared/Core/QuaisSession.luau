@@ -586,6 +586,54 @@ function QuaisSession.bossTouched(s: Session): (boolean, Reason?)
 	return true
 end
 
+-- Upgrades within reach -------------------------------------------------------------
+
+-- Whether the money or jetons held cover `price` in `currency`.
+local function affords(s: Session, currency: string, price: number | BigNum): boolean
+	if currency == "jetons" then
+		return s.jetons >= (price :: number)
+	end
+	local cost = if type(price) == "number" then BigNum.new(price) else price :: BigNum
+	return BigNum.gte(s.money, cost)
+end
+
+--- Whether the player can afford, right now, at least one purchase that
+--- belongs to `room`: a level of one of its buttons (not maxed), or a tree
+--- node that can be bought (arbre). False for a room not unlocked (steps and
+--- door), a room with nothing to buy (cale, boss), or anything not a room.
+--- Doors, stairs and roulette rolls are not upgrades. A visual cue only (the
+--- red "!" of the teleport window, spec "Téléportation").
+function QuaisSession.canUpgrade(s: Session, room: any): boolean
+	if not QuaisRequests.validateRoom(room) or not isUnlocked(s, room) then
+		return false
+	end
+	for _, info in QuaisRequests.BUTTONS do
+		if info.room == room then
+			local level = levelOf(s, info.id)
+			if level < info.maxLevel then
+				local price: number | BigNum = if info.currency == "jetons"
+					then Pricing.jetonsCost(info.baseCost, info.costGrowth, level)
+					else Pricing.upgradeCost(info.baseCost, info.costGrowth, level)
+				if affords(s, info.currency, price) then
+					return true
+				end
+			end
+		end
+	end
+	if room == "arbre" then
+		for _, node in ArbreLayout do
+			if
+				not s.state.arbre[node.id]
+				and Arbre.canBuy(s.state.arbre, node.id)
+				and affords(s, node.currency, node.cost)
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 -- Snapshot --------------------------------------------------------------------------
 
 local function finite(n: number): number
@@ -638,7 +686,9 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 	local doors: { [string]: boolean } = {}
 	local teleport: { [string]: boolean } = {}
 	local doorPrices: { [string]: any } = {}
+	local canUpgrade: { [string]: boolean } = {}
 	for _, room in ROOMS do
+		canUpgrade[room] = QuaisSession.canUpgrade(s, room)
 		if isUnlocked(s, room) then
 			table.insert(unlocked, room)
 		elseif nextRoom == nil then
@@ -705,6 +755,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		doors = doors, -- room -> door open
 		teleport = teleport, -- room -> can be teleported to (steps owned, door open)
 		doorPrices = doorPrices, -- room -> money price of its door
+		canUpgrade = canUpgrade, -- room -> an upgrade of that room is affordable now
 		buttons = buttons,
 		roll = {
 			price = parts(rollPrice()),

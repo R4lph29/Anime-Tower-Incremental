@@ -1,8 +1,10 @@
 --!strict
--- The greybox world of Les Quais, as plain geometry: rooms, steps, tree tiles,
--- crate spots, the boss and the spawn. Pure, no Roblox service, no Vector3:
--- a position is a { x, y, z } table of studs. Numbers in QuaisWorldLayout; the
--- shape of the tower is described there.
+-- The world of Les Quais, as plain geometry: the grey rooms (far from the
+-- user's map), their tree tiles, crate spots and boss, the tower of the Studio
+-- place with its landings, and the door prompt spots between the two. Pure, no
+-- Roblox service, no Vector3: a position is a { x, y, z } table of studs.
+-- Numbers in QuaisWorldLayout. The staircase is the tower's own (170 steps,
+-- drawn by the place's scripts): nothing here describes steps.
 --
 -- A Box is axis-aligned: `center` and full `size`. A room's box is the volume
 -- above its floor where a character counts as being in that room; the floor
@@ -28,13 +30,10 @@ export type Room = {
 export type Rng = { NextNumber: (self: any) -> number }
 
 local L = QuaisWorldLayout
-local PER_ROOM = L.stepsPerFlight
 local ROOMS = QuaisRequests.ROOMS
-local STEP_COUNT = PER_ROOM * (#ROOMS - 1)
 
 local QuaisWorld = {}
 
-QuaisWorld.STEP_COUNT = STEP_COUNT
 QuaisWorld.CRATE_MARGIN = L.crate.margin
 
 local function pos(x: number, y: number, z: number): Pos
@@ -62,9 +61,8 @@ end
 -- Geometry, built once -------------------------------------------------------------
 
 local SIZE = L.room.size
-local GAP = PER_ROOM * L.step.run -- one flight long
-local FLOOR_SPACING = PER_ROOM * L.step.rise -- one flight high
-local COLUMN_X = { L.origin.x, L.origin.x + SIZE + GAP }
+local STAND = L.standHeight
+local COLUMN_X = { L.origin.x, L.origin.x + SIZE + L.columnGap }
 
 local rooms: { Room } = {}
 local roomById: { [string]: Room } = {}
@@ -72,7 +70,7 @@ local floors: { [string]: Box } = {}
 
 for k, id in ROOMS do
 	local x = COLUMN_X[if k % 2 == 1 then 1 else 2]
-	local floorY = L.origin.y + (k - 1) * FLOOR_SPACING
+	local floorY = L.origin.y + (k - 1) * L.floorSpacing
 	local room: Room = table.freeze({
 		id = id,
 		name = (L.names :: any)[id] or id,
@@ -89,25 +87,7 @@ for k, id in ROOMS do
 end
 table.freeze(rooms)
 
-local steps: { Box } = {}
-for k = 1, #ROOMS - 1 do
-	local from = rooms[k]
-	local dir = if k % 2 == 1 then 1 else -1
-	local lane = L.origin.z + (if k % 2 == 1 then -L.laneOffset else L.laneOffset)
-	local edge = from.center.x + dir * SIZE / 2
-	for j = 1, PER_ROOM do
-		local top = from.floorY + j * L.step.rise
-		table.insert(
-			steps,
-			box(
-				pos(edge + dir * (j - 0.5) * L.step.run, top - L.step.thickness / 2, lane),
-				pos(L.step.run, L.step.thickness, L.step.width)
-			)
-		)
-	end
-end
-
--- The zone: bounding box of every room, floor and step, grown by zoneMargin.
+-- Bounding box of the grey rooms and their floors (the ground lies under it).
 local lo = { x = math.huge, y = math.huge, z = math.huge }
 local hi = { x = -math.huge, y = -math.huge, z = -math.huge }
 local function grow(b: Box)
@@ -121,14 +101,28 @@ for _, room in rooms do
 	grow(room)
 	grow(floors[room.id])
 end
-for _, s in steps do
-	grow(s)
-end
-local m = L.zoneMargin
-local zone = box(
-	pos((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2),
-	pos(hi.x - lo.x + 2 * m, hi.y - lo.y + 2 * m, hi.z - lo.z + 2 * m)
+local greyCenter = pos((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2)
+
+-- The tower of the Studio place, its landings and the doors.
+local tower = box(
+	pos(L.tower.center.x, L.tower.center.y, L.tower.center.z),
+	pos(L.tower.size.x, L.tower.size.y, L.tower.size.z)
 )
+local PART = L.door.partSize
+local landings: { [string]: Pos } = {}
+local landingParts: { [string]: Box } = {}
+local exitParts: { [string]: Box } = {}
+local entries: { [string]: Pos } = {}
+for _, room in rooms do
+	local top = (L.landings :: any)[room.id]
+	local standing = pos(top.x, top.y + STAND, top.z)
+	landings[room.id] = standing
+	landingParts[room.id] = box(standing, pos(PART, PART, PART))
+	local exitZ = room.center.z - SIZE / 2 + L.door.exitInset
+	local exitAt = pos(room.center.x, room.floorY + STAND, exitZ)
+	exitParts[room.id] = box(exitAt, pos(PART, PART, PART))
+	entries[room.id] = pos(exitAt.x, exitAt.y, exitZ + L.door.entryGap)
+end
 
 local tiles: { [string]: Box } = {}
 do
@@ -150,17 +144,22 @@ do
 end
 
 local registre = roomById.registre
-local spawnPoint =
-	pos(registre.center.x + L.spawnOffset.x, registre.floorY, registre.center.z + L.spawnOffset.z)
 
 local bossRoom = roomById.boss
 local bossCenter = pos(bossRoom.center.x, bossRoom.floorY + L.boss.size.y / 2, bossRoom.center.z)
 
 local groundTop = registre.floorY - L.room.floorThickness
 local ground = box(
-	pos(zone.center.x, groundTop - L.ground.thickness / 2, zone.center.z),
+	pos(greyCenter.x, groundTop - L.ground.thickness / 2, greyCenter.z),
 	pos(L.ground.size, L.ground.thickness, L.ground.size)
 )
+
+local function byRoom<T>(map: { [string]: T }, id: any): T?
+	if type(id) ~= "string" then
+		return nil
+	end
+	return map[id]
+end
 
 -- API -----------------------------------------------------------------------------
 
@@ -190,16 +189,34 @@ function QuaisWorld.floorPart(id: any): Box?
 	return floors[id]
 end
 
---- Step `index` (1..STEP_COUNT): step i leads up from room (i - 1) // stepsPerFlight
---- + 1 towards the next one; its top is the tread. Nil for anything else.
-function QuaisWorld.step(index: any): Box?
-	if not isFinite(index) or index % 1 ~= 0 then
-		return nil
-	end
-	return steps[index]
+--- The tower room of the Studio place (`Piece carree`), as measured there.
+function QuaisWorld.tower(): Box
+	return tower
 end
 
---- The room whose volume holds `p`, or nil (on the stairs, outside, or a
+--- Where a character stands on the tower's landing of `room` (the landing's
+--- top + standHeight, root part height), or nil for anything not a room.
+function QuaisWorld.landing(room: any): Pos?
+	return byRoom(landings, room)
+end
+
+--- The invisible part carrying the "Entrer" prompt on that landing, or nil.
+function QuaisWorld.landingPart(room: any): Box?
+	return byRoom(landingParts, room)
+end
+
+--- The invisible part carrying the "Sortir" prompt inside the grey room, or nil.
+function QuaisWorld.exitPart(room: any): Box?
+	return byRoom(exitParts, room)
+end
+
+--- Where a character entering the grey room stands: on its floor, next to
+--- its exit, inside the room. Nil for anything not a room.
+function QuaisWorld.roomEntry(room: any): Pos?
+	return byRoom(entries, room)
+end
+
+--- The grey room whose volume holds `p`, or nil (on the tower, outside, or a
 --- broken position).
 function QuaisWorld.roomAt(p: any): Room?
 	if not isPos(p) then
@@ -213,24 +230,9 @@ function QuaisWorld.roomAt(p: any): Room?
 	return nil
 end
 
---- Whether `p` is inside the tower's bounding box (rooms, floors, steps and
---- zoneMargin around them).
+--- Whether `p` is in the zone: inside the tower's box or inside a grey room.
 function QuaisWorld.inZone(p: any): boolean
-	return isPos(p) and contains(zone, p)
-end
-
---- The spawn point, on the registre floor surface.
-function QuaisWorld.spawn(): Pos
-	return spawnPoint
-end
-
---- The SpawnLocation part: standing on the floor at the spawn point.
-function QuaisWorld.spawnPart(): Box
-	local size = L.spawnSize
-	return box(
-		pos(spawnPoint.x, spawnPoint.y + size.y / 2, spawnPoint.z),
-		pos(size.x, size.y, size.z)
-	)
+	return isPos(p) and (contains(tower, p) or QuaisWorld.roomAt(p) ~= nil)
 end
 
 -- A draw of the rng in [0, 1]; a broken rng gives the middle.

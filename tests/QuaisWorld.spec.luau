@@ -6,13 +6,24 @@ local ArbreLayout = require("../src/shared/Config/ArbreLayout")
 
 type Pos = QuaisWorld.Pos
 
-local PER_ROOM = QuaisWorldLayout.stepsPerFlight
-local TOTAL = PER_ROOM * (#QuaisRequests.ROOMS - 1)
--- a Roblox character walks up this much without jumping; runs shorter than
--- this make a staircase a ladder
+-- a Roblox character walks up this much without jumping
 local MAX_RISE = 3
-local MIN_RUN = 4
 local EPS = 1e-6
+-- the user's map, about 2048 studs wide around the origin (Studio place)
+local MAP_SIZE = 2048
+-- a character's root part stands this far above the surface it is on
+local STAND = 3
+-- the landing blocks of the tower are this wide (Studio place)
+local LANDING_BLOCK = 11.385
+-- top surface of each room's landing, measured in the Studio place
+local LANDING_TOPS: { [string]: { number } } = {
+	registre = { 5025.39, 188.33, -122.32 },
+	cale = { 5025.39, 287.33, -122.32 },
+	caisses = { 5025.39, 386.33, -122.32 },
+	arbre = { 5025.39, 485.33, -122.32 },
+	titres = { 4950.46, 534.83, -52.09 },
+	boss = { 5025.39, 584.33, -122.32 },
+}
 
 local function newRng(seed: number)
 	local state = seed % 4294967296
@@ -106,85 +117,68 @@ return {
 		end
 	end,
 
-	["25 steps, nothing outside 1..25"] = function()
-		assert(QuaisWorld.STEP_COUNT == TOTAL and TOTAL == 25)
-		for i = 1, TOTAL do
-			assert(QuaisWorld.step(i), `step {i}`)
+	["the grey world is far from the user's map and from the tower"] = function()
+		-- the user's map Map_desert-iles: about 2048 studs wide around the origin
+		local map: Box = {
+			center = { x = 0, y = 0, z = 0 },
+			size = { x = MAP_SIZE, y = MAP_SIZE, z = MAP_SIZE },
+		}
+		local tower = QuaisWorld.tower()
+		local boxes: { [string]: Box } = { ground = QuaisWorld.groundPart() }
+		for _, room in QuaisWorld.rooms() do
+			boxes[room.id] = room
+			boxes[room.id .. " floor"] = floorSlab(room)
+			boxes[room.id .. " exit"] = assert(QuaisWorld.exitPart(room.id))
 		end
-		for _, bad in { 0, 26, -1, 1.5, 0 / 0, math.huge, "1", {}, nil } :: { any } do
-			assert(QuaisWorld.step(bad) == nil, `step {tostring(bad)} must be nil`)
+		boxes.boss = QuaisWorld.bossPart()
+		for name, b in boxes do
+			assert(not overlaps(b, map), `{name} is inside the user's map`)
+			assert(not overlaps(b, tower), `{name} is inside the tower`)
+		end
+		-- the tower box is the measured room of the Studio place, verbatim
+		assert(tower.center.x == 4983.93 and tower.center.y == 394.33 and tower.center.z == -87.33)
+		assert(tower.size.x == 162.40 and tower.size.y == 462.17 and tower.size.z == 154.40)
+	end,
+
+	["landings: on the measured tops, inside the tower, in no room"] = function()
+		local tower = QuaisWorld.tower()
+		for _, id in QuaisRequests.ROOMS do
+			local top = LANDING_TOPS[id]
+			local p = assert(QuaisWorld.landing(id), id)
+			assert(math.abs(p.x - top[1]) < EPS and math.abs(p.z - top[3]) < EPS, id)
+			assert(math.abs(p.y - (top[2] + STAND)) < EPS, `{id}: standing 3 studs over the top`)
+			assert(inside(tower, p, { "x", "y", "z" }), `{id} landing outside the tower`)
+			assert(QuaisWorld.roomAt(p) == nil, `{id} landing counts as a room`)
+			assert(QuaisWorld.inZone(p), `{id} landing out of the zone`)
+			-- the prompt part sits on the landing, within the 11.385 block
+			local part = assert(QuaisWorld.landingPart(id))
+			assert(QuaisWorld.within(part.center, p, 0.5), `{id} prompt part off the landing`)
+			assert(part.size.x <= LANDING_BLOCK and part.size.z <= LANDING_BLOCK)
+		end
+		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
+			assert(QuaisWorld.landing(bad) == nil)
+			assert(QuaisWorld.landingPart(bad) == nil)
+			assert(QuaisWorld.roomEntry(bad) == nil)
+			assert(QuaisWorld.exitPart(bad) == nil)
 		end
 	end,
 
-	["steps climb: rise <= 3, run >= 4, monotonic"] = function()
-		local rooms = QuaisWorld.rooms()
-		for i = 1, TOTAL do
-			local s = assert(QuaisWorld.step(i))
-			local roomIndex = (i - 1) // PER_ROOM + 1
-			local from = rooms[roomIndex]
-			local prevTop = if (i - 1) % PER_ROOM == 0
-				then from.floorY
-				else topOf(assert(QuaisWorld.step(i - 1)))
-			local rise = topOf(s) - prevTop
-			assert(rise > 0 and rise <= MAX_RISE + EPS, `step {i} rise {rise}`)
-			-- the tread is at least MIN_RUN long in the walking direction
-			assert(s.size.x >= MIN_RUN - EPS, `step {i} run {s.size.x}`)
-			assert(s.size.z >= MIN_RUN - EPS, `step {i} is too narrow`)
-			if (i - 1) % PER_ROOM ~= 0 then
-				-- consecutive treads of a flight follow each other along x
-				local prev = assert(QuaisWorld.step(i - 1))
-				local dx = math.abs(s.center.x - prev.center.x)
-				assert(dx >= MIN_RUN - EPS, `step {i} too close to {i - 1}`)
-				assert(math.abs(s.center.z - prev.center.z) < EPS, "a flight is straight")
-			end
+	["roomEntry: inside its own room, next to its exit"] = function()
+		local reach = QuaisWorldLayout.door.reach
+		for _, room in QuaisWorld.rooms() do
+			local p = assert(QuaisWorld.roomEntry(room.id))
+			local found = QuaisWorld.roomAt(p)
+			assert(found and found.id == room.id, `entry of {room.id} not in it`)
+			assert(math.abs(p.y - (room.floorY + STAND)) < EPS, `{room.id}: standing on the floor`)
+			local exit = assert(QuaisWorld.exitPart(room.id))
+			assert(inside(room, exit.center, { "x", "y", "z" }), `exit of {room.id} outside it`)
+			assert(QuaisWorld.within(p, exit.center, reach), `{room.id}: entry far from the exit`)
+			-- an entering player does not stand on the boss dummy
+			assert(not inside(QuaisWorld.bossPart(), p, { "x", "z" }), room.id)
 		end
 	end,
 
-	["every fifth step lands on the next room's floor"] = function()
-		local rooms = QuaisWorld.rooms()
-		for k = 1, #rooms - 1 do
-			local first = assert(QuaisWorld.step((k - 1) * PER_ROOM + 1))
-			local last = assert(QuaisWorld.step(k * PER_ROOM))
-			local from, to = rooms[k], rooms[k + 1]
-			assert(math.abs(topOf(last) - to.floorY) <= MAX_RISE, `flight {k} lands off level`)
-			-- the first tread touches the edge of the room it leaves; the last one
-			-- touches the edge of the room it reaches
-			local function touches(stepBox: Box, room: QuaisWorld.Room): boolean
-				local sMin, sMax = minMax(stepBox, "x")
-				local rMin, rMax = minMax(room, "x")
-				local zOk = inside(room, stepBox.center, { "z" })
-				return zOk and (math.abs(sMin - rMax) < EPS or math.abs(sMax - rMin) < EPS)
-			end
-			assert(touches(first, from), `flight {k} does not start on {from.id}`)
-			assert(touches(last, to), `flight {k} does not end on {to.id}`)
-		end
-	end,
-
-	["steps hit no floor, no room, no other step, and leave headroom"] = function()
-		local rooms = QuaisWorld.rooms()
-		for i = 1, TOTAL do
-			local s = assert(QuaisWorld.step(i))
-			for _, room in rooms do
-				assert(not overlaps(s, room), `step {i} inside {room.id}`)
-				assert(not overlaps(s, floorSlab(room)), `step {i} in the floor of {room.id}`)
-			end
-			for j = i + 1, TOTAL do
-				local o = assert(QuaisWorld.step(j))
-				assert(not overlaps(s, o), `steps {i} and {j} overlap`)
-				-- a tread with another one above it keeps room for a character
-				local sx1, sx2 = minMax(s, "x")
-				local ox1, ox2 = minMax(o, "x")
-				local sz1, sz2 = minMax(s, "z")
-				local oz1, oz2 = minMax(o, "z")
-				if sx2 > ox1 + EPS and ox2 > sx1 + EPS and sz2 > oz1 + EPS and oz2 > sz1 + EPS then
-					local gap = math.abs(topOf(o) - topOf(s))
-					assert(gap >= 8, `steps {i} and {j} leave {gap} studs of headroom`)
-				end
-			end
-		end
-	end,
-
-	["roomAt: each room's centre, nil on the stairs and far away"] = function()
+	["roomAt: each room's centre, nil on the tower and far away"] = function()
 		for _, room in QuaisWorld.rooms() do
 			local found = QuaisWorld.roomAt(room.center)
 			assert(found and found.id == room.id, `centre of {room.id}`)
@@ -193,36 +187,28 @@ return {
 			local f2 = QuaisWorld.roomAt(standing)
 			assert(f2 and f2.id == room.id, `standing in {room.id}`)
 		end
-		for i = 1, TOTAL do
-			local s = assert(QuaisWorld.step(i))
-			assert(QuaisWorld.roomAt(s.center) == nil, `step {i} centre`)
-			local onTop = { x = s.center.x, y = topOf(s) + 3, z = s.center.z }
-			assert(QuaisWorld.roomAt(onTop) == nil, `standing on step {i}`)
-		end
-		assert(QuaisWorld.roomAt({ x = 10000, y = 0, z = 0 }) == nil)
+		assert(QuaisWorld.roomAt(QuaisWorld.tower().center) == nil, "the tower is no grey room")
+		assert(QuaisWorld.roomAt({ x = 0, y = 0, z = 0 }) == nil)
 		assert(QuaisWorld.roomAt({ x = 0, y = -500, z = 0 }) == nil)
 		assert(QuaisWorld.roomAt({ x = 0 / 0, y = 0 / 0, z = 0 / 0 }) == nil)
 		assert(QuaisWorld.roomAt(nil :: any) == nil)
 		assert(QuaisWorld.roomAt({ x = "0", y = 0, z = 0 } :: any) == nil)
 	end,
 
-	["inZone: every room and step, not far away"] = function()
+	["inZone: the tower and every grey room, not the origin"] = function()
 		for _, room in QuaisWorld.rooms() do
 			assert(QuaisWorld.inZone(room.center), room.id)
+			assert(QuaisWorld.inZone(assert(QuaisWorld.roomEntry(room.id))), room.id)
 		end
-		for i = 1, TOTAL do
-			local s = assert(QuaisWorld.step(i))
-			assert(QuaisWorld.inZone(s.center), `step {i}`)
-			assert(QuaisWorld.inZone({ x = s.center.x, y = topOf(s) + 3, z = s.center.z }))
-		end
-		assert(QuaisWorld.inZone(QuaisWorld.spawn()))
-		assert(not QuaisWorld.inZone({ x = 10000, y = 0, z = 0 }))
+		assert(QuaisWorld.inZone(QuaisWorld.tower().center))
+		assert(not QuaisWorld.inZone({ x = 0, y = 0, z = 0 }), "the user's map is not the zone")
+		assert(not QuaisWorld.inZone({ x = 0, y = 3, z = 0 }))
 		assert(not QuaisWorld.inZone({ x = 0, y = -500, z = 0 }))
 		assert(not QuaisWorld.inZone({ x = 0 / 0, y = 0, z = 0 }))
 		assert(not QuaisWorld.inZone(nil :: any))
 	end,
 
-	["the ground is one floor slab below the registre, under every room"] = function()
+	["the grey ground is one floor slab below the registre, under every room"] = function()
 		local ground = QuaisWorld.groundPart()
 		local registre = QuaisWorld.rooms()[1]
 		assert(math.abs(topOf(ground) - minMax(floorSlab(registre), "y")) < EPS)
@@ -240,12 +226,16 @@ return {
 		end
 	end,
 
-	["spawn is on the registre floor"] = function()
-		local spawn = QuaisWorld.spawn()
-		local registre = QuaisWorld.rooms()[1]
-		assert(math.abs(spawn.y - registre.floorY) < EPS)
-		local found = QuaisWorld.roomAt({ x = spawn.x, y = spawn.y + 3, z = spawn.z })
-		assert(found and found.id == "registre")
+	["no grey staircase and no grey spawn are left"] = function()
+		local api = QuaisWorld :: any
+		for _, gone in { "step", "STEP_COUNT", "spawn", "spawnPart" } do
+			assert(api[gone] == nil, `QuaisWorld.{gone} is still there`)
+		end
+		local layout = QuaisWorldLayout :: any
+		for _, gone in { "stepsPerFlight", "step", "laneOffset", "spawnOffset", "spawnSize" } do
+			assert(layout[gone] == nil, `QuaisWorldLayout.{gone} is still there`)
+		end
+		assert(layout.origin.x == 12000 and layout.origin.y == 0 and layout.origin.z == 0)
 	end,
 
 	["tree tiles: one per node, in the arbre, apart"] = function()
