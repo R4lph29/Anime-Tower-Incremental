@@ -44,6 +44,7 @@ in this order, and a refusal changes nothing:
 | `UnequipTitle(titleId)` | a title id | `bad_request`, `not_equipped` |
 | `StartBoss()` | none | `wrong_room`, `defeated` (beaten for good), `fighting`, `cooldown` (restart delay after a lost fight: `boss.restartIn`) |
 | `BossHit()` | none | `not_fighting`, `too_far` (root part more than `QuaisTuning.Boss.hitRange` = 12 studs from `QuaisWorld.bossCenter()`), `cooldown` (`boss.hitCooldown`) |
+| `Teleport(room)` | a room id | `bad_request` (not one of the six rooms), `no_character`, `fighting` (a boss fight is on), `locked` (that room's door is not open: `doors[room]`). On success the server moves the character onto that room's tower landing (`QuaisWorld.landing(room)`); only `(ok, reason)` come back, never a position. |
 
 Button ids: `rendement`, `frequence`, `vitesse` (registre, money);
 `valeur`, `apparition`, `boost` (caisses, jetons); `titresChance`,
@@ -58,7 +59,8 @@ There is no remote for the room: the server reads the HumanoidRootPart every
 frame and the room is the `QuaisWorld.roomAt` of it, if unlocked
 (`snapshot.room`). A room is unlocked when its steps are owned AND its door is
 open (`BuyDoor`; a free door, price 0, must still be bought). Standing in a
-room not reached yet, or behind a shut door, counts as walking.
+room not reached yet, or behind a shut door, counts as walking. The tower's
+stairs and landings are in the zone but in no room (walking).
 
 Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
 ObjectText = node id); triggering it runs the same checks as
@@ -115,6 +117,7 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `doors[room]` | boolean | for each of the six rooms: its door is open |
 | `doorPrices[room]` | parts | money price of each room's door (paid once) |
 | `teleport[room]` | boolean | the room can be teleported to: its door is open (spec, "Téléportation"); a locked room is not clickable |
+| `canUpgrade[room]` | boolean | for each of the six rooms: the room is unlocked and the player can afford right now at least one purchase that belongs to it (a level of one of its buttons, or a buyable tree node for the arbre); drives the red "!" of the teleport window. Always false for `cale` and `boss` (nothing to buy there). Doors, stairs and roulette rolls do not count. A visual cue only |
 | `buttons[id]` | table | for each of the eight button ids: |
 | `.level`, `.maxLevel` | number | current level, cap |
 | `.maxed` | boolean | at the cap |
@@ -139,7 +142,7 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `boss.defeated` | boolean | beaten for good |
 | `boss.restartIn` | number | seconds before StartBoss is allowed again |
 | `boss.hitCooldown` | number | seconds before the next BossHit |
-| `world.inZone` | boolean | character inside the tower's box (show the jetons HUD only then, spec "Affichage") |
+| `world.inZone` | boolean | character inside the tower room of the Studio place (`QuaisWorld.tower()`) or inside a grey room (show the jetons HUD only then, spec "Affichage") |
 | `world.crates` | {`{ id, golden, x, y, z }`} | alive crates with the server's position (crate centre, studs) |
 | `world.attacks` | {attack} | boss attacks still telegraphing: |
 | `.id` | number | unique per player, increasing |
@@ -158,21 +161,54 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
   or automatic roll);
 - `{ kind = "boss_won" }`: Capitaine Ronce beaten;
 - `{ kind = "boss_lost" }`: the fight is lost (three touches, leaving the boss
-  room, or dying).
+  room, or dying);
+- `{ kind = "refused", id = room, reason, text }`: a door prompt ("Entrer" or
+  "Sortir") of that room was refused. `reason` is stable ASCII (`locked`,
+  `not_enough_money`, `too_far`, `no_character`, `rate_limited`,
+  `bad_request`, `error`); `text` is the server's French message
+  (`QuaisServerLogic.promptMessage`: "Marches manquantes (50 nécessaires)",
+  "Pas assez d'argent", "Trop loin", "Trop de demandes", "Indisponible").
 
-The text shown is the client's choice.
+For the other kinds the text shown is the client's choice.
+
+## Rooms, landings and door prompts
+
+There is one staircase: the 170 steps of the Studio place's tower, drawn and
+sold by its own scripts (`StepsClient`, through `UIPack.Remotes.Action`, see
+below). Nothing in the Quais code draws steps.
+
+Each room is a grey room built by the server under `Workspace.Quais`, far
+from the user's map (`QuaisWorldLayout.origin` = (12000, 0, 0)): the room
+floors with their names, the ground under them, the boss dummy
+`CapitaineRonce`, the tree tiles under `Workspace.Quais.Arbre`. There is no
+grey staircase and no SpawnLocation (the place keeps its own spawn).
+
+`Workspace.Quais.Portes` holds two anchored, invisible, non-colliding parts
+per room, each with a server ProximityPrompt (MaxActivationDistance
+`QuaisWorldLayout.door.promptDistance` = 8):
+
+| Part | Where | Prompt | Does |
+|---|---|---|---|
+| `Entrer_<room>` | on the room's tower landing (`QuaisWorld.landingPart(room)`, the landing reached at the room's step threshold 10/50/90/130/150/170) | ActionText "Entrer", ObjectText the room's French name (Le Registre, La Cale, Les Caisses, L'Arbre, Les Titres, Le Boss) | door shut: buys it (`BuyDoor` rules, paid once); door open: moves the character into the grey room, next to its exit (`QuaisWorld.roomEntry(room)`) |
+| `Sortir_<room>` | inside the grey room (`QuaisWorld.exitPart(room)`) | ActionText "Sortir", ObjectText the room's name | moves the character back onto the room's landing (`QuaisWorld.landing(room)`); leaving the boss room mid fight loses the fight |
+
+The room of a prompt is bound by the server; the client never names its own
+room. A prompt is accepted only from within `QuaisWorldLayout.door.reach`
+(12 studs) of its part and goes through the per-player rate limiter. A prompt
+gives the client no answer: a refusal comes as a `Notice` of kind `refused`
+(above), a success shows as the move and the next snapshot.
+
+The tower room itself (`QuaisWorld.tower()`, the Studio place's
+`Piece carree`) and the landings are in the zone (`world.inZone`) but in no
+room. `Teleport(room)` moves the character onto a landing; the window of the
+spec ("Téléportation") lists the rooms with `teleport[room]` (clickable) and
+`canUpgrade[room]` (red "!").
 
 ## What the client renders itself
 
-The server builds only the shared greybox under `Workspace.Quais` (room
-floors with their names, the ground, the spawn, the boss dummy
-`CapitaineRonce`, the tree tiles under `Workspace.Quais.Arbre`). The client
-requires `ReplicatedStorage.Shared.Core.QuaisWorld` and draws, locally:
+The client requires `ReplicatedStorage.Shared.Core.QuaisWorld` and draws,
+locally:
 
-- **the steps**: one anchored part per bought step, `i = 1 .. snap.stairs.count`,
-  from `QuaisWorld.step(i)` (`center`, `size`, axis-aligned). They are per
-  player: other players' steps are not shown. Without them the next room
-  cannot be reached on foot; flying there earns nothing (the room is locked).
 - **the crates**: one part per `snap.world.crates` entry at `(x, y, z)` (size
   `QuaisWorldLayout.crate.size`), gold when `golden`; remove the ones that
   disappear from the list. Clicking or touching one calls `CollectCrate(id)`;
@@ -181,7 +217,9 @@ requires `ReplicatedStorage.Shared.Core.QuaisWorld` and draws, locally:
   `snap.world.attacks` entry, shown until `landsIn` reaches 0. The server tests
   the hit itself, at landing, against the character's position at that frame.
 - **the HUD**: money and its per second, jetons only when `world.inZone`,
-  stair counter, button panels with prices, roulette, tree prices, boss bar.
+  stair counter, button panels with prices, roulette, tree prices, boss bar,
+  the teleport window (`teleport`, `canUpgrade`, calling `Teleport(room)`),
+  and the `refused` notices of the door prompts.
 
 Walking speed is set by the server (`Humanoid.WalkSpeed = 16 x` the Registre
 vitesse multiplier, x2 at most); the client does not touch it.

@@ -1,11 +1,15 @@
 --!strict
 -- Les Quais, server: the shared greybox of the zone, built once at start under
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
--- the six room floors with their names, the ground, the spawn, the boss dummy
--- and one tile per tree node with an "Acheter" prompt. Glue only.
+-- the six grey room floors with their names (far from the user's map), the
+-- ground under them, the boss dummy, one tile per tree node with an "Acheter"
+-- prompt, and the door prompts: "Entrer" on each tower landing, "Sortir"
+-- inside each grey room. Glue only.
 --
--- The 25 steps are NOT built here: they are per player, and the client draws
--- the ones it has bought (snapshot.stairs.count, QuaisWorld.step).
+-- No staircase and no SpawnLocation: the stairs are the tower's own (170
+-- steps, drawn by the place's scripts) and the place keeps its spawn. Every
+-- instance made here lives under Workspace.Quais, the door prompt parts on the
+-- landings included: nothing is edited in, or parented to, the user's models.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -62,6 +66,33 @@ local function addLabel(part: BasePart, text: string)
 	gui.Parent = part
 end
 
+-- An anchored, invisible part that nothing touches or collides with: it only
+-- carries a prompt.
+local function doorPart(parent: Instance, name: string, b: Box): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Transparency = 1
+	part.Size = Vector3.new(b.size.x, b.size.y, b.size.z)
+	part.CFrame = CFrame.new(b.center.x, b.center.y, b.center.z)
+	part.Parent = parent
+	return part
+end
+
+local function addPrompt(part: BasePart, action: string, object: string): ProximityPrompt
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = action
+	prompt.ObjectText = object
+	prompt.HoldDuration = 0
+	prompt.RequiresLineOfSight = false
+	prompt.MaxActivationDistance = QuaisWorldLayout.door.promptDistance
+	prompt.Parent = part
+	return prompt
+end
+
 local function build(): Folder
 	local old = Workspace:FindFirstChild("Quais")
 	if old then
@@ -78,16 +109,20 @@ local function build(): Folder
 		addLabel(floor, room.name)
 	end
 
-	local spawnBox = QuaisWorld.spawnPart()
-	local spawn = Instance.new("SpawnLocation")
-	spawn.Name = "QuaisSpawn"
-	spawn.Anchored = true
-	spawn.Neutral = true
-	spawn.Duration = 0 -- no force field: the greybox has no damage
-	spawn.Size = Vector3.new(spawnBox.size.x, spawnBox.size.y, spawnBox.size.z)
-	spawn.CFrame = CFrame.new(spawnBox.center.x, spawnBox.center.y, spawnBox.center.z)
-	spawn.Color = color(Look.spawnColor)
-	spawn.Parent = folder
+	local doors = Instance.new("Folder")
+	doors.Name = "Portes"
+	doors.Parent = folder
+	for _, room in QuaisWorld.rooms() do
+		local id = room.id
+		local enter = doorPart(doors, `Entrer_{id}`, QuaisWorld.landingPart(id) :: Box)
+		addPrompt(enter, "Entrer", room.name).Triggered:Connect(function(player: Player)
+			Knit.GetService("QuaisService"):EnterFor(player, id)
+		end)
+		local exit = doorPart(doors, `Sortir_{id}`, QuaisWorld.exitPart(id) :: Box)
+		addPrompt(exit, "Sortir", room.name).Triggered:Connect(function(player: Player)
+			Knit.GetService("QuaisService"):ExitFor(player, id)
+		end)
+	end
 
 	local boss = makePart(folder, "CapitaineRonce", QuaisWorld.bossPart(), Look.bossColor)
 	addLabel(boss, QuaisWorldLayout.boss.name)

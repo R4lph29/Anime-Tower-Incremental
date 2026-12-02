@@ -3,12 +3,17 @@
 -- and decision is in QuaisSession and QuaisServerLogic (both tested headless);
 -- this file reads the character, runs one Heartbeat loop and fires remotes.
 --
--- Everything is per player and decided here (spec, "Par joueur ou partagé"):
+-- Everything is per player and decided here (spec, "Par joueur ou partagÃ©"):
 -- the room comes from where the character stands, never from the client.
--- No saving: it is out of scope of this lot (spec, "Hors périmètre"), so a
+-- No saving: it is out of scope of this lot (spec, "Hors pÃ©rimÃ¨tre"), so a
 -- game starts from zero on join and is dropped on leave.
 --
 -- Client contract (methods, reasons, Snapshot, Notice): docs/quais-client-contract.md
+--
+-- Rooms: each room is a grey room far from the user's map, entered through the
+-- "Entrer" prompt on its tower landing and left through its "Sortir" prompt
+-- (QuaisWorldService binds them to EnterFor / ExitFor); Teleport takes a player
+-- to the landing of a room whose door is open. The server moves the character.
 --
 -- The tower (Studio place): this service owns the player's money, steps and
 -- door. It writes the attributes Cash, Steps, DoorOpen and leaderstats.Cash
@@ -29,6 +34,8 @@ local QuaisServerLogic = require(ReplicatedStorage.Shared.Core.QuaisServerLogic)
 local QuaisTuning = require(ReplicatedStorage.Shared.Config.QuaisTuning)
 
 type Context = QuaisServerLogic.Context
+type Pos = { x: number, y: number, z: number }
+type Decide = (ctx: Context, now: number, pos: Pos?, room: any) -> (boolean, string?, Pos?)
 
 local COLLISION_GROUP = QuaisTuning.Server.collisionGroup
 local ACTION_WAIT = 10 -- seconds to find the tower's Action RemoteFunction
@@ -287,9 +294,49 @@ local function handle(player: Player, method: string, ...: any): (boolean, strin
 	return ok, reason, extra
 end
 
+-- Puts the character's root part at `target` (a standing position), facing
+-- the way it faced. Nothing without a character.
+local function moveCharacter(player: Player, target: Pos)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if character == nil or root == nil or not root:IsA("BasePart") then
+		return
+	end
+	local at = Vector3.new(target.x, target.y, target.z)
+	local facing = root.CFrame.LookVector
+	local flat = Vector3.new(facing.X, 0, facing.Z)
+	local look = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
+	character:PivotTo(CFrame.lookAt(at, at + look))
+end
+
 --- A tree tile's prompt was triggered: the same path as the BuyNode remote.
 function QuaisService:BuyNodeFor(player: Player, nodeId: string)
 	handle(player, "BuyNode", nodeId)
+end
+
+-- A door prompt (the room is the prompt's own, bound by QuaisWorldService):
+-- the pure decision, then the move; a refusal goes out as a Notice.
+local function doorPrompt(player: Player, room: string, decide: Decide)
+	local ctx = contexts[player]
+	if ctx == nil then
+		return
+	end
+	local ok, _, target = decide(ctx, os.clock(), positionOf(player), room)
+	if ok and target then
+		moveCharacter(player, target)
+	end
+	fireNotices(player, ctx)
+	trySyncTower(player, ctx)
+end
+
+--- The "Entrer" prompt on a tower landing was triggered.
+function QuaisService:EnterFor(player: Player, room: string)
+	doorPrompt(player, room, QuaisServerLogic.enterRoom)
+end
+
+--- The "Sortir" prompt inside a grey room was triggered.
+function QuaisService:ExitFor(player: Player, room: string)
+	doorPrompt(player, room, QuaisServerLogic.exitRoom)
 end
 
 function QuaisService:KnitStart()
@@ -359,6 +406,15 @@ end
 
 function QuaisService.Client:BuyDoor(player: Player, ...: any)
 	return handle(player, "BuyDoor", ...)
+end
+
+-- Only (ok, reason) go back: the landing position stays on the server.
+function QuaisService.Client:Teleport(player: Player, ...: any)
+	local ok, reason, target = handle(player, "Teleport", ...)
+	if ok and type(target) == "table" then
+		moveCharacter(player, target)
+	end
+	return ok, reason
 end
 
 return QuaisService
