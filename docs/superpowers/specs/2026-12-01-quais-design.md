@@ -99,10 +99,14 @@ l'argent et les titres.
 
 - Le joueur ouvre un coffre à la fois. Chaque coffre rapporte un peu d'argent
   et tire une contrebande au hasard.
-- Chaque contrebande a une rareté, de « commune » à « 1 sur 1 M ».
-- Chaque exemplaire trouvé fait monter un multiplicateur (argent ou chance),
-  jusqu'à un maximum par objet (ex. 50/50).
+- Chaque contrebande a une rareté : 1 sur 4, 1 sur 10, 1 sur 100, 1 sur 1 000,
+  etc. La rareté s'affiche à côté de chaque objet.
+- Chaque exemplaire trouvé fait monter le buff de son objet (argent ou
+  chance), jusqu'à un maximum par objet (ex. 50/50).
 - Le perso peut rester AFK ici : la boucle ne demande aucune action.
+- **Index de la Cale** (voir section dédiée) : les objets y sont classés par
+  niveau de Cale, avec leur buff. Un objet découvert montre son buff ; un objet
+  manquant reste visible pour que le joueur sache ce qui lui manque.
 
 ### Étage 3 : Les Caisses (la boucle de mouvement)
 
@@ -135,8 +139,9 @@ l'argent et les titres.
 - Deux boutons : **chance** (×4 au maximum au départ) et **vitesse de
   roulement** (0,8 s au plus rapide au départ). Payés en argent.
 - Un titre donne des multiplicateurs (argent, Jetons, vitesse de ramassage).
-- Le joueur garde tous les titres tirés et en équipe 2 ; seuls les titres
-  équipés comptent.
+- Le joueur garde tous les titres tirés dans son inventaire et en équipe 2 ;
+  seuls les titres équipés comptent. L'inventaire permet de choisir le titre
+  qu'on équipe, parmi ceux qu'on a obtenus.
 - Un tirage automatique peut être activé.
 
 ### Étage 6 : Le Boss, Capitaine Ronce
@@ -233,6 +238,40 @@ ce qui suit remplace ce que les sections plus haut disent de l'escalier.
 - Les prix des marches sont réglés de nouveau au simulateur sur 170 marches,
   avec la même cible de 1 h 10.
 
+## Index de la Cale (décidé le 2026-12-02)
+
+- Une fenêtre par zone, avec les objets de la Cale de cette zone, classés par
+  niveau de Cale comme sur la capture des fossiles (« Fossiles de terre »,
+  « Fossiles de pierre », etc.).
+- Chaque carte montre : le nom, la rareté (« 1 sur 20 »), et le buff
+  (« Argent : 15x » ou « Chance : 1.6x »), plus la barre de progression jusqu'à
+  son maximum (« MAX 50/50 »).
+- Un objet non trouvé s'affiche comme une carte grisée avec sa rareté, pour
+  que le joueur voie ce qui lui manque.
+- L'index ne contient aucun bouton de boutique ni de quête : il sert seulement
+  à voir les buffs et les manques.
+- Pour cette lot, l'index est une vue de l'état des buffs de la Cale ; la
+  partie graphique (icônes, couleurs) vient dans le lot d'habillage.
+
+## Téléportation (décidé le 2026-12-02)
+
+- Une fenêtre liste les salles, par couche : La surface, Améliorations, Vers,
+  Fossiles, Titres, Boss, etc. Chaque entrée indique son pourcentage (« 100 %
+  terminé »).
+- Le joueur peut se téléporter devant une salle dès qu'il a acheté la porte qui
+  y mène. Une salle verrouillée n'est pas cliquable.
+- Un point d'exclamation rouge apparaît sur l'étage (ou sur sa salle) dès que
+  le joueur peut acheter une amélioration là-bas.
+- Le point d'exclamation est un signal visuel : il ne change ni les prix ni les
+  règles.
+
+## Hors conception : interface du kit
+
+Les captures d'interface du kit (boutons de boost, fenêtres fossiles,
+téléportation) servent de référence de présentation. Elles ne décident d'aucune
+mécanique : la conception ci-dessus reste celle des Quais.
+
 ## Questions ouvertes
 
-Les trois « mon choix » de la section précédente attendent une confirmation.
+Les trois « mon choix » de la section « Raccord au jeu existant » attendent une
+confirmation.
