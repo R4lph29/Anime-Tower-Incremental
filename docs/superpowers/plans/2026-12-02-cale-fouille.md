@@ -109,7 +109,7 @@
 - [ ] **Step 3:** voir échouer. **Step 4:** implémenter ; `QuaisServerLogic.step` appelle `QuaisSession.setStriking(s, QuaisWorld.strikeSquareAt(pos) ~= nil)`. **Step 5:** voir passer.
 - [ ] **Step 6: Commit** — `feat(cale): the cale in its real tower room, with its square and its chest`.
 
-### Task 5: Vue et textes (panneau et index)
+### Task 5: Vue et textes (panneau et index) — fait
 
 **Files:**
 - Modify: `src/shared/Core/QuaisView.luau` (`caleRows` → `QuaisView.caleBoard(snap)` ; `QuaisView.caleIndex(snap)` avec bonus et Shiny ; `roomPercent` sur les nouveaux comptes)
@@ -118,9 +118,9 @@
 **Interfaces:**
 - Produces: `QuaisView.caleBoard(snap): { title, strikes: string, rows: { { name, odds: string, state: string, maxed: boolean, color } }, moneyPerStrike: string }?` ; `QuaisView.caleIndex(snap): { { name, odds, progress: string, bonuses: { string }, maxed, shiny: string } }`.
 
-- [ ] **Step 1: Tests** : titre « Smuggler's Loot » ; 10 lignes dans l'ordre ; « 1/20 », « 1/1K », « 1/1M » ; commun affiché « Common » ; « 7/30 » puis « MAX » ; « 5.2K chests broken » ; « 1.2K money per hit » ; index : bonus en texte (« Money x1.5 ») et ligne « Shiny » ; objet jamais trouvé caché comme aujourd'hui ; pas d'instantané → `nil`.
-- [ ] **Step 2–4:** échouer, implémenter, passer.
-- [ ] **Step 5: Commit** — `feat(cale): board and index views`.
+- [x] **Step 1: Tests** : titre « Smuggler's Loot » ; 10 lignes dans l'ordre ; « 1/20 », « 1/1K », « 1/1M » ; commun affiché « Common » ; « 7/30 » puis « MAX » ; « 5.2K chests broken » ; « 1.2K money per hit » ; index : bonus en texte (« Money x1.5 ») et ligne « Shiny » ; objet jamais trouvé caché comme aujourd'hui ; pas d'instantané → `nil`.
+- [x] **Step 2–4:** échouer, implémenter, passer.
+- [x] **Step 5: Commit** — `feat(cale): board and index views`.
 
 ### Task 6: Client (panneau, index, coffre, marteau, objet qui jaillit)
 

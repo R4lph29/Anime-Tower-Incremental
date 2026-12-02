@@ -152,7 +152,7 @@ return {
 		for _, key in { "strikes", "moneyPerStrike", "odds", "common", "progress", "maxed" } do
 			assert(type((ui :: any)[key]) == "string", "ui.cale." .. key)
 		end
-		for _, key in { "shiny", "bonus", "hidden", "index", "hint", "income", "found" } do
+		for _, key in { "shiny", "bonus", "hidden", "index", "found", "maxedProgress", "separator" } do
 			assert(type((ui :: any)[key]) == "string", "ui.cale." .. key)
 		end
 		for _, key in KEYS do

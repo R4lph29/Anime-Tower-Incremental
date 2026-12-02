@@ -123,16 +123,9 @@ local QuaisText = {
 		percent = "%s %% terminé", -- "40 % terminé"
 	},
 
-	-- the index cards of the Cale (QuaisView.caleIndex) and the odds of a title
-	cale = {
-		odds = "1 sur %s",
-		progress = "%s/%s",
-		maxed = "MAX %s/%s",
-		hidden = "???",
-	},
-
 	titlesView = {
 		effect = "%s x%s",
+		odds = "1 sur %s", -- the odds of a title
 	},
 
 	boss = {
@@ -231,10 +224,8 @@ local QuaisText = {
 			subtitle = "Chest Breaker", -- the mechanic, under the name of the floor
 			chest = "Smuggler's Chest", -- the floating chest the hammer hits
 			title = "Smuggler's Loot", -- the title of the board
-			hint = "Stand in the square to hit the chest",
 			strikes = "%s chests broken", -- "5.2K chests broken"
 			moneyPerStrike = "%s money per hit", -- "1.2K money per hit"
-			income = "Income here", -- the money per second, in the room's panel
 			odds = "1/%s", -- "1/20", "1/1K", "1/1M"
 			common = "Common", -- the odds of the item found at every hit
 			progress = "%s/%s", -- "7/30"

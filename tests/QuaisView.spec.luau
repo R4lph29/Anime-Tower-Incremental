@@ -121,6 +121,7 @@ local function everyView(value: any)
 	QuaisView.panel(value)
 	QuaisView.teleport(value)
 	QuaisView.caleIndex(value)
+	QuaisView.caleBoard(value)
 	QuaisView.boss(value)
 	QuaisView.titles(value)
 	QuaisView.treeLabel(value, "depart_argent")
@@ -422,34 +423,178 @@ return {
 		end
 	end,
 
-	-- cale index ---------------------------------------------------------------
-	["caleIndex: odds, progress, an unfound item hides its buff"] = function()
-		local s = QuaisSession.new()
-		s.state.cale.counts.nail = 12
-		local rows = QuaisView.caleIndex(snap(s))
-		assert(#rows == #QuaisTuning.Cale.items)
-		local nail = rowById(rows, "nail")
-		assert(nail.found and nail.count == 12 and nail.cap == 50)
-		assert(nail.progress == "12/50", nail.progress)
-		assert(nail.odds == "1 sur 1", nail.odds)
-		assert(nail.buff ~= "???" and string.find(nail.buff, "Money", 1, true), nail.buff)
-		assert(nail.name == QuaisText.caleItems.nail)
-		local rope = rowById(rows, "rope")
-		assert(not rope.found and rope.count == 0 and rope.buff == "???")
-		assert(rope.odds == "1 sur 5", rope.odds)
-		assert(rope.progress == "0/40")
-		assert(rowById(rows, "pearl").odds == "1 sur 1 000 000")
-		s.state.cale.counts.nail = 50
-		assert(rowById(QuaisView.caleIndex(snap(s)), "nail").progress == "MAX 50/50")
+	-- cale board ---------------------------------------------------------------
+	["caleBoard: the title, ten rows in the order of the definition"] = function()
+		local board = assert(QuaisView.caleBoard(snap(QuaisSession.new())))
+		assert(board.title == "Smuggler's Loot", board.title)
+		assert(#board.rows == #QuaisTuning.Cale.items)
+		for i, item in QuaisTuning.Cale.items do
+			assert(board.rows[i].id == item.id, item.id)
+			assert(board.rows[i].name == QuaisText.caleItems[item.id], item.id)
+		end
+		assert(board.rows[1].name == "Bent Nail" and board.rows[10].name == "Midnight Pearl")
 	end,
 
-	["caleIndex: the buff is the item's bonus at MAX, from the Cale definition"] = function()
+	["caleBoard: the odds are short, the common item says Common"] = function()
+		local rows = assert(QuaisView.caleBoard(snap(QuaisSession.new()))).rows
+		assert(rowById(rows, "nail").odds == "Common", rowById(rows, "nail").odds)
+		assert(rowById(rows, "rope").odds == "1/5", rowById(rows, "rope").odds)
+		assert(rowById(rows, "salt").odds == "1/20", rowById(rows, "salt").odds)
+		assert(rowById(rows, "spyglass").odds == "1/1K", rowById(rows, "spyglass").odds)
+		assert(rowById(rows, "ring").odds == "1/25K", rowById(rows, "ring").odds)
+		assert(rowById(rows, "map").odds == "1/100K", rowById(rows, "map").odds)
+		assert(rowById(rows, "pearl").odds == "1/1M", rowById(rows, "pearl").odds)
+	end,
+
+	["caleBoard: a count over its cap, then MAX"] = function()
 		local s = QuaisSession.new()
-		s.state.cale.counts = { nail = 12, map = 1 }
-		local rows = QuaisView.caleIndex(snap(s))
-		assert(rowById(rows, "nail").buff == "Money x1.1", rowById(rows, "nail").buff)
-		local map = rowById(rows, "map").buff
-		assert(map == "Money x4 · Tokens x2.5 · Luck x2", map)
+		s.state.cale.counts.salt = 7
+		local salt = rowById(assert(QuaisView.caleBoard(snap(s))).rows, "salt")
+		assert(salt.state == "7/30" and salt.maxed == false, salt.state)
+		local nail = rowById(assert(QuaisView.caleBoard(snap(s))).rows, "nail")
+		assert(nail.state == "0/50" and nail.maxed == false, nail.state)
+		s.state.cale.counts.salt = 30
+		salt = rowById(assert(QuaisView.caleBoard(snap(s))).rows, "salt")
+		assert(salt.state == "MAX" and salt.maxed == true, salt.state)
+	end,
+
+	["caleBoard: chests broken and money per hit, as short numbers"] = function()
+		local s = QuaisSession.new()
+		local board = assert(QuaisView.caleBoard(snap(s)))
+		assert(board.strikes == "0 chests broken", board.strikes)
+		-- 10 x 0.5 at the start
+		assert(board.moneyPerStrike == "5 money per hit", board.moneyPerStrike)
+		s.strikes = 5200
+		local view = snap(s)
+		view.cale.moneyPerStrike = 1200
+		board = assert(QuaisView.caleBoard(view))
+		assert(board.strikes == "5.2K chests broken", board.strikes)
+		assert(board.moneyPerStrike == "1.2K money per hit", board.moneyPerStrike)
+		view.cale.strikes = 1234567
+		view.cale.moneyPerStrike = 1e9
+		board = assert(QuaisView.caleBoard(view))
+		assert(board.strikes == "1.23M chests broken", board.strikes)
+		assert(board.moneyPerStrike == "1B money per hit", board.moneyPerStrike)
+	end,
+
+	["caleBoard: a colour per row, the rarest unlike the common"] = function()
+		local rows = assert(QuaisView.caleBoard(snap(QuaisSession.new()))).rows
+		for _, row in rows do
+			for _, key in { "r", "g", "b" } do
+				local c = row.color[key]
+				assert(type(c) == "number" and c >= 0 and c <= 255, `{row.id}.{key}`)
+			end
+		end
+		local nail, pearl = rows[1].color, rows[#rows].color
+		assert(nail.r ~= pearl.r or nail.g ~= pearl.g or nail.b ~= pearl.b)
+	end,
+
+	["caleBoard: no snapshot, no board; a broken one never raises"] = function()
+		for _, value in { nil, 1, "x", true, {}, { cale = 5 }, { cale = "x" } } do
+			assert(QuaisView.caleBoard(value) == nil, tostring(value))
+		end
+		local nan = 0 / 0
+		local board = assert(QuaisView.caleBoard({
+			cale = {
+				strikes = nan,
+				moneyPerStrike = -math.huge,
+				items = { { id = "nail", count = nan, cap = "x" }, 5, { id = {} } },
+			},
+		}))
+		assert(board.strikes == "0 chests broken", board.strikes)
+		assert(board.moneyPerStrike == "0 money per hit", board.moneyPerStrike)
+		assert(#board.rows == #QuaisTuning.Cale.items)
+		assert(rowById(board.rows, "nail").state == "0/50")
+		-- a count past its cap is shown at its cap
+		board = assert(QuaisView.caleBoard({ cale = { items = { { id = "pearl", count = 99 } } } }))
+		assert(rowById(board.rows, "pearl").state == "MAX")
+	end,
+
+	["panel: the cale shows its chest, the money per hit and its index"] = function()
+		local s = sessionIn("cale")
+		s.strikes = 5200
+		s.state.cale.counts = { nail = 3, rope = 1 }
+		local rows = QuaisView.panel(snap(s)).rows
+		assert(
+			deepEqual(rowIds(rows), { "chest", "hit", "index" }),
+			table.concat(rowIds(rows), ",")
+		)
+		local chest = rowById(rows, "chest")
+		assert(chest.label == "Smuggler's Chest", chest.label)
+		assert(chest.detail == "5.2K chests broken", chest.detail)
+		local hit = rowById(rows, "hit")
+		assert(hit.label == "Chest Breaker", hit.label)
+		assert(string.find(hit.detail, " money per hit", 1, true), hit.detail)
+		local index = rowById(rows, "index")
+		assert(index.label == "Hold Index", index.label)
+		assert(index.detail == "2 / 10 items found", index.detail)
+	end,
+
+	-- cale index ---------------------------------------------------------------
+	["caleIndex: one card per item, with odds and progress"] = function()
+		local s = QuaisSession.new()
+		s.state.cale.counts.nail = 12
+		local cards = QuaisView.caleIndex(snap(s))
+		assert(#cards == #QuaisTuning.Cale.items)
+		for i, item in QuaisTuning.Cale.items do
+			assert(cards[i].id == item.id, item.id)
+		end
+		local nail = rowById(cards, "nail")
+		assert(nail.name == "Bent Nail" and nail.odds == "Common", nail.odds)
+		assert(nail.found and nail.count == 12 and nail.cap == 50)
+		assert(nail.progress == "12/50" and nail.maxed == false, nail.progress)
+		assert(rowById(cards, "salt").odds == "1/20")
+		assert(rowById(cards, "pearl").odds == "1/1M")
+		s.state.cale.counts.nail = 50
+		nail = rowById(QuaisView.caleIndex(snap(s)), "nail")
+		assert(nail.progress == "MAX 50/50" and nail.maxed == true, nail.progress)
+	end,
+
+	["caleIndex: the bonuses are the item's multipliers at MAX, as texts"] = function()
+		local s = QuaisSession.new()
+		s.state.cale.counts = { nail = 12, spyglass = 1, map = 1 }
+		local cards = QuaisView.caleIndex(snap(s))
+		local nail = rowById(cards, "nail")
+		assert(deepEqual(nail.bonuses, { "Money x1.1" }), table.concat(nail.bonuses, ","))
+		assert(nail.buff == "Money x1.1", nail.buff)
+		local spyglass = rowById(cards, "spyglass")
+		assert(
+			deepEqual(spyglass.bonuses, { "Money x1.5", "Tokens x1.5" }),
+			table.concat(spyglass.bonuses, ",")
+		)
+		local map = rowById(cards, "map")
+		assert(
+			deepEqual(map.bonuses, { "Money x4", "Tokens x2.5", "Luck x2" }),
+			table.concat(map.bonuses, ",")
+		)
+		assert(map.buff == "Money x4 · Tokens x2.5 · Luck x2", map.buff)
+	end,
+
+	["caleIndex: an item never found keeps its name and odds, hides the rest"] = function()
+		local s = QuaisSession.new()
+		s.state.cale.counts.nail = 1
+		local rope = rowById(QuaisView.caleIndex(snap(s)), "rope")
+		assert(not rope.found and rope.count == 0 and rope.maxed == false)
+		assert(rope.name == "Frayed Rope" and rope.odds == "1/5")
+		assert(rope.progress == "0/40", rope.progress)
+		assert(deepEqual(rope.bonuses, { "???" }) and rope.buff == "???", rope.buff)
+		assert(rope.shiny == "", rope.shiny)
+	end,
+
+	["caleIndex: the shiny line of a found item, its own count and cap"] = function()
+		local s = QuaisSession.new()
+		s.state.cale.counts.nail = 5
+		local nail = rowById(QuaisView.caleIndex(snap(s)), "nail")
+		assert(nail.shiny == "Shiny 0/50", nail.shiny)
+		s.state.cale.shiny.nail = 2
+		nail = rowById(QuaisView.caleIndex(snap(s)), "nail")
+		assert(nail.shiny == "Shiny 2/50", nail.shiny)
+		-- the shiny cap is the snapshot's (shinyCap), not the item's cap
+		local view = snap(s)
+		view.cale.items[1].shinyCap = 8
+		view.cale.items[1].shiny = 99
+		nail = rowById(QuaisView.caleIndex(view), "nail")
+		assert(nail.shiny == "Shiny 8/8", nail.shiny)
 	end,
 
 	-- titles -------------------------------------------------------------------

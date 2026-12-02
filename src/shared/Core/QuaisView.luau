@@ -3,7 +3,7 @@
 -- service, no engine type. Every function takes the snapshot exactly as
 -- QuaisService sends it (docs/quais-client-contract.md) and returns plain
 -- tables of strings, booleans and numbers; the GUI draws them and decides
--- nothing. The French texts come from QuaisText.
+-- nothing. The texts come from QuaisText.
 --
 -- The server stays authoritative: a "buy" state only says the click is worth
 -- sending. Affordability uses the exact fields (BigNum.gte on money parts,
@@ -77,6 +77,35 @@ export type TeleportEntry = {
 	percentText: string, -- "40 % terminé"
 }
 
+--- A colour as plain numbers, 0..255 each (no engine type in the view).
+export type Color = { r: number, g: number, b: number }
+
+--- One line of the board on the wall of a Cale (caleBoard): `odds` "1/20"
+--- ("Common" for the item found at every hit), `state` "7/30" then "MAX",
+--- `color` the colour of the item's rarity.
+export type CaleBoardRow = {
+	id: string,
+	name: string,
+	odds: string,
+	state: string,
+	maxed: boolean,
+	color: Color,
+}
+
+--- The board of a Cale: its title, "5.2K chests broken", one row per item
+--- from the most common to the rarest, "1.2K money per hit".
+export type CaleBoard = {
+	title: string,
+	strikes: string,
+	rows: { CaleBoardRow },
+	moneyPerStrike: string,
+}
+
+--- One card of the index of a Cale (caleIndex). `progress` is "7/30" then
+--- "MAX 30/30"; `bonuses` what the item gives at MAX, one text per currency
+--- ("Money x1.5"), and `buff` the same on one line; `shiny` is "Shiny 2/50".
+--- An item never found keeps its name, odds and progress: its bonuses are
+--- { "???" }, its buff "???" and its shiny "".
 export type CaleRow = {
 	id: string,
 	name: string,
@@ -84,8 +113,11 @@ export type CaleRow = {
 	count: number,
 	cap: number,
 	progress: string,
+	maxed: boolean,
 	found: boolean,
+	bonuses: { string },
 	buff: string,
+	shiny: string,
 }
 
 export type BossView = {
@@ -267,6 +299,18 @@ local function perSecond(parts: any): string
 	return string.format(T.hud.perSecond, textOf(parts))
 end
 
+-- A short number, without the useless zeros of BigNum.format: 20 -> "20",
+-- 1000 -> "1K", 5200 -> "5.2K", 1234567 -> "1.23M". Negative counts as 0.
+local function short(n: number): string
+	local text = BigNum.format(BigNum.new(math.max(0, n)))
+	local head, frac, rest = string.match(text, "^(%d+)%.(%d+)(.*)$")
+	if head == nil or frac == nil then
+		return text
+	end
+	local kept = string.gsub(frac, "0+$", "")
+	return head .. (if kept == "" then "" else "." .. kept) .. (rest or "")
+end
+
 -- HUD ----------------------------------------------------------------------------
 
 --- Money and its per second, the jetons (only inside the zone), the stair
@@ -306,6 +350,158 @@ function QuaisView.hud(snap: any): Hud
 		room = roomName(s.room),
 		nextRoom = nextRoom,
 	}
+end
+
+-- The Cale: its board and its index ---------------------------------------------
+
+local CURRENCIES = { "money", "jetons", "luck" }
+
+-- The colour of an item on the board, by rarity: the odds up to `upTo` take
+-- `color`, anything rarer takes RAREST.
+local RARITIES: { { upTo: number, color: Color } } = {
+	{ upTo = 5, color = { r = 235, g = 235, b = 235 } }, -- common, white
+	{ upTo = 80, color = { r = 90, g = 205, b = 95 } }, -- uncommon, green
+	{ upTo = 1000, color = { r = 70, g = 150, b = 255 } }, -- rare, blue
+	{ upTo = 25000, color = { r = 175, g = 95, b = 255 } }, -- epic, purple
+	{ upTo = 100000, color = { r = 255, g = 190, b = 40 } }, -- legendary, gold
+}
+local RAREST: Color = { r = 255, g = 80, b = 95 } -- mythic, red
+
+local function rarityColor(oneIn: number): Color
+	local color = RAREST
+	for _, rarity in RARITIES do
+		if oneIn <= rarity.upTo then
+			color = rarity.color
+			break
+		end
+	end
+	return { r = color.r, g = color.g, b = color.b }
+end
+
+-- "Common" for the item found at every hit, else "1/20", "1/1K", "1/1M".
+local function caleOdds(oneIn: number): string
+	if oneIn <= 1 then
+		return T.ui.cale.common
+	end
+	return string.format(T.ui.cale.odds, short(oneIn))
+end
+
+-- What an item gives at MAX, one text per currency it raises, from the Cale
+-- rules: { "Money x4", "Tokens x2.5", "Luck x2" }.
+local function bonusesOf(item: QuaisTuning.CaleItem): { string }
+	local def = QuaisTuning.Cale
+	local mult = Cale.multipliers(def, { counts = { [item.id] = item.cap }, shiny = {} }) :: any
+	local out: { string } = {}
+	for _, key in CURRENCIES do
+		if mult[key] > 1 + EPS then
+			local label = (T.ui.cale.currencies :: any)[key]
+			table.insert(out, string.format(T.ui.cale.bonus, label, decimal(mult[key])))
+		end
+	end
+	return out
+end
+
+type Held = {
+	item: QuaisTuning.CaleItem,
+	count: number,
+	cap: number,
+	shiny: number,
+	shinyCap: number,
+}
+
+-- Every item of the Cale definition, from the most common to the rarest, with
+-- what the snapshot (`cale.items`, an array of rows with an id) says is held:
+-- whole counts, never below 0 nor above their cap; a missing or broken row
+-- counts as nothing held.
+local function caleHeld(snap: any): { Held }
+	local rows: { [string]: { [any]: any } } = {}
+	for _, row in tbl(tbl(tbl(snap).cale).items) do
+		if type(row) == "table" and type(row.id) == "string" then
+			rows[row.id] = row
+		end
+	end
+	local out: { Held } = {}
+	for _, item in QuaisTuning.Cale.items do
+		local row = tbl(rows[item.id])
+		local cap = math.max(0, math.floor(num(row.cap, item.cap) + EPS))
+		local shinyCap = math.max(0, math.floor(num(row.shinyCap, cap) + EPS))
+		table.insert(out, {
+			item = item,
+			count = math.clamp(math.floor(num(row.count, 0) + EPS), 0, cap),
+			cap = cap,
+			shiny = math.clamp(math.floor(num(row.shiny, 0) + EPS), 0, shinyCap),
+			shinyCap = shinyCap,
+		})
+	end
+	return out
+end
+
+--- The board on the wall of the Cale: "Smuggler's Loot", the chests broken,
+--- one row per item from the most common to the rarest (odds, then its count
+--- over its cap or "MAX", in the colour of its rarity) and the money of one
+--- hit. nil when the snapshot has no `cale` (nothing to show yet).
+function QuaisView.caleBoard(snap: any): CaleBoard?
+	local cale = tbl(snap).cale
+	if type(cale) ~= "table" then
+		return nil
+	end
+	local rows: { CaleBoardRow } = {}
+	for _, held in caleHeld(snap) do
+		local item = held.item
+		local maxed = held.cap > 0 and held.count >= held.cap
+		table.insert(rows, {
+			id = item.id,
+			name = (T.caleItems :: any)[item.id] or item.id,
+			odds = caleOdds(item.oneIn),
+			state = if maxed
+				then T.ui.cale.maxed
+				else string.format(T.ui.cale.progress, whole(held.count), whole(held.cap)),
+			maxed = maxed,
+			color = rarityColor(item.oneIn),
+		})
+	end
+	return {
+		title = T.ui.cale.title,
+		strikes = string.format(T.ui.cale.strikes, short(math.floor(num(cale.strikes, 0) + EPS))),
+		rows = rows,
+		moneyPerStrike = string.format(
+			T.ui.cale.moneyPerStrike,
+			short(num(cale.moneyPerStrike, 0))
+		),
+	}
+end
+
+--- One card per item of the Cale, from the most common to the rarest: what
+--- it gives at MAX and its shiny count; an item never found keeps its name,
+--- odds and progress and hides the rest ("???").
+function QuaisView.caleIndex(snap: any): { CaleRow }
+	local out: { CaleRow } = {}
+	for _, held in caleHeld(snap) do
+		local item = held.item
+		local found = held.count > 0
+		local maxed = held.cap > 0 and held.count >= held.cap
+		local bonuses = if found then bonusesOf(item) else { T.ui.cale.hidden }
+		table.insert(out, {
+			id = item.id,
+			name = (T.caleItems :: any)[item.id] or item.id,
+			odds = caleOdds(item.oneIn),
+			count = held.count,
+			cap = held.cap,
+			progress = string.format(
+				if maxed then T.ui.cale.maxedProgress else T.ui.cale.progress,
+				whole(held.count),
+				whole(held.cap)
+			),
+			maxed = maxed,
+			found = found,
+			bonuses = bonuses,
+			buff = table.concat(bonuses, T.ui.cale.separator),
+			shiny = if found
+				then string.format(T.ui.cale.shiny, whole(held.shiny), whole(held.shinyCap))
+				else "",
+		})
+	end
+	return out
 end
 
 -- Panels -------------------------------------------------------------------------
@@ -479,16 +675,19 @@ local function nodeRow(s: { [any]: any }, node: ArbreLayout.Node): Row
 	}
 end
 
+-- The rows of the cale: its chest and the chests broken, the money per hit,
+-- and how many items of its index are found. Nothing to buy here.
 local function caleRows(s: { [any]: any }): { Row }
+	local board = QuaisView.caleBoard({ cale = tbl(s.cale) }) :: CaleBoard
 	local found = 0
-	for _, entry in QuaisView.caleIndex(s) do
-		if entry.found then
+	for _, card in QuaisView.caleIndex(s) do
+		if card.found then
 			found += 1
 		end
 	end
 	return {
-		infoRow("chest", T.ui.cale.subtitle, T.ui.cale.hint),
-		infoRow("income", T.ui.cale.income, perSecond(s.incomePerSecond)),
+		infoRow("chest", T.ui.cale.chest, board.strikes),
+		infoRow("hit", T.ui.cale.subtitle, board.moneyPerStrike),
 		infoRow(
 			"index",
 			T.ui.cale.index,
@@ -556,9 +755,9 @@ local function roomPercent(s: { [any]: any }, room: string): number
 		return percentOf(count, #ArbreLayout)
 	elseif room == "cale" then
 		local found, caps = 0, 0
-		for _, entry in QuaisView.caleIndex(s) do
-			found += entry.count
-			caps += entry.cap
+		for _, held in caleHeld(s) do
+			found += held.count
+			caps += held.cap
 		end
 		return percentOf(found, caps)
 	elseif room == "boss" then
@@ -646,64 +845,6 @@ function QuaisView.teleport(snap: any): { TeleportEntry }
 	return out
 end
 
--- Index of the Cale ---------------------------------------------------------------
-
-local CURRENCIES = { "money", "jetons", "luck" }
-
--- What an item gives at MAX, per currency, from the Cale rules:
--- "Money x4 · Tokens x2.5 · Luck x2".
-local function buffOf(item: QuaisTuning.CaleItem): string
-	local def = QuaisTuning.Cale
-	local mult = Cale.multipliers(def, { counts = { [item.id] = item.cap }, shiny = {} }) :: any
-	local parts: { string } = {}
-	for _, key in CURRENCIES do
-		if mult[key] > 1 + EPS then
-			local label = (T.ui.cale.currencies :: any)[key]
-			table.insert(parts, string.format(T.ui.cale.bonus, label, decimal(mult[key])))
-		end
-	end
-	return table.concat(parts, T.ui.cale.separator)
-end
-
--- The Cale items of the snapshot (`cale.items`, an array) by id.
-local function caleItemsById(snap: any): { [string]: { [any]: any } }
-	local out: { [string]: { [any]: any } } = {}
-	for _, row in tbl(tbl(tbl(snap).cale).items) do
-		if type(row) == "table" and type(row.id) == "string" then
-			out[row.id] = row
-		end
-	end
-	return out
-end
-
---- One row per item of the Cale, from the most common to the rarest; an
---- unfound one keeps its odds and hides its buff.
-function QuaisView.caleIndex(snap: any): { CaleRow }
-	local items = caleItemsById(snap)
-	local out: { CaleRow } = {}
-	for _, entry in QuaisTuning.Cale.items do
-		local c = tbl(items[entry.id])
-		local cap = math.max(0, math.floor(num(c.cap, entry.cap) + EPS))
-		local count = math.clamp(math.floor(num(c.count, 0) + EPS), 0, cap)
-		local found = count > 0
-		table.insert(out, {
-			id = entry.id,
-			name = (T.caleItems :: any)[entry.id] or entry.id,
-			odds = string.format(T.cale.odds, grouped(entry.oneIn)),
-			count = count,
-			cap = cap,
-			progress = string.format(
-				if cap > 0 and count >= cap then T.cale.maxed else T.cale.progress,
-				whole(count),
-				whole(cap)
-			),
-			found = found,
-			buff = if found then buffOf(entry) else T.cale.hidden,
-		})
-	end
-	return out
-end
-
 -- Boss -----------------------------------------------------------------------------
 
 --- The boss bar and its buttons (shown in the boss room).
@@ -763,7 +904,7 @@ function QuaisView.titles(snap: any): TitlesView
 		local row: TitleRow = {
 			id = entry.id,
 			name = (T.titles :: any)[entry.id] or entry.id,
-			odds = string.format(T.cale.odds, grouped(entry.oneIn)),
+			odds = string.format(T.titlesView.odds, grouped(entry.oneIn)),
 			effect = effect,
 			owned = isOwned,
 			equipped = isEquipped,
