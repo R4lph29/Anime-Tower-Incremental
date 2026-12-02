@@ -7,6 +7,7 @@ local BossFight = require("../src/shared/Core/BossFight")
 local Caisses = require("../src/shared/Core/Caisses")
 local Titres = require("../src/shared/Core/Titres")
 local Arbre = require("../src/shared/Core/Arbre")
+local Cale = require("../src/shared/Core/Cale")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
 type Session = QuaisSession.Session
@@ -108,12 +109,22 @@ local function enter(s: Session, room: any)
 	assert(ok, `could not enter {room}: {reason}`)
 end
 
-local function fullContraband(): { [string]: number }
-	local counts = {}
-	for _, entry in QuaisTuning.Cale.contraband do
-		counts[entry.id] = entry.cap
+-- Every item of the Cale at MAX, shinies too: a dig then finds nothing and
+-- the multipliers stay put.
+local function fullCale(): Cale.Finds
+	local finds: Cale.Finds = { counts = {}, shiny = {} }
+	for _, item in QuaisTuning.Cale.items do
+		finds.counts[item.id] = item.cap
+		finds.shiny[item.id] = item.cap
 	end
-	return counts
+	return finds
+end
+
+-- Enters the cale and stands in its dig square.
+local function dig(s: Session)
+	enter(s, "cale")
+	local ok, reason = QuaisSession.setDigging(s, true)
+	assert(ok, `could not dig: {reason}`)
 end
 
 -- Ticks `seconds` in steps of at most 1 s (tick clamps each step to 1 s).
@@ -142,24 +153,28 @@ local function moneyNumber(s: Session): number
 	return BigNum.toNumber(s.money)
 end
 
--- Money earned over `seconds` of ticks of `dt` in `room`, against the model.
-local function measuredRate(room: any): (number, number)
+-- Money earned over `seconds` of ticks of `dt` in `room` (standing in the
+-- dig square when `digging`), against the model.
+local function measuredRate(room: any, digging: boolean?): (number, number)
 	local s = QuaisSession.new()
 	reach(s, TOTAL)
 	s.state.registre.rendement = 6
 	s.state.registre.frequence = 3
 	s.state.caisses.boost = 4
-	s.state.cale = fullContraband()
+	s.state.cale = fullCale()
 	s.state.arbre = { depart_argent = true, plus_coffres_1 = true }
 	s.ownedTitles = { "docker" }
 	s.state.titres.equipped = { "docker" }
 	enter(s, room)
+	if digging then
+		assert(QuaisSession.setDigging(s, true))
+	end
 	local rng = newRng(7)
 	local seconds, dt = 600, 0.1
 	for _ = 1, math.floor(seconds / dt + 0.5) do
 		QuaisSession.tick(s, dt, rng)
 	end
-	local expected = BigNum.toNumber(Income.perSecond(s.state, room)) * seconds
+	local expected = BigNum.toNumber(Income.perSecond(s.state, room, digging)) * seconds
 	return moneyNumber(s), expected
 end
 
@@ -196,7 +211,8 @@ end
 
 -- A small scripted bot that plays a session through the public API only:
 -- buys the next stair whenever it can, then goes round the rooms on a fixed
--- 120 s cycle (caisses, arbre, registre, titres, then the cale), buying in
+-- 120 s cycle (caisses, arbre, registre, titres, then the cale, where it
+-- stands in the dig square), buying in
 -- each room the cheapest thing it can afford that costs no more than the
 -- next stair. Once every stair is bought it fights the boss, touched with
 -- the simulator's chance per hit, and goes shopping again after a lost fight.
@@ -357,7 +373,10 @@ local function playthrough(seed: number): (Session, number, { any })
 			room = "titres"
 		end
 		goTo(view, room)
-		if room == "caisses" then
+		if room == "cale" then
+			-- the bot stands in the dig square (staying in it keeps the clock)
+			assert(QuaisSession.setDigging(s, true))
+		elseif room == "caisses" then
 			for _, crate in snap().crates do
 				assert(QuaisSession.collectCrate(s, crate.id))
 			end
@@ -405,7 +424,9 @@ return {
 		for _, v in s.state.caisses :: any do
 			assert(v == 0)
 		end
-		assert(next(s.state.arbre) == nil and next(s.state.cale) == nil)
+		assert(next(s.state.arbre) == nil)
+		assert(next(s.state.cale.counts) == nil and next(s.state.cale.shiny) == nil)
+		assert(s.digging == false and s.digs == 0 and s.digClock == 0 and s.lastFind == nil)
 		assert(s.state.titres.chanceLevel == 0 and s.state.titres.vitesseLevel == 0)
 		assert(s.autoRoll == false)
 		assert(next(s.doors) == nil, "every door starts shut")
@@ -422,9 +443,18 @@ return {
 		assert(math.abs(got / expected - 1) < 0.02, `{got} vs {expected}`)
 	end,
 
-	["tick money matches Income.perSecond in the cale"] = function()
-		local got, expected = measuredRate("cale")
+	["tick money matches Income.perSecond in the dig square of the cale"] = function()
+		local got, expected = measuredRate("cale", true)
 		assert(math.abs(got / expected - 1) < 0.02, `{got} vs {expected}`)
+		local registre = measuredRate("registre")
+		assert(got > registre * 1.1, "the dig pays on top of the Registre")
+	end,
+
+	["tick money matches Income.perSecond in the cale out of the square"] = function()
+		local got, expected = measuredRate("cale", false)
+		assert(math.abs(got / expected - 1) < 0.02, `{got} vs {expected}`)
+		local registre = measuredRate("registre")
+		assert(math.abs(got / registre - 1) < 0.02, "out of the square: the Registre only")
 	end,
 
 	["the registre income falls from the start, before the registre is open"] = function()
@@ -444,44 +474,194 @@ return {
 		assert(moneyNumber(s) == QuaisTuning.Income.baseTickMoney)
 	end,
 
-	["the cale opens chests and finds contraband only in the cale"] = function()
+	-- the dig of the Cale (Review Focus 1 and 5) --------------------------------
+	["no dig out of the square, even in the cale; digs only in the square"] = function()
 		local s = QuaisSession.new()
 		reach(s, STEPS.cale)
-		for _ = 1, 30 do
-			QuaisSession.tick(s, 1, newRng(3))
-		end
-		assert(next(s.state.cale) == nil, "no contraband outside the cale")
+		advance(s, 30, newRng(3))
+		assert(s.digs == 0 and next(s.state.cale.counts) == nil, "no dig on the stairs")
 		enter(s, "cale")
-		local rng = newRng(3)
-		for _ = 1, 30 do
-			QuaisSession.tick(s, 1, rng)
-		end
-		assert((s.state.cale.commune or 0) >= 25, tostring(s.state.cale.commune))
+		advance(s, 30, newRng(3))
+		assert(
+			s.digs == 0 and next(s.state.cale.counts) == nil,
+			"no dig in the cale out of the square"
+		)
+		assert(QuaisSession.setDigging(s, true))
+		advance(s, 30, newRng(3))
+		assert(s.digs == 30, tostring(s.digs))
+		assert((s.state.cale.counts.clou or 0) >= 15, tostring(s.state.cale.counts.clou))
+		assert(QuaisSession.setDigging(s, false))
+		advance(s, 30, newRng(3))
+		assert(s.digs == 30, "the dig stops once out of the square")
 	end,
 
-	["more chests from the tree open more at once"] = function()
+	["one dig per digInterval, divided by the tree's dig speed"] = function()
 		local s = QuaisSession.new()
 		reach(s, STEPS.cale)
+		dig(s)
+		local interval = QuaisTuning.Cale.digInterval
+		for _ = 1, 100 do
+			QuaisSession.tick(s, interval / 10, newRng(1))
+		end
+		assert(s.digs == 10, tostring(s.digs))
 		s.state.arbre = { depart_argent = true, plus_coffres_1 = true }
-		enter(s, "cale")
-		local rng = newRng(5)
-		for _ = 1, 10 do
-			QuaisSession.tick(s, 1, rng)
+		local before = s.digs
+		for _ = 1, 100 do
+			QuaisSession.tick(s, interval / 10, newRng(1))
 		end
-		assert(s.state.cale.commune == 20, tostring(s.state.cale.commune))
+		-- 10 intervals at speed x1.25
+		assert(s.digs - before == 12, tostring(s.digs - before))
 	end,
 
-	["contraband luck comes from the tree only, not the titres chance"] = function()
-		-- an rng stuck at 0.003 finds a rare (1 in 400) only with luck 1.5
+	["leaving the square then coming back restarts the dig clock: no free dig"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.cale)
+		dig(s)
+		local interval = QuaisTuning.Cale.digInterval
+		QuaisSession.tick(s, interval * 0.9, newRng(1))
+		assert(s.digs == 0)
+		assert(QuaisSession.setDigging(s, false))
+		assert(s.digClock == 0, "the clock goes back to 0 out of the square")
+		QuaisSession.tick(s, interval * 0.5, newRng(1))
+		assert(QuaisSession.setDigging(s, true))
+		QuaisSession.tick(s, interval * 0.5, newRng(1))
+		assert(s.digs == 0, "the time spent before leaving does not count")
+		QuaisSession.tick(s, interval * 0.5, newRng(1))
+		assert(s.digs == 1, tostring(s.digs))
+		-- standing still in the square keeps the clock
+		QuaisSession.tick(s, interval * 0.6, newRng(1))
+		assert(QuaisSession.setDigging(s, true))
+		QuaisSession.tick(s, interval * 0.4, newRng(1))
+		assert(s.digs == 2, tostring(s.digs))
+	end,
+
+	["changing room, a teleport or a death stops the dig until the square again"] = function()
+		local s = QuaisSession.new()
+		reach(s, TOTAL)
+		-- "walking": a teleport out of the zone or a death (no room)
+		for _, place in { "registre", "walking", "boss" } do
+			local away = if place == "walking" then nil else place
+			dig(s)
+			QuaisSession.tick(s, 0.5, newRng(1))
+			enter(s, away)
+			assert(s.digging == false and s.digClock == 0, place)
+			assert(QuaisSession.snapshot(s).cale.digging == false)
+			local digs = s.digs
+			advance(s, 10, newRng(1))
+			assert(s.digs == digs, "no dig away from the cale")
+			enter(s, "cale")
+			advance(s, 10, newRng(1))
+			assert(s.digs == digs and s.digging == false, "back in the cale, out of the square")
+		end
+	end,
+
+	["setDigging is refused out of the cale, and for anything but a boolean"] = function()
+		local s = QuaisSession.new()
+		reach(s, TOTAL)
+		enter(s, "registre")
+		assertRefused(s, "dig from the registre", function(x)
+			return QuaisSession.setDigging(x, true)
+		end)
+		local _, reason = QuaisSession.setDigging(s, true)
+		assert(reason == "wrong_room", tostring(reason))
+		assert(QuaisSession.setDigging(s, false), "stopping is always fine")
+		enter(s, "cale")
+		for _, bad in { "yes", 1, {}, 0 / 0, nil } :: { any } do
+			assertRefused(s, "setDigging " .. tostring(bad), function(x)
+				return QuaisSession.setDigging(x, bad)
+			end)
+		end
+	end,
+
+	["a dig pays moneyFraction x the Registre payout x the money multiplier"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.cale)
+		s.state.registre.rendement = 3
+		s.state.caisses.boost = 10
+		dig(s)
+		local multiplier = Income.moneyMultiplier(s.state)
+		local payout = QuaisTuning.Income.baseTickMoney * QuaisTuning.Registre.rendement.growth ^ 3
+		-- one second: one Registre payout and one dig (it finds the clou)
+		QuaisSession.tick(s, 1, constRng(0.99))
+		local expected = payout * multiplier * (1 + QuaisTuning.Cale.moneyFraction)
+		assert(math.abs(moneyNumber(s) / expected - 1) < 1e-9, `{moneyNumber(s)} vs {expected}`)
+		assert(s.digs == 1 and s.state.cale.counts.clou == 1)
+		local snap = QuaisSession.snapshot(s)
+		local perDig = BigNum.toNumber(Income.moneyPerDig(s.state))
+		assert(math.abs(snap.cale.moneyPerDig / perDig - 1) < 1e-9, tostring(snap.cale.moneyPerDig))
+	end,
+
+	["an item found goes up in snap.cale.items and in lastFinds.seq"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.cale)
+		dig(s)
+		assert(QuaisSession.snapshot(s).cale.lastFinds == nil, "nothing found yet")
+		QuaisSession.tick(s, 1, constRng(0.99)) -- the clou, no shiny
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.cale.items[1].id == "clou" and snap.cale.items[1].count == 1)
+		local last = snap.cale.lastFinds
+		assert(last.seq == 1 and last.id == "clou" and last.shiny == false)
+		-- an rng at 0: the black pearl, then the shinies of the clou and the pearl
+		QuaisSession.tick(s, 1, constRng(0))
+		snap = QuaisSession.snapshot(s)
+		local perle = snap.cale.items[#snap.cale.items]
+		assert(perle.id == "perle" and perle.count == 1 and perle.shiny == 1)
+		assert(snap.cale.items[1].shiny == 1)
+		last = snap.cale.lastFinds
+		assert(last.seq == 4 and last.id == "perle" and last.shiny == true, `{last.seq} {last.id}`)
+		assert(snap.cale.digs == 2)
+	end,
+
+	["every item at MAX: the dig pays its money, finds nothing, the shinies go on"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.cale)
+		for _, item in QuaisTuning.Cale.items do
+			s.state.cale.counts[item.id] = item.cap
+		end
+		dig(s)
+		local multiplier = Income.moneyMultiplier(s.state)
+		QuaisSession.tick(s, 1, constRng(0.5))
+		local expected = QuaisTuning.Income.baseTickMoney
+			* multiplier
+			* (1 + QuaisTuning.Cale.moneyFraction)
+		assert(math.abs(moneyNumber(s) / expected - 1) < 1e-9, `{moneyNumber(s)} vs {expected}`)
+		assert(s.lastFind == nil, "nothing found")
+		QuaisSession.tick(s, 1, constRng(0))
+		assert(s.digs == 2 and s.lastFind ~= nil and s.lastFind.shiny, "a shiny is still found")
+		for _, item in QuaisTuning.Cale.items do
+			assert(s.state.cale.counts[item.id] == item.cap, item.id)
+		end
+	end,
+
+	["dig luck comes from the tree only, not the titres chance nor the cale luck"] = function()
+		-- an rng stuck at 0.06 finds the bouteille (1 in 20) only with luck 1.5,
+		-- else the piece (1 in 5)
 		local s = QuaisSession.new()
 		reach(s, STEPS.cale)
 		s.state.titres.chanceLevel = QuaisTuning.Titres.chance.maxLevel
-		enter(s, "cale")
-		QuaisSession.tick(s, 1, constRng(0.003))
-		assert(s.state.cale.rare == nil, "titres chance must not feed contraband")
+		s.state.cale.counts.carte = 4 -- Cale luck +1
+		dig(s)
+		QuaisSession.tick(s, 1, constRng(0.06))
+		assert(s.lastFind and s.lastFind.id == "piece", "only the tree feeds the dig luck")
 		s.state.arbre = { depart_argent = true, plus_coffres_1 = true, chance_contrebande_1 = true }
-		QuaisSession.tick(s, 1, constRng(0.003))
-		assert((s.state.cale.rare or 0) >= 1, "tree luck finds the rare")
+		QuaisSession.tick(s, 1, constRng(0.06))
+		assert(s.lastFind and s.lastFind.id == "bouteille", "the tree luck finds the bouteille")
+	end,
+
+	["the cale luck raises the titres luck beyond the button's 4"] = function()
+		-- an rng stuck at 0.000045 draws the amiral (1 in 100 000) only with luck > 4.5
+		local s = rich()
+		s.state.titres.chanceLevel = QuaisTuning.Titres.chance.maxLevel
+		enter(s, "titres")
+		assert(QuaisSession.snapshot(s).roll.luck == 4)
+		local _, _, plain = QuaisSession.rollTitle(s, constRng(0.000045))
+		assert(plain ~= "amiral_des_marees", tostring(plain))
+		s.state.cale.counts.bouteille = 30 -- Cale luck x1.25: 5
+		local luck = 4 * Cale.multipliers(QuaisTuning.Cale, s.state.cale).luck
+		assert(luck > 4.5 and QuaisSession.snapshot(s).roll.luck == luck)
+		advance(s, 5)
+		local _, _, lucky = QuaisSession.rollTitle(s, constRng(0.000045))
+		assert(lucky == "amiral_des_marees", tostring(lucky))
 	end,
 
 	["jetons from picking every crate at once match Income.jetonsPerSecond"] = function()
@@ -1601,7 +1781,8 @@ return {
 				== BigNum.format(Pricing.upgradeCost(rendement.baseCost, rendement.costGrowth, 0))
 		)
 		assert(snap.stairs.count == STEPS.caisses and snap.stairs.total == TOTAL)
-		assert(snap.contraband.commune.cap == 50)
+		assert(snap.contraband == nil, "the old contraband is gone")
+		assert(snap.cale.items[1].id == "clou" and snap.cale.items[1].cap == 50)
 		assert(table.find(snap.tree.buyable, "depart_argent"))
 		assert(type(snap.incomePerSecond.text) == "string")
 		assert(snap.boss.active == false and snap.boss.defeated == false)
@@ -1609,6 +1790,64 @@ return {
 		enter(s, nil)
 		snap = QuaisSession.snapshot(s)
 		assert(snap.room == nil and snap.walking == true)
+	end,
+
+	["the snapshot shows the cale: items, digs, money per dig, multipliers"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.cale)
+		local snap = QuaisSession.snapshot(s)
+		local cale = snap.cale
+		assert(cale.name == "La Cale", tostring(cale.name))
+		assert(cale.digging == false and cale.digs == 0 and cale.lastFinds == nil)
+		assert(#cale.items == #QuaisTuning.Cale.items)
+		for i, item in QuaisTuning.Cale.items do
+			local row = cale.items[i]
+			assert(row.id == item.id and row.oneIn == item.oneIn, item.id)
+			assert(row.count == 0 and row.cap == item.cap, item.id)
+			assert(row.shiny == 0 and row.shinyCap == item.cap, item.id)
+		end
+		assert(cale.mult.money == 1 and cale.mult.jetons == 1 and cale.mult.luck == 1)
+		local perDig = QuaisTuning.Income.baseTickMoney * QuaisTuning.Cale.moneyFraction
+		assert(math.abs(cale.moneyPerDig - perDig) < 1e-9, tostring(cale.moneyPerDig))
+		-- standing in the square: digging, and the dig in the money per second
+		dig(s)
+		s.state.cale.counts.perle = 2
+		s.state.cale.shiny.perle = 1
+		snap = QuaisSession.snapshot(s)
+		assert(snap.cale.digging == true)
+		local perle = snap.cale.items[#snap.cale.items]
+		assert(perle.count == 2 and perle.shiny == 1)
+		local mult = Cale.multipliers(QuaisTuning.Cale, s.state.cale)
+		assert(snap.cale.mult.money == mult.money and snap.cale.mult.luck == mult.luck)
+		assert(snap.cale.mult.jetons == mult.jetons)
+		local income = BigNum.fromParts(snap.incomePerSecond.m, snap.incomePerSecond.e)
+		local expected = Income.perSecond(s.state, "cale", true)
+		assert(math.abs(BigNum.ratio(income, expected) - 1) < 1e-9, "the dig is in the income")
+		assertSerialisable(snap, "cale snapshot")
+		-- hostile counts never show past the cap, nor below 0
+		s.state.cale.counts.clou = 0 / 0
+		s.state.cale.counts.piece = 1e9
+		s.state.cale.shiny.perle = -4
+		snap = QuaisSession.snapshot(s)
+		assert(snap.cale.items[1].count == 0 and snap.cale.items[2].count == 40)
+		assert(snap.cale.items[#snap.cale.items].shiny == 0)
+		assertSerialisable(snap, "hostile cale snapshot")
+	end,
+
+	["a crate pays valeur x the titles jetons x the cale jetons"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.caisses)
+		s.state.caisses.valeur = 10
+		s.ownedTitles = { "arrimeur" }
+		s.state.titres.equipped = { "arrimeur" }
+		s.state.cale.counts.boussole = 20 -- Cale jetons x1.25
+		enter(s, "caisses")
+		waitCrate(s, newRng(1))
+		assert(QuaisSession.collectCrate(s, s.crates[1].id))
+		local cale = Cale.multipliers(QuaisTuning.Cale, s.state.cale).jetons
+		assert(cale > 1)
+		local expected = Caisses.jetonsPerCrate(10) * 1.25 * cale
+		assert(math.abs(s.jetons - expected) < 1e-9, tostring(s.jetons))
 	end,
 
 	["a maxed button shows as maxed"] = function()

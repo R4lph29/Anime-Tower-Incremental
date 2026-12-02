@@ -1,6 +1,7 @@
 --!strict
 local Arbre = require("../src/shared/Core/Arbre")
 local ArbreLayout = require("../src/shared/Config/ArbreLayout")
+local QuaisText = require("../src/shared/Config/QuaisText")
 
 local function near(a: number, b: number): boolean
 	return math.abs(a - b) < 1e-9
@@ -38,11 +39,26 @@ return {
 	["effectsOf with nothing owned is neutral"] = function()
 		local fx = Arbre.effectsOf({})
 		assert(fx.moneyMult == 1)
-		assert(fx.contrabandLuck == 1)
-		assert(fx.caleChests == 0)
+		assert(fx.digSpeed == 1)
+		assert(fx.digLuck == 1)
+		assert(fx.contrabandLuck == nil and fx.caleChests == nil, "the chest effects are gone")
 		assert(fx.maxAliveBonus == 0)
 		assert(fx.pickupRange == 0)
 		assert(fx.goldenShare == 0)
+	end,
+
+	["the two cale nodes speed up the dig and raise its luck"] = function()
+		local fx = Arbre.effectsOf({ plus_coffres_1 = true })
+		assert(near(fx.digSpeed, 1.25) and fx.digLuck == 1, tostring(fx.digSpeed))
+		fx = Arbre.effectsOf({ plus_coffres_1 = true, chance_contrebande_1 = true })
+		assert(near(fx.digSpeed, 1.25) and near(fx.digLuck, 1.5), tostring(fx.digLuck))
+		assert(QuaisText.nodes.plus_coffres_1.name == "Vitesse de fouille")
+		assert(QuaisText.nodes.chance_contrebande_1.name == "Chance de fouille")
+		for _, id in { "plus_coffres_1", "chance_contrebande_1" } do
+			local description = QuaisText.nodes[id].description
+			assert(not string.find(string.lower(description), "coffre", 1, true), id)
+			assert(not string.find(string.lower(description), "contrebande", 1, true), id)
+		end
 	end,
 
 	["multipliers multiply"] = function()

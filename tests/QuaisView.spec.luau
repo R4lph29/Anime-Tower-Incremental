@@ -140,8 +140,8 @@ return {
 			local n = QuaisText.nodes[node.id]
 			assert(n and type(n.name) == "string" and type(n.description) == "string", node.id)
 		end
-		for _, entry in QuaisTuning.Cale.contraband do
-			assert(type(QuaisText.rarities[entry.id]) == "string", entry.id)
+		for _, item in QuaisTuning.Cale.items do
+			assert(type(QuaisText.caleItems[item.id]) == "string", item.id)
 		end
 		for _, entry in QuaisTuning.Titres.list do
 			assert(type(QuaisText.titles[entry.id]) == "string", entry.id)
@@ -368,11 +368,11 @@ return {
 		-- arbre: owned / total nodes
 		s.state.arbre.depart_argent = true
 		s.state.arbre.plus_argent_2 = true
-		-- cale: found contraband / caps over the rarities
-		s.state.cale = { commune = 25, rare = 3 }
+		-- cale: items found / caps over the items
+		s.state.cale = { counts = { clou = 25, piece = 3 }, shiny = {} }
 		local caps = 0
-		for _, entry in QuaisTuning.Cale.contraband do
-			caps += entry.cap
+		for _, item in QuaisTuning.Cale.items do
+			caps += item.cap
 		end
 		local list = QuaisView.teleport(snap(s))
 		local byRoom = {}
@@ -411,10 +411,10 @@ return {
 			s.state.arbre[node.id] = true
 		end
 		local full = {}
-		for _, entry in QuaisTuning.Cale.contraband do
-			full[entry.id] = entry.cap
+		for _, item in QuaisTuning.Cale.items do
+			full[item.id] = item.cap
 		end
-		s.state.cale = full
+		s.state.cale = { counts = full, shiny = {} }
 		s.bossDefeated = true
 		for _, entry in QuaisView.teleport(snap(s)) do
 			assert(entry.percent == 100, `{entry.room}: {entry.percent}`)
@@ -423,32 +423,33 @@ return {
 	end,
 
 	-- cale index ---------------------------------------------------------------
-	["caleIndex: odds, progress, an unfound rarity hides its buff"] = function()
+	["caleIndex: odds, progress, an unfound item hides its buff"] = function()
 		local s = QuaisSession.new()
-		s.state.cale = { commune = 12 }
+		s.state.cale.counts.clou = 12
 		local rows = QuaisView.caleIndex(snap(s))
-		assert(#rows == #QuaisTuning.Cale.contraband)
-		local commune = rowById(rows, "commune")
-		assert(commune.found and commune.count == 12 and commune.cap == 50)
-		assert(commune.progress == "12/50", commune.progress)
-		assert(commune.odds == "1 sur 1", commune.odds)
-		assert(commune.buff ~= "???" and string.find(commune.buff, "Argent", 1, true), commune.buff)
-		assert(commune.name == QuaisText.rarities.commune)
-		local rare = rowById(rows, "rare")
-		assert(not rare.found and rare.count == 0 and rare.buff == "???")
-		assert(rare.odds == "1 sur 400", rare.odds)
-		assert(rare.progress == "0/30")
-		assert(rowById(rows, "legendaire").odds == "1 sur 100 000")
-		s.state.cale = { commune = 50 }
-		assert(rowById(QuaisView.caleIndex(snap(s)), "commune").progress == "MAX 50/50")
+		assert(#rows == #QuaisTuning.Cale.items)
+		local clou = rowById(rows, "clou")
+		assert(clou.found and clou.count == 12 and clou.cap == 50)
+		assert(clou.progress == "12/50", clou.progress)
+		assert(clou.odds == "1 sur 1", clou.odds)
+		assert(clou.buff ~= "???" and string.find(clou.buff, "Argent", 1, true), clou.buff)
+		assert(clou.name == QuaisText.caleItems.clou)
+		local piece = rowById(rows, "piece")
+		assert(not piece.found and piece.count == 0 and piece.buff == "???")
+		assert(piece.odds == "1 sur 5", piece.odds)
+		assert(piece.progress == "0/40")
+		assert(rowById(rows, "perle").odds == "1 sur 1 000 000")
+		s.state.cale.counts.clou = 50
+		assert(rowById(QuaisView.caleIndex(snap(s)), "clou").progress == "MAX 50/50")
 	end,
 
-	["caleIndex: the buff reads the tuning (money per find)"] = function()
+	["caleIndex: the buff is the item's bonus at MAX, from the Cale definition"] = function()
 		local s = QuaisSession.new()
-		s.state.cale = { commune = 12, rare = 1 }
+		s.state.cale.counts = { clou = 12, carte = 1 }
 		local rows = QuaisView.caleIndex(snap(s))
-		assert(rowById(rows, "commune").buff == "Argent : +12 % (+1 % par exemplaire)")
-		assert(rowById(rows, "rare").buff == "Argent : +5 % (+5 % par exemplaire)")
+		assert(rowById(rows, "clou").buff == "Argent : ×1.1", rowById(rows, "clou").buff)
+		local carte = rowById(rows, "carte").buff
+		assert(carte == "Argent : ×4 · Jetons : ×2.5 · Chance : ×2", carte)
 	end,
 
 	-- titles -------------------------------------------------------------------
@@ -555,7 +556,7 @@ return {
 			assert(type(entry.name) == "string")
 			assert(entry.percent == 0 and entry.percentText == "0 % terminé", entry.room)
 		end
-		assert(#QuaisView.caleIndex({}) == #QuaisTuning.Cale.contraband)
+		assert(#QuaisView.caleIndex({}) == #QuaisTuning.Cale.items)
 		local titles = QuaisView.titles({})
 		assert(#titles.owned == 0 and titles.equippedCount == 0 and titles.slots == 2)
 		local boss = QuaisView.boss({})
@@ -577,7 +578,7 @@ return {
 			buttons = { rendement = { level = "a", price = "b" }, frequence = 3 },
 			tree = { owned = "x", buyable = { 1, 2 }, prices = { depart_argent = 9 } },
 			titles = { owned = { 5, {} }, equipped = "x" },
-			contraband = { commune = { count = nan, cap = "x" } },
+			cale = { items = { { id = "clou", count = nan, cap = "x" }, 5, { id = {} } } },
 			boss = { hpFraction = nan, lives = math.huge, restartIn = -1 },
 			roll = { price = {}, cooldown = nan },
 			teleport = { registre = "yes" },
@@ -721,7 +722,7 @@ return {
 		s.money = BigNum.new(1e6)
 		s.ownedTitles = { "docker" }
 		s.state.titres.equipped = { "docker" }
-		s.state.cale = { commune = 3 }
+		s.state.cale.counts.clou = 3
 		for _, room in { "arbre", "registre", "caisses", "titres", "cale", "boss" } do
 			QuaisSession.setRoom(s, room :: any)
 			local view = serverSnap(s, standIn(room))

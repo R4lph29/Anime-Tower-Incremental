@@ -220,11 +220,13 @@ local QuaisTuning = {
 		restartDelay = 20, -- seconds before a lost fight starts again
 		-- The most a player can REACH in the zone, which sets the boss hp: every
 		-- button and tree node at its max, these two titles equipped (the best
-		-- moneyMult among titles with oneIn <= 600) and these contraband counts,
-		-- income of the Registre alone (only the Registre pays in the boss room).
+		-- moneyMult among titles with oneIn <= 600) and these Cale counts (the
+		-- five most common items at MAX, no shiny: the dig target before the
+		-- boss; the rarer items are for the returns), income of the Registre
+		-- alone (only the Registre pays in the boss room).
 		reference = {
 			titles = { "maitre_de_quai", "docker" },
-			contraband = { commune = 50, rare = 0, epique = 0, legendaire = 0 },
+			cale = { clou = 50, piece = 40, bouteille = 30, dent = 25, boussole = 20 },
 		},
 		-- Ground attacks of the greybox (BossAttacks). World-feel placeholders,
 		-- NOT simulated: the simulator only knows touchChance above.

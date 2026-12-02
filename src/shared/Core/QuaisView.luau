@@ -36,6 +36,9 @@ local Caisses = require("./Caisses")
 -- selene: allow(incorrect_standard_library_use)
 local Titres = require("./Titres")
 
+-- selene: allow(incorrect_standard_library_use)
+local Cale = require("./Cale")
+
 type BigNum = BigNum.BigNum
 
 export type RowState = "buy" | "maxed" | "poor" | "locked" | "info"
@@ -489,11 +492,7 @@ local function caleRows(s: { [any]: any }): { Row }
 		infoRow(
 			"index",
 			T.panel.caleIndex,
-			string.format(
-				T.panel.caleIndexDetail,
-				whole(found),
-				whole(#QuaisTuning.Cale.contraband)
-			)
+			string.format(T.panel.caleIndexDetail, whole(found), whole(#QuaisTuning.Cale.items))
 		),
 	}
 end
@@ -542,7 +541,7 @@ end
 
 -- How much of a room is done, 0..100, from the snapshot alone: the levels
 -- bought over the max levels of its buttons (registre, caisses, titres), the
--- owned nodes over all nodes (arbre), the contraband found over the caps
+-- owned nodes over all nodes (arbre), the Cale items found over the caps
 -- (cale), and 100 once Capitaine Ronce is beaten (boss). A missing field
 -- counts as 0.
 local function roomPercent(s: { [any]: any }, room: string): number
@@ -649,29 +648,47 @@ end
 
 -- Index of the Cale ---------------------------------------------------------------
 
--- What a rarity gives, from Income: each find adds contrabandBonusPerFind to
--- the money multiplier (additive), up to the cap.
-local function buffOf(id: string, count: number): string
-	local bonus = (QuaisTuning.Income.contrabandBonusPerFind :: any)[id]
-	if not isFinite(bonus) then
-		return T.cale.unknownBuff
+local CURRENCIES = { "money", "jetons", "luck" }
+
+-- What an item gives at MAX, per currency, from the Cale rules:
+-- "Argent : ×4 · Jetons : ×2.5 · Chance : ×2".
+local function buffOf(item: QuaisTuning.CaleItem): string
+	local def = QuaisTuning.Cale
+	local mult = Cale.multipliers(def, { counts = { [item.id] = item.cap }, shiny = {} }) :: any
+	local parts: { string } = {}
+	for _, key in CURRENCIES do
+		if mult[key] > 1 + EPS then
+			local label = (T.ui.cale.currencies :: any)[key]
+			table.insert(parts, string.format(T.ui.cale.bonus, label, decimal(mult[key])))
+		end
 	end
-	return string.format(T.cale.buff, decimal(count * bonus * 100), decimal(bonus * 100))
+	return table.concat(parts, T.ui.cale.separator)
 end
 
---- One row per rarity of the Cale, from the most common to the rarest; an
+-- The Cale items of the snapshot (`cale.items`, an array) by id.
+local function caleItemsById(snap: any): { [string]: { [any]: any } }
+	local out: { [string]: { [any]: any } } = {}
+	for _, row in tbl(tbl(tbl(snap).cale).items) do
+		if type(row) == "table" and type(row.id) == "string" then
+			out[row.id] = row
+		end
+	end
+	return out
+end
+
+--- One row per item of the Cale, from the most common to the rarest; an
 --- unfound one keeps its odds and hides its buff.
 function QuaisView.caleIndex(snap: any): { CaleRow }
-	local contraband = tbl(tbl(snap).contraband)
+	local items = caleItemsById(snap)
 	local out: { CaleRow } = {}
-	for _, entry in QuaisTuning.Cale.contraband do
-		local c = tbl(contraband[entry.id])
+	for _, entry in QuaisTuning.Cale.items do
+		local c = tbl(items[entry.id])
 		local cap = math.max(0, math.floor(num(c.cap, entry.cap) + EPS))
 		local count = math.clamp(math.floor(num(c.count, 0) + EPS), 0, cap)
 		local found = count > 0
 		table.insert(out, {
 			id = entry.id,
-			name = (T.rarities :: any)[entry.id] or entry.id,
+			name = (T.caleItems :: any)[entry.id] or entry.id,
 			odds = string.format(T.cale.odds, grouped(entry.oneIn)),
 			count = count,
 			cap = cap,
@@ -681,7 +698,7 @@ function QuaisView.caleIndex(snap: any): { CaleRow }
 				whole(cap)
 			),
 			found = found,
-			buff = if found then buffOf(entry.id, count) else T.cale.hidden,
+			buff = if found then buffOf(entry) else T.cale.hidden,
 		})
 	end
 	return out

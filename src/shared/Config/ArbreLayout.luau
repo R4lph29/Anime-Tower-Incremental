@@ -41,19 +41,21 @@ local layout: { Node } = {
 		currency = "argent",
 		effect = { key = "moneyMult", kind = "mul", value = 2 },
 	},
+	-- the two nodes of the Cale: its dig speed (divides the dig interval) and
+	-- its dig luck (Cale.rollDig); ids kept from the chests they replace
 	{
 		id = "plus_coffres_1",
 		neighbours = { "depart_argent", "chance_contrebande_1" },
 		cost = 450,
 		currency = "jetons",
-		effect = { key = "caleChests", kind = "add", value = 1 },
+		effect = { key = "digSpeed", kind = "mul", value = 1.25 },
 	},
 	{
 		id = "chance_contrebande_1",
 		neighbours = { "plus_coffres_1" },
 		cost = 180,
 		currency = "jetons",
-		effect = { key = "contrabandLuck", kind = "mul", value = 1.5 },
+		effect = { key = "digLuck", kind = "mul", value = 1.5 },
 	},
 	{
 		id = "plus_caisses_1",

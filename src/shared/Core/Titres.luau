@@ -8,7 +8,7 @@ local Tuning = QuaisTuning.Titres
 local Entries = Tuning.list
 
 local MAX_EQUIPPED = Tuning.maxEquipped
--- the roll's luck never exceeds what the Chance button can give
+-- the most the Chance button gives; the Cale's luck goes on top (rollLuck)
 local MAX_LUCK = Tuning.chance.maxMultiplier
 
 -- Anything with NextNumber(): a Roblox `Random` fits, and so does a seeded
@@ -37,11 +37,12 @@ end
 
 --- One roll yields exactly one title. Walks from the rarest to the most
 --- common; an entry hits with probability min(1, luck / oneIn) (luck only
---- applies to entries with oneIn > 1) and the first hit wins. luck is clamped
---- to [1, 4]; NaN or <= 0 counts as 1. The common title (oneIn 1) is the
+--- applies to entries with oneIn > 1) and the first hit wins. luck below 1,
+--- NaN or <= 0 counts as 1; there is no upper bound here (the cap of 4 is on
+--- the Chance button, see rollLuck). The common title (oneIn 1) is the
 --- fallback, so a roll never fails.
 function Titres.roll(rng: Rng, luck: number): string
-	local multiplier = clamp(luck, 1, MAX_LUCK)
+	local multiplier = clamp(luck, 1, math.huge)
 	for i = #Entries, 1, -1 do
 		local entry = Entries[i]
 		local odds = if entry.oneIn > 1 then multiplier / entry.oneIn else 1
@@ -98,6 +99,20 @@ function Titres.luckMultiplier(level: number): number
 	local cfg = Tuning.chance
 	local l = clamp(level, 0, cfg.maxLevel)
 	return 1 + (cfg.maxMultiplier - 1) * l / cfg.maxLevel
+end
+
+--- Luck of a roll: min(4, the Chance button's multiplier) x the Cale's luck
+--- multiplier (Cale.multipliers(...).luck), which goes on top of the
+--- button's cap (spec of the Cale, "Chance et plafond des Titres"). A Cale
+--- luck that is not a finite number >= 1 counts as 1.
+function Titres.rollLuck(chanceLevel: number, caleLuck: number): number
+	local bonus = if type(caleLuck) == "number"
+			and caleLuck == caleLuck
+			and caleLuck >= 1
+			and caleLuck < math.huge
+		then caleLuck
+		else 1
+	return math.min(MAX_LUCK, Titres.luckMultiplier(chanceLevel)) * bonus
 end
 
 --- Seconds between two rolls: 2.4 at level 0 down to 0.8 at level 8, rounded

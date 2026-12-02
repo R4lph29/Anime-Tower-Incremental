@@ -321,6 +321,15 @@ return {
 		assert(Cale.maxed(DEF, finds) == 1)
 	end,
 
+	["digInterval: the definition's interval divided by the dig speed"] = function()
+		assert(Cale.digInterval(DEF, 1) == DEF.digInterval)
+		assert(close(Cale.digInterval(DEF, 1.25), DEF.digInterval / 1.25))
+		assert(Cale.digInterval(TINY, 2) == 1)
+		for _, bad in { 0, -2, 0 / 0, math.huge, "x" } :: { any } do
+			assert(Cale.digInterval(DEF, bad) == DEF.digInterval, tostring(bad))
+		end
+	end,
+
 	-- one model for every Cale --------------------------------------------------
 	["the rules read the definition they are given"] = function()
 		local finds = empty()

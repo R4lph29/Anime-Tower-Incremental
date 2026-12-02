@@ -108,11 +108,25 @@ return {
 		end
 	end,
 
-	["luck is capped at 4"] = function()
-		local capped = tally(9, 4, 5000)
-		local huge = tally(9, 1000, 5000)
-		for _, id in ALL do
-			assert((huge[id] or 0) == (capped[id] or 0))
+	["the roll itself has no luck cap: the cap of 4 is on the Chance button"] = function()
+		local capped = tally(9, 4, 100000)
+		local beyond = tally(9, 8, 100000)
+		assert((beyond.maitre_de_quai or 0) > (capped.maitre_de_quai or 0))
+		-- a huge luck still draws a known title: the rarest
+		local rng = newRng(2)
+		for _, luck in { math.huge, 1e300 } do
+			assert(Titres.roll(rng, luck) == "amiral_des_marees")
+		end
+	end,
+
+	["rollLuck: min(4, Chance button) x the Cale luck, on top of the cap"] = function()
+		assert(Titres.rollLuck(0, 1) == 1)
+		assert(Titres.rollLuck(20, 1) == 4)
+		assert(Titres.rollLuck(999, 1) == 4, "the button alone stops at 4")
+		assert(Titres.rollLuck(20, 1.5) == 6, "the Cale luck goes over the cap")
+		assert(Titres.rollLuck(10, 2) == Titres.luckMultiplier(10) * 2)
+		for _, bad in { 0 / 0, 0, -3, 0.5, math.huge, "2", {} } :: { any } do
+			assert(Titres.rollLuck(20, bad) == 4, tostring(bad))
 		end
 	end,
 

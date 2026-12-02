@@ -1,8 +1,9 @@
 --!strict
 -- Income of Les Quais: money and Jetons per second, from the levels of every
--- stage. Pure rules, no Roblox service; numbers in QuaisTuning.Income. Which
--- room a player stands in is passed in; service level (Task 10) decides when
--- crates really exist.
+-- stage. Pure rules, no Roblox service; numbers in QuaisTuning.Income and the
+-- Cale definition QuaisTuning.Cale (its rules in Core/Cale). Which room a
+-- player stands in, and whether he digs in the Cale's square, is passed in;
+-- service level (Task 10) decides when crates really exist.
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
 
@@ -29,7 +30,7 @@ local QuaisTuning = require("../Config/QuaisTuning")
 export type PlayerQuaisState = {
 	registre: { rendement: number, frequence: number, vitesse: number },
 	caisses: { valeur: number, apparition: number, boost: number },
-	cale: { [string]: number },
+	cale: Cale.Finds, -- what was found in the Cale of the zone
 	arbre: { [string]: boolean },
 	titres: { equipped: { string }, chanceLevel: number, vitesseLevel: number },
 	-- rebirths done (none yet in the game: absent counts as 0)
@@ -39,6 +40,7 @@ export type PlayerQuaisState = {
 export type Room = "registre" | "cale" | "caisses" | "arbre" | "titres" | "boss"
 
 local Tuning = QuaisTuning.Income
+local CaleDef = QuaisTuning.Cale
 
 local Income = {}
 
@@ -58,16 +60,8 @@ function Income.multiplier(parts: { number }): number
 	return product
 end
 
--- 1 + sum(count x bonus); counts clamped to [0, cap], unknown ids ignored.
-local function contrabandMultiplier(counts: { [string]: number }): number
-	local total = 1
-	for id, count in counts do
-		local bonus = Tuning.contrabandBonusPerFind[id :: any]
-		if type(bonus) == "number" and count == count then
-			total += math.clamp(count, 0, Cale.contrabandCap(id)) * bonus
-		end
-	end
-	return total
+local function registrePayout(state: PlayerQuaisState): BigNum
+	return Registre.payoutPerTick(state.registre.rendement, BigNum.new(Tuning.baseTickMoney))
 end
 
 --- Money multiplier of `rebirths` rebirths: Rebirth.moneyMultiplier per
@@ -82,29 +76,53 @@ function Income.rebirthMultiplier(rebirths: number?): number
 end
 
 --- Multiplier applied to every money income: Caisses boost x tree x titles x
---- contraband x rebirths.
+--- the Cale's money multiplier x rebirths.
 function Income.moneyMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
 		Caisses.moneyBoost(state.caisses.boost),
 		Arbre.effectsOf(state.arbre).moneyMult or 1,
 		Titres.effectsOf(state.titres.equipped).moneyMult,
-		contrabandMultiplier(state.cale),
+		Cale.multipliers(CaleDef, state.cale).money,
 		Income.rebirthMultiplier(state.rebirths),
 	})
 end
 
+--- Multiplier applied to every jetons income (a crate picked up, the jetons
+--- per second): titles x the Cale's jetons multiplier.
+function Income.jetonsMultiplier(state: PlayerQuaisState): number
+	return Income.multiplier({
+		Titres.effectsOf(state.titres.equipped).jetonsMult,
+		Cale.multipliers(CaleDef, state.cale).jetons,
+	})
+end
+
+--- Seconds between two digs in the Cale: its digInterval divided by the
+--- tree's digSpeed (Cale.digInterval).
+function Income.digInterval(state: PlayerQuaisState): number
+	return Cale.digInterval(CaleDef, Arbre.effectsOf(state.arbre).digSpeed or 1)
+end
+
+--- Money of one dig: the Cale's moneyFraction of one Registre payout, times
+--- the money multiplier.
+function Income.moneyPerDig(state: PlayerQuaisState): BigNum
+	return BigNum.mulN(registrePayout(state), CaleDef.moneyFraction * Income.moneyMultiplier(state))
+end
+
 --- Money per second. The Registre pays in every room (nil = on the stairs);
---- the Cale chests only count while `room` is "cale".
-function Income.perSecond(state: PlayerQuaisState, room: Room?): BigNum
-	local payout =
-		Registre.payoutPerTick(state.registre.rendement, BigNum.new(Tuning.baseTickMoney))
-	local total = BigNum.mulN(payout, 1 / Registre.interval(state.registre.frequence))
-	if room == "cale" then
-		local chests = 1 + (Arbre.effectsOf(state.arbre).caleChests or 0)
-		local perChest = BigNum.mulN(payout, Tuning.caleChestMoneyFraction)
-		total = BigNum.add(total, BigNum.mulN(perChest, chests / Tuning.caleChestInterval))
+--- the digs of the Cale only count while `room` is "cale" and the player
+--- stands in its dig square (`digging`).
+function Income.perSecond(state: PlayerQuaisState, room: Room?, digging: boolean?): BigNum
+	local registre = BigNum.mulN(
+		registrePayout(state),
+		Income.moneyMultiplier(state) / Registre.interval(state.registre.frequence)
+	)
+	if room == "cale" and digging == true then
+		return BigNum.add(
+			registre,
+			BigNum.mulN(Income.moneyPerDig(state), 1 / Income.digInterval(state))
+		)
 	end
-	return BigNum.mulN(total, Income.moneyMultiplier(state))
+	return registre
 end
 
 --- Jetons de quai per second: crates only appear in room "caisses", so every
@@ -115,9 +133,7 @@ function Income.jetonsPerSecond(state: PlayerQuaisState, room: Room?): BigNum
 	end
 	local perCrate = Caisses.jetonsPerCrate(state.caisses.valeur)
 	local rate = perCrate / Caisses.spawnInterval(state.caisses.apparition)
-	return BigNum.new(
-		rate * Income.multiplier({ Titres.effectsOf(state.titres.equipped).jetonsMult })
-	)
+	return BigNum.new(rate * Income.jetonsMultiplier(state))
 end
 
 return Income

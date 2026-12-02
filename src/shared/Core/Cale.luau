@@ -146,6 +146,19 @@ function Cale.multipliers(def: CaleDef, finds: Finds): Multipliers
 	return out
 end
 
+--- Seconds between two digs: the definition's digInterval divided by `speed`
+--- (the tree's digSpeed). A speed that is not a finite number above 0 counts
+--- as 1.
+function Cale.digInterval(def: CaleDef, speed: number): number
+	local s = if type(speed) == "number"
+			and speed == speed
+			and speed > 0
+			and speed < math.huge
+		then speed
+		else 1
+	return def.digInterval / s
+end
+
 --- How many items are at MAX (their normal count at the cap).
 function Cale.maxed(def: CaleDef, finds: Finds): number
 	local counts = tbl(finds).counts

@@ -1,6 +1,6 @@
 --!strict
 -- Every French text of the Quais interface, in one table: room names, button
--- and tree node names and descriptions, rarity and title names, effect labels,
+-- and tree node names and descriptions, Cale item and title names, effect labels,
 -- state labels and the patterns QuaisView fills in (string.format, %s / %d).
 -- Pure data; QuaisView reads it, the GUI shows what QuaisView returns.
 
@@ -37,10 +37,10 @@ local QuaisText = {
 	nodes = {
 		depart_argent = { name = "Départ", description = "Argent x%s" },
 		plus_argent_2 = { name = "Plus d'argent", description = "Argent x%s" },
-		plus_coffres_1 = { name = "Plus de coffres", description = "+%s coffre à la Cale" },
+		plus_coffres_1 = { name = "Vitesse de fouille", description = "Tu creuses x%s plus vite" },
 		chance_contrebande_1 = {
-			name = "Chance de contrebande",
-			description = "Contrebande rare x%s plus souvent",
+			name = "Chance de fouille",
+			description = "Objets rares de la Cale x%s plus souvent",
 		},
 		plus_caisses_1 = { name = "Plus de caisses", description = "+%s caisses au sol" },
 		portee_ramassage_1 = {
@@ -53,14 +53,6 @@ local QuaisText = {
 	currencies = {
 		argent = "argent",
 		jetons = "jetons",
-	},
-
-	-- the contraband of the Cale, by rarity id (QuaisTuning.Cale.contraband)
-	rarities = {
-		commune = "Commune",
-		rare = "Rare",
-		epique = "Épique",
-		legendaire = "Légendaire",
 	},
 
 	-- the items of the Cale of zone 1, by id (QuaisTuning.Cale.items)
@@ -118,11 +110,11 @@ local QuaisText = {
 		rouletteDetail = "Chance x%s · un tirage toutes les %s s · tirage auto : %s",
 		autoOn = "activé",
 		autoOff = "désactivé",
-		caleChests = "Coffres",
-		caleChestsDetail = "Un coffre s'ouvre tant que tu restes dans la salle",
+		caleChests = "Fouille",
+		caleChestsDetail = "Tu creuses tant que tu restes dans le carré de lest",
 		caleIncome = "Revenu ici",
 		caleIndex = "Index de la Cale",
-		caleIndexDetail = "%s / %s contrebandes trouvées",
+		caleIndexDetail = "%s / %s objets trouvés",
 		boss = "Capitaine Ronce",
 	},
 
@@ -133,14 +125,12 @@ local QuaisText = {
 		percent = "%s %% terminé", -- "40 % terminé"
 	},
 
+	-- the index cards of the Cale (QuaisView.caleIndex) and the odds of a title
 	cale = {
 		odds = "1 sur %s",
 		progress = "%s/%s",
 		maxed = "MAX %s/%s",
 		hidden = "???",
-		-- "Argent : +12 % (+1 % par exemplaire)"
-		buff = "Argent : +%s %% (+%s %% par exemplaire)",
-		unknownBuff = "Buff : voir la Cale",
 	},
 
 	titlesView = {
@@ -248,6 +238,7 @@ local QuaisText = {
 			maxed = "MAX",
 			shiny = "Brillant %s/%s",
 			bonus = "%s : ×%s", -- "Argent : ×1.5"
+			separator = " · ", -- between the bonuses of one item
 			hidden = "???", -- an item never found
 			index = "Index de la Cale",
 			currencies = { money = "Argent", jetons = "Jetons", luck = "Chance" },

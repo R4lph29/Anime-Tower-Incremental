@@ -8,7 +8,8 @@
 -- refused action changes nothing at all. Time only moves through `tick`.
 --
 -- Where the loops run (spec, "Où tournent les boucles"): the Registre pays
--- everywhere, walking included (room nil); chests open only in "cale"; crates
+-- everywhere, walking included (room nil); the Cale digs only in "cale", while
+-- the server says the player stands in its dig square (setDigging); crates
 -- spawn only in "caisses"; the roulette turns only in "titres".
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
@@ -51,6 +52,9 @@ local QuaisTuning = require("../Config/QuaisTuning")
 -- selene: allow(incorrect_standard_library_use)
 local ArbreLayout = require("../Config/ArbreLayout")
 
+-- selene: allow(incorrect_standard_library_use)
+local QuaisText = require("../Config/QuaisText")
+
 export type Room = Income.Room
 export type Rng = { NextNumber: (self: any) -> number }
 
@@ -77,6 +81,10 @@ export type Reason =
 
 export type Crate = { id: number, golden: boolean }
 
+--- The last item a dig found (a shiny version counts as a find of its own):
+--- `seq` goes up by one at every find, so the client knows a new one came.
+export type LastFind = { seq: number, id: string, shiny: boolean }
+
 --- Everything of a boss fight lives here, and only here.
 export type Fight = { lives: number, hp: BigNum, hitCooldown: number }
 
@@ -92,7 +100,10 @@ export type Session = {
 	crates: { Crate },
 	nextCrateId: number,
 	registreClock: number, -- seconds towards the next Registre payout
-	chestClock: number, -- seconds towards the next chest opening
+	digClock: number, -- seconds towards the next dig, while digging
+	digging: boolean, -- standing in the dig square of the cale (setDigging)
+	digs: number, -- digs done in the Cale, in all
+	lastFind: LastFind?, -- nil until a dig finds something
 	spawnClock: number, -- seconds towards the next crate
 	rollCooldown: number, -- seconds before the next roll
 	fight: Fight?,
@@ -104,6 +115,7 @@ local Stairs = QuaisTuning.Stairs
 local IncomeTuning = QuaisTuning.Income
 local BossTuning = QuaisTuning.Boss
 local TitresTuning = QuaisTuning.Titres
+local CaleDef = QuaisTuning.Cale
 
 local ROOMS = QuaisRequests.ROOMS
 local TOTAL_STAIRS = Stairs.total
@@ -126,7 +138,7 @@ function QuaisSession.new(): Session
 		state = {
 			registre = { rendement = 0, frequence = 0, vitesse = 0 },
 			caisses = { valeur = 0, apparition = 0, boost = 0 },
-			cale = {},
+			cale = { counts = {}, shiny = {} },
 			arbre = {},
 			titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
 		},
@@ -140,7 +152,10 @@ function QuaisSession.new(): Session
 		crates = {},
 		nextCrateId = 1,
 		registreClock = 0,
-		chestClock = 0,
+		digClock = 0,
+		digging = false,
+		digs = 0,
+		lastFind = nil,
 		spawnClock = 0,
 		rollCooldown = 0,
 		fight = nil,
@@ -229,18 +244,32 @@ local function cleanDt(dt: any): number
 	return math.min(dt, MAX_DT)
 end
 
-local function openChests(s: Session, rng: Rng)
-	local fx = Arbre.effectsOf(s.state.arbre)
-	local chests = 1 + (fx.caleChests or 0)
-	local luck = fx.contrabandLuck or 1
-	local perChest = BigNum.mulN(registrePayout(s), IncomeTuning.caleChestMoneyFraction)
-	for _ = 1, chests do
-		s.money = BigNum.add(s.money, BigNum.mulN(perChest, Income.moneyMultiplier(s.state)))
-		local id = Cale.rollContraband(rng, luck)
-		if id then
-			s.state.cale = Cale.applyFind(s.state.cale, id)
-		end
+local function recordFind(s: Session, id: string, shiny: boolean)
+	local seq = if s.lastFind then s.lastFind.seq + 1 else 1
+	s.lastFind = { seq = seq, id = id, shiny = shiny }
+end
+
+-- One dig of the Cale: its money (Income.moneyPerDig, with the multipliers
+-- before this dig's find), then at most one item (the tree's digLuck only),
+-- then the shiny versions of the items found. Every rule is Core/Cale's.
+local function dig(s: Session, rng: Rng)
+	s.money = BigNum.add(s.money, Income.moneyPerDig(s.state))
+	s.digs += 1
+	local luck = Arbre.effectsOf(s.state.arbre).digLuck or 1
+	local id = Cale.rollDig(CaleDef, rng, luck, s.state.cale)
+	if id then
+		s.state.cale = Cale.applyFind(CaleDef, s.state.cale, id, false)
+		recordFind(s, id, false)
 	end
+	for _, shinyId in Cale.rollShiny(CaleDef, rng, s.state.cale) do
+		s.state.cale = Cale.applyFind(CaleDef, s.state.cale, shinyId, true)
+		recordFind(s, shinyId, true)
+	end
+end
+
+-- Luck of a title roll: the Chance button (at most x4) times the Cale's luck.
+local function titresLuck(s: Session): number
+	return Titres.rollLuck(s.state.titres.chanceLevel, Cale.multipliers(CaleDef, s.state.cale).luck)
 end
 
 local function spawnCrates(s: Session, rng: Rng, step: number)
@@ -270,7 +299,7 @@ end
 local function doRoll(s: Session, rng: Rng): string
 	s.money = BigNum.sub(s.money, rollPrice())
 	s.rollCooldown += Titres.rollInterval(s.state.titres.vitesseLevel)
-	local id = Titres.roll(rng, Titres.luckMultiplier(s.state.titres.chanceLevel))
+	local id = Titres.roll(rng, titresLuck(s))
 	if table.find(s.ownedTitles, id) == nil then
 		table.insert(s.ownedTitles, id)
 		s.state.titres.equipped = Titres.equip(s.state.titres.equipped, id, s.ownedTitles)
@@ -279,7 +308,7 @@ local function doRoll(s: Session, rng: Rng): string
 end
 
 --- Advances the session by `dt` seconds (clamped to [0, 1]; NaN -> 0).
---- `rng` draws the contraband, the golden crates and the auto rolls.
+--- `rng` draws the Cale's finds, the golden crates and the auto rolls.
 function QuaisSession.tick(s: Session, dt: number, rng: Rng)
 	local step = cleanDt(dt)
 	if step <= 0 then
@@ -297,10 +326,13 @@ function QuaisSession.tick(s: Session, dt: number, rng: Rng)
 	end
 
 	if s.room == "cale" then
-		s.chestClock += step
-		while s.chestClock + EPS >= IncomeTuning.caleChestInterval do
-			s.chestClock = math.max(0, s.chestClock - IncomeTuning.caleChestInterval)
-			openChests(s, rng)
+		if s.digging then
+			local digInterval = Income.digInterval(s.state)
+			s.digClock += step
+			while s.digClock + EPS >= digInterval do
+				s.digClock = math.max(0, s.digClock - digInterval)
+				dig(s, rng)
+			end
 		end
 	elseif s.room == "caisses" then
 		spawnCrates(s, rng, step)
@@ -363,8 +395,9 @@ end
 
 --- Moves the player to `room` (nil: walking). A room must be reached first:
 --- its steps owned and its door open (buyDoor).
---- Any change of room clears the crates. Leaving during a boss fight loses
---- it: the fight ends (no reward) and the restart delay starts.
+--- Any change of room clears the crates and stops the dig (a teleport or a
+--- death lands out of the cale). Leaving during a boss fight loses it: the
+--- fight ends (no reward) and the restart delay starts.
 function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 	if room ~= nil then
 		if not QuaisRequests.validateRoom(room) then
@@ -383,7 +416,25 @@ function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 	end
 	s.crates = {}
 	s.spawnClock = 0
-	s.chestClock = 0
+	s.digging = false
+	s.digClock = 0
+	return true
+end
+
+--- Whether the player stands in the dig square of the cale: the server checks
+--- the character's position every frame. Digging is only in the cale (true
+--- elsewhere is refused; false is always fine). Any change puts the dig clock
+--- back to 0, so stepping out of the square and back in never gives a free dig.
+function QuaisSession.setDigging(s: Session, on: any): (boolean, Reason?)
+	if type(on) ~= "boolean" then
+		return false, "unknown"
+	elseif on and s.room ~= "cale" then
+		return false, "wrong_room"
+	end
+	if on ~= s.digging then
+		s.digging = on
+		s.digClock = 0
+	end
 	return true
 end
 
@@ -475,8 +526,8 @@ end
 
 -- Crates --------------------------------------------------------------------------
 
---- Picks up an alive crate: jetons per crate x the titles' jetons multiplier
---- (x goldenMultiplier for a golden one). A crate pays once.
+--- Picks up an alive crate: jetons per crate x the jetons multiplier (titles
+--- and the Cale; x goldenMultiplier for a golden one). A crate pays once.
 function QuaisSession.collectCrate(s: Session, crateId: any): (boolean, Reason?)
 	if not QuaisRequests.validateCrateId(crateId) then
 		return false, "unknown"
@@ -494,8 +545,7 @@ function QuaisSession.collectCrate(s: Session, crateId: any): (boolean, Reason?)
 		return false, "no_crate"
 	end
 	local crate = table.remove(s.crates, index) :: Crate
-	local value = Caisses.jetonsPerCrate(s.state.caisses.valeur)
-		* Income.multiplier({ Titres.effectsOf(s.state.titres.equipped).jetonsMult })
+	local value = Caisses.jetonsPerCrate(s.state.caisses.valeur) * Income.jetonsMultiplier(s.state)
 	if crate.golden then
 		value *= QuaisTuning.Caisses.goldenMultiplier
 	end
@@ -735,10 +785,38 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		then math.max(0, (QuaisSession.roomUnlockStairs(nextRoom) :: number) - s.stairs)
 		else 0
 
-	local contraband: { [string]: any } = {}
-	for _, entry in QuaisTuning.Cale.contraband do
-		contraband[entry.id] = { count = finite(state.cale[entry.id] or 0), cap = entry.cap }
+	-- the Cale: its items from the most common to the rarest, counts as the
+	-- rules read them (whole, within the caps)
+	local caleItems: { any } = {}
+	for _, item in CaleDef.items do
+		local count, shiny = Cale.countOf(CaleDef, state.cale, item.id)
+		table.insert(caleItems, {
+			id = item.id,
+			oneIn = item.oneIn,
+			count = count,
+			cap = item.cap,
+			shiny = shiny,
+			shinyCap = item.cap,
+		})
 	end
+	local caleMult = Cale.multipliers(CaleDef, state.cale)
+	local lastFind = s.lastFind
+	local cale = {
+		name = (QuaisText.ui.cale.names :: any)[CaleDef.id] or CaleDef.id,
+		digging = s.digging and s.room == "cale",
+		digs = finite(s.digs),
+		moneyPerDig = finite(BigNum.toNumber(Income.moneyPerDig(state))),
+		items = caleItems,
+		-- absent until a dig finds something
+		lastFinds = if lastFind
+			then { seq = lastFind.seq, id = lastFind.id, shiny = lastFind.shiny }
+			else nil,
+		mult = {
+			money = finite(caleMult.money),
+			jetons = finite(caleMult.jetons),
+			luck = finite(caleMult.luck),
+		},
+	}
 
 	local owned: { string } = {}
 	local buyable: { string } = {}
@@ -768,7 +846,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 	return {
 		money = parts(s.money),
 		jetons = jetonsParts(s.jetons),
-		incomePerSecond = parts(Income.perSecond(state, s.room)),
+		incomePerSecond = parts(Income.perSecond(state, s.room, s.digging)),
 		jetonsPerSecond = parts(Income.jetonsPerSecond(state, s.room)),
 		stairs = {
 			count = s.stairs,
@@ -792,10 +870,10 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			price = parts(rollPrice()),
 			cooldown = finite(s.rollCooldown),
 			interval = Titres.rollInterval(state.titres.vitesseLevel),
-			luck = Titres.luckMultiplier(state.titres.chanceLevel),
+			luck = finite(titresLuck(s)), -- the Chance button (x4 at most) x the Cale's luck
 		},
 		autoRoll = s.autoRoll,
-		contraband = contraband,
+		cale = cale,
 		tree = { owned = owned, buyable = buyable, prices = nodePrices },
 		titles = {
 			owned = table.clone(s.ownedTitles),
