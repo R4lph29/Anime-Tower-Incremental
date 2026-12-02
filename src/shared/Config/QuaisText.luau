@@ -152,6 +152,63 @@ local QuaisText = {
 		boss_lost = "Combat perdu",
 		refused = "Indisponible",
 	},
+
+	-- the roulette controls of the titres (QuaisView.roulette)
+	roulette = {
+		auto = "Tirage auto : %s",
+		cooldown = "Prochain tirage dans %s s",
+		ready = "Tirage prêt",
+		price = "%s %s",
+	},
+
+	-- the refusal reasons of the QuaisService methods
+	-- (docs/quais-client-contract.md), shown in the toast (QuaisView.refusal)
+	reasons = {
+		rate_limited = "Trop de demandes",
+		bad_request = "Demande invalide",
+		too_far = "Trop loin",
+		error = "Indisponible",
+		timeout = "Le serveur ne répond pas",
+		max_level = "Niveau maximum atteint",
+		not_enough_money = "Pas assez d'argent",
+		not_enough_jetons = "Pas assez de jetons",
+		locked = "Verrouillé",
+		wrong_room = "Pas dans la bonne salle",
+		stale_level = "Déjà acheté",
+		already_owned = "Déjà acheté",
+		no_crate = "Caisse déjà ramassée",
+		cooldown = "Pas encore prêt",
+		not_owned = "Titre pas encore tiré",
+		already_equipped = "Déjà équipé",
+		full = "Deux titres sont déjà équipés",
+		not_equipped = "Ce titre n'est pas équipé",
+		defeated = "Capitaine Ronce est déjà vaincu",
+		fighting = "Un combat est en cours",
+		not_fighting = "Aucun combat en cours",
+		no_character = "Personnage introuvable",
+	},
+
+	-- the fixed words of the interface (buttons, headers, empty states)
+	ui = {
+		money = "Argent : %s  %s",
+		jetons = "Jetons : %s  %s",
+		titles = "Titres",
+		index = "Index",
+		teleport = "Téléportation",
+		alert = "!",
+		close = "X",
+		roll = "Lancer",
+		equip = "Équiper",
+		unequip = "Retirer",
+		notOwned = "Pas encore tiré",
+		slots = "%s emplacements · %s équipé(s)",
+		noTitle = "Aucun titre tiré pour l'instant",
+		start = "Combattre",
+		hit = "Frapper",
+		lives = "Vies : %s",
+		waiting = "Connexion au serveur...",
+		price = "%s %s",
+	},
 }
 
 return QuaisText

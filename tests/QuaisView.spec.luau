@@ -125,6 +125,7 @@ local function everyView(value: any)
 	QuaisView.titles(value)
 	QuaisView.treeLabel(value, "depart_argent")
 	QuaisView.treeLabel(value, "nope")
+	QuaisView.roulette(value)
 end
 
 return {
@@ -521,6 +522,112 @@ return {
 		s.money = BigNum.sub(BigNum.new(5), BigNum.new(10))
 		assert(BigNum.isZero(s.money))
 		assert(QuaisView.hud(snap(s)).money == "0")
+	end,
+
+	["robustness: a negative or broken price is never affordable"] = function()
+		local s = sessionIn("registre")
+		s.money = BigNum.new(1e6)
+		local view = snap(s)
+		assert(rowById(QuaisView.panel(view).rows, "rendement").state == "buy")
+		local brokenPrices: { any } = {
+			{ m = -1, e = 1, text = "-10" },
+			{ m = 0 / 0, e = 0, text = "1" },
+			{ m = 1, e = math.huge, text = "1" },
+			{ m = -math.huge, e = 0 },
+			"10",
+		}
+		for _, price in brokenPrices do
+			view.buttons.rendement.price = price
+			local row = rowById(QuaisView.panel(view).rows, "rendement")
+			assert(row.state == "poor" and row.canBuy == false, row.state)
+		end
+		-- jetons: a negative or broken amount
+		local c = sessionIn("caisses")
+		c.jetons = 1e6
+		local cview = snap(c)
+		assert(rowById(QuaisView.panel(cview).rows, "valeur").state == "buy")
+		for _, amount in { -1, 0 / 0, math.huge } do
+			cview.buttons.valeur.price.amount = amount
+			local row = rowById(QuaisView.panel(cview).rows, "valeur")
+			assert(row.state == "poor" and row.canBuy == false, tostring(amount))
+		end
+		-- the roulette and a tree node read the same rule
+		local t = sessionIn("titres")
+		t.money = BigNum.new(1e6)
+		local tview = snap(t)
+		tview.roll.price = { m = -1, e = 1, text = "-10" }
+		assert(not rowById(QuaisView.panel(tview).rows, "roulette").canBuy)
+		assert(not QuaisView.roulette(tview).canRoll)
+		local a = sessionIn("arbre")
+		a.money = BigNum.new(1e6)
+		local aview = snap(a)
+		aview.tree.prices.depart_argent = { m = -2, e = 3, text = "-2K", currency = "argent" }
+		assert(rowById(QuaisView.panel(aview).rows, "depart_argent").state == "poor")
+		assert(not QuaisView.treeLabel(aview, "depart_argent").enabled)
+	end,
+
+	-- roulette -----------------------------------------------------------------
+	["roulette: visible in the titres, cooldown, auto toggle, canRoll"] = function()
+		local s = sessionIn("titres")
+		s.money = BigNum.new(1e6)
+		local r = QuaisView.roulette(snap(s))
+		assert(r.visible and r.canRoll, "no cooldown, money enough")
+		assert(r.cooldown == QuaisText.roulette.ready, r.cooldown)
+		assert(r.autoRoll == false)
+		assert(r.auto == "Tirage auto : désactivé", r.auto)
+		assert(r.price == `{snap(s).roll.price.text} argent`, r.price)
+		s.rollCooldown = 2.2
+		r = QuaisView.roulette(snap(s))
+		assert(not r.canRoll)
+		assert(r.cooldown == "Prochain tirage dans 3 s", r.cooldown)
+		s.rollCooldown = 0
+		s.money = BigNum.ZERO
+		assert(not QuaisView.roulette(snap(s)).canRoll, "no money")
+		local view = snap(s)
+		view.autoRoll = true
+		r = QuaisView.roulette(view)
+		assert(r.autoRoll and r.auto == "Tirage auto : activé", r.auto)
+		local outside = QuaisView.roulette(snap(sessionIn("registre")))
+		assert(not outside.visible and not outside.canRoll)
+		local empty = QuaisView.roulette({})
+		assert(not empty.visible and type(empty.cooldown) == "string")
+		QuaisView.roulette(nil)
+		QuaisView.roulette({ roll = { cooldown = 0 / 0, price = "x" }, room = "titres" })
+	end,
+
+	-- refusals -----------------------------------------------------------------
+	["refusal: every reason of the contract has a French text"] = function()
+		local reasons = {
+			"rate_limited",
+			"bad_request",
+			"too_far",
+			"error",
+			"max_level",
+			"not_enough_money",
+			"not_enough_jetons",
+			"locked",
+			"wrong_room",
+			"stale_level",
+			"already_owned",
+			"no_crate",
+			"cooldown",
+			"not_owned",
+			"already_equipped",
+			"full",
+			"not_equipped",
+			"defeated",
+			"fighting",
+			"not_fighting",
+			"no_character",
+		}
+		for _, reason in reasons do
+			local text = QuaisView.refusal(reason)
+			assert(text == QuaisText.reasons[reason] and #text > 0, reason)
+		end
+		assert(QuaisView.refusal("not_enough_money") == "Pas assez d'argent")
+		assert(QuaisView.refusal("nope") == QuaisText.notices.refused)
+		assert(QuaisView.refusal(nil) == QuaisText.notices.refused)
+		assert(QuaisView.refusal(3) == QuaisText.notices.refused)
 	end,
 
 	["no view function changes the snapshot"] = function()

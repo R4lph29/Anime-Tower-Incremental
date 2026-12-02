@@ -102,6 +102,15 @@ export type TitlesView = {
 
 export type TreeLabel = { text: string, enabled: boolean }
 
+export type RouletteView = {
+	visible: boolean, -- in the titres only
+	canRoll: boolean, -- a manual roll would be accepted now
+	autoRoll: boolean,
+	auto: string, -- "Tirage auto : activé"
+	cooldown: string, -- "Prochain tirage dans 3 s" or "Tirage prêt"
+	price: string, -- "100 argent"
+}
+
 local ROOMS = QuaisRequests.ROOMS
 local SLOTS = 2
 local EPS = 1e-9
@@ -178,11 +187,22 @@ local function amountOf(parts: any): number?
 	return math.max(0, parts.amount)
 end
 
--- Whether the snapshot's money or jetons cover `price` in `currency`.
+-- Whether the snapshot's money or jetons cover `price` in `currency`. A price
+-- that is negative or not finite is a broken packet: never affordable (a held
+-- balance is clamped at zero, a price is not).
 local function affords(snap: { [any]: any }, currency: string, price: any): boolean
+	if type(price) ~= "table" then
+		return false
+	end
 	if currency == "jetons" then
+		if not isFinite(price.amount) or price.amount < 0 then
+			return false
+		end
 		local held, cost = amountOf(snap.jetons), amountOf(price)
 		return held ~= nil and cost ~= nil and held >= cost
+	end
+	if not isFinite(price.m) or price.m < 0 then
+		return false
 	end
 	local held, cost = bigOf(snap.money), bigOf(price)
 	return held ~= nil and cost ~= nil and BigNum.gte(held, cost)
@@ -314,6 +334,12 @@ local function infoRow(id: string, label: string, detail: string): Row
 	}
 end
 
+-- A manual roll would be accepted now: no cooldown and the money for it.
+local function canRoll(s: { [any]: any }): boolean
+	local roll = tbl(s.roll)
+	return num(roll.cooldown, 0) <= EPS and affords(s, "argent", roll.price)
+end
+
 local function rouletteRow(s: { [any]: any }): Row
 	local roll = tbl(s.roll)
 	local row = infoRow(
@@ -328,8 +354,7 @@ local function rouletteRow(s: { [any]: any }): Row
 	)
 	row.price = textOf(roll.price)
 	row.currency = T.currencies.argent
-	-- a manual roll would be accepted now: no cooldown and the money for it
-	row.canBuy = num(roll.cooldown, 0) <= EPS and affords(s, "argent", roll.price)
+	row.canBuy = canRoll(s)
 	return row
 end
 
@@ -595,7 +620,42 @@ function QuaisView.treeLabel(snap: any, nodeId: any): TreeLabel
 	return { text = T.tree.locked, enabled = false }
 end
 
+-- Roulette -------------------------------------------------------------------------
+
+--- The roulette controls of the titres: the "Lancer" button, the auto-roll
+--- toggle and the cooldown line.
+function QuaisView.roulette(snap: any): RouletteView
+	local s = tbl(snap)
+	local roll = tbl(s.roll)
+	local autoRoll = s.autoRoll == true
+	local cooldown = math.max(0, num(roll.cooldown, 0))
+	local visible = s.room == "titres"
+	return {
+		visible = visible,
+		canRoll = visible and canRoll(s),
+		autoRoll = autoRoll,
+		auto = string.format(T.roulette.auto, if autoRoll then T.panel.autoOn else T.panel.autoOff),
+		cooldown = if cooldown > EPS
+			then string.format(T.roulette.cooldown, whole(math.ceil(cooldown - EPS)))
+			else T.roulette.ready,
+		price = string.format(T.roulette.price, textOf(roll.price), T.currencies.argent),
+	}
+end
+
 -- Notices --------------------------------------------------------------------------
+
+--- The French text of a refusal reason answered by a QuaisService method
+--- ("not_enough_money" -> "Pas assez d'argent"); unknown or missing reasons
+--- give the generic refusal.
+function QuaisView.refusal(reason: any): string
+	if type(reason) == "string" then
+		local text = (T.reasons :: any)[reason]
+		if type(text) == "string" then
+			return text
+		end
+	end
+	return T.notices.refused
+end
 
 --- The French text of a Notice; nil for an unknown kind.
 function QuaisView.notice(notice: any): string?
