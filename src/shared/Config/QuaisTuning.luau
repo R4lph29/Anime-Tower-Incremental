@@ -151,6 +151,10 @@ local QuaisTuning = {
 		requestsPerSecond = 20, -- per player, all client methods together
 		requestBurst = 30,
 		baseWalkSpeed = 16, -- Humanoid.WalkSpeed at Registre vitesse level 0
+		walkSpeedTolerance = 1e-3, -- WalkSpeed is a float32: closer than this is equal
+		-- collision group of every character part: players pass through each
+		-- other (spec, "les joueurs ... ne se gênent pas")
+		collisionGroup = "QuaisPlayers",
 		maxCatchUp = 5, -- seconds: a longer server frame counts as this long
 	},
 

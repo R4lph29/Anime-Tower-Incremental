@@ -9,14 +9,18 @@
 -- game starts from zero on join and is dropped on leave.
 --
 -- Client contract (methods, reasons, Snapshot, Notice): docs/quais-client-contract.md
+local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisServerLogic = require(ReplicatedStorage.Shared.Core.QuaisServerLogic)
+local QuaisTuning = require(ReplicatedStorage.Shared.Config.QuaisTuning)
 
 type Context = QuaisServerLogic.Context
+
+local COLLISION_GROUP = QuaisTuning.Server.collisionGroup
 
 local QuaisService = Knit.CreateService({
 	Name = "QuaisService",
@@ -44,10 +48,39 @@ local function applyWalkSpeed(player: Player, ctx: Context)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		local speed = QuaisServerLogic.walkSpeed(ctx.session)
-		if humanoid.WalkSpeed ~= speed then
+		if QuaisServerLogic.walkSpeedNeedsSet(humanoid.WalkSpeed, speed) then
 			humanoid.WalkSpeed = speed
 		end
 	end
+end
+
+-- Characters do not collide with each other: every part of every character
+-- goes into one collision group that does not collide with itself, so no
+-- player can push another off a platform or a step.
+local playerConnections: { [Player]: { RBXScriptConnection } } = {}
+local characterConnections: { [Player]: RBXScriptConnection } = {}
+
+local function setGroup(instance: Instance)
+	if instance:IsA("BasePart") then
+		instance.CollisionGroup = COLLISION_GROUP
+	end
+end
+
+local function forgetCharacter(player: Player)
+	local connection = characterConnections[player]
+	if connection then
+		connection:Disconnect()
+		characterConnections[player] = nil
+	end
+end
+
+local function watchCharacter(player: Player, character: Model)
+	forgetCharacter(player)
+	for _, descendant in character:GetDescendants() do
+		setGroup(descendant)
+	end
+	-- accessories, tools and parts added later
+	characterConnections[player] = character.DescendantAdded:Connect(setGroup)
 end
 
 local function addPlayer(player: Player)
@@ -55,10 +88,28 @@ local function addPlayer(player: Player)
 		-- one Random per player for the session, one for crate spots and attacks
 		contexts[player] = QuaisServerLogic.newContext(Random.new(), Random.new())
 	end
+	if playerConnections[player] == nil then
+		playerConnections[player] = {
+			player.CharacterAdded:Connect(function(character)
+				watchCharacter(player, character)
+			end),
+			player.CharacterRemoving:Connect(function()
+				forgetCharacter(player)
+			end),
+		}
+		if player.Character then
+			watchCharacter(player, player.Character)
+		end
+	end
 end
 
 local function removePlayer(player: Player)
 	contexts[player] = nil
+	forgetCharacter(player)
+	for _, connection in playerConnections[player] or {} do
+		connection:Disconnect()
+	end
+	playerConnections[player] = nil
 end
 
 local function stepPlayer(player: Player, ctx: Context, dt: number)
@@ -100,6 +151,10 @@ end
 
 function QuaisService:KnitStart()
 	worldService = Knit.GetService("QuaisWorldService")
+	if not PhysicsService:IsCollisionGroupRegistered(COLLISION_GROUP) then
+		PhysicsService:RegisterCollisionGroup(COLLISION_GROUP)
+	end
+	PhysicsService:CollisionGroupSetCollidable(COLLISION_GROUP, COLLISION_GROUP, false)
 	Players.PlayerAdded:Connect(addPlayer)
 	Players.PlayerRemoving:Connect(removePlayer)
 	for _, player in Players:GetPlayers() do

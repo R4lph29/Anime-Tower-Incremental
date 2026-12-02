@@ -266,6 +266,16 @@ function QuaisServerLogic.walkSpeed(s: Session): number
 	return Server.baseWalkSpeed * Registre.speedMultiplier(s.state.registre.vitesse)
 end
 
+--- Whether Humanoid.WalkSpeed must be set: it is a float32, so it never reads
+--- back exactly the double it was given (16 x 1.1); a gap within
+--- Server.walkSpeedTolerance counts as equal. NaN or junk is always reset.
+function QuaisServerLogic.walkSpeedNeedsSet(current: any, wanted: number): boolean
+	if not isFinite(current) then
+		return true
+	end
+	return math.abs(current - wanted) > Server.walkSpeedTolerance
+end
+
 function QuaisServerLogic.pickupRange(s: Session): number
 	return QuaisTuning.Caisses.basePickupRange + (Arbre.effectsOf(s.state.arbre).pickupRange or 0)
 end

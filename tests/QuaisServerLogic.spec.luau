@@ -498,6 +498,20 @@ return {
 		assert(QuaisServerLogic.walkSpeed(s) == 2 * Server.baseWalkSpeed, "x2 cap")
 	end,
 
+	["walk speed is rewritten only when it really differs (float32 property)"] = function()
+		local s = QuaisSession.new()
+		s.state.registre.vitesse = 1
+		local want = QuaisServerLogic.walkSpeed(s) -- 16 x 1.1, not a float32 value
+		-- what Humanoid.WalkSpeed reads back after being set to `want`
+		local stored = string.unpack("<f", string.pack("<f", want))
+		assert(stored ~= want, "the test needs a value float32 cannot hold")
+		assert(not QuaisServerLogic.walkSpeedNeedsSet(stored, want))
+		assert(not QuaisServerLogic.walkSpeedNeedsSet(want, want))
+		assert(QuaisServerLogic.walkSpeedNeedsSet(16, want))
+		assert(QuaisServerLogic.walkSpeedNeedsSet(0 / 0, want), "a broken value is reset")
+		assert(QuaisServerLogic.walkSpeedNeedsSet(100, want), "a changed value is reset")
+	end,
+
 	["every client method is listed"] = function()
 		local expected = {
 			"BuyStair",

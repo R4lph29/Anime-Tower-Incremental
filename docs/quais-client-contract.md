@@ -58,9 +58,23 @@ frame and the room is the `QuaisWorld.roomAt` of it, if unlocked
 (`snapshot.room`). Standing in a room not reached yet counts as walking.
 
 Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
-ObjectText = node id); triggering it is the same as `BuyNode(nodeId)`. The
-client may set the prompt's text locally (price, owned, locked) from the
-snapshot.
+ObjectText = node id); triggering it runs the same checks as
+`BuyNode(nodeId)`, but **gives the client no answer**: a refusal (locked,
+already owned, not enough money or jetons, rate limited...) is silent, and the
+next snapshot (`tree.owned`, `money`, `jetons`) is the only feedback. The
+server never hides or changes the prompts: they stay on owned and locked
+nodes. The client should hide or relabel them locally from the snapshot (for
+example `Enabled = false` on owned nodes, a price or "Verrouillé" otherwise),
+or call `BuyNode(nodeId)` itself when it wants the reason.
+
+Title effects: `pickupSpeedMult` (the title `calfat`, "vitesse de
+ramassage") has **no gameplay effect in this lot**: crates are collected
+instantly on request. The client must not show it as an active bonus (show
+the title, but not a pickup-speed effect). `moneyMult` and `jetonsMult` do
+apply.
+
+Players do not collide with each other (all character parts are in the
+collision group `QuaisPlayers`, which does not collide with itself).
 
 ## Signals
 
