@@ -23,6 +23,16 @@ local QuaisTuning = {
 			boss = 170,
 		},
 		walkSecondsPerStep = 0.5,
+		-- A player who falls off the stairs is put back on the step he fell
+		-- from (Core/QuaisFall). Studs.
+		fall = {
+			drop = 7, -- below the safe spot by more than this: put back (3 steps)
+			radius = 70, -- farther from the safe spot than this: not a fall
+			margin = 1, -- extra footprint around a step that still counts as on it
+			below = 1.5, -- how far under a step's top a root part still stands on it
+			above = 7, -- how far over a step's top (a jump)
+			stand = 3, -- root part height above the step's top when standing
+		},
 	},
 	-- The door of each room, on its landing: money paid once, after the room's
 	-- steps (Stairs.roomSteps) are owned. A room is entered only through its

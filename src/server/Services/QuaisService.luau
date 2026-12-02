@@ -33,7 +33,9 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local QuaisFall = require(ReplicatedStorage.Shared.Core.QuaisFall)
 local QuaisServerLogic = require(ReplicatedStorage.Shared.Core.QuaisServerLogic)
+local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisTuning = require(ReplicatedStorage.Shared.Config.QuaisTuning)
 
 type Context = QuaisServerLogic.Context
@@ -254,12 +256,15 @@ local function addPlayer(player: Player)
 	end
 end
 
+local fallStates: { [Player]: QuaisFall.State } = {}
+
 -- players whose step already failed once: warned once, not every frame
 local stepWarned: { [Player]: boolean } = {}
 
 local function removePlayer(player: Player)
 	contexts[player] = nil
 	stepWarned[player] = nil
+	fallStates[player] = nil
 	forgetCharacter(player)
 	for _, connection in playerConnections[player] or {} do
 		connection:Disconnect()
@@ -267,8 +272,12 @@ local function removePlayer(player: Player)
 	playerConnections[player] = nil
 end
 
+-- the fall rule (QuaisFall), set below once moveCharacter exists
+local fallCheck: (player: Player, ctx: Context, pos: Pos?) -> () = function() end
+
 local function stepPlayer(player: Player, ctx: Context, dt: number)
 	local pos = positionOf(player)
+	fallCheck(player, ctx, pos)
 	local due = QuaisServerLogic.step(ctx, dt, pos)
 	fireNotices(player, ctx)
 	applyWalkSpeed(player, ctx)
@@ -319,6 +328,83 @@ local function moveCharacter(player: Player, target: Pos)
 	local flat = Vector3.new(facing.X, 0, facing.Z)
 	local look = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
 	character:PivotTo(CFrame.lookAt(at, at + look))
+end
+
+-- The tower's steps and palier blocks as plain boxes (QuaisFall.Support), read
+-- once from the place's ReplicatedStorage.StairParts (the client draws the
+-- bought ones as local clones: the server never sees them, so it works from
+-- these templates and the number of steps owned). Empty when StairParts is
+-- missing: the fall rule then does nothing.
+local stairSupports: { QuaisFall.Support }? = nil
+
+local function boxOf(item: Instance): (CFrame?, Vector3?)
+	if item:IsA("Model") then
+		return item:GetBoundingBox()
+	elseif item:IsA("BasePart") then
+		return item.CFrame, item.Size
+	end
+	return nil, nil
+end
+
+local function buildSupports(): { QuaisFall.Support }
+	local out: { QuaisFall.Support } = {}
+	local folder = ReplicatedStorage:FindFirstChild("StairParts")
+	if folder == nil then
+		return out
+	end
+	for _, item in folder:GetChildren() do
+		local idx = item:GetAttribute("Idx")
+		local need = if type(idx) == "number"
+			then idx
+			elseif item.Name == "Bloc palier" then item:GetAttribute("Need")
+			else nil
+		if type(need) == "number" then
+			local cf, size = boxOf(item)
+			if cf and size then
+				local right = Vector3.new(cf.RightVector.X, 0, cf.RightVector.Z)
+				if right.Magnitude > 1e-3 then
+					right = right.Unit
+					table.insert(out, {
+						x = cf.X,
+						y = cf.Y,
+						z = cf.Z,
+						ux = right.X,
+						uz = right.Z,
+						hx = size.X / 2,
+						hy = size.Y / 2,
+						hz = size.Z / 2,
+						need = need,
+					})
+				end
+			end
+		end
+	end
+	return out
+end
+
+fallCheck = function(player: Player, ctx: Context, pos: Pos?)
+	if stairSupports == nil then
+		stairSupports = buildSupports()
+	end
+	local supports = stairSupports :: { QuaisFall.Support }
+	if #supports == 0 then
+		return
+	end
+	local state = fallStates[player]
+	if state == nil then
+		state = QuaisFall.new()
+		fallStates[player] = state
+	end
+	local inRoom = pos ~= nil and QuaisWorld.roomAt(pos) ~= nil
+	local active = pos ~= nil and not inRoom
+	local target = QuaisFall.step(state, pos, supports, ctx.session.stairs, active)
+	if target then
+		moveCharacter(player, target)
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			root.AssemblyLinearVelocity = Vector3.zero
+		end
+	end
 end
 
 --- A real room's door prompt was triggered: the same path as the BuyDoor remote.
