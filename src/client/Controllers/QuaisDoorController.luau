@@ -19,7 +19,9 @@ local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local ROOM = "registre"
 local GREEN = Color3.fromRGB(120, 255, 70)
 local RED = Color3.fromRGB(255, 80, 80)
-local PIXELS_PER_STUD = 50
+local PIXELS_PER_STUD = 100
+-- the plate's frame, generated with ForgeGUI and uploaded (16:9)
+local PLATE_ASSET = 135773023413493
 
 local QuaisDoorController = Knit.CreateController({
 	Name = "QuaisDoorController",
@@ -62,22 +64,20 @@ function QuaisDoorController:KnitStart()
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 	}, playerGui))
 
-	local board: Frame = Gui.make("Frame", {
+	local board: ImageLabel = Gui.make("ImageLabel", {
 		Name = "Board",
-		BackgroundColor3 = Gui.colors.body,
-		BorderSizePixel = 0,
+		BackgroundTransparency = 1,
+		Image = `rbxassetid://{PLATE_ASSET}`,
+		ScaleType = Enum.ScaleType.Stretch,
 		Size = UDim2.fromScale(1, 1),
 	}, surface)
-	Gui.corner(board, 18)
 	local inner: Frame = Gui.make("Frame", {
 		Name = "Frame",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.new(1, -16, 1, -16),
+		Position = UDim2.fromScale(0.5, 0.56),
+		Size = UDim2.fromScale(0.8, 0.6),
 	}, board)
-	Gui.corner(inner, 14)
-	Gui.stroke(inner, Gui.colors.gold, 4)
 
 	local function line(name: string, y: number, height: number, max: number): TextLabel
 		local label = Gui.label(inner, {
@@ -90,9 +90,9 @@ function QuaisDoorController:KnitStart()
 		Gui.scaleText(label, max, 14)
 		return label
 	end
-	local title = line("Room", 0.1, 0.22, 64)
+	local title = line("Room", 0, 0.28, 64)
 	title.Text = (QuaisWorldLayout.names :: any)[ROOM]
-	local price = line("Price", 0.38, 0.24, 72)
+	local price = line("Price", 0.3, 0.32, 72)
 	price.FontFace = Gui.fontBold
 	Gui.textStroke(price, 3, Gui.themes.gray.textOutline)
 
@@ -102,8 +102,8 @@ function QuaisDoorController:KnitStart()
 		BackgroundColor3 = Color3.new(1, 1, 1),
 		BorderSizePixel = 0,
 		AnchorPoint = Vector2.new(0.5, 0),
-		Position = UDim2.fromScale(0.5, 0.7),
-		Size = UDim2.fromScale(0.72, 0.18),
+		Position = UDim2.fromScale(0.5, 0.64),
+		Size = UDim2.fromScale(0.55, 0.26),
 	}, inner)
 	Gui.corner(tag, 10)
 	Gui.gradient(tag, Gui.themes.red.face, 90)
@@ -123,7 +123,6 @@ function QuaisDoorController:KnitStart()
 		local shown = look ~= nil
 		if surface.Enabled ~= shown then
 			surface.Enabled = shown
-			part.Transparency = if shown then 0 else 1
 		end
 		if look then
 			Gui.setText(price, look.text)

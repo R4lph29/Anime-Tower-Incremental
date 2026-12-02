@@ -74,7 +74,7 @@ local QuaisWorldLayout = {
 	doorPlate = {
 		registre = {
 			center = { x = 5025.6, y = 195.4, z = -128.55 },
-			size = { x = 7, y = 8, z = 0.3 },
+			size = { x = 10, y = 5.62, z = 0.3 }, -- 16:9, the frame's ratio
 			facing = { x = 0, y = 0, z = 1 },
 		},
 	},
