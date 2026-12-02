@@ -212,10 +212,17 @@ l'argent et les titres.
 La place Studio contient déjà une tour jouable. Les Quais se branchent dessus ;
 ce qui suit remplace ce que les sections plus haut disent de l'escalier.
 
-- **Un seul argent** : celui du serveur existant (`UIPackServer`, déjà
-  sauvegardé). Les Quais le lisent et le dépensent, ils n'en créent pas un
-  second. Le revenu fixe du serveur existant (10 par seconde) est remplacé par
-  le revenu des Quais.
+- **Un seul argent** : l'argent de la tour (les marches et la porte achetées
+  dans le jeu de l'utilisateur). Les Quais le lisent et le dépensent, ils n'en
+  créent pas un second. Le revenu fixe de 10 par seconde est remplacé par le
+  revenu des Quais.
+- **Le kit d'interface ne fournit que l'apparence** (icônes, animations) : sa
+  mécanique n'entre pas dans le jeu. Pas de rebirth, pas d'arbre de
+  compétences, pas d'épées, pas de bouton Income, pas de boutique, pas
+  d'échanges, pas de passes Robux, pas de roue ni de quêtes quotidiennes, pas
+  de classement venant du kit. Ce qui existe déjà dans `UIPackServer` pour ces
+  systèmes reste hors du jeu des Quais (la suppression dans Studio demande la
+  décision de l'utilisateur).
 - **Un seul escalier** : les 170 marches de la tour, achetées une par une avec
   le script existant. L'escalier gris de 25 marches disparaît.
 - **Paliers des salles** (mon choix, à corriger) : Registre à la marche 10,
@@ -223,9 +230,6 @@ ce qui suit remplace ce que les sections plus haut disent de l'escalier.
 - **Entrée des salles** (mon choix, à corriger) : une porte sur le palier
   envoie dans une salle grise construite à l'écart, comme la porte d'entrée de
   la tour.
-- **Doublons du kit d'interface** (mon choix, à corriger) : le bouton Income,
-  l'arbre de compétences et les épées du kit ne multiplient plus l'argent. Les
-  passes Robux et le rebirth restent.
 - Les prix des marches sont réglés de nouveau au simulateur sur 170 marches,
   avec la même cible de 1 h 10.
 
