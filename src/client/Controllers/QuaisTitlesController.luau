@@ -1,5 +1,5 @@
 --!strict
--- Les Quais, client: the titles inventory (button "Titres" of the HUD),
+-- Les Quais, client: the titles inventory (button "Titres" of the left menu),
 -- from QuaisView.titles. Every title of the roulette in roulette order: an
 -- owned one has "Équiper" (EquipTitle) or "Retirer" (UnequipTitle), enabled
 -- from canEquip / canUnequip; one not drawn yet is greyed, without button.

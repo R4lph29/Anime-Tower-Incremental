@@ -21,11 +21,12 @@ function QuaisBossController:KnitStart()
 	local trove = quais.Trove
 
 	local w = Gui.window(quais.Root, "Boss", QuaisText.panel.boss, {
-		size = UDim2.new(0.36, 0, 0, 170),
+		-- 184 px: the navy title bar is 44 px (was 28), the body keeps its room
+		size = UDim2.new(0.36, 0, 0, 184),
 		position = UDim2.new(0.5, 0, 0, 10),
 		anchor = Vector2.new(0.5, 0),
-		min = Vector2.new(270, 170),
-		max = Vector2.new(480, 170),
+		min = Vector2.new(270, 184),
+		max = Vector2.new(480, 184),
 	})
 	w.body.ScrollingEnabled = false
 

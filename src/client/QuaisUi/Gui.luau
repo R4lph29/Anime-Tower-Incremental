@@ -1,6 +1,8 @@
 --!strict
--- Small helpers that build the plain Quais interface in code: flat panels,
--- labels, buttons, closable windows with a scrolling list, and keyed lists
+-- Small helpers that build the Quais interface in code, in the navy look of
+-- the user's UI kit (every colour in Gui.colors): rounded outlined panels,
+-- labels, buttons, closable windows with a title bar and a scrolling list,
+-- and keyed lists
 -- whose rows are created once and then only updated (a rebuilt button would
 -- eat clicks at 5 Hz). No rule here: the controllers pass texts and states
 -- that come from QuaisView. Not a controller (it lives outside Controllers).
@@ -30,22 +32,36 @@ export type KeyedList = {
 
 local Gui = {}
 
+-- Every colour of the Quais interface (the navy look of the user's UI kit).
 Gui.colors = {
-	panel = Color3.fromRGB(28, 30, 36),
-	row = Color3.fromRGB(44, 47, 56),
-	text = Color3.fromRGB(240, 240, 240),
-	muted = Color3.fromRGB(170, 172, 180),
-	button = Color3.fromRGB(46, 140, 80),
-	disabled = Color3.fromRGB(80, 82, 90),
-	close = Color3.fromRGB(150, 60, 60),
+	panel = Color3.fromRGB(14, 32, 66), -- windows and panels
+	titleBar = Color3.fromRGB(22, 46, 92), -- the band behind a window title
+	row = Color3.fromRGB(24, 50, 96), -- a line or a column inside a panel
+	stroke = Color3.fromRGB(78, 140, 230), -- the thin lighter outline of panels
+	rowStroke = Color3.fromRGB(46, 86, 150), -- the outline of rows and columns
+	outline = Color3.fromRGB(8, 14, 28), -- dark outline of buttons and big texts
+	text = Color3.fromRGB(255, 255, 255),
+	muted = Color3.fromRGB(170, 190, 220),
+	level = Color3.fromRGB(120, 235, 90), -- "3/30" under a column name
+	button = Color3.fromRGB(62, 190, 78), -- green: can be bought or clicked
+	maxed = Color3.fromRGB(128, 132, 142), -- grey "AU MAXIMUM"
+	disabled = Color3.fromRGB(58, 62, 74), -- dark grey: cannot be clicked
+	close = Color3.fromRGB(215, 60, 60),
 	alert = Color3.fromRGB(225, 40, 40),
-	gold = Color3.fromRGB(230, 185, 40),
+	gold = Color3.fromRGB(240, 190, 50),
 	bar = Color3.fromRGB(200, 50, 50),
 	barBack = Color3.fromRGB(60, 30, 30),
+	hudBar = Color3.fromRGB(18, 24, 40), -- the dark money bar, top right
+	pill = Color3.fromRGB(70, 200, 80), -- the green "+10/s" pill
 }
 
 local FONT = Enum.Font.GothamMedium
 local FONT_BOLD = Enum.Font.GothamBold
+local FONT_TITLE = Enum.Font.GothamBlack
+Gui.FONT_TITLE = FONT_TITLE
+
+local WINDOW_CORNER = 18
+local TITLE_HEIGHT = 44
 
 --- An instance of `className` with `props` set, parented last.
 function Gui.make(className: string, props: { [string]: any }, parent: Instance?): any
@@ -61,6 +77,31 @@ end
 
 function Gui.corner(parent: Instance, radius: number?)
 	Gui.make("UICorner", { CornerRadius = UDim.new(0, radius or 6) }, parent)
+end
+
+--- An outline around the object's border (not its text).
+function Gui.stroke(parent: Instance, color: Color3?, thickness: number?): UIStroke
+	return Gui.make("UIStroke", {
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		Color = color or Gui.colors.stroke,
+		Thickness = thickness or 1,
+	}, parent)
+end
+
+--- A dark outline around the text of a label (the big white texts).
+function Gui.textStroke(parent: Instance, thickness: number?): UIStroke
+	return Gui.make("UIStroke", {
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+		Color = Gui.colors.outline,
+		Thickness = thickness or 1.5,
+	}, parent)
+end
+
+--- Text scaled to its box, between `min` and `max` points: it shrinks
+--- instead of being cut.
+function Gui.scaleText(label: TextLabel | TextButton, max: number, min: number?)
+	label.TextScaled = true
+	Gui.make("UITextSizeConstraint", { MaxTextSize = max, MinTextSize = min or 8 }, label)
 end
 
 function Gui.padding(parent: Instance, px: number)
@@ -129,7 +170,8 @@ function Gui.button(
 		Size = UDim2.new(0, 100, 0, 30),
 		BorderSizePixel = 0,
 	}, parent)
-	Gui.corner(button)
+	Gui.corner(button, 8)
+	Gui.stroke(button, Gui.colors.outline, 2)
 	button:SetAttribute("Enabled", true)
 	if props then
 		for key, value in props do
@@ -147,23 +189,37 @@ end
 -- The look last applied by setEnabled to each button (weak keys: a destroyed
 -- button is forgotten). Compared instead of the properties, whose floats
 -- (TextTransparency is a float32) never equal the Lua number written.
-local appliedLook: { [TextButton]: { enabled: boolean, color: Color3? } } = setmetatable(
+local appliedLook: { [TextButton]: { enabled: boolean, color: Color3?, disabledColor: Color3? } } = setmetatable(
 	{},
 	{ __mode = "k" }
 ) :: any
 
---- Greys out a button and stops its clicks (or the reverse). Writes the
---- properties only when the state or the colour asked for changed.
-function Gui.setEnabled(button: TextButton, enabled: boolean, color: Color3?)
+--- Greys out a button and stops its clicks (or the reverse). `color` is the
+--- background while enabled (default green), `disabledColor` while disabled
+--- (default dark grey). Writes the properties only when the state or a
+--- colour asked for changed.
+function Gui.setEnabled(
+	button: TextButton,
+	enabled: boolean,
+	color: Color3?,
+	disabledColor: Color3?
+)
 	if button:GetAttribute("Enabled") ~= enabled then
 		button:SetAttribute("Enabled", enabled)
 	end
 	local applied = appliedLook[button]
-	if applied and applied.enabled == enabled and applied.color == color then
+	if
+		applied
+		and applied.enabled == enabled
+		and applied.color == color
+		and applied.disabledColor == disabledColor
+	then
 		return
 	end
-	appliedLook[button] = { enabled = enabled, color = color }
-	button.BackgroundColor3 = if enabled then color or Gui.colors.button else Gui.colors.disabled
+	appliedLook[button] = { enabled = enabled, color = color, disabledColor = disabledColor }
+	button.BackgroundColor3 = if enabled
+		then color or Gui.colors.button
+		else disabledColor or Gui.colors.disabled
 	button.AutoButtonColor = enabled
 	button.TextTransparency = if enabled then 0 else 0.35
 end
@@ -198,39 +254,103 @@ function Gui.window(
 	local frame: Frame = Gui.make("Frame", {
 		Name = name,
 		BackgroundColor3 = Gui.colors.panel,
-		BackgroundTransparency = 0.05,
+		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		Size = layout.size,
 		Position = layout.position,
 		AnchorPoint = layout.anchor,
 		Visible = false,
 	}, root)
-	Gui.corner(frame, 8)
+	Gui.corner(frame, WINDOW_CORNER)
+	Gui.stroke(frame, Gui.colors.stroke, 3)
 	Gui.sizeLimits(frame, layout.min, layout.max)
 
-	local titleLabel = Gui.label(frame, {
+	-- the title bar: a lighter band, rounded on top only (a filler squares
+	-- its bottom corners), the title centred between two small diamonds
+	local bar: Frame = Gui.make("Frame", {
+		Name = "TitleBar",
+		BackgroundColor3 = Gui.colors.titleBar,
+		BorderSizePixel = 0,
+		Size = UDim2.new(1, 0, 0, TITLE_HEIGHT),
+	}, frame)
+	Gui.corner(bar, WINDOW_CORNER)
+	Gui.make("Frame", {
+		Name = "Filler",
+		BackgroundColor3 = Gui.colors.titleBar,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, WINDOW_CORNER),
+	}, bar)
+	Gui.make("Frame", {
+		Name = "Line",
+		BackgroundColor3 = Gui.colors.stroke,
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0, 1),
+		Position = UDim2.new(0, 0, 1, 0),
+		Size = UDim2.new(1, 0, 0, 2),
+		ZIndex = 2,
+	}, bar)
+
+	local heading: Frame = Gui.make("Frame", {
+		Name = "Heading",
+		BackgroundTransparency = 1,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		Size = UDim2.new(1, -100, 1, 0),
+		ClipsDescendants = true,
+		ZIndex = 2,
+	}, bar)
+	local headingLayout = Gui.listLayout(heading, 8, true)
+	headingLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	headingLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+
+	local function diamond(order: number)
+		local d: Frame = Gui.make("Frame", {
+			Name = "Icon",
+			LayoutOrder = order,
+			BackgroundColor3 = Gui.colors.gold,
+			BorderSizePixel = 0,
+			Rotation = 45,
+			Size = UDim2.new(0, 10, 0, 10),
+			ZIndex = 2,
+		}, heading)
+		Gui.corner(d, 2)
+		Gui.stroke(d, Gui.colors.outline, 1)
+	end
+	diamond(1)
+	local titleLabel = Gui.label(heading, {
 		Name = "Title",
-		Font = FONT_BOLD,
-		TextSize = 18,
+		LayoutOrder = 2,
+		Font = FONT_TITLE,
+		TextSize = 19,
 		Text = title,
-		Position = UDim2.new(0, 10, 0, 6),
-		Size = UDim2.new(1, -56, 0, 28),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		AutomaticSize = Enum.AutomaticSize.X,
+		Size = UDim2.new(0, 0, 1, 0),
 		TextWrapped = false,
 		TextTruncate = Enum.TextTruncate.AtEnd,
+		ZIndex = 2,
 	})
+	Gui.textStroke(titleLabel, 1.5)
+	diamond(3)
 
 	local body: ScrollingFrame = Gui.make("ScrollingFrame", {
 		Name = "Body",
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		Position = UDim2.new(0, 8, 0, 40),
-		Size = UDim2.new(1, -16, 1, -48),
+		Position = UDim2.new(0, 10, 0, TITLE_HEIGHT + 8),
+		Size = UDim2.new(1, -20, 1, -(TITLE_HEIGHT + 16)),
 		CanvasSize = UDim2.new(0, 0, 0, 0),
 		AutomaticCanvasSize = Enum.AutomaticSize.Y,
 		ScrollingDirection = Enum.ScrollingDirection.Y,
 		ScrollBarThickness = 6,
+		ScrollBarImageColor3 = Gui.colors.stroke,
 	}, frame)
 	Gui.listLayout(body, 6)
+	-- room for the 1 px outlines of the rows, which the scrolling frame clips
+	Gui.padding(body, 3)
 
 	local closeHandlers: { () -> () } = {}
 	local window: Window
@@ -252,7 +372,7 @@ function Gui.window(
 		end,
 	}
 
-	Gui.button(frame, QuaisText.ui.close, function()
+	Gui.button(bar, QuaisText.ui.close, function()
 		window:setOpen(false)
 		for _, handler in closeHandlers do
 			handler()
@@ -260,22 +380,27 @@ function Gui.window(
 	end, {
 		Name = "Close",
 		BackgroundColor3 = Gui.colors.close,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -8, 0, 6),
-		Size = UDim2.new(0, 32, 0, 28),
+		Font = FONT_TITLE,
+		TextSize = 18,
+		AnchorPoint = Vector2.new(1, 0.5),
+		Position = UDim2.new(1, -10, 0.5, 0),
+		Size = UDim2.new(0, 32, 0, 32),
+		ZIndex = 2,
 	})
 
 	return window
 end
 
---- A row frame inside a list: full width, `height` pixels.
+--- A row frame inside a list: full width, `height` pixels, navy with a thin
+--- outline.
 function Gui.row(parent: Instance, height: number): Frame
 	local frame: Frame = Gui.make("Frame", {
 		BackgroundColor3 = Gui.colors.row,
 		BorderSizePixel = 0,
 		Size = UDim2.new(1, -8, 0, height),
 	}, parent)
-	Gui.corner(frame)
+	Gui.corner(frame, 10)
+	Gui.stroke(frame, Gui.colors.rowStroke, 1)
 	return frame
 end
 

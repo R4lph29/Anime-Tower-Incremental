@@ -1,5 +1,5 @@
 --!strict
--- Les Quais, client: the Index de la Cale (button "Index" of the HUD), from
+-- Les Quais, client: the Index de la Cale (button "Index" of the left menu), from
 -- QuaisView.caleIndex. One card per rarity, from the most common to the
 -- rarest: name, odds, progress and buff ("???" while not found).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -32,7 +32,7 @@ function QuaisIndexController:KnitStart()
 		size = UDim2.new(0.4, 0, 0.55, 0),
 		position = UDim2.new(0.5, 0, 0.5, 0),
 		anchor = Vector2.new(0.5, 0.5),
-		min = Vector2.new(280, 240),
+		min = Vector2.new(320, 240),
 		max = Vector2.new(500, 480),
 	})
 	window = w

@@ -1,10 +1,18 @@
 --!strict
--- Les Quais, client: the room panel, right side, shown only while the player
--- stands in a room (QuaisView.panel). One line per row: label, detail,
--- level and price, and a buy button only for rows of kind "button"
--- (QuaisClientLogic.rowControl), enabled from `canBuy`; a click sends
--- Buy(id, level + 1) with the level of the snapshot shown at the click.
--- Tree nodes and info rows show their state, never a button.
+-- Les Quais, client: the room panel, bottom right, shown only while the
+-- player stands in a room (QuaisView.panel), in the navy look of the kit.
+--
+-- The purchasable rows (QuaisClientLogic.rowControl(row).button: the three
+-- buttons of the registre and the caisses, the two of the titres) are
+-- columns side by side: name, level "3/30" in green, a big icon (a kit
+-- placeholder, QuaisUi/Icons), the effect line and a wide button whose text
+-- and colour come from QuaisClientLogic.buyButton: "AU MAXIMUM" in grey,
+-- the price in green while canBuy, "Pas assez" in dark grey. A click sends
+-- Buy(id, level + 1) with the level of the snapshot shown at the click
+-- (ignored while the same Buy is pending: QuaisController:Request).
+-- Every other row (tree nodes, info rows) is a plain line under the
+-- columns: label, detail, level and price, its state; never a button (tree
+-- nodes are bought by walking onto their tile).
 --
 -- In the titres, the roulette block: "Lancer" (RollTitle), the auto-roll
 -- toggle (SetAutoRoll) and the cooldown, from QuaisView.roulette.
@@ -17,9 +25,13 @@ local QuaisClientLogic = require(ReplicatedStorage.Shared.Core.QuaisClientLogic)
 local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
+local Icons = require(script.Parent.Parent.QuaisUi.Icons)
+local Kit = require(script.Parent.Parent.QuaisUi.Kit)
 
 local T = QuaisText.ui
 local ROW_HEIGHT = 66
+local COLUMN_HEIGHT = 206 -- pixels: name 22, level 16, icon 64, effect 46, button 34
+local ICON_SIZE = 64
 
 local QuaisPanelController = Knit.CreateController({
 	Name = "QuaisPanelController",
@@ -30,11 +42,11 @@ function QuaisPanelController:KnitStart()
 	local trove = quais.Trove
 
 	local window = Gui.window(quais.Root, "RoomPanel", "", {
-		size = UDim2.new(0.3, 0, 0.48, 0),
+		size = UDim2.new(0.42, 0, 0.52, 0),
 		position = UDim2.new(1, -10, 1, -70),
 		anchor = Vector2.new(1, 1),
-		min = Vector2.new(270, 200),
-		max = Vector2.new(440, 520),
+		min = Vector2.new(330, 260),
+		max = Vector2.new(600, 460),
 	})
 
 	-- the room the player closed the panel in: it stays closed there
@@ -44,10 +56,6 @@ function QuaisPanelController:KnitStart()
 		closedIn = shownRoom
 	end)
 
-	-- Rows -----------------------------------------------------------------------
-
-	local rows = Gui.keyedList()
-
 	local function buy(id: string)
 		local level = QuaisClientLogic.expectedLevel(quais:GetSnapshot(), id)
 		if level then
@@ -55,7 +63,140 @@ function QuaisPanelController:KnitStart()
 		end
 	end
 
-	local function createRow(item: QuaisView.Row): any
+	-- Columns: the purchasable buttons ----------------------------------------------
+
+	local columnsFrame: Frame = Gui.make("Frame", {
+		Name = "Columns",
+		LayoutOrder = 0,
+		BackgroundTransparency = 1,
+		Size = UDim2.new(1, -8, 0, COLUMN_HEIGHT),
+		Visible = false,
+	}, window.body)
+	local columnsLayout = Gui.listLayout(columnsFrame, 8, true)
+	columnsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+	local columns = Gui.keyedList()
+
+	-- the kit's icon for `id` when the kit exists, else a plain square
+	local function fillIcon(column: any, id: string)
+		local entry = Icons[id]
+		local icon: GuiObject? = nil
+		if entry then
+			local ok, made = pcall(Kit.icon, entry.source)
+			if ok and made then
+				icon = made
+			end
+		end
+		column.iconIsFallback = icon == nil
+		if icon == nil then
+			local rgb = if entry then entry.fallback else { 120, 130, 150 }
+			local square: Frame = Gui.make("Frame", {
+				BackgroundColor3 = Color3.fromRGB(rgb[1], rgb[2], rgb[3]),
+				BorderSizePixel = 0,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(0.8, 0.8),
+			})
+			Gui.corner(square, 12)
+			Gui.stroke(square, Gui.colors.outline, 2)
+			icon = square
+		end
+		for _, child in column.iconSlot:GetChildren() do
+			child:Destroy()
+		end
+		(icon :: GuiObject).Parent = column.iconSlot
+	end
+
+	local function createColumn(item: QuaisView.Row): any
+		local frame: Frame = Gui.make("Frame", {
+			Name = item.id,
+			BackgroundColor3 = Gui.colors.row,
+			BorderSizePixel = 0,
+			Size = UDim2.new(1 / 3, -6, 1, 0),
+		}, columnsFrame)
+		Gui.corner(frame, 12)
+		Gui.stroke(frame, Gui.colors.rowStroke, 1)
+		Gui.padding(frame, 6)
+
+		local name = Gui.label(frame, {
+			Name = "Name",
+			Font = Gui.FONT_TITLE,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Size = UDim2.new(1, 0, 0, 22),
+		})
+		Gui.scaleText(name, 17, 8)
+		Gui.textStroke(name, 1)
+		local level = Gui.label(frame, {
+			Name = "Level",
+			Font = Enum.Font.GothamBold,
+			TextColor3 = Gui.colors.level,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Position = UDim2.new(0, 0, 0, 22),
+			Size = UDim2.new(1, 0, 0, 16),
+		})
+		Gui.scaleText(level, 15, 8)
+		local iconSlot: Frame = Gui.make("Frame", {
+			Name = "Icon",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Position = UDim2.new(0.5, 0, 0, 42),
+			Size = UDim2.new(0, ICON_SIZE, 0, ICON_SIZE),
+		}, frame)
+		local detail = Gui.label(frame, {
+			Name = "Effect",
+			TextColor3 = Gui.colors.muted,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			TextYAlignment = Enum.TextYAlignment.Top,
+			Position = UDim2.new(0, 0, 0, 110),
+			Size = UDim2.new(1, 0, 0, 46),
+		})
+		Gui.scaleText(detail, 13, 7)
+		local id = item.id
+		local button = Gui.button(frame, "", function()
+			buy(id)
+		end, {
+			Name = "Buy",
+			Font = Gui.FONT_TITLE,
+			AnchorPoint = Vector2.new(0, 1),
+			Position = UDim2.new(0, 0, 1, 0),
+			Size = UDim2.new(1, 0, 0, 34),
+		})
+		Gui.scaleText(button, 16, 8)
+		local column = {
+			frame = frame,
+			name = name,
+			level = level,
+			iconSlot = iconSlot,
+			iconIsFallback = true,
+			detail = detail,
+			button = button,
+		}
+		fillIcon(column, id)
+		return column
+	end
+
+	local function updateColumn(column: any, item: QuaisView.Row)
+		Gui.setText(column.name, item.label)
+		Gui.setText(column.level, item.level or "")
+		Gui.setText(column.detail, item.detail)
+		local look = QuaisClientLogic.buyButton(item)
+		local color = (Gui.colors :: any)[look.colorKey]
+		Gui.setText(column.button, look.text)
+		Gui.setEnabled(column.button, look.enabled, color, color)
+		-- the kit showed up after the column was made: borrow its icon now
+		if column.iconIsFallback then
+			local entry = Icons[item.id]
+			if entry and Kit.iconSource(entry.source) ~= nil then
+				fillIcon(column, item.id)
+			end
+		end
+	end
+
+	-- Lines: every other row ------------------------------------------------------------
+
+	local lines = Gui.keyedList()
+
+	local function createLine(_item: QuaisView.Row): any
 		local frame = Gui.row(window.body, ROW_HEIGHT)
 		Gui.padding(frame, 6)
 		local label = Gui.label(frame, {
@@ -76,14 +217,6 @@ function QuaisPanelController:KnitStart()
 			Position = UDim2.new(1, 0, 0, 0),
 			Size = UDim2.new(0.38, -4, 0, 20),
 		})
-		local id = item.id
-		local button = Gui.button(frame, "", function()
-			buy(id)
-		end, {
-			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, 0, 1, 0),
-			Size = UDim2.new(0.38, -4, 0, 28),
-		})
 		local state = Gui.label(frame, {
 			TextXAlignment = Enum.TextXAlignment.Right,
 			TextColor3 = Gui.colors.muted,
@@ -96,14 +229,13 @@ function QuaisPanelController:KnitStart()
 			label = label,
 			detail = detail,
 			info = info,
-			button = button,
 			state = state,
 		}
 	end
 
-	local function updateRow(row: any, item: QuaisView.Row)
-		Gui.setText(row.label, item.label)
-		Gui.setText(row.detail, item.detail)
+	local function updateLine(line: any, item: QuaisView.Row)
+		Gui.setText(line.label, item.label)
+		Gui.setText(line.detail, item.detail)
 		local parts = {}
 		if item.level then
 			table.insert(parts, item.level)
@@ -111,16 +243,8 @@ function QuaisPanelController:KnitStart()
 		if item.price then
 			table.insert(parts, string.format(T.price, item.price, item.currency or ""))
 		end
-		Gui.setText(row.info, table.concat(parts, " · "))
-		local control = QuaisClientLogic.rowControl(item)
-		Gui.setVisible(row.button, control.button)
-		Gui.setVisible(row.state, not control.button)
-		if control.button then
-			Gui.setText(row.button, control.text)
-			Gui.setEnabled(row.button, control.enabled)
-		else
-			Gui.setText(row.state, control.text)
-		end
+		Gui.setText(line.info, table.concat(parts, " · "))
+		Gui.setText(line.state, QuaisClientLogic.rowControl(item).text)
 	end
 
 	-- Roulette -------------------------------------------------------------------
@@ -133,7 +257,8 @@ function QuaisPanelController:KnitStart()
 		Size = UDim2.new(1, -8, 0, 84),
 		Visible = false,
 	}, window.body)
-	Gui.corner(roulette)
+	Gui.corner(roulette, 10)
+	Gui.stroke(roulette, Gui.colors.rowStroke, 1)
 	Gui.padding(roulette, 6)
 	local cooldown = Gui.label(roulette, { Size = UDim2.new(0.6, 0, 0, 20) })
 	local price = Gui.label(roulette, {
@@ -178,7 +303,10 @@ function QuaisPanelController:KnitStart()
 
 		local panel = QuaisView.panel(snap)
 		Gui.setText(window.title, panel.title)
-		Gui.sync(rows, panel.rows, "id", createRow, updateRow)
+		local split = QuaisClientLogic.splitRows(panel.rows)
+		Gui.sync(columns, split.columns, "id", createColumn, updateColumn)
+		Gui.setVisible(columnsFrame, #columns.keys > 0)
+		Gui.sync(lines, split.lines, "id", createLine, updateLine, 1)
 
 		local r = QuaisView.roulette(snap)
 		Gui.setVisible(roulette, r.visible)

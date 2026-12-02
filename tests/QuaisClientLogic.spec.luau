@@ -12,6 +12,7 @@ local QuaisWorld = require("../src/shared/Core/QuaisWorld")
 local BigNum = require("../src/shared/Core/BigNum")
 local QuaisText = require("../src/shared/Config/QuaisText")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
+local Icons = require("../src/client/QuaisUi/Icons")
 
 type Session = QuaisSession.Session
 
@@ -200,6 +201,115 @@ return {
 			local c = L.rowControl(garbage)
 			assert(type(c.text) == "string" and not c.enabled)
 		end
+	end,
+
+	-- panel columns --------------------------------------------------------------
+	["buyButton: price in green when affordable, Pas assez, AU MAXIMUM"] = function()
+		local s = sessionIn("registre")
+		s.money = BigNum.new(1e9)
+		local row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
+		local look = L.buyButton(row)
+		assert(look.enabled and look.colorKey == "button")
+		assert(look.text == `{row.price} {QuaisText.currencies.argent}`, look.text)
+
+		s.money = BigNum.ZERO
+		row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
+		look = L.buyButton(row)
+		assert(not look.enabled and look.colorKey == "disabled")
+		assert(look.text == QuaisText.states.poor, look.text)
+
+		s.money = BigNum.new(1e9)
+		s.state.registre.rendement = QuaisTuning.Registre.rendement.maxLevel
+		row = rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, "rendement")
+		assert(row.state == "maxed")
+		look = L.buyButton(row)
+		assert(not look.enabled and look.colorKey == "maxed")
+		assert(look.text == QuaisText.ui.maxed and look.text == "AU MAXIMUM")
+
+		-- the caisses buttons are priced in jetons
+		local c = sessionIn("caisses")
+		c.jetons = 1e9
+		local valeur = rowById(QuaisView.panel(QuaisSession.snapshot(c)).rows, "valeur")
+		look = L.buyButton(valeur)
+		assert(
+			look.enabled and look.text == `{valeur.price} {QuaisText.currencies.jetons}`,
+			look.text
+		)
+	end,
+
+	["buyButton: locked and broken rows are never a green button"] = function()
+		local look = L.buyButton({ kind = "button", state = "locked", canBuy = false })
+		assert(not look.enabled and look.colorKey == "disabled")
+		assert(look.text == QuaisText.states.locked)
+		-- "buy" without canBuy, canBuy without "buy": not clickable
+		look = L.buyButton({ kind = "button", state = "buy", canBuy = false, price = "5" })
+		assert(not look.enabled and look.colorKey == "disabled" and look.text == "")
+		look = L.buyButton({ kind = "button", state = "poor", canBuy = true, price = "5" })
+		assert(not look.enabled and look.text == QuaisText.states.poor)
+		-- a buy row with no price or currency still gives a clean text
+		look = L.buyButton({ kind = "button", state = "buy", canBuy = true })
+		assert(look.enabled and look.text == "", look.text)
+		look = L.buyButton({ kind = "button", state = "buy", canBuy = true, price = "12" })
+		assert(look.text == "12", look.text)
+		for _, garbage in { nil, 3, "x", {}, { state = "nope" }, { state = "info" } } do
+			local g = L.buyButton(garbage)
+			assert(type(g.text) == "string" and not g.enabled and g.colorKey == "disabled")
+		end
+	end,
+
+	["splitRows: purchasable buttons as columns, every other row as a line"] = function()
+		for _, room in ROOMS do
+			local rows = QuaisView.panel(QuaisSession.snapshot(sessionIn(room))).rows
+			local split = L.splitRows(rows)
+			assert(#split.columns + #split.lines == #rows, room)
+			for _, row in split.columns do
+				assert(row.kind == "button", room)
+			end
+			for _, row in split.lines do
+				assert(row.kind ~= "button", room)
+			end
+			local expected = 0
+			for _, info in QuaisRequests.BUTTONS do
+				if info.room == room then
+					expected += 1
+				end
+			end
+			assert(#split.columns == expected, `{room}: {#split.columns} columns`)
+			assert(#split.columns <= 3, "at most three columns")
+		end
+		-- order kept
+		local split = L.splitRows({
+			{ id = "a", kind = "info" },
+			{ id = "b", kind = "button" },
+			"x",
+			{ id = "c", kind = "button" },
+			{ id = "d", kind = "node" },
+		})
+		assert(split.columns[1].id == "b" and split.columns[2].id == "c")
+		assert(split.lines[1].id == "a" and split.lines[2].id == "d" and #split.lines == 2)
+		assert(#L.splitRows(nil).columns == 0 and #L.splitRows(3).lines == 0)
+	end,
+
+	["Icons: every purchasable button has a kit icon source and a fallback colour"] = function()
+		local sources = { money = true, Teleport = true, Spin = true, Inventory = true }
+		local count = 0
+		for _, info in QuaisRequests.BUTTONS do
+			local entry = Icons[info.id]
+			assert(entry, "no icon for " .. info.id)
+			assert(sources[entry.source], info.id .. ": " .. tostring(entry.source))
+			assert(#entry.fallback == 3, info.id)
+			for _, c in entry.fallback do
+				assert(c >= 0 and c <= 255 and c == math.floor(c), info.id)
+			end
+			count += 1
+		end
+		assert(count == 8, tostring(count))
+		assert(Icons.rendement.source == "money" and Icons.valeur.source == "money")
+		assert(Icons.boost.source == "money" and Icons.vitesse.source == "Spin")
+		assert(Icons.frequence.source == "Teleport" and Icons.apparition.source == "Teleport")
+		assert(
+			Icons.titresVitesse.source == "Teleport" and Icons.titresChance.source == "Inventory"
+		)
 	end,
 
 	-- teleport alert -------------------------------------------------------------

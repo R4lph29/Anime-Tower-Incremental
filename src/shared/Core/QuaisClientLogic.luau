@@ -2,7 +2,8 @@
 -- The little logic of the Quais client that is not "map a view table to GUI
 -- objects": the Ready() retry delays, the keyed-list diff that decides which
 -- GUI rows to add or remove, the pending-request guard, the expected level of
--- a Buy click, which rows get a button, and the sanitised crate and attack
+-- a Buy click, which rows get a button (and which text and colour the wide
+-- button of a panel column shows), and the sanitised crate and attack
 -- lists of the world. Pure, no Roblox service, no engine type; tested in
 -- tests/QuaisClientLogic.spec.luau. It decides no rule of the game: states,
 -- texts and `canBuy` come from QuaisView, the server decides everything.
@@ -24,6 +25,14 @@ export type RowControl = {
 	button: boolean, -- draw a buy button
 	enabled: boolean, -- the button can be clicked
 	text: string, -- the button's text, or the state shown instead of a button
+}
+
+export type ColorKey = "button" | "maxed" | "disabled"
+
+export type ButtonLook = {
+	text: string, -- the text of the column's wide button
+	enabled: boolean, -- the button can be clicked
+	colorKey: ColorKey, -- the key of its colour in Gui.colors
 }
 
 export type Crate = { id: number, golden: boolean, x: number, y: number, z: number }
@@ -164,6 +173,52 @@ function QuaisClientLogic.rowControl(row: any): RowControl
 		return { button = true, enabled = row.canBuy == true, text = text }
 	end
 	return { button = false, enabled = false, text = text }
+end
+
+--- The wide button at the bottom of a purchasable column of the room panel
+--- (a row of kind "button"): "AU MAXIMUM" in grey at the max level, the
+--- price in green while `canBuy`, otherwise the state ("Pas assez",
+--- "Verrouillé") in dark grey. `colorKey` names a colour of Gui.colors.
+function QuaisClientLogic.buyButton(row: any): ButtonLook
+	if type(row) ~= "table" then
+		return { text = "", enabled = false, colorKey = "disabled" }
+	end
+	if row.state == "maxed" then
+		return { text = QuaisText.ui.maxed, enabled = false, colorKey = "maxed" }
+	end
+	if row.state == "buy" and row.canBuy == true then
+		local price = if type(row.price) == "string" then row.price else ""
+		local currency = if type(row.currency) == "string" then row.currency else ""
+		local text = string.format(QuaisText.ui.price, price, currency)
+		text = string.gsub(text, "^%s+", "")
+		text = string.gsub(text, "%s+$", "")
+		return { text = text, enabled = true, colorKey = "button" }
+	end
+	local text = (QuaisText.states :: any)[row.state]
+	if type(text) ~= "string" or row.state == "buy" or row.state == "info" then
+		-- "buy" without canBuy is a broken row: never a green button
+		text = ""
+	end
+	return { text = text, enabled = false, colorKey = "disabled" }
+end
+
+--- The rows of a panel split in two, order kept: the purchasable ones drawn
+--- as columns (rowControl(row).button) and the others drawn as plain lines.
+function QuaisClientLogic.splitRows(rows: any): { columns: { any }, lines: { any } }
+	local columns, lines = {}, {}
+	if type(rows) ~= "table" then
+		return { columns = columns, lines = lines }
+	end
+	for _, row in rows do
+		if type(row) == "table" then
+			if QuaisClientLogic.rowControl(row).button then
+				table.insert(columns, row)
+			else
+				table.insert(lines, row)
+			end
+		end
+	end
+	return { columns = columns, lines = lines }
 end
 
 --- Whether any teleport entry carries the red "!".

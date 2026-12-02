@@ -277,7 +277,9 @@ locally:
 - **the HUD**: money and its per second, jetons only when `world.inZone`,
   stair counter, button panels with prices, roulette, tree prices, boss bar,
   the teleport window (`teleport`, `canUpgrade`, calling `Teleport(room)`),
-  and the `refused` notices of the door prompts.
+  and the `refused` notices of the door prompts. The Titres, Index and
+  Téléportation windows open from the left menu (see "The UI kit's look"
+  below), not from the HUD.
 
 Walking speed is set by the server (`Humanoid.WalkSpeed = 16 x` the Registre
 vitesse multiplier, x2 at most); the client does not touch it.
@@ -331,3 +333,26 @@ disabled in Studio. While it exists and is enabled when the server starts,
 `QuaisService` warns once ("UIPackServer is still enabled") and neither binds
 `Action` nor writes `Cash`, `Steps`, `DoorOpen` or `leaderstats.Cash`: two
 owners of one money never run together. The Quais session itself still runs.
+
+## The UI kit's look (client, Task 18)
+
+The kit (`PlayerGui.UIPack`, built at runtime by the Studio-only script
+`UIPackClient`) gives the Quais interface LOOKS only; it reads and changes
+nothing of the game. The Quais client (`src/client/QuaisUi/Kit.luau`):
+
+- **clones** (never reparents, never edits) `UIPack.Root.HUD.Menu.Inventory`,
+  `.Index` and `.Teleport` into `QuaisHUD.Menu` (left edge, vertically
+  centred), relabels their `Face` TextLabel "Titres", "Index", "Téléport"
+  and wires each `Activated` to the Titres / Index / Téléportation window;
+  the red "!" sits on the Téléport clone. Scripts inside a clone are removed
+  and its `UIScale` reset to 1.
+- clones the banknote `ImageLabel` of the kit's money block for the money
+  bar (top right) and kit icons as placeholder art for the room panel's
+  columns (`src/client/QuaisUi/Icons.luau`).
+- **hides** `UIPack.Root.HUD` (`Visible = false`, re-applied when the kit
+  sets it visible or rebuilds `UIPack`): its money, menu and offers are
+  meaningless with its server disabled. Nothing of the kit is destroyed or
+  disabled; `MainHUD`, `Roll` and `AscensionHUD` are not touched.
+- waits for the kit at most 10 s per chain, in a spawned task; when the kit
+  is absent or late, the menu is three plain text buttons, the money icon a
+  plain image of the same banknote, the column icons plain coloured squares.

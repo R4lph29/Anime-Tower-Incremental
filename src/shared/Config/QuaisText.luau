@@ -191,11 +191,12 @@ local QuaisText = {
 
 	-- the fixed words of the interface (buttons, headers, empty states)
 	ui = {
-		money = "Argent : %s  %s",
 		jetons = "Jetons : %s  %s",
 		titles = "Titres",
 		index = "Index",
 		teleport = "Téléportation",
+		teleportShort = "Téléport", -- the label of the left menu button
+		maxed = "AU MAXIMUM", -- the buy button of a button at its max level
 		alert = "!",
 		close = "X",
 		roll = "Lancer",

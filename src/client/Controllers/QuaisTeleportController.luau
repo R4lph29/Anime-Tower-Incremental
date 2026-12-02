@@ -1,5 +1,5 @@
 --!strict
--- Les Quais, client: the Téléportation window (button of the HUD), from
+-- Les Quais, client: the Téléportation window (button "Téléport" of the left menu), from
 -- QuaisView.teleport. The six rooms in tower order, each with its completion
 -- ("40 % terminé") under its name; a disabled entry is greyed and shows its
 -- hint; a red "!" on entries with an alert. A click
