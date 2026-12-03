@@ -542,6 +542,23 @@ function QuaisService.Client:Ready(player: Player, ...: any)
 	return ok, reason
 end
 
+-- The rebirth (QuaisServerLogic "Rebirth": standing in the rebirth room, the
+-- boss of the run beaten, the price held). On success the run starts again at
+-- the start of the zone: the character respawns at the place's spawn, and the
+-- fall rule forgets its safe spot (no step is owned any more).
+function QuaisService.Client:Rebirth(player: Player, ...: any)
+	local ok, reason = handle(player, "Rebirth", ...)
+	if ok then
+		fallStates[player] = nil
+		task.defer(function()
+			if player.Parent ~= nil then
+				player:LoadCharacter()
+			end
+		end)
+	end
+	return ok, reason
+end
+
 -- Only (ok, reason) go back: the landing position stays on the server.
 function QuaisService.Client:Teleport(player: Player, ...: any)
 	local ok, reason, target = handle(player, "Teleport", ...)

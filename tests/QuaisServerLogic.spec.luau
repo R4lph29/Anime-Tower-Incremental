@@ -588,11 +588,81 @@ return {
 			"BuyDoor",
 			"Teleport",
 			"Ready",
+			"Rebirth",
 		}
 		assert(#QuaisServerLogic.METHODS == #expected)
 		for i, name in expected do
 			assert(QuaisServerLogic.METHODS[i] == name)
 		end
+	end,
+
+	-- rebirth -----------------------------------------------------------------
+	["rebirth: only standing in the rebirth room, with a character"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		ctx.session.bossDefeated = true
+		local before = QuaisSession.snapshot(ctx.session)
+		local ok, reason = QuaisServerLogic.rebirth(ctx, 1, nil)
+		assert(not ok and reason == "no_character", tostring(reason))
+		ok, reason = QuaisServerLogic.rebirth(ctx, 2, QuaisWorld.bossCenter())
+		assert(not ok and reason == "too_far", tostring(reason))
+		ok, reason = QuaisServerLogic.rebirth(ctx, 3, assert(QuaisWorld.landing("boss")))
+		assert(not ok and reason == "too_far", tostring(reason))
+		assert(deepEqual(before, QuaisSession.snapshot(ctx.session)), "nothing changed")
+		assert((ctx.session.state.rebirths or 0) == 0)
+	end,
+
+	["rebirth: in the room, the session's rules: the boss first, then the money"] = function()
+		local ctx = newContext()
+		local spot = QuaisWorld.rebirthSpot()
+		ctx.session.money = BigNum.new(QuaisTuning.Rebirth.price * 10)
+		local ok, reason = QuaisServerLogic.rebirth(ctx, 1, spot)
+		assert(not ok and reason == "boss", tostring(reason))
+		ctx.session.bossDefeated = true
+		ctx.session.money = BigNum.new(QuaisTuning.Rebirth.price / 2)
+		ok, reason = QuaisServerLogic.rebirth(ctx, 2, spot)
+		assert(not ok and reason == "not_enough_money", tostring(reason))
+		assert(math.abs(BigNum.toNumber(ctx.session.money) - QuaisTuning.Rebirth.price / 2) < 1e-3)
+	end,
+
+	["rebirth: a double click resets once and pays once; the world of the run is cleared"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local s = ctx.session
+		s.bossDefeated = true
+		s.ownedTitles = { "t1" }
+		-- a crate and a boss attack of the old run
+		QuaisServerLogic.step(ctx, 3, standIn("caisses"))
+		assert(next(ctx.crates) ~= nil, "a crate is out")
+		ctx.boss.attacks = { { attack = {} :: any, landsIn = 1 } }
+		local spot = QuaisWorld.rebirthSpot()
+		local ok, reason = QuaisServerLogic.rebirth(ctx, 10, spot)
+		assert(ok and reason == nil, tostring(reason))
+		assert(s.state.rebirths == 1 and s.stairs == 0 and BigNum.toNumber(s.money) == 0)
+		assert(deepEqual(s.ownedTitles, { "t1" }), "the titles stay")
+		assert(next(ctx.crates) == nil and #ctx.boss.attacks == 0, "the old run's world is gone")
+		-- the second click of a double click
+		ok, reason = QuaisServerLogic.rebirth(ctx, 10.1, spot)
+		assert(not ok and reason == "boss", tostring(reason))
+		assert(s.state.rebirths == 1, "one rebirth")
+		-- the snapshot after it: walking, nothing owned, the count told
+		local snap = QuaisServerLogic.snapshot(ctx, spot)
+		assert(snap.rebirth.count == 1 and snap.rebirth.doorOpen == true)
+		assert(snap.world.inZone == true)
+	end,
+
+	["rebirth: the same rate limit as the other methods; through request too"] = function()
+		local ctx = newContext()
+		for _ = 1, Server.requestBurst do
+			QuaisServerLogic.request(ctx, 5, nil, "BuyStair")
+		end
+		local ok, reason = QuaisServerLogic.rebirth(ctx, 5, QuaisWorld.rebirthSpot())
+		assert(not ok and reason == "rate_limited", tostring(reason))
+		local ctx2 = newContext()
+		ok, reason = QuaisServerLogic.request(ctx2, 1, QuaisWorld.rebirthSpot(), "Rebirth")
+		assert(not ok and reason == "boss", tostring(reason))
+		ok, reason = QuaisServerLogic.request(ctx2, 2, QuaisWorld.rebirthSpot(), "Rebirth", "x")
+		assert(not ok and reason == "bad_request", "no argument")
 	end,
 
 	-- doors through the client methods ----------------------------------------

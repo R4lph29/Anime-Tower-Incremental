@@ -486,6 +486,30 @@ local HANDLERS: { [string]: Handler } = {
 			return true, nil, QuaisWorld.landing(room)
 		end,
 	},
+	-- standing in the rebirth room (QuaisWorld.inRebirthRoom), then the
+	-- session's rules (QuaisSession.rebirth: the boss of the run beaten, the
+	-- price held). On success the old run's world goes too (crates, boss
+	-- attacks, door touches); the service then respawns the character at the
+	-- start of the zone. Takes no argument.
+	Rebirth = {
+		valid = function(...)
+			return select("#", ...) == 0
+		end,
+		run = function(ctx, pos)
+			if pos == nil then
+				return false, "no_character"
+			elseif not QuaisWorld.inRebirthRoom(pos) then
+				return false, "too_far"
+			end
+			local ok, reason = QuaisSession.rebirth(ctx.session)
+			if ok then
+				ctx.crates = {}
+				ctx.boss = QuaisServerLogic.newBoss()
+				ctx.doorTouches = {}
+			end
+			return ok, reason
+		end,
+	},
 	-- the client listens now: snapshots and notices go out from here, and one
 	-- snapshot at once (snapshotDue); calling it again only sends one more
 	Ready = {
@@ -514,7 +538,15 @@ QuaisServerLogic.METHODS = table.freeze({
 	"BuyDoor",
 	"Teleport",
 	"Ready",
+	"Rebirth",
 })
+
+--- The rebirth request of the player standing at `pos` (the "Rebirth"
+--- method): (ok, reason?). Rate limited like every method.
+function QuaisServerLogic.rebirth(ctx: Context, now: number, pos: Pos?): (boolean, string?)
+	local ok, reason = QuaisServerLogic.request(ctx, now, pos, "Rebirth")
+	return ok, reason
+end
 
 -- The Studio-only test unlock ------------------------------------------------------
 
