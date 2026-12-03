@@ -611,6 +611,11 @@ function QuaisPanelController:KnitStart()
 		if hud.room ~= nil and type(snap) == "table" and type(snap.room) == "string" then
 			room = snap.room
 		end
+		-- the Smugglers' Den has its loot board (QuaisChestsController), not
+		-- this sign
+		if room == "den" then
+			room = nil
+		end
 		place(room)
 		if room == nil then
 			return

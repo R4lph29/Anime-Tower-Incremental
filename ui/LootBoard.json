@@ -1,0 +1,1178 @@
+{
+  "_what": "The loot board of the Smugglers' Den (Smuggler's Loot), drawn on a SurfaceGui on Workspace.Quais.Den.BoardSupport_den (14 x 8 studs, drawn at 1120 x 640). Title, chests broken, ten item rows in two columns (name, count or MAX, odds), money per hit. No progress bar. Labels the controller writes ship as <unbound>. Build: python roblox-ui/scripts/ui_build.py ui/LootBoard.json --out <dir> --model, then copy LootBoard.model.json to src/client/QuaisUi/Screens.",
+  "name": "LootBoard",
+  "theme": "quais.theme.json",
+  "resolution": [
+    1120,
+    640
+  ],
+  "kind": "hud",
+  "displayOrder": 4,
+  "children": [
+    {
+      "type": "panel",
+      "name": "Board",
+      "colour": "board",
+      "corner": 0.06,
+      "pos": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "children": [
+        {
+          "type": "panel",
+          "name": "TitleBand",
+          "colour": "amber",
+          "corner": 0.3,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            16
+          ],
+          "size": [
+            0,
+            640,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "LootTitle",
+              "text": "<unbound>",
+              "samples": [
+                "Smuggler's Loot"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -24,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "StrikesPill",
+          "colour": "slot",
+          "corner": 0.5,
+          "depth": 2,
+          "pos": [
+            1,
+            -24,
+            0,
+            28
+          ],
+          "size": [
+            0,
+            416,
+            0,
+            56
+          ],
+          "anchor": [
+            1,
+            0
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Strikes",
+              "text": "<unbound>",
+              "samples": [
+                "99.9K chests broken"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -20,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row1",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            108
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name1",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State1",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds1",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row2",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            196
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name2",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State2",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds2",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row3",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            284
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name3",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State3",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds3",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row4",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            372
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name4",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State4",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds4",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row5",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            460
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name5",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State5",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds5",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row6",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            568,
+            0,
+            108
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name6",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State6",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds6",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row7",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            568,
+            0,
+            196
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name7",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State7",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds7",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row8",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            568,
+            0,
+            284
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name8",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State8",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds8",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row9",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            568,
+            0,
+            372
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name9",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State9",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds9",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Row10",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            568,
+            0,
+            460
+          ],
+          "size": [
+            0,
+            528,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Name10",
+              "text": "<unbound>",
+              "samples": [
+                "Cracked Compass"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                340,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3
+            },
+            {
+              "type": "label",
+              "name": "State10",
+              "text": "<unbound>",
+              "samples": [
+                "MAX",
+                "50/50"
+              ],
+              "pos": [
+                1,
+                -14,
+                0,
+                4
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Odds10",
+              "text": "<unbound>",
+              "samples": [
+                "1/150K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                14,
+                0,
+                48
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                28
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 2
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "MoneyBand",
+          "colour": "rate",
+          "corner": 0.4,
+          "depth": 2,
+          "pos": [
+            0.5,
+            0,
+            0,
+            556
+          ],
+          "anchor": [
+            0.5,
+            0
+          ],
+          "size": [
+            0,
+            640,
+            0,
+            64
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "MoneyPerHit",
+              "text": "<unbound>",
+              "samples": [
+                "999.9Qa money per hit"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -24,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

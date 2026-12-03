@@ -233,6 +233,7 @@ local QuaisText = {
 			maxed = "MAX",
 			maxedProgress = "MAX %s/%s", -- the bar of an index card at its cap
 			shiny = "Shiny %s/%s",
+			shinyFind = "Shiny %s", -- the name of a shiny item that pops out of the chest
 			bonus = "%s x%s", -- "Money x1.5"
 			separator = " · ", -- between the bonuses of one item
 			hidden = "???", -- an item never found
