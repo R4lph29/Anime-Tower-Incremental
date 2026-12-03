@@ -166,8 +166,12 @@ end
 -- the floating chest's anchor (an invisible part the client hangs the chest
 -- on) and the loot board's support (a dark board the client draws on).
 local function buildDen(folder: Folder)
-	local den = Instance.new("Folder")
+	-- A Model, not a Folder: StreamingEnabled would otherwise keep these parts
+	-- away from a player 5000 studs off. Persistent sends them at join and never
+	-- streams them out (the client waits for them, and the SurfaceGui adornee stays).
+	local den = Instance.new("Model")
 	den.Name = "Den"
+	den.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	den.Parent = folder
 	local square = QuaisWorld.strikeSquare("den")
 	if square then
