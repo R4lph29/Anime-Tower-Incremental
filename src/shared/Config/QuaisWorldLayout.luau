@@ -39,21 +39,22 @@ local QuaisWorldLayout = {
 		},
 		-- The Smugglers' Den: the room "E02 - Galerie des prises" behind the
 		-- door of step 22 (moved there from E05 at step 55 on 2026-12-04, the
-		-- user's room 2), grown x2 (its floor 96 x 96, was 48 x 48; the front
-		-- wall, its doorway, the threshold and the lintel did not move). Its
-		-- door is on its +x face (`doorFace`: the room lies west of the tower
-		-- wall, the landing east of it). Measured by raycasts from the floor's
-		-- centre: x 4848.93 (the back wall, "Mur du fond") to 4945.73 (its
-		-- doorway: the middle of its threshold, the Seuil), z -173.50 to -79.45
-		-- (the side walls' inner faces at the box's middle x, 4897.33: the room
-		-- is turned 1.86 degrees with the tower, so over its depth they run 3
-		-- studs askew, z -172.1 to -175.0 and -78.0 to -80.9 from the front to
-		-- the back), floor top y 213.08, ceiling y 231.08 (the Plafond). Most of
-		-- it lies west of the tower's measured box: only its doorway face is in
-		-- it. Entered on foot, no grey geometry.
+		-- user's room 2), about 50 x 50 inside: a bit bigger than its 32 x 32
+		-- strike square, 9 studs from the square to each wall (its front wall,
+		-- doorway, threshold and lintel never moved). Its door is on its +x
+		-- face (`doorFace`: the room lies west of the tower wall, the landing
+		-- east of it). Measured by raycasts from the floor's centre: x 4894.43
+		-- (the back wall, "Mur du fond") to 4945.73 (its doorway: the middle of
+		-- its threshold, the Seuil), z -150.75 to -100.72 (the side walls'
+		-- inner faces at the box's middle x, 4920.08: the room is turned 1.86
+		-- degrees with the tower, so over its depth they run 1.5 studs askew,
+		-- z -150.1 to -151.5 and -100.0 to -101.5 from the front to the back),
+		-- floor top y 213.08, ceiling y 231.08 (the Plafond). Its back half lies
+		-- west of the tower's measured box: its doorway face is in it. Entered
+		-- on foot, no grey geometry.
 		den = {
-			center = { x = 4897.33, y = 222.08, z = -126.475 },
-			size = { x = 96.8, y = 18.0, z = 94.05 },
+			center = { x = 4920.08, y = 222.08, z = -125.735 },
+			size = { x = 51.3, y = 18.0, z = 50.03 },
 			entryInset = 4,
 			doorFace = { x = 1, y = 0, z = 0 },
 		},
@@ -62,23 +63,23 @@ local QuaisWorldLayout = {
 	-- The strike square of a room: a floor zone where the character's hammer
 	-- loop strikes the chest. `center` is the middle of the zone, 4 studs over
 	-- its floor marking, which lies on the floor top at the centre of the
-	-- room's floor (the Sol: x 4896.45, z -126.50); `size` its width x (height
-	-- of the zone above the floor, a jump included) x depth: 24 x 24 studs
-	-- (the first 12 x 2, 2026-12-04, with the room x2), clear of the room's
+	-- room's floor (the Sol: x 4919.19, z -125.76); `size` its width x (height
+	-- of the zone above the floor, a jump included) x depth: 32 x 32 studs (the
+	-- user's, 2026-12-04; the room is built around it), clear of the room's
 	-- fixtures (measured: nothing stands in its volume; the fresco and the boat
-	-- stand behind it, 9.5 studs or more from it, the hanging lamps beside it
-	-- 15.5 studs up, and it is 34.6 to 37.3 studs from every wall)
+	-- stand against the +z side wall between its ribs, the two hanging lamps
+	-- over it 15.5 studs up, and it is 8.5 to 10.5 studs from every wall)
 	strikeSquares = {
 		den = {
-			center = { x = 4896.45, y = 217.08, z = -126.5 },
-			size = { x = 24, y = 8, z = 24 },
+			center = { x = 4919.19, y = 217.08, z = -125.76 },
+			size = { x = 32, y = 8, z = 32 },
 		},
 	},
 
 	-- The floating chest: `center` is its middle, 4 studs above the square's
 	-- floor (hammer reach), over the square's centre.
 	chests = {
-		den = { center = { x = 4896.45, y = 217.08, z = -126.5 } },
+		den = { center = { x = 4919.19, y = 217.08, z = -125.76 } },
 	},
 
 	-- The loot panel's board ("Smuggler's Loot"): its support part
@@ -90,7 +91,7 @@ local QuaisWorldLayout = {
 	-- the code that reads them.
 	boards = {
 		den = {
-			center = { x = 4887.45, y = 225.08, z = -126.5 },
+			center = { x = 4910.19, y = 225.08, z = -125.76 },
 			facing = { x = 1, y = 0, z = 0 },
 			size = { x = 14, y = 8, z = 0.5 },
 		},
@@ -224,13 +225,13 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
-		-- the den's stands on its -z side wall (inner face z -173.50, on the
+		-- the den's stands on its -z side wall (inner face z -150.75, on the
 		-- right of a player coming in), 1.5 studs off it facing +z, at the x of
 		-- the floor's centre: the back wall carries the room's emblem, which a
 		-- 20 stud sign would hide (no amber lamp on that wall behind it). Its
 		-- middle 8.3 studs above the floor.
 		den = {
-			center = { x = 4896.45, y = 221.38, z = -172.0 },
+			center = { x = 4919.19, y = 221.38, z = -149.25 },
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},

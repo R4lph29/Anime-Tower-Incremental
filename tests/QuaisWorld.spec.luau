@@ -95,22 +95,22 @@ local REAL_REGISTRE = {
 }
 
 -- the inner faces of the real den room of the Studio place (E02 "Galerie des
--- prises", behind the door of step 22), grown x2 (a 96 x 96 floor, the front
--- wall and its doorway unchanged), measured there by raycasts from its floor's
--- centre. Its door is on its +x face.
+-- prises", behind the door of step 22), about 50 x 50 around its square (the
+-- front wall and its doorway unchanged), measured there by raycasts from its
+-- floor's centre. Its door is on its +x face.
 local REAL_DEN = {
-	xMin = 4848.93, -- the back wall
+	xMin = 4894.43, -- the back wall
 	xMax = 4945.73, -- the doorway (the middle of its threshold)
-	zMin = -173.5,
-	zMax = -79.45,
+	zMin = -150.75,
+	zMax = -100.72,
 	floor = 213.08,
 	ceiling = 231.08,
 	-- centre of the floor (the Sol part), where the square goes
-	floorX = 4896.45,
-	floorZ = -126.5,
+	floorX = 4919.19,
+	floorZ = -125.76,
 }
--- the strike square's side, x2 with the room (was 12)
-local DEN_SQUARE = 24
+-- the strike square's side, the user's (was 12, then 24)
+local DEN_SQUARE = 32
 
 local REAL_IDS: { [string]: boolean } = { registre = true, den = true }
 
@@ -478,7 +478,7 @@ return {
 		assert(QuaisWorld.roomAt(landing) == nil, "the landing is no room")
 	end,
 
-	["the strike square: 24 x 24 at the centre of the den's floor, clear of the walls"] = function()
+	["the strike square: 32 x 32 at the centre of the den's floor, clear of the walls"] = function()
 		local square = assert(QuaisWorld.strikeSquare("den"))
 		assert(square.size.x == DEN_SQUARE and square.size.z == DEN_SQUARE)
 		assert(square.size.y == 8, "the zone is 8 studs high, a jump included")
@@ -509,11 +509,11 @@ return {
 		assert(sz1 - REAL_DEN.zMin > 8 and REAL_DEN.zMax - sz2 > 8)
 	end,
 
-	["the den's square: 24 studs a side, inside the room's footprint, 6 studs or more from every wall"] = function()
+	["the den's square: 32 studs a side, inside the room's footprint, 6 studs or more from every wall"] = function()
 		local square = assert(QuaisWorld.strikeSquare("den"))
 		local layout = QuaisWorldLayout.strikeSquares.den
-		assert(layout.size.x == 24 and layout.size.z == 24, "the layout's side is 24")
-		assert(square.size.x == 24 and square.size.z == 24, "the square's side is 24")
+		assert(layout.size.x == 32 and layout.size.z == 32, "the layout's side is 32")
+		assert(square.size.x == 32 and square.size.z == 32, "the square's side is 32")
 		local room = assert(QuaisWorld.room("den"))
 		local rx1, rx2 = minMax(room, "x")
 		local rz1, rz2 = minMax(room, "z")
@@ -542,15 +542,16 @@ return {
 		-- clear of the strike square (and of the chest over it)
 		local square = assert(QuaisWorld.strikeSquare("den"))
 		assert(not overlaps(b, square))
+		-- on the wall, across the 9 stud ring around the square
 		local sz1 = minMax(square, "z")
 		local _, bz2 = minMax(b, "z")
-		assert(sz1 - bz2 > 20, "the sign stands far off the square")
+		assert(sz1 - bz2 > 6, "the sign stands off the square")
 	end,
 
 	["strikeSquareAt: true on the square, false 1 stud outside and in the rest of the room"] = function()
 		local c = { x = REAL_DEN.floorX, y = REAL_DEN.floor + STAND, z = REAL_DEN.floorZ }
 		assert(QuaisWorld.strikeSquareAt(c) == "den", "the centre")
-		for _, d in { { 11.9, 11.9 }, { -11.9, -11.9 }, { 11.9, -11.9 }, { 0, 11.9 } } do
+		for _, d in { { 15.9, 15.9 }, { -15.9, -15.9 }, { 15.9, -15.9 }, { 0, 15.9 } } do
 			assert(
 				QuaisWorld.strikeSquareAt({ x = c.x + d[1], y = c.y, z = c.z + d[2] }) == "den",
 				`inside edge {d[1]}, {d[2]}`
@@ -558,8 +559,8 @@ return {
 		end
 		-- a jump still counts
 		assert(QuaisWorld.strikeSquareAt({ x = c.x, y = c.y + 4, z = c.z }) == "den")
-		-- 1 stud outside each side (the edge is at 12)
-		for _, d in { { 13, 0 }, { -13, 0 }, { 0, 13 }, { 0, -13 } } do
+		-- 1 stud outside each side (the edge is at 16)
+		for _, d in { { 17, 0 }, { -17, 0 }, { 0, 17 }, { 0, -17 } } do
 			assert(
 				QuaisWorld.strikeSquareAt({ x = c.x + d[1], y = c.y, z = c.z + d[2] }) == nil,
 				`1 stud outside {d[1]}, {d[2]}`
@@ -567,7 +568,7 @@ return {
 		end
 		-- the rest of the den: the entry, the corners
 		assert(QuaisWorld.strikeSquareAt(assert(QuaisWorld.roomEntry("den"))) == nil)
-		for _, corner in { { 4853, -169 }, { 4941, -169 }, { 4853, -84 }, { 4941, -84 } } do
+		for _, corner in { { 4897, -148 }, { 4943, -148 }, { 4897, -103 }, { 4943, -103 } } do
 			local p = { x = corner[1], y = c.y, z = corner[2] }
 			local found = QuaisWorld.roomAt(p)
 			assert(found and found.id == "den", `corner {corner[1]}, {corner[2]} is in the den`)
@@ -608,9 +609,10 @@ return {
 		local y1, y2 = board.center.y - board.size.y / 2, board.center.y + board.size.y / 2
 		assert(y1 > REAL_DEN.floor and y2 < REAL_DEN.ceiling)
 		-- far from every wall: its 14 stud width runs along z (it faces x)
-		assert(board.center.x - REAL_DEN.xMin > 30 and REAL_DEN.xMax - board.center.x > 30)
+		-- (the room is 50 studs across: 15 from the back wall, 18 from the sides)
+		assert(board.center.x - REAL_DEN.xMin > 12 and REAL_DEN.xMax - board.center.x > 12)
 		local bz1, bz2 = board.center.z - board.size.x / 2, board.center.z + board.size.x / 2
-		assert(bz1 - REAL_DEN.zMin > 30 and REAL_DEN.zMax - bz2 > 30)
+		assert(bz1 - REAL_DEN.zMin > 12 and REAL_DEN.zMax - bz2 > 12)
 		assert(QuaisWorld.board("registre") == nil)
 	end,
 

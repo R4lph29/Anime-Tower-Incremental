@@ -291,7 +291,7 @@ that its **Front** face looks along `facing`:
 | Room | Centre | Facing |
 |---|---|---|
 | registre | (5026.05, 196.6, -160.55): 1.5 studs off the back wall z = -162.3 of the real room, straight ahead of the entry, top at y 201.6 under the roof beams | +z (the entry) |
-| den | (4896.45, 221.38, -172.0): 1.5 studs off the -z side wall z = -173.5 of the real room E02 (step 22, grown x2, 2026-12-04), on the right of a player coming in, at the floor centre's x, its middle 8.3 studs over the floor | +z (into the room) |
+| den | (4919.19, 221.38, -149.25): 1.5 studs off the -z side wall z = -150.75 of the real room E02 (step 22, about 50 x 50 around its 32 x 32 square, 2026-12-04), on the right of a player coming in, at the floor centre's x, its middle 8.3 studs over the floor | +z (into the room) |
 | arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
 | caisses, titres | (12000, floor + 10, 26) | -z |
 

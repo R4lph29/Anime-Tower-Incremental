@@ -715,9 +715,9 @@ return {
 		s.doors.den = true
 		local onSquare = standIn("den")
 		local c = onSquare
-		-- 1 stud outside the square's +x edge (24 wide, at the floor's centre)
+		-- 1 stud outside the square's +x edge (32 wide, at the floor's centre)
 		local sq = assert(QuaisWorld.strikeSquare("den"))
-		assert(sq.size.x == 24, "the den's square is 24 wide")
+		assert(sq.size.x == 32, "the den's square is 32 wide")
 		local off = { x = sq.center.x + sq.size.x / 2 + 1, y = c.y, z = c.z }
 		assert(QuaisWorld.roomAt(off) and (QuaisWorld.roomAt(off) :: any).id == "den")
 		QuaisServerLogic.step(ctx, 0.01, off)
