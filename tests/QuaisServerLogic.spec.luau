@@ -455,25 +455,22 @@ return {
 		assert(not ok and reason == "too_far")
 	end,
 
-	["request: a tree node is bought standing on its tile"] = function()
+	["request: a tree node is bought from any room, linked, in its currency"] = function()
 		local ctx = newContext()
 		rich(ctx)
-		local tile = assert(QuaisWorld.treeTile("depart_argent"))
-		local onTile = { x = tile.center.x, y = room("arbre").floorY + 3, z = tile.center.z }
-		local corner = standIn("arbre", 28, 28)
-		QuaisServerLogic.step(ctx, 0.1, corner)
-		assert(ctx.session.room == "arbre")
-		local ok, reason = QuaisServerLogic.request(ctx, 1, corner, "BuyNode", "depart_argent")
-		assert(not ok and reason == "too_far")
+		-- standing in the registre, nowhere near the arbre: no range, no room needed
+		local pos = standIn("registre")
+		QuaisServerLogic.step(ctx, 0.1, pos)
+		assert(ctx.session.room == "registre")
+		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "BuyNode", "plus_argent_2")
+		assert(not ok and reason == "locked", "not linked to an owned node")
 		ok, reason = QuaisServerLogic.request(ctx, 2, nil, "BuyNode", "depart_argent")
-		assert(not ok and reason == "too_far")
-		ok, reason = QuaisServerLogic.request(ctx, 3, onTile, "BuyNode", "depart_argent")
 		assert(ok, tostring(reason))
 		assert(ctx.session.state.arbre.depart_argent)
-		-- outside the arbre the session answers first
-		QuaisServerLogic.step(ctx, 0.1, standIn("registre"))
-		ok, reason = QuaisServerLogic.request(ctx, 4, onTile, "BuyNode", "plus_argent_2")
-		assert(not ok and reason == "wrong_room")
+		ok, reason = QuaisServerLogic.request(ctx, 3, pos, "BuyNode", "depart_argent")
+		assert(not ok and reason == "already_owned")
+		ok, reason = QuaisServerLogic.request(ctx, 4, pos, "BuyNode", "plus_argent_2")
+		assert(ok, tostring(reason))
 	end,
 
 	["request: the pickup range grows with the tree"] = function()

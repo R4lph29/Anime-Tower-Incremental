@@ -994,7 +994,50 @@ function QuaisView.titles(snap: any): TitlesView
 	return { owned = ownedRows, all = all, equippedCount = equippedCount, slots = SLOTS }
 end
 
--- Tree tiles -----------------------------------------------------------------------
+-- Tree window ----------------------------------------------------------------------
+
+export type TreeNode = {
+	id: string,
+	name: string,
+	description: string, -- with the effect's value: "Money x1.5"
+	state: "owned" | "buy" | "poor" | "locked",
+	price: string?, -- "450", nil once owned
+	currency: string?, -- "jetons" / "money", nil once owned
+	x: number, -- 0..1 on the window's canvas
+	y: number,
+	links: { string }, -- the neighbours this node declares
+}
+
+--- What the tree window shows: the money and jetons held and every node of the
+--- layout (in layout order) with its state: owned, buy (buyable and
+--- affordable), poor (buyable, too expensive), locked (no owned neighbour).
+export type TreeView = { title: string, money: string, jetons: string, nodes: { TreeNode } }
+
+function QuaisView.tree(snap: any): TreeView
+	local s = tbl(snap)
+	local nodes: { TreeNode } = {}
+	for _, node in ArbreLayout do
+		local row = nodeRow(s, node)
+		local state = if row.state == "maxed" then "owned" else row.state
+		table.insert(nodes, {
+			id = node.id,
+			name = row.label,
+			description = row.detail,
+			state = state :: any,
+			price = row.price,
+			currency = row.currency,
+			x = node.pos.x,
+			y = node.pos.y,
+			links = node.neighbours,
+		})
+	end
+	return {
+		title = T.ui.treeTitle,
+		money = textOf(s.money),
+		jetons = textOf(s.jetons),
+		nodes = nodes,
+	}
+end
 
 --- The text of a tree tile's prompt, and whether it is worth triggering.
 function QuaisView.treeLabel(snap: any, nodeId: any): TreeLabel

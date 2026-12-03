@@ -10,16 +10,13 @@
 --   request per crate id, silent on refusal;
 -- - boss attack telegraphs: a red translucent circle or rectangle on the boss
 --   floor (QuaisWorld.room("boss").floorY) per `snap.world.attacks` entry,
---   removed when it leaves the list;
--- - tree tile prompts under `Workspace.Quais.Arbre`: ActionText and Enabled
---   from QuaisView.treeLabel(snap, the prompt's NodeId attribute).
+--   removed when it leaves the list.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisClientLogic = require(ReplicatedStorage.Shared.Core.QuaisClientLogic)
-local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
@@ -145,27 +142,6 @@ function QuaisWorldController:KnitStart()
 		-- an attack never moves: drawn once, removed when it leaves the list
 	end
 
-	-- Tree prompts -----------------------------------------------------------------
-
-	local function relabelTree(snap: any)
-		local quaisFolder = Workspace:FindFirstChild("Quais")
-		local arbre = if quaisFolder then quaisFolder:FindFirstChild("Arbre") else nil
-		if arbre == nil then
-			return
-		end
-		for _, prompt in arbre:GetDescendants() do
-			if prompt:IsA("ProximityPrompt") then
-				local label = QuaisView.treeLabel(snap, prompt:GetAttribute("NodeId"))
-				if prompt.ActionText ~= label.text then
-					prompt.ActionText = label.text
-				end
-				if prompt.Enabled ~= label.enabled then
-					prompt.Enabled = label.enabled
-				end
-			end
-		end
-	end
-
 	-- Render -----------------------------------------------------------------------
 
 	local function render(snap: any)
@@ -178,9 +154,6 @@ function QuaisWorldController:KnitStart()
 			end
 		end
 		Gui.sync(attacks, QuaisClientLogic.attacks(snap), "id", createAttack, updateAttack)
-		if snap ~= nil then
-			relabelTree(snap)
-		end
 	end
 
 	render(quais:GetSnapshot())

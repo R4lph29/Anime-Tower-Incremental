@@ -7,6 +7,7 @@ local BossFight = require("../src/shared/Core/BossFight")
 local Caisses = require("../src/shared/Core/Caisses")
 local Titres = require("../src/shared/Core/Titres")
 local Arbre = require("../src/shared/Core/Arbre")
+local ArbreLayout = require("../src/shared/Config/ArbreLayout")
 local Chests = require("../src/shared/Core/Chests")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
@@ -1231,15 +1232,21 @@ return {
 	end,
 
 	-- arbre -------------------------------------------------------------------
+	["the tree's titleLuck raises the luck of the title rolls"] = function()
+		local s = QuaisSession.new()
+		local base = QuaisSession.snapshot(s).roll.luck
+		s.state.arbre.titres_chance_1 = true
+		s.state.arbre.titres_chance_2 = true
+		local luck = QuaisSession.snapshot(s).roll.luck
+		assert(math.abs(luck - base * 1.25 * 1.25) < 1e-9, `{luck} vs {base}`)
+	end,
+
 	["tree nodes are bought in the arbre, linked, in their currency"] = function()
 		local s = QuaisSession.new()
 		reach(s, STEPS.arbre)
 		s.money = BigNum.new(1e6)
 		s.jetons = 1000
-		assertRefused(s, "node outside the arbre", function(x)
-			return QuaisSession.buyNode(x, "depart_argent")
-		end)
-		enter(s, "arbre")
+		-- a node is bought from any room (the tree window opens everywhere)
 		assertRefused(s, "unlinked node", function(x)
 			return QuaisSession.buyNode(x, "plus_coffres_1")
 		end)
@@ -1640,7 +1647,7 @@ return {
 			assert(ok, `{id}: {reason}`)
 			assert(s.jetons == 0 and BigNum.isZero(s.money), id .. " left a balance")
 		end
-		assert(#QuaisSession.snapshot(s).tree.owned == 7)
+		assert(#QuaisSession.snapshot(s).tree.owned == #ArbreLayout)
 	end,
 
 	["the snapshot shows the next room and the hit cooldown"] = function()

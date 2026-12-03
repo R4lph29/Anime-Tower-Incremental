@@ -20,9 +20,6 @@ local QuaisRequests = require("./QuaisRequests")
 -- selene: allow(incorrect_standard_library_use)
 local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
 
--- selene: allow(incorrect_standard_library_use)
-local ArbreLayout = require("../Config/ArbreLayout")
-
 export type Pos = { x: number, y: number, z: number }
 export type Box = { center: Pos, size: Pos }
 export type Room = {
@@ -202,25 +199,6 @@ for _, room in realRooms do
 		room.floorY + STAND,
 		room.center.z + face.z * (room.size.z / 2 - inset)
 	)
-end
-
-local tiles: { [string]: Box } = {}
-do
-	local arbre = roomById.arbre
-	local cols = L.tree.columns
-	local rows = math.ceil(#ArbreLayout / cols)
-	for i, node in ArbreLayout do
-		local col = (i - 1) % cols
-		local row = (i - 1) // cols
-		tiles[node.id] = box(
-			pos(
-				arbre.center.x + (col - (cols - 1) / 2) * L.tree.spacing,
-				arbre.floorY + L.tree.tileHeight / 2,
-				arbre.center.z + (row - (rows - 1) / 2) * L.tree.spacing
-			),
-			pos(L.tree.tileSize, L.tree.tileHeight, L.tree.tileSize)
-		)
-	end
 end
 
 local bossRoom = roomById.boss
@@ -449,14 +427,6 @@ function QuaisWorld.cratePosition(rng: Rng, _index: number): Pos
 		room.floorY + L.crate.size / 2,
 		room.center.z + (draw(rng) - 0.5) * span
 	)
-end
-
---- The tile of a tree node on the arbre floor (grid in layout order), or nil.
-function QuaisWorld.treeTile(nodeId: any): Box?
-	if type(nodeId) ~= "string" then
-		return nil
-	end
-	return tiles[nodeId]
 end
 
 --- Centre of Capitaine Ronce, standing on the middle of the boss floor.

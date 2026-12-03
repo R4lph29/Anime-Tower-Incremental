@@ -2,8 +2,7 @@
 -- Les Quais, server: the shared greybox of the zone, built once at start under
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
 -- the four grey room floors with their names (far from the user's map), the
--- ground under them, the boss dummy, one tile per tree node with an "Acheter"
--- prompt, an invisible touch part in front of each room's door on its tower
+-- ground under them, the boss dummy, an invisible touch part in front of each room's door on its tower
 -- landing (`Workspace.Quais.Portes.Porte_<room>`, QuaisWorld.doorTouch: walking
 -- into it buys the door, or enters the grey room once it is open), the
 -- "Sortir" prompt inside each grey room (QuaisWorld.doorRooms); and the room
@@ -32,8 +31,6 @@ local Workspace = game:GetService("Workspace")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
-local ArbreLayout = require(ReplicatedStorage.Shared.Config.ArbreLayout)
-local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 
 type Box = QuaisWorld.Box
 type Pos = QuaisWorld.Pos
@@ -305,31 +302,6 @@ local function build(): Folder
 
 	local boss = makePart(folder, "CapitaineRonce", QuaisWorld.bossPart(), Look.bossColor)
 	addLabel(boss, QuaisWorldLayout.boss.name)
-
-	local tree = Instance.new("Folder")
-	tree.Name = "Arbre"
-	tree.Parent = folder
-	for _, node in ArbreLayout do
-		local tile = makePart(tree, node.id, QuaisWorld.treeTile(node.id) :: Box, Look.tileColor)
-		local text = (QuaisText.nodes :: any)[node.id]
-		local name: string = if text then text.name else node.id
-		addLabel(tile, name)
-		local prompt = Instance.new("ProximityPrompt")
-		prompt.ActionText = "Acheter"
-		prompt.ObjectText = name
-		-- the id the client relabels by (QuaisWorldController); the server's
-		-- own handler below is bound to the node and reads neither
-		prompt:SetAttribute("NodeId", node.id)
-		prompt.HoldDuration = 0
-		prompt.RequiresLineOfSight = false
-		prompt.MaxActivationDistance = Look.promptDistance
-		prompt.Parent = tile
-		local nodeId = node.id
-		prompt.Triggered:Connect(function(player: Player)
-			-- same path as the BuyNode remote: rate limit, checks, session
-			Knit.GetService("QuaisService"):BuyNodeFor(player, nodeId)
-		end)
-	end
 
 	folder.Parent = Workspace
 	return folder

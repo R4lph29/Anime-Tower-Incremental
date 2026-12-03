@@ -142,4 +142,138 @@ return {
 			assert(seen[node.id], node.id .. " unreachable")
 		end
 	end,
+
+	-- the thirty-node tree ---------------------------------------------------------
+	["the tree has about thirty nodes, one start, unique ids, known neighbours"] = function()
+		assert(#ArbreLayout >= 28 and #ArbreLayout <= 34, `{#ArbreLayout} nodes`)
+		local ids: { [string]: boolean } = {}
+		local starts = 0
+		for _, node in ArbreLayout do
+			assert(not ids[node.id], `duplicate {node.id}`)
+			ids[node.id] = true
+			if node.start then
+				starts += 1
+			end
+		end
+		assert(starts == 1, `{starts} start nodes`)
+		for _, node in ArbreLayout do
+			for _, other in node.neighbours do
+				assert(ids[other], `{node.id} links to unknown {other}`)
+				assert(other ~= node.id, `{node.id} links to itself`)
+			end
+		end
+	end,
+
+	["every node can be reached from the start, buying one neighbour after another"] = function()
+		local owned: { [string]: boolean } = {}
+		local progress = true
+		while progress do
+			progress = false
+			for _, node in ArbreLayout do
+				if Arbre.canBuy(owned, node.id) then
+					owned[node.id] = true
+					progress = true
+				end
+			end
+		end
+		for _, node in ArbreLayout do
+			assert(owned[node.id], `{node.id} is unreachable`)
+		end
+	end,
+
+	["every effect key is one the game reads, every cost is positive, every position on the canvas"] = function()
+		-- moneyMult, jetonsMult (Income), strikeSpeed, strikeLuck (Income, QuaisSession),
+		-- titleLuck (QuaisSession.titresLuck), maxAliveBonus, pickupRange, goldenShare
+		local known = {
+			moneyMult = true,
+			jetonsMult = true,
+			strikeSpeed = true,
+			strikeLuck = true,
+			titleLuck = true,
+			maxAliveBonus = true,
+			pickupRange = true,
+			goldenShare = true,
+		}
+		for _, node in ArbreLayout do
+			assert(known[node.effect.key], `{node.id}: unknown key {node.effect.key}`)
+			assert(node.effect.value > 0 and node.effect.value == node.effect.value, node.id)
+			assert(node.cost > 0 and node.cost < math.huge, node.id)
+			assert(node.pos.x >= 0.05 and node.pos.x <= 0.95, `{node.id} x`)
+			assert(node.pos.y >= 0.05 and node.pos.y <= 0.95, `{node.id} y`)
+		end
+	end,
+
+	["nodes do not overlap on the canvas (1050 x 620, 80 px discs)"] = function()
+		for i, a in ArbreLayout do
+			for j, b in ArbreLayout do
+				if j > i then
+					local dx, dy = (a.pos.x - b.pos.x) * 1050, (a.pos.y - b.pos.y) * 620
+					assert(math.sqrt(dx * dx + dy * dy) >= 84, `{a.id} touches {b.id}`)
+				end
+			end
+		end
+	end,
+
+	["along a branch the cost does not go down (the two legacy chest nodes aside)"] = function()
+		local byId: { [string]: ArbreLayout.Node } = {}
+		for _, node in ArbreLayout do
+			byId[node.id] = node
+		end
+		-- breadth first from the start
+		local depth: { [string]: number } = {}
+		local queue: { string } = {}
+		for _, node in ArbreLayout do
+			if node.start then
+				depth[node.id] = 0
+				table.insert(queue, node.id)
+			end
+		end
+		local legacy = { chance_contrebande_1 = true }
+		local head = 1
+		while head <= #queue do
+			local id = queue[head]
+			head += 1
+			local node = byId[id]
+			local around = table.clone(node.neighbours)
+			for _, other in ArbreLayout do
+				if table.find(other.neighbours, id) then
+					table.insert(around, other.id)
+				end
+			end
+			for _, next in around do
+				if depth[next] == nil then
+					depth[next] = depth[id] + 1
+					table.insert(queue, next)
+					local child = byId[next]
+					if not legacy[next] and child.currency == node.currency then
+						assert(
+							child.cost >= node.cost,
+							`{next} ({child.cost}) is cheaper than {id}`
+						)
+					end
+				end
+			end
+		end
+	end,
+
+	["every node has an English name and description with its effect value"] = function()
+		for _, node in ArbreLayout do
+			local text = (QuaisText.nodes :: any)[node.id]
+			assert(text and text.name ~= "" and text.description ~= "", `{node.id}: no text`)
+			assert(string.find(text.description, "%s", 1, true), `{node.id}: no value in the text`)
+			for _, word in { "caisse", "argent", "Départ", "Portée", "dorée", "Plus de" } do
+				assert(
+					not string.find(text.name .. text.description, word, 1, true),
+					`{node.id}: French "{word}"`
+				)
+			end
+		end
+	end,
+
+	["the new keys: jetonsMult and titleLuck multiply, and neutral at the start"] = function()
+		local fx = Arbre.effectsOf({})
+		assert(fx.jetonsMult == 1 and fx.titleLuck == 1)
+		fx = Arbre.effectsOf({ jetons_plus_1 = true, jetons_plus_2 = true, titres_chance_1 = true })
+		assert(near(fx.jetonsMult, 1.25 * 1.25) and near(fx.titleLuck, 1.25))
+	end,
 }

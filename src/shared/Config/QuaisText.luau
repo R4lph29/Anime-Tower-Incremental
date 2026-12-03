@@ -37,23 +37,76 @@ local QuaisText = {
 	-- tree nodes of ArbreLayout; %s in a description is the node's effect value
 	-- (a share such as goldenShare is shown in percent)
 	nodes = {
-		depart_argent = { name = "Départ", description = "Argent x%s" },
-		plus_argent_2 = { name = "Plus d'argent", description = "Argent x%s" },
+		depart_argent = { name = "Start", description = "Money x%s" },
+		plus_argent_2 = { name = "More Money", description = "Money x%s" },
+		plus_argent_3 = { name = "Big Money", description = "Money x%s" },
+		plus_argent_4 = { name = "Rich Money", description = "Money x%s" },
+		plus_argent_5 = { name = "Huge Money", description = "Money x%s" },
+		plus_argent_6 = { name = "Endless Money", description = "Money x%s" },
+		titres_chance_1 = { name = "Lucky Roll", description = "Title rolls x%s luckier" },
+		titres_chance_2 = { name = "Lucky Roll II", description = "Title rolls x%s luckier" },
+		titres_chance_3 = { name = "Lucky Roll III", description = "Title rolls x%s luckier" },
+		titres_chance_4 = { name = "Lucky Roll IV", description = "Title rolls x%s luckier" },
 		plus_coffres_1 = { name = "Strike Speed", description = "You hit the chest x%s faster" },
+		vitesse_coffres_2 = {
+			name = "Strike Speed II",
+			description = "You hit the chest x%s faster",
+		},
+		vitesse_coffres_3 = {
+			name = "Strike Speed III",
+			description = "You hit the chest x%s faster",
+		},
+		vitesse_coffres_4 = {
+			name = "Strike Speed IV",
+			description = "You hit the chest x%s faster",
+		},
 		chance_contrebande_1 = {
 			name = "Strike Luck",
 			description = "Rare chest items x%s more often",
 		},
-		plus_caisses_1 = { name = "Plus de caisses", description = "+%s caisses au sol" },
-		portee_ramassage_1 = {
-			name = "Portée de ramassage",
-			description = "Ramassage +%s studs plus loin",
+		chance_contrebande_2 = {
+			name = "Strike Luck II",
+			description = "Rare chest items x%s more often",
 		},
-		caisses_dorees_1 = { name = "Caisses dorées", description = "%s %% de caisses dorées" },
+		chance_contrebande_3 = {
+			name = "Strike Luck III",
+			description = "Rare chest items x%s more often",
+		},
+		chance_contrebande_4 = {
+			name = "Strike Luck IV",
+			description = "Rare chest items x%s more often",
+		},
+		plus_caisses_1 = { name = "More Crates", description = "+%s crates on the ground" },
+		plus_caisses_2 = { name = "More Crates II", description = "+%s crates on the ground" },
+		plus_caisses_3 = { name = "More Crates III", description = "+%s crates on the ground" },
+		portee_ramassage_1 = {
+			name = "Pickup Reach",
+			description = "Pick crates up +%s studs farther",
+		},
+		portee_ramassage_2 = {
+			name = "Pickup Reach II",
+			description = "Pick crates up +%s studs farther",
+		},
+		portee_ramassage_3 = {
+			name = "Pickup Reach III",
+			description = "Pick crates up +%s studs farther",
+		},
+		caisses_dorees_1 = { name = "Golden Crates", description = "%s %% of crates are golden" },
+		caisses_dorees_2 = {
+			name = "Golden Crates II",
+			description = "+%s %% of crates are golden",
+		},
+		caisses_dorees_3 = {
+			name = "Golden Crates III",
+			description = "+%s %% of crates are golden",
+		},
+		jetons_plus_1 = { name = "More Jetons", description = "Jetons x%s" },
+		jetons_plus_2 = { name = "More Jetons II", description = "Jetons x%s" },
+		jetons_plus_3 = { name = "More Jetons III", description = "Jetons x%s" },
 	},
 
 	currencies = {
-		argent = "argent",
+		argent = "money",
 		jetons = "jetons",
 	},
 
@@ -136,10 +189,10 @@ local QuaisText = {
 	},
 
 	tree = {
-		buy = "Acheter · %s",
-		owned = "Déjà acheté",
-		locked = "Verrouillé",
-		poor = "Pas assez",
+		buy = "Buy · %s",
+		owned = "Owned",
+		locked = "Locked",
+		poor = "Not enough",
 	},
 
 	notices = {
@@ -189,6 +242,18 @@ local QuaisText = {
 		jetons = "Jetons : %s  %s",
 		titles = "Titres",
 		index = "Index",
+		treeButton = "Tree", -- the label of the left menu button
+		treeTitle = "Skill Tree", -- the title of the tree window
+		treeOpen = "Open", -- the prompt in the arbre room
+		treeStates = {
+			owned = "Owned",
+			buy = "Click to buy",
+			poor = "Not enough",
+			locked = "Locked: buy a linked node first",
+		},
+		treeMoney = "money", -- after the amount, in the tree window
+		treeJetons = "jetons",
+		treePrice = "Price: %s %s", -- "Price: 450 jetons"
 		teleport = "Téléportation",
 		teleportShort = "Téléport", -- the label of the left menu button
 		maxed = "AU MAXIMUM", -- the buy button of a button at its max level

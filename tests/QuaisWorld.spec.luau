@@ -734,34 +734,6 @@ return {
 		assert(layout.origin.x == 12000 and layout.origin.y == 0 and layout.origin.z == 0)
 	end,
 
-	["tree tiles: one per node, in the arbre, apart"] = function()
-		local arbre = QuaisWorld.rooms()[4]
-		assert(arbre.id == "arbre")
-		local tiles: { Box } = {}
-		for _, node in ArbreLayout do
-			local tile = QuaisWorld.treeTile(node.id)
-			assert(tile, "tile of " .. node.id)
-			assert(inside(arbre, tile.center, { "x", "z" }), node.id .. " outside the arbre")
-			local x1, x2 = minMax(tile, "x")
-			local z1, z2 = minMax(tile, "z")
-			assert(inside(arbre, { x = x1, y = 0, z = z1 }, { "x", "z" }))
-			assert(inside(arbre, { x = x2, y = 0, z = z2 }, { "x", "z" }))
-			-- the tile lies on the floor
-			assert(math.abs(tile.center.y - tile.size.y / 2 - arbre.floorY) < EPS)
-			for _, other in tiles do
-				assert(not overlaps(tile, other), node.id .. " overlaps another tile")
-			end
-			table.insert(tiles, tile)
-		end
-		-- a prompt that shows (measured on the floor plane) is never refused by
-		-- the server's 3D reach check from a root part ~3 studs up
-		local layout = require("../src/shared/Config/QuaisWorldLayout")
-		local reach = math.sqrt(layout.look.promptDistance ^ 2 + 3 ^ 2)
-		assert(layout.tree.buyRange >= reach, "buyRange below the prompt's reach")
-		assert(QuaisWorld.treeTile("nope") == nil)
-		assert(QuaisWorld.treeTile(1 :: any) == nil)
-	end,
-
 	["crate positions: in the caisses, away from the edges, deterministic"] = function()
 		local caisses = QuaisWorld.rooms()[3]
 		assert(caisses.id == "caisses")
@@ -798,10 +770,6 @@ return {
 	end,
 
 	["signs: one per room, inside its room, a 20 x 10 board facing level"] = function()
-		local tiles: { Box } = {}
-		for _, node in ArbreLayout do
-			table.insert(tiles, assert(QuaisWorld.treeTile(node.id)))
-		end
 		for _, room in QuaisWorld.rooms() do
 			local sign = assert(QuaisWorld.sign(room.id), `no sign in {room.id}`)
 			assert(table.isfrozen(sign), room.id)
@@ -841,15 +809,12 @@ return {
 			local entry = assert(QuaisWorld.roomEntry(room.id))
 			local toEntry = (entry.x - sign.center.x) * f.x + (entry.z - sign.center.z) * f.z
 			assert(toEntry > 0, `{room.id}: the sign turns its back to the entry`)
-			-- it hides no prompt, tile or boss
+			-- it hides no prompt or boss
 			if not room.real then
 				assert(not overlaps(b, assert(QuaisWorld.exitPart(room.id))), room.id)
 				assert(not overlaps(b, floorSlab(room)), `{room.id}: sign in its floor`)
 			end
 			assert(not overlaps(b, QuaisWorld.bossPart()), room.id)
-			for _, tile in tiles do
-				assert(not overlaps(b, tile), `{room.id}: sign on a tree tile`)
-			end
 		end
 		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
 			assert(QuaisWorld.sign(bad) == nil)

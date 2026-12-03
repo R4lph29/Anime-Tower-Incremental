@@ -268,11 +268,13 @@ local function strike(s: Session, rng: Rng)
 	end
 end
 
--- Luck of a title roll: the Chance button (at most x4) times the chests' luck.
+-- Luck of a title roll: the Chance button (at most x4) times the chests' luck
+-- and the tree's titleLuck.
 local function titresLuck(s: Session): number
 	return Titres.rollLuck(
 		s.state.titres.chanceLevel,
 		Chests.multipliers(SmugglersDen, s.state.smugglersDen).luck
+			* (Arbre.effectsOf(s.state.arbre).titleLuck or 1)
 	)
 end
 
@@ -500,12 +502,11 @@ function QuaisSession.buyMax(s: Session, button: any): (boolean, Reason?)
 	return bought > 0, nil
 end
 
---- Buys a tree node, standing in the arbre, in the node's own currency.
+--- Buys a tree node, from anywhere (the tree window opens in every room), in
+--- the node's own currency.
 function QuaisSession.buyNode(s: Session, nodeId: any): (boolean, Reason?)
 	if not QuaisRequests.validateNode(nodeId) then
 		return false, "unknown"
-	elseif s.room ~= "arbre" then
-		return false, "wrong_room"
 	elseif s.state.arbre[nodeId] then
 		return false, "already_owned"
 	elseif not Arbre.canBuy(s.state.arbre, nodeId) then

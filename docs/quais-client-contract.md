@@ -38,7 +38,7 @@ in this order, and a refusal changes nothing:
 | `BuyDoor(room)` | a room id | `bad_request` (not one of the six rooms), `locked` (the room's steps `QuaisTuning.Stairs.roomSteps` not owned yet), `not_enough_money` (price `QuaisTuning.Doors[room]`). An open door answers `ok` and charges nothing: a door is paid once. Bought from anywhere. |
 | `Buy(button, expectedLevel)` | `button`: a button id (below); `expectedLevel`: whole number, `buttons[button].level + 1` | `bad_request` (unknown button, level not a whole number in 1..maxLevel), `wrong_room`, `max_level`, `stale_level` (level is not current + 1: a repeated click pays once), `not_enough_money`, `not_enough_jetons` |
 | `BuyMax(button)` | a button id (below) | `bad_request` (unknown button), `wrong_room`, `max_level` (already at the max), `not_enough_money` / `not_enough_jetons` (only when not even one level is affordable). Buys as many levels as the money (or jetons) pays for, one by one at each level's own price; answers `ok` when at least one level was bought. The panel's "MAX" button sends it. |
-| `BuyNode(nodeId)` | a node id of `ArbreLayout` | `bad_request`, `wrong_room` (not in the arbre), `too_far` (root part more than `QuaisWorldLayout.tree.buyRange` = 12 studs from that node's tile centre), `already_owned`, `locked` (no owned neighbour), `not_enough_money`, `not_enough_jetons` |
+| `BuyNode(nodeId)` (from ANY room: the tree window opens everywhere; about thirty nodes) | a node id of `ArbreLayout` | `bad_request`, `already_owned`, `locked` (no owned neighbour), `not_enough_money`, `not_enough_jetons` |
 | `CollectCrate(crateId)` | a crate id from `snapshot.world.crates` | `bad_request` (not a whole number >= 1), `wrong_room`, `no_crate` (gone: picked, or cleared by a room change), `too_far` (root part farther than the pickup range from the crate's server position) |
 | `RollTitle()` | none | `wrong_room`, `cooldown`, `not_enough_money`. On success a third value is the title id drawn (a Notice also comes when it is new). |
 | `SetAutoRoll(on)` | boolean | `bad_request` |
@@ -66,17 +66,10 @@ room not reached yet, or behind a shut door, counts as walking (standing in
 the real registre room while its door is shut too). The tower's stairs and
 landings are in the zone but in no room (walking).
 
-Tree tiles also carry a server ProximityPrompt (ActionText "Acheter",
-ObjectText = the node's French name from `QuaisText.nodes`, the same as the
-tile's label; the node id is the prompt's attribute `NodeId`, which is what
-the client keys on); triggering it runs the same checks as
-`BuyNode(nodeId)`, but **gives the client no answer**: a refusal (locked,
-already owned, not enough money or jetons, rate limited...) is silent, and the
-next snapshot (`tree.owned`, `money`, `jetons`) is the only feedback. The
-server never hides or changes the prompts: they stay on owned and locked
-nodes. The client should hide or relabel them locally from the snapshot (for
-example `Enabled = false` on owned nodes, a price or "Verrouillé" otherwise),
-or call `BuyNode(nodeId)` itself when it wants the reason.
+The skill tree has no tiles in the world any more: it is a client window
+(`QuaisTreeController`, button "Tree" of the left menu, and a client prompt in
+the arbre room) that calls `BuyNode(nodeId)` and reads `snapshot.tree`. The
+server builds nothing for it.
 
 Title effects: `pickupSpeedMult` (the title `calfat`, "vitesse de
 ramassage") has **no gameplay effect in this lot**: crates are collected
@@ -281,7 +274,7 @@ above its floor and 4 studs behind the doorway. Its landing (step 11,
 Each other room is a grey room built by the server under `Workspace.Quais`,
 far from the user's map (`QuaisWorldLayout.origin` = (12000, 0, 0)): the five
 grey room floors with their names, the ground under them, the boss dummy
-`CapitaineRonce`, the tree tiles under `Workspace.Quais.Arbre`. There is no
+`CapitaineRonce`. There is no
 grey staircase and no SpawnLocation (the place keeps its own spawn).
 
 `Workspace.Quais.Portes` also holds one anchored, invisible, non-colliding

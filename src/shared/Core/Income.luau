@@ -89,9 +89,10 @@ function Income.moneyMultiplier(state: PlayerQuaisState): number
 end
 
 --- Multiplier applied to every jetons income (a crate picked up, the jetons
---- per second): titles x the Smugglers' Den's jetons multiplier.
+--- per second): the tree x titles x the Smugglers' Den's jetons multiplier.
 function Income.jetonsMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
+		Arbre.effectsOf(state.arbre).jetonsMult or 1,
 		Titres.effectsOf(state.titres.equipped).jetonsMult,
 		Chests.multipliers(SmugglersDen, state.smugglersDen).jetons,
 	})

@@ -707,21 +707,51 @@ return {
 		assert(not QuaisView.boss(snap(sessionIn("registre"))).visible)
 	end,
 
+	["tree: the money and jetons held, every node with its state, position and links"] = function()
+		local s = sessionIn("registre")
+		s.money = BigNum.new(1e6)
+		local view = QuaisView.tree(snap(s))
+		assert(view.title == "Skill Tree" and #view.nodes == #ArbreLayout)
+		local byId = {}
+		for i, node in view.nodes do
+			assert(node.id == ArbreLayout[i].id, "layout order")
+			assert(node.x >= 0 and node.x <= 1 and node.y >= 0 and node.y <= 1)
+			assert(node.name ~= "" and node.description ~= "")
+			byId[node.id] = node
+		end
+		-- from a room that is not the arbre: the window works anywhere
+		assert(byId.depart_argent.state == "buy" and byId.depart_argent.price == "200K")
+		assert(byId.depart_argent.currency == "money")
+		assert(byId.plus_argent_2.state == "locked")
+		assert(byId.plus_coffres_1.state == "locked")
+		s.state.arbre.depart_argent = true
+		view = QuaisView.tree(snap(s))
+		for _, node in view.nodes do
+			byId[node.id] = node
+		end
+		assert(byId.depart_argent.state == "owned" and byId.depart_argent.price == nil)
+		assert(byId.plus_argent_2.state == "poor", "linked but 20M is too much")
+		assert(byId.plus_argent_2.description == "Money x2", byId.plus_argent_2.description)
+		assert(byId.caisses_dorees_1.description == "5 % of crates are golden")
+		assert(view.money == snap(s).money.text and view.jetons == "0")
+		assert(QuaisView.tree(nil).nodes[1].state ~= nil, "a broken snapshot never raises")
+	end,
+
 	-- tree label ---------------------------------------------------------------
 	["treeLabel: buy, owned, locked, not enough"] = function()
 		local s = sessionIn("arbre")
 		s.money = BigNum.new(1e6)
 		local label = QuaisView.treeLabel(snap(s), "depart_argent")
-		assert(label.text == "Acheter · 200K" and label.enabled, label.text)
+		assert(label.text == "Buy · 200K" and label.enabled, label.text)
 		label = QuaisView.treeLabel(snap(s), "plus_argent_2")
-		assert(label.text == "Verrouillé" and not label.enabled, label.text)
+		assert(label.text == "Locked" and not label.enabled, label.text)
 		s.state.arbre.depart_argent = true
 		label = QuaisView.treeLabel(snap(s), "depart_argent")
-		assert(label.text == "Déjà acheté" and not label.enabled, label.text)
+		assert(label.text == "Owned" and not label.enabled, label.text)
 		label = QuaisView.treeLabel(snap(s), "plus_coffres_1")
-		assert(label.text == "Pas assez" and not label.enabled, label.text)
+		assert(label.text == "Not enough" and not label.enabled, label.text)
 		label = QuaisView.treeLabel(snap(s), "nope")
-		assert(label.text == "Verrouillé" and not label.enabled)
+		assert(label.text == "Locked" and not label.enabled)
 	end,
 
 	-- notices ------------------------------------------------------------------
@@ -858,7 +888,7 @@ return {
 		assert(r.cooldown == QuaisText.roulette.ready, r.cooldown)
 		assert(r.autoRoll == false)
 		assert(r.auto == "Tirage auto : désactivé", r.auto)
-		assert(r.price == `{snap(s).roll.price.text} argent`, r.price)
+		assert(r.price == `{snap(s).roll.price.text} money`, r.price)
 		s.rollCooldown = 2.2
 		r = QuaisView.roulette(snap(s))
 		assert(not r.canRoll)

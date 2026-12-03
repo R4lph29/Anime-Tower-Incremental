@@ -280,17 +280,6 @@ local QuaisWorldLayout = {
 		margin = 6, -- least distance from a crate's centre to a room edge
 	},
 
-	tree = {
-		columns = 3, -- tiles per row; rows follow from the node count
-		spacing = 14, -- centre to centre
-		tileSize = 8,
-		tileHeight = 0.4,
-		-- studs from the root part to a tile's centre to buy its node (the
-		-- spec: a node is bought by walking onto it); a bit more than
-		-- look.promptDistance so a prompt that shows is never refused
-		buyRange = 12,
-	},
-
 	boss = {
 		name = "Capitaine Ronce",
 		size = { x = 8, y = 12, z = 8 }, -- the dummy, standing on the room centre
@@ -304,7 +293,6 @@ local QuaisWorldLayout = {
 	look = {
 		floorColor = { 163, 162, 165 },
 		groundColor = { 99, 95, 98 },
-		tileColor = { 120, 144, 130 },
 		-- the den's strike square placeholder: a floor marking and its border
 		squareColor = { 60, 120, 200 },
 		squareBorderColor = { 255, 200, 60 },
@@ -316,7 +304,6 @@ local QuaisWorldLayout = {
 		labelWidth = 260,
 		labelTextHeight = 50,
 		labelMaxDistance = 150, -- studs
-		promptDistance = 10, -- studs, tree tiles
 	},
 }
 

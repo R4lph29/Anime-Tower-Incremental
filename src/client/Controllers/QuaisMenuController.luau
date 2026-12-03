@@ -25,13 +25,20 @@ local KitFx = require(script.Parent.Parent.QuaisUi.KitFx)
 
 local T = QuaisText.ui
 
--- the kit button cloned, the French label, the controller it toggles
-local ENTRIES = {
+-- the kit button cloned, the label, the controller it toggles
+local ENTRIES: { { kit: string, source: string?, text: string, controller: string } } = {
 	{ kit = "Inventory", text = T.titles, controller = "QuaisTitlesController" },
 	{ kit = "Index", text = T.index, controller = "QuaisIndexController" },
+	-- the tree: a copy of the kit's Inventory round button (`source`)
+	{
+		kit = "Tree",
+		source = "Inventory",
+		text = T.treeButton,
+		controller = "QuaisTreeController",
+	},
 	{ kit = "Teleport", text = T.teleportShort, controller = "QuaisTeleportController" },
 }
-local TELEPORT = 3 -- the entry that carries the "!"
+local TELEPORT = 4 -- the entry that carries the "!"
 local KIT_BUTTON_SIZE = Vector2.new(82, 84) -- pixels, measured in Studio
 
 local QuaisMenuController = Knit.CreateController({
@@ -96,7 +103,7 @@ function QuaisMenuController:KnitStart()
 	local function buildFromKit(menuFolder: Instance, layer: GuiObject): boolean
 		local sources = {}
 		for i, entry in ENTRIES do
-			local source = menuFolder:FindFirstChild(entry.kit)
+			local source = menuFolder:FindFirstChild(entry.source or entry.kit)
 			if source == nil or not source:IsA("GuiButton") then
 				return false
 			end
@@ -186,8 +193,9 @@ function QuaisMenuController:KnitStart()
 			local deadline = os.clock() + Kit.TIMEOUT
 			for _, entry in ENTRIES do
 				local left = deadline - os.clock()
-				if menuFolder:FindFirstChild(entry.kit) == nil and left > 0 then
-					menuFolder:WaitForChild(entry.kit, left)
+				local kitName = entry.source or entry.kit
+				if menuFolder:FindFirstChild(kitName) == nil and left > 0 then
+					menuFolder:WaitForChild(kitName, left)
 				end
 			end
 			local ok, result = pcall(buildFromKit, menuFolder, fx)
