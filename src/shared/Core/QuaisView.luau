@@ -1003,6 +1003,7 @@ export type TreeNode = {
 	state: "owned" | "buy" | "poor" | "locked",
 	price: string?, -- "450", nil once owned
 	currency: string?, -- "jetons" / "money", nil once owned
+	affordable: boolean, -- the price is covered by what is held now (false once owned)
 	x: number, -- 0..1 on the window's canvas
 	y: number,
 	links: { string }, -- the neighbours this node declares
@@ -1026,6 +1027,8 @@ function QuaisView.tree(snap: any): TreeView
 			state = state :: any,
 			price = row.price,
 			currency = row.currency,
+			affordable = state ~= "owned"
+				and affords(s, node.currency, tbl(tbl(s.tree).prices)[node.id]),
 			x = node.pos.x,
 			y = node.pos.y,
 			links = node.neighbours,

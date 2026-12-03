@@ -54,6 +54,11 @@ function QuaisTreeController:Toggle()
 	end
 end
 
+--- Whether the window is shown (the find toasts keep out of its way).
+function QuaisTreeController:IsOpen(): boolean
+	return window ~= nil and window:isOpen()
+end
+
 --- Opens the window (nothing if it is open).
 function QuaisTreeController:Open()
 	if window then
@@ -206,6 +211,10 @@ function QuaisTreeController:KnitStart()
 		cardPrice.Text = if node.price and node.currency
 			then string.format(T.treePrice, node.price, node.currency)
 			else ""
+		-- red when it cannot be paid now
+		cardPrice.TextColor3 = if node.price and not node.affordable
+			then Gui.colors.alert
+			else Gui.colors.text
 		cardState.Text = (T.treeStates :: any)[node.state]
 		cardState.TextColor3 = if node.state == "buy" then Gui.colors.pill else Gui.colors.muted
 	end

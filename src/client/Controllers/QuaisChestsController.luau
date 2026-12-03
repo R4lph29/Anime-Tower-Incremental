@@ -478,6 +478,7 @@ function QuaisChestsController:KnitStart()
 	local stack = QuaisFinds.newStack()
 	local toastUi: { [QuaisFinds.Toast]: ToastUi } = {}
 	local toastList: Frame? = nil
+	local toastScreen: ScreenGui? = nil
 	local rowsById: { [string]: any } = {}
 
 	local function ensureToastList(): Frame?
@@ -497,6 +498,7 @@ function QuaisChestsController:KnitStart()
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		}, playerGui)
 		trove:Add(screen)
+		toastScreen = screen
 		-- the stack grows upward: the newest at the bottom, the oldest above
 		local list = Gui.make("Frame", {
 			Name = "Finds",
@@ -606,6 +608,11 @@ function QuaisChestsController:KnitStart()
 	end
 
 	local function stepToasts()
+		-- the tree window covers the same corner: the toasts wait behind it
+		local screen = toastScreen
+		if screen then
+			screen.Enabled = not Knit.GetController("QuaisTreeController"):IsOpen()
+		end
 		if #stack.toasts == 0 then
 			return
 		end

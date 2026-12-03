@@ -724,6 +724,9 @@ return {
 		assert(byId.depart_argent.currency == "money")
 		assert(byId.plus_argent_2.state == "locked")
 		assert(byId.plus_coffres_1.state == "locked")
+		assert(byId.depart_argent.affordable, "1M pays the 200K start")
+		assert(not byId.plus_argent_2.affordable, "20M is out of reach")
+		assert(not byId.plus_coffres_1.affordable, "no jetons")
 		s.state.arbre.depart_argent = true
 		view = QuaisView.tree(snap(s))
 		for _, node in view.nodes do
