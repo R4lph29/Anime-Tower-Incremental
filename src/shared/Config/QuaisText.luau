@@ -194,7 +194,20 @@ local QuaisText = {
 		footer = "%s money per roll",
 	},
 
-	-- the title reel window (QuaisView.reel), English
+	-- the roll HUD of the titres room (QuaisReelController), English
+	rollHud = {
+		roll = "Roll",
+		rolling = "Rolling...",
+		auto = "Auto: %s",
+		autoOn = "On",
+		autoOff = "Off",
+		footer = "%s per roll  -  %d title a roll",
+		footerMany = "%s per roll  -  %d titles a roll",
+		none = "None yet",
+		autoLine = "Title: %s", -- the feed line of an auto-roll win
+	},
+
+	-- the title reel cards (QuaisView.reel), English
 	reel = {
 		title = "Title Roll",
 		open = "Roll",

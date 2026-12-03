@@ -1223,6 +1223,7 @@ export type ReelView = {
 	inTitres: boolean, -- the roll is only taken in the titres room
 	autoRoll: boolean,
 	auto: string, -- "Auto roll: on"
+	luck: number, -- the player's whole title luck (the slider's maximum)
 }
 
 --- The title reel window: the cards (name, rarity colour, effect, odds), the
@@ -1255,6 +1256,7 @@ function QuaisView.reel(snap: any): ReelView
 		inTitres = s.room == "titres",
 		autoRoll = autoRoll,
 		auto = string.format(R.auto, if autoRoll then R.autoOn else R.autoOff),
+		luck = num(tbl(s.roll).luck, 1),
 	}
 end
 

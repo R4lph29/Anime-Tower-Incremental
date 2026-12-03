@@ -874,6 +874,7 @@ return {
 		assert(view.inTitres and not view.canRoll, "no money for a roll")
 		assert(view.auto == "Auto roll: off" and string.find(view.price, "money", 1, true))
 		assert(not QuaisView.reel(snap(sessionIn("registre"))).inTitres)
+		assert(view.luck >= 1, "the whole luck is the slider maximum")
 		assert(#QuaisView.reel(nil).cards > 0, "a broken snapshot never raises")
 	end,
 
