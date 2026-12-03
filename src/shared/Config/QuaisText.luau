@@ -153,6 +153,16 @@ local QuaisText = {
 		refused = "Unavailable",
 	},
 
+	-- the Studio-only dev panel (QuaisDevController), never shown on a live server
+	dev = {
+		button = "DEV",
+		money = "+1T",
+		unlock = "Unlock all",
+		boss = "Beat boss",
+		speedOff = "Speed x3",
+		speedOn = "Speed x3: on",
+	},
+
 	-- the rebirth: the door behind the boss, the panel on its sign, the confirmation
 	-- window, the small HUD line (QuaisView.rebirth*, QuaisView.hud), English
 	rebirth = {
