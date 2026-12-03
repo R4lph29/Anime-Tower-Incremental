@@ -1137,4 +1137,33 @@ return {
 		assert(notices[50].id == roomOf(70), tostring(notices[50].id))
 		assert(#ctx.pending == 0)
 	end,
+
+	["devUnlockAll: every stair, every door, a lot of money; the den is entered and struck at once"] = function()
+		local ctx = newContext()
+		local s = ctx.session
+		assert(QuaisSession.setRoom(s, "den") == false, "locked before")
+		QuaisServerLogic.devUnlockAll(s)
+		assert(s.stairs == QuaisSession.TOTAL_STAIRS and s.stairs == 187)
+		for _, id in QuaisRequests.ROOMS do
+			assert(s.doors[id] == true, `{id}: door`)
+			assert(QuaisSession.canTeleport(s, id), `{id}: locked`)
+			assert(QuaisSession.setRoom(s, id), `{id}: refused`)
+		end
+		assert(BigNum.gte(s.money, BigNum.new(QuaisServerLogic.DEV_MONEY)))
+		assert(s.jetons == QuaisServerLogic.DEV_JETONS)
+		-- nothing else: no upgrade level, no tree node, no item found
+		assert(s.state.registre.rendement == 0 and next(s.state.arbre) == nil)
+		-- a character at the den's square: the room, then striking, at once
+		local square = assert(QuaisWorld.strikeSquare("den"))
+		local pos = {
+			x = square.center.x,
+			y = square.center.y - square.size.y / 2 + 3,
+			z = square.center.z,
+		}
+		QuaisSession.setRoom(s, nil)
+		QuaisServerLogic.step(ctx, 0.1, pos)
+		assert(s.room == "den", `room {tostring(s.room)}`)
+		assert(s.striking == true, "striking")
+		assert(QuaisSession.snapshot(s).smugglersDen.striking == true, "the snapshot says so")
+	end,
 }

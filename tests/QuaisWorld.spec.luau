@@ -595,25 +595,70 @@ return {
 		assert(rise >= 3.5 and rise <= 4.5, `chest {rise} studs over the floor`)
 		assert(QuaisWorld.roomAt(chest) and (QuaisWorld.roomAt(chest) :: any).id == "den")
 		assert(QuaisWorld.chestCenter("registre") == nil and QuaisWorld.chestCenter(nil) == nil)
-		-- the loot board's anchor (invisible until the loot page floats facing
-		-- the camera): 9 studs west of the chest, 12 studs above the floor,
-		-- in the room's open space, on no wall; facing +x (towards the chest)
-		local board = assert(QuaisWorld.board("den"))
-		assert(board.facing.x == 1 and board.facing.y == 0 and board.facing.z == 0)
-		assert(math.abs(board.center.x - (chest.x - 9)) < 0.01, `board x {board.center.x}`)
-		assert(math.abs(board.center.z - chest.z) < 0.01, `board z {board.center.z}`)
-		assert(math.abs(board.center.y - (REAL_DEN.floor + 12)) < 0.01, `board y {board.center.y}`)
-		assert(board.size.x == 14 and board.size.y == 8 and board.size.z == 0.5)
+		-- the two pages' anchors: upright portrait parts (9 x 13 studs) 13 studs
+		-- from the chest, the loot page on the left of a player who comes in by
+		-- the door (+x face) and looks at the chest (-x: left is +z), the bonus
+		-- page on the right; both face the square's centre, bottom edge 1 stud
+		-- over the floor
 		local room = assert(QuaisWorld.room("den"))
-		assert(inside(room, board.center, { "x", "y", "z" }))
-		local y1, y2 = board.center.y - board.size.y / 2, board.center.y + board.size.y / 2
-		assert(y1 > REAL_DEN.floor and y2 < REAL_DEN.ceiling)
-		-- far from every wall: its 14 stud width runs along z (it faces x)
-		-- (the room is 50 studs across: 15 from the back wall, 18 from the sides)
-		assert(board.center.x - REAL_DEN.xMin > 12 and REAL_DEN.xMax - board.center.x > 12)
-		local bz1, bz2 = board.center.z - board.size.x / 2, board.center.z + board.size.x / 2
-		assert(bz1 - REAL_DEN.zMin > 12 and REAL_DEN.zMax - bz2 > 12)
+		for _, spec in { { id = "den", side = 1 }, { id = "denBonus", side = -1 } } do
+			local board = assert(QuaisWorld.board(spec.id), spec.id)
+			assert(board.size.x == 9 and board.size.y == 13 and board.size.z == 0.5, spec.id)
+			assert(math.abs(board.center.x - chest.x) < 0.01, `{spec.id} x {board.center.x}`)
+			assert(math.abs(board.center.z - (chest.z + 13 * spec.side)) < 0.01, spec.id)
+			assert(
+				math.abs(board.center.y - board.size.y / 2 - (REAL_DEN.floor + 1)) < 0.01,
+				spec.id
+			)
+			-- upright: it faces level, towards the square's centre
+			assert(board.facing.y == 0 and board.facing.x == 0, spec.id)
+			assert(board.facing.z == -spec.side, `{spec.id} faces the square`)
+			assert(inside(room, board.center, { "x", "y", "z" }), spec.id)
+			local y1, y2 = board.center.y - board.size.y / 2, board.center.y + board.size.y / 2
+			assert(y1 > REAL_DEN.floor and y2 < REAL_DEN.ceiling, spec.id)
+			local bz1, bz2 = board.center.z - board.size.x / 2, board.center.z + board.size.x / 2
+			assert(
+				bz1 - REAL_DEN.zMin > 6 and REAL_DEN.zMax - bz2 > 6,
+				`{spec.id} clear of the walls`
+			)
+		end
 		assert(QuaisWorld.board("registre") == nil)
+	end,
+
+	["the den's strike square: its centre, its corners and a jump are inside, one stud out is not"] = function()
+		local sq = assert(QuaisWorld.strikeSquare("den"))
+		local c, h = sq.center, sq.size
+		local floor = c.y - h.y / 2
+		local rootY = floor + QuaisWorldLayout.standHeight
+		local function at(x: number, z: number, y: number?): any
+			return { x = x, y = y or rootY, z = z }
+		end
+		local hx, hz = h.x / 2, h.z / 2
+		assert(h.x == 32 and h.z == 32)
+		local inner = {
+			at(c.x, c.z),
+			at(c.x - hx + 0.01, c.z - hz + 0.01),
+			at(c.x + hx - 0.01, c.z - hz + 0.01),
+			at(c.x - hx + 0.01, c.z + hz - 0.01),
+			at(c.x + hx - 0.01, c.z + hz - 0.01),
+			at(c.x, c.z, floor + 6), -- a jump
+		}
+		for i, p in inner do
+			local room = QuaisWorld.roomAt(p)
+			assert(room and room.id == "den", `point {i} is not in the den`)
+			assert(QuaisWorld.strikeSquareAt(p) == "den", `point {i} is not on the square`)
+		end
+		local outer = {
+			at(c.x - hx - 1, c.z),
+			at(c.x + hx + 1, c.z),
+			at(c.x, c.z - hz - 1),
+			at(c.x, c.z + hz + 1),
+		}
+		for i, p in outer do
+			assert(QuaisWorld.strikeSquareAt(p) == nil, `outside point {i} is on the square`)
+			local room = QuaisWorld.roomAt(p)
+			assert(room and room.id == "den", `outside point {i} left the den too`)
+		end
 	end,
 
 	["roomEntry: inside its own grey room, next to its exit"] = function()

@@ -517,6 +517,23 @@ QuaisServerLogic.METHODS = table.freeze({
 	"Ready",
 })
 
+-- The Studio-only test unlock ------------------------------------------------------
+
+QuaisServerLogic.DEV_MONEY = 1e15
+QuaisServerLogic.DEV_JETONS = 1e9
+
+--- For tests in Studio only (the service refuses it anywhere else): owns every
+--- stair, opens every door and gives a large amount of money and jetons.
+--- Nothing else changes (no upgrade, no tree node, no item).
+function QuaisServerLogic.devUnlockAll(s: Session)
+	s.stairs = QuaisSession.TOTAL_STAIRS
+	for _, room in QuaisRequests.ROOMS do
+		s.doors[room] = true
+	end
+	s.money = BigNum.new(QuaisServerLogic.DEV_MONEY)
+	s.jetons = QuaisServerLogic.DEV_JETONS
+end
+
 --- One client request: rate limit, then argument check, then the session.
 --- Returns (ok, reason?, extra?): the session's own answer unchanged, or a
 --- ServerReason. `extra` is the title drawn by RollTitle, or the position a

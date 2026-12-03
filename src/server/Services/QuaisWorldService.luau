@@ -220,13 +220,16 @@ local function buildDen(folder: Folder)
 			size = { x = Look.chestAnchorSize, y = Look.chestAnchorSize, z = Look.chestAnchorSize },
 		})
 	end
-	local board = QuaisWorld.board("den")
-	if board then
-		-- an invisible anchor, floating in the room (QuaisWorldLayout.boards):
-		-- the client hangs the loot page on it
-		local part = signPart(den, "den", board)
-		part.Name = "BoardSupport_den"
-		part.Transparency = 1
+	-- the two pages' supports: upright and invisible (the client draws a
+	-- SurfaceGui on each); nothing collides with, touches or ray-casts them
+	for id, name in { den = "BoardSupport_den", denBonus = "BonusSupport_den" } do
+		local board = QuaisWorld.board(id)
+		if board then
+			local part = signPart(den, "den", board)
+			part.Name = name
+			part.Transparency = 1
+			part.CanQuery = false
+		end
 	end
 end
 

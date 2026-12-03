@@ -234,6 +234,17 @@ local QuaisText = {
 			maxedProgress = "MAX %s/%s", -- the bar of an index card at its cap
 			shiny = "Shiny %s/%s",
 			shinyFind = "Shiny %s", -- the name of a shiny find, in its toast
+			-- the bonus page of the den (QuaisView.denBonuses)
+			bonuses = {
+				title = "Bonuses",
+				finds = "Chest finds",
+				tree = "Skill tree",
+				luck = "Luck",
+				jetons = "Jetons",
+				money = "Money",
+				speed = "Strike speed",
+				value = "x%s", -- "x1.5"
+			},
 			findCount = "+%d", -- the number received, in a find toast
 			findTotal = "x%d", -- the total now owned, in a find toast
 			bonus = "%s x%s", -- "Money x1.5"

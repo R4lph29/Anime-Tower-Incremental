@@ -1,0 +1,719 @@
+{
+  "_what": "The bonus page of the Smugglers' Den (Bonuses): a portrait page, 9 x 13 studs, drawn at 630 x 910 on a SurfaceGui of Workspace.Quais.Den.BonusSupport_den, upright, right of the chest. The multipliers the chest finds give (luck, jetons, money), then what the skill tree gives the den (strike speed, luck, jetons, money). Labels the controller writes ship as <unbound>. Build as ui/LootBoard.json.",
+  "name": "BonusBoard",
+  "theme": "quais.theme.json",
+  "resolution": [
+    630,
+    910
+  ],
+  "kind": "hud",
+  "displayOrder": 4,
+  "children": [
+    {
+      "type": "panel",
+      "name": "Board",
+      "colour": "board",
+      "corner": 0.06,
+      "pos": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "children": [
+        {
+          "type": "panel",
+          "name": "TitleBand",
+          "colour": "amber",
+          "corner": 0.3,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            16
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            80
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BonusTitle",
+              "text": "<unbound>",
+              "samples": [
+                "Bonuses"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -24,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "FindsHeadBand",
+          "colour": "night",
+          "corner": 0.4,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            118
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            48
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "FindsHead",
+              "text": "<unbound>",
+              "samples": [
+                "Skill tree"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -24,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "gold",
+              "textScale": 0.6,
+              "textStroke": 3,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "BRow1",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            178
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            76
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BName1",
+              "text": "<unbound>",
+              "samples": [
+                "Strike speed"
+              ],
+              "pos": [
+                0,
+                16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                360,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "BValue1",
+              "text": "<unbound>",
+              "samples": [
+                "x1.25"
+              ],
+              "pos": [
+                1,
+                -16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "BRow2",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            262
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            76
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BName2",
+              "text": "<unbound>",
+              "samples": [
+                "Strike speed"
+              ],
+              "pos": [
+                0,
+                16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                360,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "BValue2",
+              "text": "<unbound>",
+              "samples": [
+                "x1.25"
+              ],
+              "pos": [
+                1,
+                -16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "BRow3",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            346
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            76
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BName3",
+              "text": "<unbound>",
+              "samples": [
+                "Strike speed"
+              ],
+              "pos": [
+                0,
+                16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                360,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "BValue3",
+              "text": "<unbound>",
+              "samples": [
+                "x1.25"
+              ],
+              "pos": [
+                1,
+                -16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "TreeHeadBand",
+          "colour": "night",
+          "corner": 0.4,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            444
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            48
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "TreeHead",
+              "text": "<unbound>",
+              "samples": [
+                "Skill tree"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -24,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "gold",
+              "textScale": 0.6,
+              "textStroke": 3,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "BRow4",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            504
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            76
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BName4",
+              "text": "<unbound>",
+              "samples": [
+                "Strike speed"
+              ],
+              "pos": [
+                0,
+                16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                360,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "BValue4",
+              "text": "<unbound>",
+              "samples": [
+                "x1.25"
+              ],
+              "pos": [
+                1,
+                -16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "BRow5",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            588
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            76
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BName5",
+              "text": "<unbound>",
+              "samples": [
+                "Strike speed"
+              ],
+              "pos": [
+                0,
+                16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                360,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "BValue5",
+              "text": "<unbound>",
+              "samples": [
+                "x1.25"
+              ],
+              "pos": [
+                1,
+                -16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "BRow6",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            672
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            76
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BName6",
+              "text": "<unbound>",
+              "samples": [
+                "Strike speed"
+              ],
+              "pos": [
+                0,
+                16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                360,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "BValue6",
+              "text": "<unbound>",
+              "samples": [
+                "x1.25"
+              ],
+              "pos": [
+                1,
+                -16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "BRow7",
+          "colour": "slot",
+          "corner": 0.18,
+          "depth": 2,
+          "pos": [
+            0,
+            24,
+            0,
+            756
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            76
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "BName7",
+              "text": "<unbound>",
+              "samples": [
+                "Strike speed"
+              ],
+              "pos": [
+                0,
+                16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                360,
+                0,
+                36
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "BValue7",
+              "text": "<unbound>",
+              "samples": [
+                "x1.25"
+              ],
+              "pos": [
+                1,
+                -16,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

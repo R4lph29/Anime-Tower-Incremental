@@ -517,6 +517,22 @@ function QuaisService.Client:BuyDoor(player: Player, ...: any)
 	return handle(player, "BuyDoor", ...)
 end
 
+-- STUDIO ONLY, for tests: every stair, every door, a lot of money and jetons
+-- (QuaisServerLogic.devUnlockAll). Refused ("refused") on any server that is
+-- not Studio's: nothing live can reach it.
+function QuaisService.Client:DevUnlockAll(player: Player)
+	if not RunService:IsStudio() then
+		return false, "refused"
+	end
+	local ctx = contexts[player]
+	if ctx == nil then
+		return false, "error"
+	end
+	QuaisServerLogic.devUnlockAll(ctx.session)
+	trySyncTower(player, ctx)
+	return true
+end
+
 -- The client listens: from now on snapshots and notices go to it. The notices
 -- queued before go out at once (handle), then one snapshot.
 function QuaisService.Client:Ready(player: Player, ...: any)

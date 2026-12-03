@@ -3,10 +3,13 @@
 -- of it local to this player (nothing is replicated, nothing is uploaded).
 --
 --  * The loot board: the screen LootBoard (built by roblox-ui, ui/LootBoard.json)
---    on a BillboardGui over Workspace.Quais.Den.BoardSupport_den, a page that
---    floats (a slow bob) and always faces the camera, written from
+--    on a SurfaceGui of Workspace.Quais.Den.BoardSupport_den, an upright
+--    portrait page standing left of the chest, written from
 --    QuaisView.lootBoard: title, "chests broken", ten item rows, money per hit.
 --    No progress bar anywhere.
+--  * The bonus page: the screen BonusBoard on BonusSupport_den, right of the
+--    chest, written from QuaisView.denBonuses (the multipliers of the finds and
+--    of the skill tree).
 --  * The Smuggler's Chest: built from simple Parts, floating and slowly turning
 --    over Workspace.Quais.Den.ChestAnchor. At each impact it shakes and
 --    throws sparks.
@@ -40,10 +43,6 @@ local T = QuaisText.ui
 
 local WAIT = 30 -- seconds to wait for the den's parts to replicate
 local FACE_SPEED = 10 -- how fast the character turns to the chest
-local BOARD_STUDS = Vector2.new(14, 8) -- the loot page's size in the world (boards.den.size)
-local BOARD_DISTANCE = 200 -- studs beyond which the page is not drawn
-local BOARD_BOB = 0.4 -- studs, how far the page floats up and down
-local BOARD_BOB_PERIOD = 4 -- seconds
 local TOAST_WIDTH = 280
 local TOAST_HEIGHT = 36
 local TOAST_GAP = 6
@@ -344,7 +343,6 @@ function QuaisChestsController:KnitStart()
 	local failed: { character: Model, retryAt: number }? = nil
 	local stopped = false -- the trove was cleaned: nothing may be added any more
 	local chest: Chest? = nil
-	local boardGui: BillboardGui? = nil
 	local sinceImpact = math.huge
 	local elapsed = 0
 
@@ -355,17 +353,20 @@ function QuaisChestsController:KnitStart()
 	local strikesPill: GuiObject? = nil
 	local lastStrikesText = ""
 
-	local function mountBoard(support: BasePart)
-		-- the anchor is only a point in the air: never seen, never in the way
+	-- the support is only what the page is drawn on: never seen, never in the way
+	local function hideSupport(support: BasePart)
 		support.Transparency = 1
 		support.CanCollide = false
 		support.CanQuery = false
 		support.CanTouch = false
-		local page = Screen.mountBillboard("LootBoard", trove, support, BOARD_STUDS, BOARD_DISTANCE)
+	end
+
+	local function mountBoard(support: BasePart)
+		hideSupport(support)
+		local page = Screen.mountSurface("LootBoard", trove, support, Enum.NormalId.Front)
 		if page == nil then
 			return
 		end
-		boardGui = page
 		local function find(name: string): Instance
 			local found = page:FindFirstChild(name, true)
 			assert(found, `LootBoard has no {name}`)
@@ -382,6 +383,55 @@ function QuaisChestsController:KnitStart()
 				state = find(`State{i}`) :: TextLabel,
 				odds = find(`Odds{i}`) :: TextLabel,
 			})
+		end
+	end
+
+	-- the bonus page ----------------------------------------------------------
+
+	local bonusUi: { [string]: TextLabel } = {}
+	local bonusRows: { { name: TextLabel, value: TextLabel } } = {}
+
+	local function mountBonus(support: BasePart)
+		hideSupport(support)
+		local page = Screen.mountSurface("BonusBoard", trove, support, Enum.NormalId.Front)
+		if page == nil then
+			return
+		end
+		local function find(name: string): TextLabel
+			local found = page:FindFirstChild(name, true)
+			assert(found, `BonusBoard has no {name}`)
+			return found :: TextLabel
+		end
+		for _, name in { "BonusTitle", "FindsHead", "TreeHead" } do
+			bonusUi[name] = find(name)
+		end
+		for i = 1, 7 do
+			table.insert(bonusRows, { name = find(`BName{i}`), value = find(`BValue{i}`) })
+		end
+	end
+
+	local function renderBonus(snap: any)
+		local view = QuaisView.denBonuses(snap)
+		if view == nil or bonusUi.BonusTitle == nil then
+			return
+		end
+		Gui.setText(bonusUi.BonusTitle, view.title)
+		Gui.setText(bonusUi.FindsHead, view.findsTitle)
+		Gui.setText(bonusUi.TreeHead, view.treeTitle)
+		local rows = {}
+		for _, row in view.finds do
+			table.insert(rows, row)
+		end
+		for _, row in view.tree do
+			table.insert(rows, row)
+		end
+		for i, ui in bonusRows do
+			local row = rows[i]
+			if row then
+				Gui.setText(ui.name, row.name)
+				Gui.setText(ui.value, row.value)
+				ui.value.TextColor3 = if row.active then Gui.colors.gold else Gui.colors.muted
+			end
 		end
 	end
 
@@ -651,16 +701,14 @@ function QuaisChestsController:KnitStart()
 	trove:Connect(RunService.RenderStepped, function(dt: number)
 		elapsed += dt
 		sinceImpact += dt
-		stepHammer(dt)
 		moveChest()
 		stepToasts()
-		local page = boardGui
-		if page and page.Parent then
-			-- the page floats: the Adornee's offset moves, not the part
-			page.StudsOffsetWorldSpace =
-				Vector3.new(0, math.sin(elapsed * 2 * math.pi / BOARD_BOB_PERIOD) * BOARD_BOB, 0)
-		end
 	end)
+	-- The arm is posed after the engine's animation step, which writes the
+	-- joints' Transform at every frame (the Animate script): RenderStepped runs
+	-- BEFORE it, so a pose written there is overwritten; Heartbeat runs after
+	-- it and before the frame is drawn, so the pose is what is seen.
+	trove:Connect(RunService.Heartbeat, stepHammer)
 	trove:Add(releaseRig)
 	trove:Add(function()
 		stopped = true
@@ -697,6 +745,7 @@ function QuaisChestsController:KnitStart()
 			showFinds(finds)
 		end
 		renderBoard(snap)
+		renderBonus(snap)
 	end
 
 	-- the den's parts, waited for off the main path ------------------------------
@@ -726,7 +775,18 @@ function QuaisChestsController:KnitStart()
 		else
 			warn("[Quais] the loot board's support is missing")
 		end
-		renderBoard(quais:GetSnapshot())
+		local bonusSupport = den:WaitForChild("BonusSupport_den", WAIT)
+		if stopped then
+			return
+		end
+		if bonusSupport and bonusSupport:IsA("BasePart") then
+			mountBonus(bonusSupport)
+		else
+			warn("[Quais] the bonus page's support is missing")
+		end
+		local current = quais:GetSnapshot()
+		renderBoard(current)
+		renderBonus(current)
 	end)
 
 	onSnapshot(quais:GetSnapshot())

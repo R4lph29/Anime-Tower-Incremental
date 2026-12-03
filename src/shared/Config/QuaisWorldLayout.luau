@@ -82,18 +82,25 @@ local QuaisWorldLayout = {
 		den = { center = { x = 4919.19, y = 217.08, z = -125.76 } },
 	},
 
-	-- The loot panel's board ("Smuggler's Loot"): its support part
-	-- (BoardSupport_den) is an invisible anchor until the loot page becomes a
-	-- floating page that always faces the camera. It hangs in the room's open
-	-- space, on no wall: 9 studs west of the chest (x - 9, same z: between the
-	-- chest and the back wall), its middle 12 studs above the floor. `facing`
-	-- (+x, towards the chest and the door) and `size` (as a sign's) stay for
-	-- the code that reads them.
+	-- The den's two pages, upright invisible parts that carry a SurfaceGui
+	-- (the loot page, "Smuggler's Loot", BoardSupport_den; the bonus page,
+	-- "Bonuses", BonusSupport_den): portrait, 9 wide x 13 tall studs, perfectly
+	-- vertical, 13 studs from the chest to each side along z, both facing the
+	-- square's centre (`facing`), their bottom edge 1 stud over the floor (the
+	-- middle 7.5 over it: y = floor 213.08 + 7.5). A player who comes in by the
+	-- door (+x face) and looks at the chest (towards -x) has +z on the left and
+	-- -z on the right: the loot page is on the left (z + 13), the bonus page on
+	-- the right (z - 13). Both in the open, on no wall.
 	boards = {
 		den = {
-			center = { x = 4910.19, y = 225.08, z = -125.76 },
-			facing = { x = 1, y = 0, z = 0 },
-			size = { x = 14, y = 8, z = 0.5 },
+			center = { x = 4919.19, y = 220.58, z = -112.76 },
+			facing = { x = 0, y = 0, z = -1 },
+			size = { x = 9, y = 13, z = 0.5 },
+		},
+		denBonus = {
+			center = { x = 4919.19, y = 220.58, z = -138.76 },
+			facing = { x = 0, y = 0, z = 1 },
+			size = { x = 9, y = 13, z = 0.5 },
 		},
 	},
 

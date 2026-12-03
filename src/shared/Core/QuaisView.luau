@@ -39,6 +39,9 @@ local Titres = require("./Titres")
 -- selene: allow(incorrect_standard_library_use)
 local Chests = require("./Chests")
 
+-- selene: allow(incorrect_standard_library_use)
+local Arbre = require("./Arbre")
+
 type BigNum = BigNum.BigNum
 
 export type RowState = "buy" | "maxed" | "poor" | "locked" | "info"
@@ -476,6 +479,70 @@ function QuaisView.lootBoard(snap: any): LootBoard?
 			T.ui.chests.moneyPerStrike,
 			short(num(den.moneyPerStrike, 0))
 		),
+	}
+end
+
+export type BonusRow = { name: string, value: string, active: boolean }
+
+--- The bonus page of the Smugglers' Den: `finds` the multipliers the items found
+--- give (luck, jetons, money), `tree` what the owned skill-tree nodes give the
+--- den (strike speed, luck, jetons, money). `value` is "x1.5"; `active` is
+--- whether it is above x1. nil when the snapshot has no `smugglersDen`.
+export type DenBonuses = {
+	title: string,
+	findsTitle: string,
+	treeTitle: string,
+	finds: { BonusRow },
+	tree: { BonusRow },
+}
+
+-- 1.5 -> "1.5", 2 -> "2", 1.25 -> "1.25": at most two decimals, no trailing zero
+local function multText(value: number): string
+	local text = string.format("%.2f", value)
+	text = string.gsub(text, "0+$", "")
+	text = string.gsub(text, "%.$", "")
+	return string.format(T.ui.chests.bonuses.value, text)
+end
+
+local function bonusRow(name: string, value: any): BonusRow
+	local v = num(value, 1)
+	if v < 1 then
+		v = 1
+	end
+	return { name = name, value = multText(v), active = v > 1 + EPS }
+end
+
+function QuaisView.denBonuses(snap: any): DenBonuses?
+	local den = tbl(snap).smugglersDen
+	if type(den) ~= "table" then
+		return nil
+	end
+	local B = T.ui.chests.bonuses
+	local mult = tbl(den.mult)
+	local owned: { [string]: boolean } = {}
+	for key, value in tbl(tbl(tbl(snap).tree).owned) do
+		if type(value) == "string" then
+			owned[value] = true
+		elseif type(key) == "string" and value == true then
+			owned[key] = true
+		end
+	end
+	local effects = Arbre.effectsOf(owned)
+	return {
+		title = B.title,
+		findsTitle = B.finds,
+		treeTitle = B.tree,
+		finds = {
+			bonusRow(B.luck, mult.luck),
+			bonusRow(B.jetons, mult.jetons),
+			bonusRow(B.money, mult.money),
+		},
+		tree = {
+			bonusRow(B.speed, effects.strikeSpeed),
+			bonusRow(B.luck, effects.strikeLuck),
+			bonusRow(B.jetons, effects.jetonsMult),
+			bonusRow(B.money, effects.moneyMult),
+		},
 	}
 end
 

@@ -87,6 +87,22 @@ apply.
 Players do not collide with each other (all character parts are in the
 collision group `QuaisPlayers`, which does not collide with itself).
 
+### `DevUnlockAll()`: STUDIO ONLY (test helper)
+
+**Studio only. Never call it from game code.** It answers `(false, "refused")` on
+any server where `RunService:IsStudio()` is false, so a live server can never
+run it. In a Studio Play session it makes the session own all 187 stairs, opens
+every door and gives a large amount of money (1e15) and jetons (1e9): nothing
+else (no upgrade level, no tree node, no item). The den (and every other room)
+can then be entered on foot at once. Pure rule: `QuaisServerLogic.devUnlockAll`.
+From a client script:
+
+```lua
+local Knit = require(game.ReplicatedStorage.Packages.Knit)
+local service = Knit.GetService("QuaisService")
+print(service:DevUnlockAll()) --> true (Studio) / false, "refused" (live)
+```
+
 ## Signals
 
 ### The ready handshake

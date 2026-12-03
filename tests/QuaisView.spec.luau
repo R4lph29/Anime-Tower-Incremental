@@ -430,6 +430,48 @@ return {
 		end
 	end,
 
+	-- bonus page -----------------------------------------------------------------
+	["denBonuses: x1 everywhere at the start, the finds and the tree add up"] = function()
+		local fresh = assert(QuaisView.denBonuses(snap(QuaisSession.new())))
+		assert(fresh.title == "Bonuses" and #fresh.finds == 3 and #fresh.tree == 4)
+		for _, row in fresh.finds do
+			assert(row.value == "x1" and not row.active, row.name)
+		end
+		for _, row in fresh.tree do
+			assert(row.value == "x1" and not row.active, row.name)
+		end
+		local s = QuaisSession.new()
+		s.state.arbre.plus_coffres_1 = true
+		s.state.arbre.chance_contrebande_1 = true
+		s.state.arbre.depart_argent = true
+		local view = assert(QuaisView.denBonuses(snap(s)))
+		local byName = {}
+		for _, row in view.tree do
+			byName[row.name] = row
+		end
+		assert(byName["Strike speed"].value == "x1.25" and byName["Strike speed"].active)
+		assert(byName["Luck"].value == "x1.5")
+		assert(byName["Money"].value == "x1.5")
+		assert(byName["Jetons"].value == "x1" and not byName["Jetons"].active)
+		local snapshot = snap(QuaisSession.new())
+		snapshot.smugglersDen.mult = { money = 1.3, jetons = 2, luck = 1.25 }
+		local found = assert(QuaisView.denBonuses(snapshot))
+		assert(found.finds[1].name == "Luck" and found.finds[1].value == "x1.25")
+		assert(
+			found.finds[2].value == "x2"
+				and found.finds[3].value == "x1.3"
+				and found.finds[3].active
+		)
+	end,
+
+	["denBonuses: no den, nothing; a broken snapshot never raises"] = function()
+		assert(QuaisView.denBonuses({}) == nil and QuaisView.denBonuses(nil) == nil)
+		local broken =
+			{ smugglersDen = { mult = { money = "x", luck = 0 / 0 } }, tree = { owned = 5 } }
+		local view = assert(QuaisView.denBonuses(broken))
+		assert(view.finds[1].value == "x1" and view.finds[3].value == "x1")
+	end,
+
 	-- loot board ---------------------------------------------------------------
 	["lootBoard: the title, ten rows in the order of the definition"] = function()
 		local board = assert(QuaisView.lootBoard(snap(QuaisSession.new())))

@@ -48,8 +48,8 @@
         "BackgroundTransparency": 1
       },
       "attributes": {
-        "RefWidth": 1120,
-        "RefHeight": 640
+        "RefWidth": 630,
+        "RefHeight": 910
       },
       "children": [
         {
@@ -266,7 +266,7 @@
                       "UDim2": [
                         [
                           0,
-                          640
+                          582
                         ],
                         [
                           0,
@@ -549,29 +549,29 @@
                       "UDim2": [
                         [
                           0,
-                          416
+                          450
                         ],
                         [
                           0,
-                          56
+                          52
                         ]
                       ]
                     },
                     "Position": {
                       "UDim2": [
                         [
-                          1,
-                          -24
+                          0.5,
+                          0
                         ],
                         [
                           0,
-                          28
+                          106
                         ]
                       ]
                     },
                     "AnchorPoint": {
                       "Vector2": [
-                        1,
+                        0.5,
                         0
                       ]
                     },
@@ -815,7 +815,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 34
+                                "MaxTextSize": 32
                               }
                             }
                           ]
@@ -832,11 +832,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -848,7 +848,7 @@
                         ],
                         [
                           0,
-                          108
+                          168
                         ]
                       ]
                     },
@@ -1031,11 +1031,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -1047,7 +1047,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -1098,7 +1098,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -1115,7 +1115,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -1127,7 +1127,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -1178,7 +1178,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -1195,7 +1195,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -1207,7 +1207,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -1258,7 +1258,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -1275,11 +1275,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -1291,7 +1291,7 @@
                         ],
                         [
                           0,
-                          196
+                          232
                         ]
                       ]
                     },
@@ -1474,11 +1474,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -1490,7 +1490,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -1541,7 +1541,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -1558,7 +1558,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -1570,7 +1570,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -1621,7 +1621,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -1638,7 +1638,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -1650,7 +1650,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -1701,7 +1701,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -1718,11 +1718,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -1734,7 +1734,7 @@
                         ],
                         [
                           0,
-                          284
+                          296
                         ]
                       ]
                     },
@@ -1917,11 +1917,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -1933,7 +1933,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -1984,7 +1984,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -2001,7 +2001,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -2013,7 +2013,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -2064,7 +2064,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -2081,7 +2081,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -2093,7 +2093,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -2144,7 +2144,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -2161,11 +2161,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -2177,7 +2177,7 @@
                         ],
                         [
                           0,
-                          372
+                          360
                         ]
                       ]
                     },
@@ -2360,11 +2360,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -2376,7 +2376,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -2427,7 +2427,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -2444,7 +2444,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -2456,7 +2456,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -2507,7 +2507,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -2524,7 +2524,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -2536,7 +2536,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -2587,7 +2587,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -2604,11 +2604,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -2620,7 +2620,7 @@
                         ],
                         [
                           0,
-                          460
+                          424
                         ]
                       ]
                     },
@@ -2803,11 +2803,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -2819,7 +2819,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -2870,7 +2870,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -2887,7 +2887,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -2899,7 +2899,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -2950,7 +2950,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -2967,7 +2967,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -2979,7 +2979,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -3030,7 +3030,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -3047,11 +3047,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -3059,11 +3059,11 @@
                       "UDim2": [
                         [
                           0,
-                          568
+                          24
                         ],
                         [
                           0,
-                          108
+                          488
                         ]
                       ]
                     },
@@ -3246,11 +3246,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -3262,7 +3262,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -3313,7 +3313,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -3330,7 +3330,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -3342,7 +3342,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -3393,7 +3393,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -3410,7 +3410,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -3422,7 +3422,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -3473,7 +3473,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -3490,11 +3490,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -3502,11 +3502,11 @@
                       "UDim2": [
                         [
                           0,
-                          568
+                          24
                         ],
                         [
                           0,
-                          196
+                          552
                         ]
                       ]
                     },
@@ -3689,11 +3689,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -3705,7 +3705,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -3756,7 +3756,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -3773,7 +3773,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -3785,7 +3785,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -3836,7 +3836,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -3853,7 +3853,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -3865,7 +3865,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -3916,7 +3916,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -3933,11 +3933,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -3945,11 +3945,11 @@
                       "UDim2": [
                         [
                           0,
-                          568
+                          24
                         ],
                         [
                           0,
-                          284
+                          616
                         ]
                       ]
                     },
@@ -4132,11 +4132,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -4148,7 +4148,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -4199,7 +4199,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -4216,7 +4216,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -4228,7 +4228,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -4279,7 +4279,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -4296,7 +4296,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -4308,7 +4308,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -4359,7 +4359,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -4376,11 +4376,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -4388,11 +4388,11 @@
                       "UDim2": [
                         [
                           0,
-                          568
+                          24
                         ],
                         [
                           0,
-                          372
+                          680
                         ]
                       ]
                     },
@@ -4575,11 +4575,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -4591,7 +4591,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -4642,7 +4642,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -4659,7 +4659,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -4671,7 +4671,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -4722,7 +4722,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -4739,7 +4739,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -4751,7 +4751,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -4802,7 +4802,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -4819,11 +4819,11 @@
                       "UDim2": [
                         [
                           0,
-                          528
+                          582
                         ],
                         [
                           0,
-                          80
+                          60
                         ]
                       ]
                     },
@@ -4831,11 +4831,11 @@
                       "UDim2": [
                         [
                           0,
-                          568
+                          24
                         ],
                         [
                           0,
-                          460
+                          744
                         ]
                       ]
                     },
@@ -5018,11 +5018,11 @@
                               "UDim2": [
                                 [
                                   0,
-                                  340
+                                  380
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -5034,7 +5034,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -5085,7 +5085,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -5102,7 +5102,7 @@
                                 ],
                                 [
                                   0,
-                                  36
+                                  32
                                 ]
                               ]
                             },
@@ -5114,7 +5114,7 @@
                                 ],
                                 [
                                   0,
-                                  4
+                                  3
                                 ]
                               ]
                             },
@@ -5165,7 +5165,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 25
+                                "MaxTextSize": 22
                               }
                             }
                           ]
@@ -5182,7 +5182,7 @@
                                 ],
                                 [
                                   0,
-                                  28
+                                  22
                                 ]
                               ]
                             },
@@ -5194,7 +5194,7 @@
                                 ],
                                 [
                                   0,
-                                  48
+                                  35
                                 ]
                               ]
                             },
@@ -5245,7 +5245,7 @@
                               "className": "UITextSizeConstraint",
                               "name": "SizeCap",
                               "properties": {
-                                "MaxTextSize": 22
+                                "MaxTextSize": 17
                               }
                             }
                           ]
@@ -5262,11 +5262,11 @@
                       "UDim2": [
                         [
                           0,
-                          640
+                          582
                         ],
                         [
                           0,
-                          64
+                          72
                         ]
                       ]
                     },
@@ -5278,7 +5278,7 @@
                         ],
                         [
                           0,
-                          556
+                          816
                         ]
                       ]
                     },
