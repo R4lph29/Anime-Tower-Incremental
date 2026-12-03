@@ -1,0 +1,793 @@
+{
+  "_what": "The titles page of the titres room: a portrait page, 9 x 13 studs, drawn at 630 x 910 on a BillboardGui over Workspace.Quais.Signs.Sign_titres (offset beside the panel). Big title, titles found, six lines (name in its rarity colour, odds, Equipped / Owned), a big green roll-price footer. No header bar, no row boxes. Colours set by the controller. Build as ui/LootBoard.json.",
+  "name": "TitlesBoard",
+  "theme": "quais.theme.json",
+  "resolution": [
+    630,
+    910
+  ],
+  "kind": "hud",
+  "displayOrder": 4,
+  "children": [
+    {
+      "type": "panel",
+      "name": "Board",
+      "colour": "board",
+      "corner": 0.06,
+      "pos": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "children": [
+        {
+          "type": "label",
+          "name": "TitlesTitle",
+          "text": "<unbound>",
+          "samples": [
+            "Titles"
+          ],
+          "pos": [
+            0.5,
+            0,
+            0,
+            18
+          ],
+          "size": [
+            1,
+            -24,
+            0,
+            84
+          ],
+          "align": "center",
+          "textColour": "gold",
+          "textScale": 0.8,
+          "textStroke": 4,
+          "anchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "FoundPill",
+          "transparent": true,
+          "pos": [
+            0.5,
+            0,
+            0,
+            104
+          ],
+          "size": [
+            1,
+            -24,
+            0,
+            48
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "Found",
+              "text": "<unbound>",
+              "samples": [
+                "2 of 6 found"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ],
+          "anchor": [
+            0.5,
+            0
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "TRow1",
+          "transparent": true,
+          "pos": [
+            0,
+            24,
+            0,
+            184
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            60
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "TName1",
+              "text": "<unbound>",
+              "samples": [
+                "Amiral des marees"
+              ],
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                330,
+                0,
+                52
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TOdds1",
+              "text": "<unbound>",
+              "samples": [
+                "1/100K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                332,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                110,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "onDark",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TState1",
+              "text": "<unbound>",
+              "samples": [
+                "Equipped",
+                "Owned"
+              ],
+              "pos": [
+                1,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                52
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.55,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "TRow2",
+          "transparent": true,
+          "pos": [
+            0,
+            24,
+            0,
+            272
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            60
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "TName2",
+              "text": "<unbound>",
+              "samples": [
+                "Amiral des marees"
+              ],
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                330,
+                0,
+                52
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TOdds2",
+              "text": "<unbound>",
+              "samples": [
+                "1/100K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                332,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                110,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "onDark",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TState2",
+              "text": "<unbound>",
+              "samples": [
+                "Equipped",
+                "Owned"
+              ],
+              "pos": [
+                1,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                52
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.55,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "TRow3",
+          "transparent": true,
+          "pos": [
+            0,
+            24,
+            0,
+            360
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            60
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "TName3",
+              "text": "<unbound>",
+              "samples": [
+                "Amiral des marees"
+              ],
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                330,
+                0,
+                52
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TOdds3",
+              "text": "<unbound>",
+              "samples": [
+                "1/100K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                332,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                110,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "onDark",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TState3",
+              "text": "<unbound>",
+              "samples": [
+                "Equipped",
+                "Owned"
+              ],
+              "pos": [
+                1,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                52
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.55,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "TRow4",
+          "transparent": true,
+          "pos": [
+            0,
+            24,
+            0,
+            448
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            60
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "TName4",
+              "text": "<unbound>",
+              "samples": [
+                "Amiral des marees"
+              ],
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                330,
+                0,
+                52
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TOdds4",
+              "text": "<unbound>",
+              "samples": [
+                "1/100K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                332,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                110,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "onDark",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TState4",
+              "text": "<unbound>",
+              "samples": [
+                "Equipped",
+                "Owned"
+              ],
+              "pos": [
+                1,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                52
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.55,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "TRow5",
+          "transparent": true,
+          "pos": [
+            0,
+            24,
+            0,
+            536
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            60
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "TName5",
+              "text": "<unbound>",
+              "samples": [
+                "Amiral des marees"
+              ],
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                330,
+                0,
+                52
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TOdds5",
+              "text": "<unbound>",
+              "samples": [
+                "1/100K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                332,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                110,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "onDark",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TState5",
+              "text": "<unbound>",
+              "samples": [
+                "Equipped",
+                "Owned"
+              ],
+              "pos": [
+                1,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                52
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.55,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "TRow6",
+          "transparent": true,
+          "pos": [
+            0,
+            24,
+            0,
+            624
+          ],
+          "size": [
+            0,
+            582,
+            0,
+            60
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "TName6",
+              "text": "<unbound>",
+              "samples": [
+                "Amiral des marees"
+              ],
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                330,
+                0,
+                52
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TOdds6",
+              "text": "<unbound>",
+              "samples": [
+                "1/100K",
+                "Common"
+              ],
+              "pos": [
+                0,
+                332,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                110,
+                0,
+                36
+              ],
+              "align": "right",
+              "textColour": "onDark",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "anchor": [
+                0,
+                0.5
+              ]
+            },
+            {
+              "type": "label",
+              "name": "TState6",
+              "text": "<unbound>",
+              "samples": [
+                "Equipped",
+                "Owned"
+              ],
+              "pos": [
+                1,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                52
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.55,
+              "textStroke": 3,
+              "anchor": [
+                1,
+                0.5
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "PriceBand",
+          "transparent": true,
+          "pos": [
+            0.5,
+            0,
+            0,
+            758
+          ],
+          "size": [
+            1,
+            -24,
+            0,
+            110
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "RollPrice",
+              "text": "<unbound>",
+              "samples": [
+                "999.9Qa money per roll"
+              ],
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.5,
+              "textStroke": 4,
+              "anchor": [
+                0.5,
+                0.5
+              ]
+            }
+          ],
+          "anchor": [
+            0.5,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

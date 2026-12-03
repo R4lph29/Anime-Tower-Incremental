@@ -1049,6 +1049,57 @@ function QuaisView.roulette(snap: any): RouletteView
 	}
 end
 
+-- Titles page ----------------------------------------------------------------------
+
+export type TitlesBoardRow = {
+	name: string,
+	color: Color, -- the colour of its rarity
+	odds: string, -- "1/50", "Common" for the first
+	state: string, -- "Equipped", "Owned" or ""
+	equipped: boolean,
+}
+
+export type TitlesBoard = {
+	title: string,
+	subtitle: string, -- "2 of 6 found"
+	rows: { TitlesBoardRow }, -- one per title, in roulette order
+	footer: string, -- "4M money per roll"
+}
+
+--- The titles page of the titres room: every title with its rarity colour and
+--- odds, "Owned" or "Equipped" once drawn, the roll price as the footer.
+function QuaisView.titlesBoard(snap: any): TitlesBoard
+	local s = tbl(snap)
+	local B = T.titlesBoard
+	local titles = tbl(s.titles)
+	local owned = stringSet(titles.owned)
+	local equipped = stringSet(titles.equipped)
+	local rows: { TitlesBoardRow } = {}
+	local found = 0
+	for _, entry in QuaisTuning.Titres.list do
+		local isOwned = owned[entry.id] == true
+		local isEquipped = isOwned and equipped[entry.id] == true
+		if isOwned then
+			found += 1
+		end
+		table.insert(rows, {
+			name = (T.titles :: any)[entry.id] or entry.id,
+			color = rarityColor(entry.oneIn),
+			odds = if entry.oneIn <= 1
+				then B.common
+				else string.format(B.odds, QuaisView.shortCount(entry.oneIn)),
+			state = if isEquipped then B.equipped elseif isOwned then B.owned else "",
+			equipped = isEquipped,
+		})
+	end
+	return {
+		title = B.title,
+		subtitle = string.format(B.found, found, #rows),
+		rows = rows,
+		footer = string.format(B.footer, textOf(tbl(s.roll).price)),
+	}
+end
+
 -- Title reel -----------------------------------------------------------------------
 
 export type ReelCard = {

@@ -747,6 +747,32 @@ return {
 		assert(plate.effect == "5 % of crates are golden", plate.effect)
 	end,
 
+	-- titles page --------------------------------------------------------------
+	["titlesBoard: a line per title in its rarity colour, odds, owned and equipped, the roll price"] = function()
+		local s = sessionIn("titres")
+		local board = QuaisView.titlesBoard(snap(s))
+		assert(board.title == "Titles" and #board.rows == #QuaisTuning.Titres.list)
+		assert(board.subtitle == `0 of {#board.rows} found`, board.subtitle)
+		assert(board.rows[1].odds == "Common" and board.rows[2].odds == "1/50", board.rows[2].odds)
+		assert(board.rows[#board.rows].odds == "1/100K", board.rows[#board.rows].odds)
+		for _, row in board.rows do
+			assert(row.state == "" and not row.equipped and row.name ~= "")
+		end
+		assert(string.find(board.footer, "money per roll", 1, true), board.footer)
+		s.ownedTitles = { "docker", "arrimeur" }
+		s.state.titres.equipped = { "arrimeur" }
+		board = QuaisView.titlesBoard(snap(s))
+		assert(board.subtitle == `2 of {#board.rows} found`)
+		assert(board.rows[1].state == "Owned" and not board.rows[1].equipped)
+		assert(board.rows[2].state == "Equipped" and board.rows[2].equipped)
+		assert(board.rows[3].state == "")
+		assert(
+			board.rows[1].color.r ~= board.rows[2].color.r
+				or board.rows[1].color.g ~= board.rows[2].color.g
+		)
+		assert(#QuaisView.titlesBoard(nil).rows > 0, "a broken snapshot never raises")
+	end,
+
 	-- title reel ---------------------------------------------------------------
 	["reel: every title with its rarity colour, effect and odds, in English, and the roll price"] = function()
 		local view = QuaisView.reel(snap(sessionIn("titres")))

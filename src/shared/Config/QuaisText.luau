@@ -154,6 +154,17 @@ local QuaisText = {
 		refused = "Indisponible",
 	},
 
+	-- the titles page of the titres room (QuaisView.titlesBoard), English
+	titlesBoard = {
+		title = "Titles",
+		found = "%d of %d found",
+		odds = "1/%s",
+		common = "Common",
+		owned = "Owned",
+		equipped = "Equipped",
+		footer = "%s money per roll",
+	},
+
 	-- the title reel window (QuaisView.reel), English
 	reel = {
 		title = "Title Roll",
