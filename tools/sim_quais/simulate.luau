@@ -345,10 +345,11 @@ local function strikeLuck(q: State): number
 end
 
 -- Luck of a title roll, as the session computes it.
-local function titresLuck(q: State): number
+local function titresLuck(q: State, ownedCount: number?): number
 	return Titres.rollLuck(
 		q.titres.chanceLevel,
-		Chests.multipliers(SmugglersDen, q.smugglersDen).luck
+		Chests.multipliers(SmugglersDen, q.smugglersDen).luck,
+		ownedCount
 	)
 end
 
@@ -373,7 +374,7 @@ end
 
 -- Relative income gain per second spent rolling titles.
 local function rollGainRate(q: State, owned: { string }): number
-	return rollGain(owned, titresLuck(q)) / Titres.rollInterval(q.titres.vitesseLevel)
+	return rollGain(owned, titresLuck(q, #owned)) / Titres.rollInterval(q.titres.vitesseLevel)
 end
 
 -- Purchases ------------------------------------------------------------------
@@ -712,7 +713,7 @@ local function run(policy: string, options: Options?): Result
 			if not disabled.titleRolls then
 				-- a roll also costs its time: one roll per interval in the room
 				local cost = BigNum.new(TitresTuning.rollCost)
-				local gain = rollGain(owned, titresLuck(q))
+				local gain = rollGain(owned, titresLuck(q, #owned))
 				local seconds = BigNum.ratio(cost, m) + Titres.rollInterval(q.titres.vitesseLevel)
 				add({
 					key = "titleRolls",
@@ -1048,7 +1049,9 @@ local function run(policy: string, options: Options?): Result
 					if firstUpgrade == nil then
 						firstUpgrade = t / 60
 					end
+					-- the titles owned add to the luck (rule 25), as in the session
 					local luck = Titres.luckMultiplier(q.titres.chanceLevel)
+						* Titres.ownedLuck(#owned)
 					local id = Titres.roll(rngTitres, luck)
 					if table.find(owned, id) == nil then
 						table.insert(owned, id)

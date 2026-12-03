@@ -676,13 +676,16 @@ return {
 		enter(s, "titres")
 		assert(QuaisSession.snapshot(s).roll.luck == 4)
 		local _, _, plain = QuaisSession.rollTitle(s, constRng(0.000045))
-		assert(plain ~= "amiral_des_marees", tostring(plain))
+		assert(plain and plain[1] ~= "amiral_des_marees", tostring(plain and plain[1]))
 		s.state.smugglersDen.counts.salt = 30 -- chests luck x1.25: 5
-		local luck = 4 * Chests.multipliers(QuaisTuning.SmugglersDen, s.state.smugglersDen).luck
-		assert(luck > 4.5 and QuaisSession.snapshot(s).roll.luck == luck)
+		-- (x the title now owned, rule 25)
+		local luck = 4
+			* Chests.multipliers(QuaisTuning.SmugglersDen, s.state.smugglersDen).luck
+			* Titres.ownedLuck(#s.ownedTitles)
+		assert(luck > 4.5 and math.abs(QuaisSession.snapshot(s).roll.luck - luck) < 1e-9)
 		advance(s, 5)
 		local _, _, lucky = QuaisSession.rollTitle(s, constRng(0.000045))
-		assert(lucky == "amiral_des_marees", tostring(lucky))
+		assert(lucky and lucky[1] == "amiral_des_marees", tostring(lucky and lucky[1]))
 	end,
 
 	["jetons from picking every crate at once match Income.jetonsPerSecond"] = function()
@@ -1272,9 +1275,10 @@ return {
 		end)
 		enter(s, "titres")
 		local before = s.money
-		local ok, reason, id = QuaisSession.rollTitle(s, newRng(1))
+		local ok, reason, ids = QuaisSession.rollTitle(s, newRng(1))
 		assert(ok, reason)
-		assert(type(id) == "string")
+		-- one title a roll by default (rule 32)
+		assert(type(ids) == "table" and #ids == 1 and type(ids[1]) == "string")
 		local paid = BigNum.sub(before, s.money)
 		assert(math.abs(BigNum.toNumber(paid) / QuaisTuning.Titres.rollCost - 1) < 1e-6)
 		assertRefused(s, "roll in cooldown", function(x)
@@ -1316,11 +1320,11 @@ return {
 		local s = rich()
 		enter(s, "titres")
 		local _, _, plain = QuaisSession.rollTitle(s, constRng(0.006))
-		assert(plain ~= "maitre_de_quai", tostring(plain))
+		assert(plain and plain[1] ~= "maitre_de_quai", tostring(plain and plain[1]))
 		s.state.titres.chanceLevel = QuaisTuning.Titres.chance.maxLevel
 		advance(s, 5)
 		local _, _, lucky = QuaisSession.rollTitle(s, constRng(0.006))
-		assert(lucky == "maitre_de_quai", tostring(lucky))
+		assert(lucky and lucky[1] == "maitre_de_quai", tostring(lucky and lucky[1]))
 	end,
 
 	["a title rolled twice is kept once"] = function()
@@ -1343,8 +1347,9 @@ return {
 		assert(#s.state.titres.equipped == 2)
 		local equipped = table.clone(s.state.titres.equipped)
 		advance(s, 5)
-		local _, _, id = QuaisSession.rollTitle(s, constRng(0.002)) -- calfat (1 in 400)
-		assert(id == "calfat", tostring(id))
+		-- calfat (1 in 400): at the luck of two titles owned, x1.2, 0.0024 < 0.003
+		local _, _, ids = QuaisSession.rollTitle(s, constRng(0.0024))
+		assert(ids and ids[1] == "calfat", tostring(ids and ids[1]))
 		assert(table.find(s.ownedTitles, "calfat"))
 		assert(
 			s.state.titres.equipped[1] == equipped[1] and s.state.titres.equipped[2] == equipped[2],
@@ -2159,5 +2164,97 @@ return {
 		sane(fight.hp, "boss hp")
 		local left = BigNum.ratio(fight.hp, QuaisSession.bossMaxHp())
 		assert(math.abs(left - (1 - QuaisTuning.Boss.fullHitFraction)) < 1e-9, tostring(left))
+	end,
+
+	-- titres: rule 32, the chosen luck, the roll counts ---------------------------
+	["rule 32: one title a roll; the merchant's triple roll gives three for one price"] = function()
+		local s = rich()
+		enter(s, "titres")
+		assert(QuaisSession.snapshot(s).roll.titlesPerRoll == 1)
+		s.money =
+			BigNum.new(QuaisTuning.Merchant.tripleRoll.price + QuaisTuning.Titres.rollCost * 2)
+		local ok, _, ids = QuaisSession.rollTitle(s, newRng(3))
+		assert(ok and ids and #ids == 1)
+		-- the merchant's upgrade: bought once with money, never twice
+		local before = BigNum.toNumber(s.money)
+		assert(QuaisSession.buyMerchant(s, "tripleRoll"))
+		local paid = before - BigNum.toNumber(s.money)
+		assert(math.abs(paid / QuaisTuning.Merchant.tripleRoll.price - 1) < 1e-9, tostring(paid))
+		local again, why = QuaisSession.buyMerchant(s, "tripleRoll")
+		assert(not again and why == "owned")
+		local bad, badWhy = QuaisSession.buyMerchant(s, "nope")
+		assert(not bad and badWhy == "unknown")
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.roll.titlesPerRoll == 3 and snap.merchant.tripleRoll.owned)
+		-- three titles for the price of one roll
+		advance(s, 5)
+		local money = BigNum.toNumber(s.money)
+		local ok3, _, three = QuaisSession.rollTitle(s, newRng(4))
+		assert(ok3 and three and #three == 3)
+		local cost = money - BigNum.toNumber(s.money)
+		assert(math.abs(cost / QuaisTuning.Titres.rollCost - 1) < 1e-6, tostring(cost))
+		-- not enough money for it
+		local poor = rich()
+		poor.money = BigNum.new(QuaisTuning.Merchant.tripleRoll.price - 1)
+		local okPoor, whyPoor = QuaisSession.buyMerchant(poor, "tripleRoll")
+		assert(not okPoor and whyPoor == "not_enough_money")
+	end,
+
+	["the chosen title luck: 1 to the player's luck, clamped, used by the rolls"] = function()
+		local s = rich()
+		s.state.titres.chanceLevel = QuaisTuning.Titres.chance.maxLevel -- x4
+		enter(s, "titres")
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.roll.luck == 4 and snap.roll.chosenLuck == 4, "all of it until chosen")
+		assert(QuaisSession.setTitleLuck(s, 2.5))
+		assert(QuaisSession.snapshot(s).roll.chosenLuck == 2.5)
+		assert(QuaisSession.setTitleLuck(s, 99))
+		assert(QuaisSession.snapshot(s).roll.chosenLuck == 4, "clamped to the luck")
+		assert(QuaisSession.setTitleLuck(s, 0.2))
+		assert(QuaisSession.snapshot(s).roll.chosenLuck == 1, "clamped to x1")
+		for _, bad in { 0 / 0, math.huge, -math.huge, "2", nil, {} } :: { any } do
+			local ok, why = QuaisSession.setTitleLuck(s, bad)
+			assert(not ok and why == "unknown", tostring(bad))
+		end
+		-- an rng stuck at 0.006 hits maitre_de_quai (1 in 600) only with luck > 3.6:
+		-- at the chosen x1 it does not
+		local _, _, low = QuaisSession.rollTitle(s, constRng(0.006))
+		assert(low and low[1] ~= "maitre_de_quai", tostring(low and low[1]))
+		advance(s, 5)
+		assert(QuaisSession.setTitleLuck(s, 4))
+		local _, _, high = QuaisSession.rollTitle(s, constRng(0.006))
+		assert(high and high[1] == "maitre_de_quai", tostring(high and high[1]))
+	end,
+
+	["every title rolled is counted, the last one kept; a rebirth keeps them, the chosen luck and the merchant"] = function()
+		local s = rich()
+		enter(s, "titres")
+		local snap = QuaisSession.snapshot(s)
+		assert(next(snap.titles.rolls) == nil and snap.titles.last == nil)
+		assert(QuaisSession.rollTitle(s, constRng(0.99))) -- docker
+		advance(s, 5)
+		assert(QuaisSession.rollTitle(s, constRng(0.99))) -- docker again
+		advance(s, 5)
+		assert(QuaisSession.rollTitle(s, constRng(0.015))) -- arrimeur
+		snap = QuaisSession.snapshot(s)
+		assert(snap.titles.rolls.docker == 2 and snap.titles.rolls.arrimeur == 1)
+		assert(snap.titles.last == "arrimeur")
+		-- the snapshot is a copy
+		snap.titles.rolls.docker = 99
+		assert(s.titleRolls.docker == 2)
+		-- auto rolls count too
+		s.autoRoll = true
+		advance(s, 5, constRng(0.99))
+		assert(s.titleRolls.docker > 2 and s.lastTitle == "docker")
+		-- kept by a rebirth
+		-- luck x1.04 with two titles owned: choose a little less
+		assert(QuaisSession.setTitleLuck(s, 1.01))
+		s.merchant.tripleRoll = true
+		s.bossDefeated = true
+		s.money = BigNum.new(1e12)
+		local rolls = table.clone(s.titleRolls)
+		assert(QuaisSession.rebirth(s))
+		assert(deepEqual(s.titleRolls, rolls) and s.lastTitle == "docker")
+		assert(s.titleLuck == 1.01 and s.merchant.tripleRoll == true)
 	end,
 }

@@ -156,6 +156,9 @@ table.insert(BAD_ARGS.EquipTitle, { "nope" })
 table.insert(BAD_ARGS.CollectCrate, { 0 })
 table.insert(BAD_ARGS.BuyDoor, { "grenier" })
 BAD_ARGS.Teleport = table.clone(BAD_ARGS.BuyDoor)
+BAD_ARGS.SetTitleLuck =
+	{ {}, { NAN }, { math.huge }, { -math.huge }, { "2" }, { true }, { {} }, { { 2 } } }
+BAD_ARGS.BuyMerchant = { {}, { "nope" }, { "" }, { 1 }, { NAN }, { true }, { {} }, { "__index" } }
 
 return {
 	["advance: dt above 1 s is split, broken dt does nothing, long gaps capped"] = function()
@@ -332,8 +335,10 @@ return {
 		rich(ctx)
 		QuaisServerLogic.step(ctx, 0.1, standIn("titres"))
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0)
-		local ok, _, title = QuaisServerLogic.request(ctx, 1, standIn("titres"), "RollTitle")
-		assert(ok and type(title) == "string")
+		local ok, _, titles = QuaisServerLogic.request(ctx, 1, standIn("titres"), "RollTitle")
+		-- one title a roll (rule 32): a list of one id
+		assert(ok and type(titles) == "table" and #titles == 1 and type(titles[1]) == "string")
+		local title = titles[1]
 		local notices = QuaisServerLogic.drainNotices(ctx)
 		assert(#notices == 1 and notices[1].kind == "title" and notices[1].id == title)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "said once")
@@ -596,6 +601,8 @@ return {
 			"Teleport",
 			"Ready",
 			"Rebirth",
+			"SetTitleLuck",
+			"BuyMerchant",
 		}
 		assert(#QuaisServerLogic.METHODS == #expected)
 		for i, name in expected do
@@ -1179,8 +1186,9 @@ return {
 		rich(ctx)
 		QuaisServerLogic.step(ctx, 0.1, standIn("titres"))
 		QuaisServerLogic.touchDoor(ctx, 1, nil, "den") -- refused: no character
-		local ok, _, title = QuaisServerLogic.request(ctx, 2, standIn("titres"), "RollTitle")
-		assert(ok)
+		local ok, _, titles = QuaisServerLogic.request(ctx, 2, standIn("titres"), "RollTitle")
+		assert(ok and #titles == 1)
+		local title = titles[1]
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0)
 		assert(QuaisServerLogic.request(ctx, 3, standIn("titres"), "Ready"))
 		local notices = QuaisServerLogic.drainNotices(ctx)
@@ -1319,5 +1327,54 @@ return {
 		local extra = positions[#slots + 2]
 		local found = extra and QuaisWorld.roomAt(extra)
 		assert(found and found.id == "caisses")
+	end,
+
+	["roll circle: roll.inCircle is true only standing in the titres' circle"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local circle = QuaisWorld.rollCircle()
+		local c = circle.center
+		local floor = room("titres").floorY
+		local function at(dx: number, dz: number): Pos
+			return { x = c.x + dx, y = floor + 3, z = c.z + dz }
+		end
+		local now = 0
+		local function check(p: Pos, want: boolean, what: string)
+			now += 1
+			QuaisServerLogic.step(ctx, 0.1, p)
+			local snap = QuaisSession.snapshot(ctx.session)
+			assert(snap.roll.inCircle == want, what)
+		end
+		check(at(0, 0), true, "the circle's centre")
+		check(at(circle.radius - 0.5, 0), true, "inside its rim")
+		check(at(circle.radius + 2, 0), false, "past its rim")
+		check({ x = c.x, y = floor + 20, z = c.z }, false, "high over it")
+		check(standIn("caisses"), false, "another room")
+		check(at(0, 0), true, "back in it")
+	end,
+
+	["request: SetTitleLuck and BuyMerchant answer the session's reasons"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = standIn("titres")
+		QuaisServerLogic.step(ctx, 0.1, pos)
+		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "SetTitleLuck", 1)
+		assert(ok and reason == nil, reason)
+		assert(QuaisSession.snapshot(ctx.session).roll.chosenLuck == 1)
+		ok, reason = QuaisServerLogic.request(ctx, 2, pos, "BuyMerchant", "tripleRoll")
+		assert(ok and reason == nil, reason)
+		assert(QuaisSession.snapshot(ctx.session).roll.titlesPerRoll == 3)
+		ok, reason = QuaisServerLogic.request(ctx, 3, pos, "BuyMerchant", "tripleRoll")
+		assert(not ok and reason == "owned", reason)
+		-- three titles a roll through the server too
+		local ids
+		ok, reason, ids = QuaisServerLogic.request(ctx, 4, pos, "RollTitle")
+		assert(ok, reason)
+		assert(type(ids) == "table" and #ids == 3, "the three ids come back")
+		local counted = 0
+		for _, n in ctx.session.titleRolls do
+			counted += n
+		end
+		assert(counted == 3, tostring(counted))
 	end,
 }

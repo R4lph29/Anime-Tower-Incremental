@@ -238,6 +238,20 @@ local QuaisTuning = {
 			costGrowth = 2.37,
 		},
 		rollCost = 4000000, -- money paid for one roll of the roulette
+		-- rule 25: every title owned adds this much to the roll's luck
+		-- (luck x (1 + ownedLuckStep x titles owned)), so the titles of earlier
+		-- zones help in the later ones. 0.02: zone 1 has 6 titles, so at most
+		-- x1.12; 0.05 and 0.1 made the Chance button useless in the sim (the
+		-- titles owned alone gave the luck it buys)
+		ownedLuckStep = 0.02,
+		titlesPerRoll = 1, -- titles one roll gives (rule 32: one by default)
+	},
+
+	-- The merchant's upgrades (rule 32, the "marchand"): bought once with
+	-- money, kept for good (a rebirth keeps them). `tripleRoll`: a roll gives
+	-- `titlesPerRoll` titles for the price of one.
+	Merchant = {
+		tripleRoll = { price = 250000000, titlesPerRoll = 3 },
 	},
 
 	-- Stage 6, Capitaine Ronce.

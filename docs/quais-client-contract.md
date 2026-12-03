@@ -40,8 +40,10 @@ in this order, and a refusal changes nothing:
 | `BuyMax(button)` | a button id (below) | `bad_request` (unknown button), `wrong_room`, `max_level` (already at the max), `not_enough_money` / `not_enough_jetons` (only when not even one level is affordable). Buys as many levels as the money (or jetons) pays for, one by one at each level's own price; answers `ok` when at least one level was bought. The panel's "MAX" button sends it. |
 | `BuyNode(nodeId)` | a node id of `ArbreLayout` (12 plates) | `bad_request`, `wrong_room` (not in the arbre), `too_far` (root part more than `QuaisWorldLayout.tree.buyRange` = 7 studs from that plate's centre), `already_owned`, `locked` (no owned neighbour), `not_enough_money`, `not_enough_jetons` |
 | `CollectCrate(crateId)` | a crate id from `snapshot.world.crates` | `bad_request` (not a whole number >= 1), `wrong_room`, `no_crate` (gone: picked, or cleared by a room change), `too_far` (root part farther than the pickup range from the crate's server position) |
-| `RollTitle()` | none | `wrong_room`, `cooldown`, `not_enough_money`. On success a third value is the title id drawn (a Notice also comes when it is new). |
+| `RollTitle()` | none | `wrong_room`, `cooldown`, `not_enough_money`. On success a third value is the LIST of the title ids drawn, `{string}`, in draw order: one id (`roll.titlesPerRoll` = 1), or three once the merchant's `tripleRoll` is bought, all for one `roll.price`. A Notice comes for each id drawn for the first time. |
 | `SetAutoRoll(on)` | boolean | `bad_request` |
+| `SetTitleLuck(value)` | a finite number | `bad_request` (not a finite number). Clamped by the server to 1..`roll.luck`; kept for the session and across a rebirth. Manual and automatic rolls use it (`roll.chosenLuck`). |
+| `BuyMerchant(id)` | a merchant upgrade id (`QuaisTuning.Merchant`, today only `"tripleRoll"`) | `bad_request` (unknown id), `owned` (bought already), `not_enough_money` (price `merchant[id].price`). One-time, money only, bought from anywhere for now (there is no merchant place yet); kept across a rebirth. |
 | `EquipTitle(titleId)` | a title id of `QuaisTuning.Titres.list` | `bad_request`, `not_owned`, `already_equipped`, `full` (two equipped) |
 | `UnequipTitle(titleId)` | a title id | `bad_request`, `not_equipped` |
 | `StartBoss()` | none | `wrong_room`, `defeated` (beaten for good), `fighting`, `cooldown` (restart delay after a lost fight: `boss.restartIn`) |
@@ -192,7 +194,10 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `roll.price` | parts | money per roll |
 | `roll.cooldown` | number | seconds before the next roll |
 | `roll.interval` | number | seconds between rolls |
-| `roll.luck` | number | roulette luck multiplier |
+| `roll.luck` | number | the player's whole roulette luck: min(4, the Chance button) x the chests' luck x (1 + `QuaisTuning.Titres.ownedLuckStep` (0.02) x titles owned). The top of the luck slider |
+| `roll.chosenLuck` | number | the luck the rolls use: `SetTitleLuck`'s value clamped to 1..`roll.luck`, or `roll.luck` until one is chosen |
+| `roll.titlesPerRoll` | number | titles one roll gives: 1, or 3 with the merchant's `tripleRoll` |
+| `roll.inCircle` | boolean | the player stands in the titres' roll circle (`QuaisWorld.rollCircle()`, radius 8, floor to 8 studs over it). For the HUD only: `RollTitle` is still checked by room |
 | `autoRoll` | boolean | automatic roll on (rolls only in the titres) |
 | `smugglersDen.name` | string | the Chests floor's display name (`QuaisText.ui.chests.names`) |
 | `smugglersDen.striking` | boolean | the player is in the den and the server says he stands in the strike square: the strikes run (one per `strikeInterval` / the tree's `strikeSpeed`) |
@@ -206,6 +211,9 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `tree.prices[nodeId]` | parts + `currency` (+ `amount` for jetons) | price of each node |
 | `titles.owned` | {string} | titles ever drawn |
 | `titles.equipped` | {string} | at most two |
+| `titles.rolls` | `{ [titleId]: number }` | how many times each title was drawn (absent ids: never). Kept across a rebirth |
+| `titles.last` | string or absent | the last title drawn (absent before the first roll). Kept across a rebirth |
+| `merchant[id]` | `{ owned, price }` | each merchant upgrade (`tripleRoll`): bought or not, and its money price (parts) |
 | `crates` | {`{ id, golden }`} | the session's alive crates (use `world.crates`, which has positions) |
 | `boss.active` | boolean | a fight is on |
 | `boss.hpFraction` | number 0..1 | boss hp left |

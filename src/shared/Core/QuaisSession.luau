@@ -80,6 +80,7 @@ export type Reason =
 	| "not_fighting"
 	| "defeated" -- the boss of this run is beaten
 	| "boss" -- rebirth: the boss of this run is not beaten yet
+	| "owned" -- a merchant upgrade bought already
 
 export type Crate = { id: number, golden: boolean }
 
@@ -99,6 +100,11 @@ export type Session = {
 	room: Room?, -- nil: walking, on the stairs
 	ownedTitles: { string },
 	autoRoll: boolean,
+	titleLuck: number?, -- the luck chosen on the roll HUD (SetTitleLuck); nil: all of it
+	titleRolls: { [string]: number }, -- title id -> times rolled, every roll
+	lastTitle: string?, -- the last title rolled (manual or automatic)
+	inRollCircle: boolean, -- standing in the titres' roll circle (the server sets it)
+	merchant: { [string]: boolean }, -- merchant upgrade id -> bought (kept for good)
 	crates: { Crate },
 	nextCrateId: number,
 	registreClock: number, -- seconds towards the next Registre payout
@@ -154,6 +160,11 @@ function QuaisSession.new(): Session
 		room = nil,
 		ownedTitles = {},
 		autoRoll = false,
+		titleLuck = nil,
+		titleRolls = {},
+		lastTitle = nil,
+		inRollCircle = false,
+		merchant = {},
 		crates = {},
 		nextCrateId = 1,
 		registreClock = 0,
@@ -272,12 +283,33 @@ local function strike(s: Session, rng: Rng)
 	end
 end
 
--- Luck of a title roll: the Chance button (at most x4) times the chests' luck.
+-- Luck of a title roll: the Chance button (at most x4) times the chests' luck
+-- times the luck of the titles owned (rule 25). The most the player can use.
 local function titresLuck(s: Session): number
 	return Titres.rollLuck(
 		s.state.titres.chanceLevel,
-		Chests.multipliers(SmugglersDen, s.state.smugglersDen).luck
+		Chests.multipliers(SmugglersDen, s.state.smugglersDen).luck,
+		#s.ownedTitles
 	)
+end
+
+-- The luck a roll uses: the one chosen on the HUD (SetTitleLuck), at most all
+-- of it (titresLuck); all of it when none was chosen.
+local function chosenLuck(s: Session): number
+	local most = titresLuck(s)
+	local chosen = s.titleLuck
+	if type(chosen) ~= "number" or chosen ~= chosen then
+		return most
+	end
+	return math.clamp(chosen, 1, math.max(1, most))
+end
+
+-- Titles one roll gives: 1, or the merchant's triple roll once bought (rule 32).
+local function titlesPerRoll(s: Session): number
+	if s.merchant and s.merchant.tripleRoll then
+		return QuaisTuning.Merchant.tripleRoll.titlesPerRoll
+	end
+	return TitresTuning.titlesPerRoll
 end
 
 local function spawnCrates(s: Session, rng: Rng, step: number)
@@ -305,17 +337,27 @@ local function spawnCrates(s: Session, rng: Rng, step: number)
 	end
 end
 
--- Pays one roll, starts the cooldown and keeps the title. Checks are done by
--- the caller. A new title goes into a free slot, never over an equipped one.
-local function doRoll(s: Session, rng: Rng): string
+-- Pays one roll, starts the cooldown and keeps the titles: titlesPerRoll of
+-- them, each drawn at the chosen luck, counted in titleRolls; the last one is
+-- lastTitle. Checks are done by the caller. A new title goes into a free
+-- slot, never over an equipped one. Returns the ids drawn, in order.
+local function doRoll(s: Session, rng: Rng): { string }
 	s.money = BigNum.sub(s.money, rollPrice())
 	s.rollCooldown += Titres.rollInterval(s.state.titres.vitesseLevel)
-	local id = Titres.roll(rng, titresLuck(s))
-	if table.find(s.ownedTitles, id) == nil then
-		table.insert(s.ownedTitles, id)
-		s.state.titres.equipped = Titres.equip(s.state.titres.equipped, id, s.ownedTitles)
+	local drawn = {}
+	for _ = 1, titlesPerRoll(s) do
+		-- the luck is read again per title: a title found by the first one
+		-- already helps the next (rule 25)
+		local id = Titres.roll(rng, chosenLuck(s))
+		table.insert(drawn, id)
+		s.titleRolls[id] = (s.titleRolls[id] or 0) + 1
+		s.lastTitle = id
+		if table.find(s.ownedTitles, id) == nil then
+			table.insert(s.ownedTitles, id)
+			s.state.titres.equipped = Titres.equip(s.state.titres.equipped, id, s.ownedTitles)
+		end
 	end
-	return id
+	return drawn
 end
 
 --- Advances the session by `dt` seconds (clamped to [0, 1]; NaN -> 0).
@@ -573,8 +615,9 @@ end
 -- Titres --------------------------------------------------------------------------
 
 --- One roll of the roulette, in the titres, once per roll interval, for
---- rollCost money. Returns the title drawn (kept once, however often drawn).
-function QuaisSession.rollTitle(s: Session, rng: Rng): (boolean, Reason?, string?)
+--- rollCost money. Returns the titles drawn, a list of titlesPerRoll ids (1;
+--- 3 with the merchant's triple roll), each kept once however often drawn.
+function QuaisSession.rollTitle(s: Session, rng: Rng): (boolean, Reason?, { string }?)
 	if s.room ~= "titres" then
 		return false, "wrong_room"
 	elseif s.rollCooldown > EPS then
@@ -583,6 +626,35 @@ function QuaisSession.rollTitle(s: Session, rng: Rng): (boolean, Reason?, string
 		return false, "not_enough_money"
 	end
 	return true, nil, doRoll(s, rng)
+end
+
+--- The luck the rolls use, chosen on the roll HUD: a number from 1 to the
+--- player's whole luck (snapshot roll.luck), clamped into it; kept (a
+--- rebirth keeps it) until changed. Anything not a finite number: "unknown".
+function QuaisSession.setTitleLuck(s: Session, value: any): (boolean, Reason?)
+	if type(value) ~= "number" or value ~= value or value == math.huge or value == -math.huge then
+		return false, "unknown"
+	end
+	s.titleLuck = math.clamp(value, 1, math.max(1, titresLuck(s)))
+	return true
+end
+
+--- Buys a merchant upgrade (QuaisTuning.Merchant) with money, once and for
+--- good: "unknown" for an id it does not sell, "owned" when bought already.
+function QuaisSession.buyMerchant(s: Session, id: any): (boolean, Reason?)
+	local item = if type(id) == "string" then (QuaisTuning.Merchant :: any)[id] else nil
+	if item == nil then
+		return false, "unknown"
+	elseif s.merchant[id] then
+		return false, "owned"
+	end
+	local price = BigNum.new(item.price)
+	if not BigNum.gte(s.money, price) then
+		return false, "not_enough_money"
+	end
+	s.money = BigNum.sub(s.money, price)
+	s.merchant[id] = true
+	return true
 end
 
 --- Turns the automatic roll on or off (it rolls only in the titres).
@@ -737,6 +809,11 @@ function QuaisSession.rebirth(s: Session): (boolean, Reason?)
 	fresh.state.rebirths = done + 1
 	fresh.ownedTitles = s.ownedTitles
 	fresh.autoRoll = s.autoRoll
+	fresh.titleLuck = s.titleLuck
+	fresh.titleRolls = s.titleRolls
+	fresh.lastTitle = s.lastTitle
+	fresh.inRollCircle = s.inRollCircle
+	fresh.merchant = s.merchant
 	fresh.strikes = s.strikes
 	fresh.lastFind = s.lastFind
 	for key in s :: any do
@@ -822,6 +899,12 @@ end
 --- `room` is absent while walking (`walking` is then true).
 function QuaisSession.snapshot(s: Session): { [string]: any }
 	local state = s.state
+
+	-- the merchant's upgrades: bought or not, and the money price
+	local merchant: { [string]: any } = {}
+	for id, item in QuaisTuning.Merchant :: any do
+		merchant[id] = { owned = s.merchant[id] == true, price = parts(BigNum.new(item.price)) }
+	end
 
 	local buttons: { [string]: any } = {}
 	for _, info in QuaisRequests.BUTTONS do
@@ -951,14 +1034,22 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			price = parts(rollPrice()),
 			cooldown = finite(s.rollCooldown),
 			interval = Titres.rollInterval(state.titres.vitesseLevel),
-			luck = finite(titresLuck(s)), -- the Chance button (x4 at most) x the chests' luck
+			-- the most luck: the Chance button (x4 at most) x the chests' luck x
+			-- the titles owned (1 + 0.1 per title)
+			luck = finite(titresLuck(s)),
+			chosenLuck = finite(chosenLuck(s)), -- the luck the rolls use (SetTitleLuck)
+			titlesPerRoll = titlesPerRoll(s), -- 1, or 3 with the merchant's triple roll
+			inCircle = s.inRollCircle == true, -- standing in the roll circle
 		},
+		merchant = merchant, -- id -> { owned, price }
 		autoRoll = s.autoRoll,
 		smugglersDen = smugglersDen,
 		tree = { owned = owned, buyable = buyable, prices = nodePrices },
 		titles = {
 			owned = table.clone(s.ownedTitles),
 			equipped = table.clone(state.titres.equipped),
+			rolls = table.clone(s.titleRolls), -- title id -> times rolled
+			last = s.lastTitle, -- the last title rolled, nil before the first
 		},
 		crates = crates,
 		boss = {

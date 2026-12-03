@@ -101,18 +101,30 @@ function Titres.luckMultiplier(level: number): number
 	return 1 + (cfg.maxMultiplier - 1) * l / cfg.maxLevel
 end
 
+--- Luck from the titles owned (rule 25): 1 + ownedLuckStep x `owned` (x1.6
+--- with the six titles of Les Quais). A count that is not a finite number
+--- >= 0 counts as 0; only whole titles count.
+function Titres.ownedLuck(owned: number?): number
+	local n = owned or 0
+	if type(n) ~= "number" or n ~= n or n < 0 or n == math.huge then
+		n = 0
+	end
+	return 1 + Tuning.ownedLuckStep * math.floor(n)
+end
+
 --- Luck of a roll: min(4, the Chance button's multiplier) x the chests' luck
 --- multiplier (Chests.multipliers(...).luck), which goes on top of the
---- button's cap (spec of the Smugglers' Den, "Chance et plafond des Titres").
---- A chests luck that is not a finite number >= 1 counts as 1.
-function Titres.rollLuck(chanceLevel: number, chestsLuck: number): number
+--- button's cap (spec of the Smugglers' Den, "Chance et plafond des Titres"),
+--- x the luck of the titles owned (ownedLuck). A chests luck that is not a
+--- finite number >= 1 counts as 1.
+function Titres.rollLuck(chanceLevel: number, chestsLuck: number, owned: number?): number
 	local bonus = if type(chestsLuck) == "number"
 			and chestsLuck == chestsLuck
 			and chestsLuck >= 1
 			and chestsLuck < math.huge
 		then chestsLuck
 		else 1
-	return math.min(MAX_LUCK, Titres.luckMultiplier(chanceLevel)) * bonus
+	return math.min(MAX_LUCK, Titres.luckMultiplier(chanceLevel)) * bonus * Titres.ownedLuck(owned)
 end
 
 --- Seconds between two rolls: 2.4 at level 0 down to 0.8 at level 8, rounded

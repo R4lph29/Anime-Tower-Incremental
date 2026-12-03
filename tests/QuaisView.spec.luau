@@ -830,7 +830,12 @@ return {
 	-- titles index ------------------------------------------------------------
 	["titlesIndex: a cell per title in its rarity colour with its odds, N/M found, Found without a counter"] = function()
 		local s = sessionIn("titres")
-		local index = QuaisView.titlesIndex(snap(s))
+		-- a snapshot without titles.rolls (an older server): no counter
+		local function withoutRolls(sn: any): any
+			sn.titles.rolls = nil
+			return sn
+		end
+		local index = QuaisView.titlesIndex(withoutRolls(snap(s)))
 		assert(index.title == "Titles Index" and #index.cells == #QuaisTuning.Titres.list)
 		assert(index.found == `0/{#index.cells} found`, index.found)
 		assert(index.cells[1].odds == "Common" and index.cells[2].odds == "1/50")
@@ -839,7 +844,7 @@ return {
 			assert(cell.count == "Not found" and not cell.found and cell.name ~= "")
 		end
 		s.ownedTitles = { "docker", "arrimeur" }
-		index = QuaisView.titlesIndex(snap(s))
+		index = QuaisView.titlesIndex(withoutRolls(snap(s)))
 		assert(index.found == `2/{#index.cells} found`)
 		assert(index.cells[1].count == "Found" and index.cells[1].found)
 		assert(index.cells[3].count == "Not found")

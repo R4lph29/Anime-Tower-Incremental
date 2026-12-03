@@ -1,5 +1,6 @@
 --!strict
 local Titres = require("../src/shared/Core/Titres")
+local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
 -- Lune has no global Random: a seeded LCG with the same NextNumber() contract.
 local function newRng(seed: number)
@@ -166,5 +167,19 @@ return {
 	["maxLevel values"] = function()
 		assert(Titres.maxLevel("chance") == 20)
 		assert(Titres.maxLevel("vitesse") == 8)
+	end,
+
+	["ownedLuck: every title owned adds ownedLuckStep to the luck (rule 25)"] = function()
+		local step = QuaisTuning.Titres.ownedLuckStep
+		assert(step > 0)
+		assert(Titres.ownedLuck(0) == 1 and Titres.ownedLuck(nil) == 1)
+		assert(math.abs(Titres.ownedLuck(6) - (1 + 6 * step)) < 1e-12)
+		assert(math.abs(Titres.ownedLuck(2.7) - (1 + 2 * step)) < 1e-12, "whole titles")
+		for _, bad in { -1, 0 / 0, math.huge, "3" } :: { any } do
+			assert(Titres.ownedLuck(bad) == 1, tostring(bad))
+		end
+		-- on top of the button and the chests' luck
+		assert(math.abs(Titres.rollLuck(20, 1.5, 3) - 4 * 1.5 * (1 + 3 * step)) < 1e-12)
+		assert(Titres.rollLuck(20, 1) == 4, "no title owned: no bonus")
 	end,
 }

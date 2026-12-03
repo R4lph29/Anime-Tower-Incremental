@@ -304,6 +304,8 @@ function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 	-- standing on the den's strike square is striking its chest (refused, and
 	-- so false, anywhere but in the den: setStriking checks the room)
 	QuaisSession.setStriking(s, QuaisWorld.strikeSquareAt(pos) ~= nil)
+	-- the roll HUD shows while the player stands in the titres' roll circle
+	s.inRollCircle = s.room == "titres" and QuaisWorld.inRollCircle(pos)
 	QuaisServerLogic.advance(s, step, ctx.rng)
 	QuaisServerLogic.syncCrates(ctx.crates, s.crates, ctx.worldRng)
 
@@ -448,6 +450,22 @@ local HANDLERS: { [string]: Handler } = {
 			return QuaisSession.rollTitle(ctx.session, ctx.rng)
 		end,
 	},
+	SetTitleLuck = {
+		valid = function(value)
+			return type(value) == "number" and value == value and math.abs(value) ~= math.huge
+		end,
+		run = function(ctx, _pos, value)
+			return QuaisSession.setTitleLuck(ctx.session, value)
+		end,
+	},
+	BuyMerchant = {
+		valid = function(id)
+			return type(id) == "string" and (QuaisTuning.Merchant :: any)[id] ~= nil
+		end,
+		run = function(ctx, _pos, id)
+			return QuaisSession.buyMerchant(ctx.session, id)
+		end,
+	},
 	SetAutoRoll = {
 		valid = function(on)
 			return type(on) == "boolean"
@@ -563,6 +581,8 @@ QuaisServerLogic.METHODS = table.freeze({
 	"Teleport",
 	"Ready",
 	"Rebirth",
+	"SetTitleLuck",
+	"BuyMerchant",
 })
 
 --- The rebirth request of the player standing at `pos` (the "Rebirth"
@@ -612,7 +632,7 @@ end
 
 --- One client request: rate limit, then argument check, then the session.
 --- Returns (ok, reason?, extra?): the session's own answer unchanged, or a
---- ServerReason. `extra` is the title drawn by RollTitle, or the position a
+--- ServerReason. `extra` is the list of titles drawn by RollTitle, or the position a
 --- Teleport moves the character to (the service keeps it). `now` is the
 --- server's monotonic clock, `pos` the character's root part (nil: none).
 --- Never throws: a bug answers (false, "error") and warns.

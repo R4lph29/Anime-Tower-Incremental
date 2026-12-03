@@ -492,6 +492,14 @@ function QuaisService.Client:SetAutoRoll(player: Player, ...: any)
 	return handle(player, "SetAutoRoll", ...)
 end
 
+function QuaisService.Client:SetTitleLuck(player: Player, ...: any)
+	return handle(player, "SetTitleLuck", ...)
+end
+
+function QuaisService.Client:BuyMerchant(player: Player, ...: any)
+	return handle(player, "BuyMerchant", ...)
+end
+
 function QuaisService.Client:EquipTitle(player: Player, ...: any)
 	return handle(player, "EquipTitle", ...)
 end
