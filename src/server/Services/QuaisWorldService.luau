@@ -18,7 +18,8 @@
 -- also gets, in Workspace.Quais.Den, the placeholders the client dresses: the
 -- strike square (a floor marking and a border; the character standing on it
 -- strikes, QuaisServerLogic.step reads the position, no touch part), the
--- anchor of the floating chest and the support of the loot board.
+-- anchor of the floating chest and the support of the loot board (an
+-- invisible anchor too, floating beside the chest).
 --
 -- No staircase and no SpawnLocation: the stairs are the tower's own (187
 -- steps, drawn by the place's scripts) and the place keeps its spawn. Every
@@ -164,7 +165,7 @@ end
 
 -- The den's placeholders: the strike square's marking and border on the floor,
 -- the floating chest's anchor (an invisible part the client hangs the chest
--- on) and the loot board's support (a dark board the client draws on).
+-- on) and the loot board's support (an invisible board the client draws on).
 local function buildDen(folder: Folder)
 	-- A Model, not a Folder: StreamingEnabled would otherwise keep these parts
 	-- away from a player 5000 studs off. Persistent sends them at join and never
@@ -221,8 +222,11 @@ local function buildDen(folder: Folder)
 	end
 	local board = QuaisWorld.board("den")
 	if board then
+		-- an invisible anchor, floating in the room (QuaisWorldLayout.boards):
+		-- the client hangs the loot page on it
 		local part = signPart(den, "den", board)
 		part.Name = "BoardSupport_den"
+		part.Transparency = 1
 	end
 end
 

@@ -290,7 +290,8 @@ that its **Front** face looks along `facing`:
 | Room | Centre | Facing |
 |---|---|---|
 | registre | (5026.05, 196.6, -160.55): 1.5 studs off the back wall z = -162.3 of the real room, straight ahead of the entry, top at y 201.6 under the roof beams | +z (the entry) |
-| den, arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
+| den | (5072.72, 295.63, -178.68): 1.5 studs off the east wall x = 5074.22 of the real room (grown x3, 2026-12-03), at the floor centre's z, its middle 8.3 studs over the floor | -x (into the room) |
+| arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
 | caisses, titres | (12000, floor + 10, 26) | -z |
 
 The client draws the room panel on it (see "The room panel" below); the

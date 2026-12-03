@@ -38,42 +38,52 @@ local QuaisWorldLayout = {
 			entryInset = 4,
 		},
 		-- The Smugglers' Den: the room "E05 - Chambre des cartes" behind the
-		-- door of step 55, measured the same way: x 5011.18 to 5041.19, z
-		-- -162.20 (back wall) to -129.3 (its doorway, +z), floor top y 287.33,
-		-- ceiling y 305.33 (the Plafond). Entered on foot, no grey geometry.
+		-- door of step 55, grown x3 on 2026-12-03 (its floor 96 x 96, was 32 x
+		-- 32; the front wall, its doorway and the threshold did not move) and
+		-- measured the same way: x 4980.17 to 5074.22 (the side walls' inner
+		-- faces at the box's middle z, -177.75: the room is turned 1.86 degrees
+		-- with the tower, so over its depth they run 3 studs askew, x 4978.7 to
+		-- 5072.7 at the front, 4981.7 to 5075.7 at the back), z -226.20 (back
+		-- wall) to -129.3 (its doorway, +z), floor top y 287.33, ceiling y
+		-- 305.33 (the Plafond). Entered on foot, no grey geometry.
 		den = {
-			center = { x = 5026.185, y = 296.33, z = -145.75 },
-			size = { x = 30.01, y = 18.0, z = 32.9 },
+			center = { x = 5027.195, y = 296.33, z = -177.75 },
+			size = { x = 94.05, y = 18.0, z = 96.9 },
 			entryInset = 4,
 		},
 	},
 
 	-- The strike square of a room: a floor zone where the character's hammer
-	-- loop strikes the chest. `center` is the middle of its floor marking (the
-	-- floor top, the centre of the room's floor: x 5026.18, z -146.70),
-	-- `size` its width x (height of the zone above the floor, a jump included) x
-	-- depth: 12 x 12 studs, clear of the room's fixtures (measured: nothing
-	-- stands on the floor, the nearest pulley is at x 5019, z -153.3, 8 studs up)
+	-- loop strikes the chest. `center` is the middle of the zone, 4 studs over
+	-- its floor marking, which lies on the floor top at the centre of the
+	-- room's floor (the Sol: x 5027.22, z -178.68); `size` its width x (height
+	-- of the zone above the floor, a jump included) x depth: 36 x 36 studs
+	-- (x3 on 2026-12-03, with the room: the skill tree breaks the chest faster
+	-- and faster), clear of the room's fixtures (measured: nothing stands in
+	-- its volume; the fresco and the pulley stand against the back wall, 27
+	-- studs or more past its edge, and it is 29 to 31 studs from every wall)
 	strikeSquares = {
 		den = {
-			center = { x = 5026.18, y = 291.33, z = -146.70 },
-			size = { x = 12, y = 8, z = 12 },
+			center = { x = 5027.22, y = 291.33, z = -178.68 },
+			size = { x = 36, y = 8, z = 36 },
 		},
 	},
 
 	-- The floating chest: `center` is its middle, 4 studs above the square's
 	-- floor (hammer reach), over the square's centre.
 	chests = {
-		den = { center = { x = 5026.18, y = 291.33, z = -146.70 } },
+		den = { center = { x = 5027.22, y = 291.33, z = -178.68 } },
 	},
 
-	-- The loot panel's board ("Smuggler's Loot", drawn by the client like the
-	-- room sign): on the west wall, 1.5 studs off it (the wall's inner face is
-	-- x 5011.18; the ribs and amber lamps are flush with it), facing +x (into
-	-- the room), middle 8 studs above the floor. `size` as a sign's.
+	-- The loot panel's board ("Smuggler's Loot"): its support part
+	-- (BoardSupport_den) is an invisible anchor until the loot page becomes a
+	-- floating page that always faces the camera. It hangs in the room's open
+	-- space, on no wall: 9 studs west of the chest (x - 9, same z), its middle
+	-- 12 studs above the floor. `facing` (+x, towards the chest) and `size`
+	-- (as a sign's) stay for the code that reads them.
 	boards = {
 		den = {
-			center = { x = 5012.68, y = 295.33, z = -146.70 },
+			center = { x = 5018.22, y = 299.33, z = -178.68 },
 			facing = { x = 1, y = 0, z = 0 },
 			size = { x = 14, y = 8, z = 0.5 },
 		},
@@ -206,11 +216,13 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
-		-- the den's stands on the east wall (inner face x 5041.19), 1.5 studs
-		-- off it facing -x: the back wall carries the room's emblem, which a
-		-- 20 stud sign would hide. Its middle 8.3 studs above the floor.
+		-- the den's stands on the east wall (inner face x 5074.22, the room's
+		-- since it grew x3), 1.5 studs off it facing -x, at the z of the floor's
+		-- centre: the back wall carries the room's emblem, which a 20 stud sign
+		-- would hide (no amber lamp on the east wall behind it). Its middle 8.3
+		-- studs above the floor.
 		den = {
-			center = { x = 5039.69, y = 295.63, z = -146.70 },
+			center = { x = 5072.72, y = 295.63, z = -178.68 },
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = -1, y = 0, z = 0 },
 		},
