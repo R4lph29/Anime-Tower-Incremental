@@ -481,8 +481,8 @@ close X, "Frapper" and "Retirer". A button's text is its child TextLabel
 
 A purchasable column shows no description: its value comes from the row's
 `effect` (QuaisView): the value now, then ` » ` the value after one more
-level, only the value at the maximum ("x1 » x1,25" for rendement, "1 s » 0,9 s"
-for frequence, "x1 » x1,1" for vitesse, in seconds / multipliers / jetons for
+level (up to three decimals, English dot), only the value at the maximum ("x1 » x1.075" for rendement, "1 s » 0.98 s"
+for frequence, "x1 » x1.1" for vitesse, in seconds / multipliers / jetons for
 the others), computed from the same Core formulas as the rules.
 
 Motion (`src/client/QuaisUi/Motion.luau`, the skill's timings): every

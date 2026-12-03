@@ -211,7 +211,7 @@ return {
 		local ids = rowIds(panel.rows)
 		assert(deepEqual(ids, { "rendement", "frequence", "vitesse" }), table.concat(ids, ","))
 		local row = rowById(panel.rows, "rendement")
-		assert(row.level == "3/30", row.level)
+		assert(row.level == `3/{QuaisTuning.Registre.rendement.maxLevel}`, row.level)
 		assert(row.price == snap(s).buttons.rendement.price.text)
 		assert(row.currency == QuaisText.currencies.argent)
 		assert(row.label == QuaisText.buttons.rendement.name)
@@ -236,11 +236,12 @@ return {
 
 	["panel: maxed wins over money"] = function()
 		local s = sessionIn("registre")
-		s.state.registre.rendement = 30
+		local maxLevel = QuaisTuning.Registre.rendement.maxLevel
+		s.state.registre.rendement = maxLevel
 		s.money = BigNum.new(1e40)
 		local row = rowById(QuaisView.panel(snap(s)).rows, "rendement")
 		assert(row.state == "maxed" and not row.canBuy, row.state)
-		assert(row.level == "30/30")
+		assert(row.level == `{maxLevel}/{maxLevel}`)
 		assert(row.price == nil)
 	end,
 

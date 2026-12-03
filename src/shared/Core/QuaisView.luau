@@ -596,13 +596,12 @@ end
 
 -- Panels -------------------------------------------------------------------------
 
--- 0.8 -> "0,8", 10 -> "10", 1.5625 -> "1,56": two decimals, no trailing zeros,
--- a comma like the rest of the French texts
+-- 0.8 -> "0.8", 10 -> "10", 1.075 -> "1.075": up to three decimals, no
+-- trailing zeros, a dot (English number format)
 local function plain(n: number): string
-	local text = string.format("%.2f", n)
+	local text = string.format("%.3f", n)
 	text = string.gsub(text, "0+$", "")
 	text = string.gsub(text, "%.$", "")
-	text = string.gsub(text, "%.", ",")
 	return text
 end
 

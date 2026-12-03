@@ -126,7 +126,7 @@ local BAD_ARGS: { [string]: { { any } } } = {
 		{ "rendement", NAN },
 		{ "rendement", 1.5 },
 		{ "rendement", 0 },
-		{ "rendement", 31 },
+		{ "rendement", QuaisTuning.Registre.rendement.maxLevel + 1 },
 		{ "nope", 1 },
 		{ 1, 1 },
 		{ {}, {} },
