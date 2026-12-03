@@ -66,12 +66,37 @@ end
 
 -- What the character carries while it strikes: the two Parts of the prop and
 -- the two joints that swing it, with the C0 they had.
--- Both joint systems expose a writable C0: classic Motor6D and the newer
--- AnimationConstraint (Studio's R15 character uses the latter).
+-- Two joint systems exist. A Motor6D is posed through its C0 (saved, restored).
+-- An AnimationConstraint's C0 is read only from scripts: it is posed through
+-- Transform, a rotation applied on top of C0/C1 (Studio's R15 uses these).
 type Joint = Motor6D | AnimationConstraint
 
 local function isJoint(inst: Instance): boolean
 	return inst:IsA("Motor6D") or inst:IsA("AnimationConstraint")
+end
+
+local function savedC0(joint: Joint): CFrame
+	if joint:IsA("Motor6D") then
+		return joint.C0
+	end
+	return CFrame.new()
+end
+
+-- `angle` radians about the joint's X axis; `base` is the saved C0 (Motor6D).
+local function setAngle(joint: Joint, base: CFrame, angle: number)
+	if joint:IsA("Motor6D") then
+		joint.C0 = base * CFrame.Angles(angle, 0, 0)
+	else
+		joint.Transform = CFrame.Angles(angle, 0, 0)
+	end
+end
+
+local function resetJoint(joint: Joint, base: CFrame)
+	if joint:IsA("Motor6D") then
+		joint.C0 = base
+	else
+		joint.Transform = CFrame.new()
+	end
 end
 
 type Rig = {
@@ -145,8 +170,8 @@ function Hammer.attach(character: Model): Rig?
 		autoRotate = if humanoid then humanoid.AutoRotate else true,
 		shoulder = shoulder :: Joint,
 		elbow = if elbow and isJoint(elbow) then elbow :: Joint else nil,
-		shoulderC0 = (shoulder :: Joint).C0,
-		elbowC0 = if elbow and isJoint(elbow) then (elbow :: Joint).C0 else CFrame.new(),
+		shoulderC0 = savedC0(shoulder :: Joint),
+		elbowC0 = if elbow and isJoint(elbow) then savedC0(elbow :: Joint) else CFrame.new(),
 		props = props,
 	}
 	if humanoid then
@@ -157,9 +182,9 @@ end
 
 --- Puts the right arm in `pose` (radians about the joints' X axis).
 function Hammer.pose(rig: Rig, pose: QuaisStrike.Pose)
-	rig.shoulder.C0 = rig.shoulderC0 * CFrame.Angles(pose.shoulder, 0, 0)
+	setAngle(rig.shoulder, rig.shoulderC0, pose.shoulder)
 	if rig.elbow then
-		rig.elbow.C0 = rig.elbowC0 * CFrame.Angles(pose.elbow, 0, 0)
+		setAngle(rig.elbow, rig.elbowC0, pose.elbow)
 	end
 end
 
@@ -180,10 +205,10 @@ end
 --- Gives the arm back and removes the prop.
 function Hammer.detach(rig: Rig)
 	if rig.shoulder.Parent then
-		rig.shoulder.C0 = rig.shoulderC0
+		resetJoint(rig.shoulder, rig.shoulderC0)
 	end
 	if rig.elbow and rig.elbow.Parent then
-		rig.elbow.C0 = rig.elbowC0
+		resetJoint(rig.elbow, rig.elbowC0)
 	end
 	if rig.humanoid and rig.humanoid.Parent then
 		rig.humanoid.AutoRotate = rig.autoRotate
