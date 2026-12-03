@@ -84,7 +84,7 @@
 --   its room; none affordable and the best paid in jetons -> go to caisses to
 --   earn them; otherwise (or nothing worth buying) -> earn money in the den
 --   (the registre before the den opens).
--- - Boss: maxHp = BossReference.maxHp(rebirths) (shared with the game session), the
+-- - Boss: maxHp = BossReference.maxHp() (shared with the game session), the
 --   reference being the most a player can reach (Boss.reference: every button
 --   and node at max, the two reference titles, the reference Smugglers' Den
 --   counts, Registre income only, room nil). One hit per Boss.hitInterval, damage
@@ -431,8 +431,9 @@ local function run(policy: string, options: Options?): Result
 		q.titres.equipped = table.clone(carry.equipped)
 		owned = table.clone(carry.owned)
 	end
-	-- the boss grows with the rebirths as the money income does
-	local maxHp = BossReference.maxHp(q.rebirths)
+	-- the boss's hp is the zone's, the same after a rebirth (x10 money beats it
+	-- faster, on purpose)
+	local maxHp = BossReference.maxHp()
 	local money = BigNum.new(0)
 	local jetons = 0
 	local stairs = 0

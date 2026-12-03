@@ -301,24 +301,27 @@ local QuaisTuning = {
 
 return QuaisTuning
 
---[[ Run of 2026-12-05 (4), THE BOSS GROWS WITH EACH REBIRTH. After a rebirth
-the money income is x Rebirth.moneyMultiplier; the boss's max hp now is too
-(BossReference.maxHp(rebirths)). A hit is a share of max hp set by income /
-max hp (BossFight.damage), so the same build fights the grown boss exactly as
-it fought the first (tests/QuaisSession.spec). No number changed.
+--[[ Run of 2026-12-05 (4), THE SECOND LIFE. The simulator plays a second
+life per seed: rebirths = 1, starting from what the rebirth keeps (the chest
+finds, the titles owned and equipped, Result.carry); lune run sim prints it.
 
-The simulator now plays a second life per seed: rebirths = 1, starting from
-what the rebirth keeps (the chest finds, the titles owned and equipped,
-Result.carry); lune run sim prints it. Seeds 0..9, first life median 68.5 min
-(58.6 to 77.7). Second life: median 16.1 min (10.0 to 21.9); seed 0 boss at
-19.1 min, 2 fights; median opens (min) registre 0.2, den 0.3, caisses 2.0,
-arbre 1.9, titres 8.9, boss 11.6. tests/QuaisSim.spec pins that every seed
-beats the grown boss, faster than its first life, no hit taking a bigger
-share of the boss than in the first fight.
+Ruling of 2026-12-03 (user): the boss's max hp belongs to its zone, set from
+the money per second a player of the zone makes (BossReference), and does NOT
+change with rebirths. After a rebirth the money is x10, so the same build hits
+harder and beats the boss much faster: intended. (A first version of this run,
+commit 11dd596, grew the boss x10 per rebirth; reverted.) tests/QuaisSession
+.spec pins the same max hp after a rebirth and fewer hits for the same build;
+tests/QuaisSim.spec that every seed's second life beats the boss faster than
+its first, each hit taking no smaller share of it.
 
-The rest of the second life runs about 4 times faster: the prices do not
-grow with the rebirths while the income is x10. Not changed here (proposal in
-the round report): prices x a per-rebirth factor.
+The rest of the second life is short: the prices do not grow with the
+rebirths while the income is x10. Kept so on purpose (RULES.md rule 17): the
+gate is the next zone's prices, not this zone's.
+
+Seeds 0..9, first life median 68.5 min (58.6 to 77.7). Second life (1 rebirth,
+the boss unchanged): median 12.1 min (8.5 to 15.3); seed 0 boss beaten at 15.3
+min in 1 fight; median opens (min) registre 0.2, den 0.3, caisses 2.0, arbre
+1.9, titres 8.9, boss 11.6.
 ]]
 
 --[[ Run of 2026-12-05 (3), THE FIRST REBIRTH PRICE (plan

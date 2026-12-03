@@ -5,6 +5,7 @@ local Income = require("../src/shared/Core/Income")
 local Pricing = require("../src/shared/Core/Pricing")
 local BossFight = require("../src/shared/Core/BossFight")
 local Caisses = require("../src/shared/Core/Caisses")
+local BossReference = require("../src/shared/Core/BossReference")
 local Titres = require("../src/shared/Core/Titres")
 local ArbreLayout = require("../src/shared/Config/ArbreLayout")
 local Arbre = require("../src/shared/Core/Arbre")
@@ -2010,35 +2011,44 @@ return {
 		assert(after.price.text == BigNum.format(QuaisSession.rebirthPrice(1)))
 	end,
 
-	-- the boss grows with each rebirth --------------------------------------------
-	["boss: its hp grows by the money multiplier with each rebirth"] = function()
-		local x = QuaisTuning.Rebirth.moneyMultiplier
+	-- the boss's hp is its zone's, the same after a rebirth -------------------------
+	["boss: max hp is the same after a rebirth"] = function()
 		local base = QuaisSession.bossMaxHp()
-		assert(BigNum.cmp(QuaisSession.bossMaxHp(0), base) == 0)
-		for n = 1, 4 do
-			local hp = QuaisSession.bossMaxHp(n)
-			local want = BigNum.mulN(base, x ^ n)
-			assert(math.abs(BigNum.ratio(hp, want) - 1) < 1e-9, `{n} rebirths`)
-		end
-		for _, bad in { -1, 0 / 0, math.huge, "2" } :: { any } do
-			assert(BigNum.cmp(QuaisSession.bossMaxHp(bad), base) == 0, tostring(bad))
+		local s = QuaisSession.new()
+		reach(s, TOTAL)
+		enter(s, "boss")
+		assert(QuaisSession.startBoss(s))
+		local before = QuaisSession.snapshot(s).boss
+		for _, n in { 1, 2, 5 } do
+			local r = QuaisSession.new()
+			reach(r, TOTAL)
+			r.state.rebirths = n
+			enter(r, "boss")
+			assert(QuaisSession.startBoss(r))
+			local fight = assert(r.fight)
+			assert(
+				BigNum.cmp(fight.hp, base) == 0,
+				`{n} rebirths: the fight starts at {BigNum.format(fight.hp)}`
+			)
+			local snap = QuaisSession.snapshot(r).boss
+			assert(snap.hpFraction == 1 and before.hpFraction == 1)
 		end
 	end,
 
-	["boss: after a rebirth the fight starts at the grown hp and takes the same hits"] = function()
-		-- the same build, before and after one rebirth: its income x10, the
-		-- boss x10, so every hit takes the same share of the boss
-		local function fightOf(rebirths: number): (number, number)
+	["boss: after a rebirth the same build beats it in fewer hits (x10 money)"] = function()
+		local function hitsOf(rebirths: number): number
 			local s = QuaisSession.new()
 			reach(s, TOTAL)
+			-- the zone's reference build, 20 rendement levels short: a hit of
+			-- about 0.24 x a full one before the rebirth, a full one after
+			local ref = BossReference.state()
+			for key, value in ref :: any do
+				(s.state :: any)[key] = value
+			end
+			s.state.registre.rendement -= 20
 			s.state.rebirths = rebirths
-			s.state.registre.rendement = 60
-			s.state.registre.frequence = 20
 			enter(s, "boss")
 			assert(QuaisSession.startBoss(s))
-			local fight = assert(s.fight)
-			local startHp = BigNum.ratio(fight.hp, QuaisSession.bossMaxHp(rebirths))
-			assert(math.abs(startHp - 1) < 1e-9, "full grown hp")
 			local hits = 0
 			while s.fight ~= nil and hits < 1000 do
 				assert(QuaisSession.bossHit(s))
@@ -2048,19 +2058,10 @@ return {
 				end
 			end
 			assert(s.bossDefeated, "won")
-			return hits, BigNum.ratio(QuaisSession.bossMaxHp(rebirths), QuaisSession.bossMaxHp(0))
+			return hits
 		end
-		local first, f0 = fightOf(0)
-		local second, f1 = fightOf(1)
-		assert(f0 == 1 and math.abs(f1 - QuaisTuning.Rebirth.moneyMultiplier) < 1e-9)
-		assert(first == second, `{first} hits before, {second} after a rebirth`)
-		assert(first > 3, "not a one-hit fight")
-		-- the snapshot's bar reads the grown hp
-		local s = QuaisSession.new()
-		reach(s, TOTAL)
-		s.state.rebirths = 1
-		enter(s, "boss")
-		assert(QuaisSession.startBoss(s))
-		assert(QuaisSession.snapshot(s).boss.hpFraction == 1)
+		local first, second = hitsOf(0), hitsOf(1)
+		assert(second < first, `{first} hits before, {second} after a rebirth`)
+		assert(first > 3, "not a one-hit fight before")
 	end,
 }

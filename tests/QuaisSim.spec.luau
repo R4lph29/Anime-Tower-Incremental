@@ -331,18 +331,18 @@ return {
 		assert(saving >= 8, `{saving} seeds of 10 still save for the first rebirth`)
 	end,
 
-	-- the second life: after one rebirth (income x10, the boss x10), starting
-	-- from what the rebirth keeps, every seed still reaches and beats the boss,
-	-- and the boss is no longer a formality: a hit takes no bigger share of it
-	-- than in the first life's fight
-	["the second life beats the grown boss on every seed, hits no bigger than the first"] = function()
+	-- the second life: after one rebirth (income x10, the boss's hp unchanged:
+	-- it is the zone's), starting from what the rebirth keeps, every seed
+	-- beats the boss faster than in its first life, each hit taking at least
+	-- as big a share of it
+	["the second life beats the same boss on every seed, faster, hits no smaller"] = function()
 		local first = runsWithout("")
 		for i, r in first do
 			local again = QuaisSim.run(POLICY, { seed = i - 1, rebirths = 1, carry = r.carry })
 			assert(again.bossWon, `seed {i - 1}: the second life never beats the boss`)
 			assert(again.minutes < r.minutes, `seed {i - 1}: the second life is slower`)
 			assert(
-				again.bossHitShare <= r.bossHitShare + 1e-9,
+				again.bossHitShare + 1e-9 >= r.bossHitShare,
 				`seed {i - 1}: a hit takes {again.bossHitShare} of the boss (first life {r.bossHitShare})`
 			)
 		end

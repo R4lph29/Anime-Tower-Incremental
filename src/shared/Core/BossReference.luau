@@ -72,23 +72,14 @@ end
 
 local cachedMaxHp: BigNum? = nil
 
---- Max hp of the boss after `rebirths` rebirths (nil or a broken count: none):
---- BossFight.maxHp of the reference income, times the money multiplier of
---- those rebirths (Income.rebirthMultiplier, QuaisTuning.Rebirth): the boss
---- grows as the player's money income does, so every hit (a share of max hp
---- set by income / max hp, BossFight.damage) takes the same share of it and
---- a fight after N rebirths lasts as long as the first. The base is computed
---- once; every call returns a fresh value, so a caller cannot change the next.
-function BossReference.maxHp(rebirths: number?): BigNum
+--- Max hp of the boss: BossFight.maxHp of the reference income. Computed once;
+--- every call returns a fresh copy, so a caller cannot change the next one.
+function BossReference.maxHp(): BigNum
 	if cachedMaxHp == nil then
 		cachedMaxHp = BossFight.maxHp(BossReference.income())
 	end
 	local hp = cachedMaxHp :: BigNum
-	local grow = Income.rebirthMultiplier(rebirths)
-	if grow == 1 then
-		return { m = hp.m, e = hp.e }
-	end
-	return BigNum.mulN({ m = hp.m, e = hp.e }, grow)
+	return { m = hp.m, e = hp.e }
 end
 
 return BossReference
