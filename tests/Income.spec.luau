@@ -106,10 +106,9 @@ return {
 			"in the Smugglers' Den, out of the square"
 		)
 		assert(close(num(Income.perSecond(state, "den", false)), base))
-		-- 1 strike / 1 s x (10 x 0.5) = 5 extra
+		-- 1 strike per strikeInterval x (10 x moneyFraction) extra
 		local strike = QuaisTuning.Income.baseTickMoney * DEN.moneyFraction / DEN.strikeInterval
 		assert(close(num(Income.perSecond(state, "den", true)), base + strike))
-		assert(close(num(Income.perSecond(state, "den", true)), base + 5))
 	end,
 	["the money of a strike is moneyFraction x the Registre payout x the money multiplier"] = function()
 		local state = newState()
@@ -127,8 +126,12 @@ return {
 		assert(Income.strikeInterval(state) == DEN.strikeInterval)
 		state.arbre = { plus_coffres_1 = true }
 		assert(close(Income.strikeInterval(state), DEN.strikeInterval / 1.25))
-		-- 1.25 strikes / 1 s x (10 x 0.5) = 6.25 extra
-		assert(close(num(Income.perSecond(state, "den", true)), 10 + 6.25))
+		-- 1.25 strikes per strikeInterval x (10 x moneyFraction) extra
+		local extra = 1.25
+			* QuaisTuning.Income.baseTickMoney
+			* DEN.moneyFraction
+			/ DEN.strikeInterval
+		assert(close(num(Income.perSecond(state, "den", true)), 10 + extra))
 	end,
 	["caisses give jetons only in room caisses"] = function()
 		local state = newState()

@@ -30,14 +30,16 @@
 --   to the room) x Stairs.walkSecondsPerStep added to the walk (no teleport
 --   when the player starts outside every room). The way ends inside a second,
 --   and the rest of that second counts in the new room.
--- - The Registre pays everywhere (Income.perSecond(state, nil)); the Smugglers' Den
---   chests pay only in "den" (Income.perSecond(state, "den")); Jetons only
+-- - The Registre pays everywhere (Income.perSecond(state, nil)); Jetons only
 --   in "caisses"; title rolls only in "titres" (one per Titres.rollInterval,
---   each paying Titres.rollCost); chest openings only in "den" (one per chest
---   per Income.denChestInterval; the chest count is 1 + the tree's
---   denChests, the same count Income uses for the chest money). The two
---   lucks are separate: contraband luck = tree contrabandLuck only; the Titres
---   chance button feeds the title roll only.
+--   each paying Titres.rollCost). In "den" the player stands in the strike
+--   square and strikes the chest every Income.strikeInterval seconds, as
+--   QuaisSession.tick does: each strike pays Income.moneyPerStrike, then
+--   Chests.rollStrike (luck = the tree's strikeLuck only) and Chests.rollShiny
+--   find an item (Chests.applyFind). The finds raise the multipliers Income
+--   reads (money, jetons) and the luck of the title roll (Titres.rollLuck:
+--   the Chance button, capped at x4, times the chests' luck). Every rule is
+--   the real module's; the simulator copies none.
 -- - A button is bought only while standing in its room.
 --
 -- POLICY "achat le plus rentable" (greedy payback)
@@ -57,8 +59,9 @@
 --     sink left, a producer is worth nothing;
 --   * a roulette button (titres chance, titres vitesse) is worth the extra
 --     expected title gain of the rolling done within PAYBACK_HORIZON at the
---     observed share of time spent in the titres; the contraband-luck node
---     likewise with the chest openings and the time share of the den;
+--     observed share of time spent in the titres; the strike-luck node
+--     likewise with the money bonus of the items it finds and the time share
+--     of the den (the jetons and luck bonuses of the items are not valued);
 --   * walking speed = share of time spent walking x walking time saved;
 --   * one title roll = expected gain of one roll, and its seconds add the roll
 --     interval (a roll costs time as well as money, or the cheap rolls would
@@ -77,12 +80,13 @@
 -- - Room choice, when the player may leave (at once from a shop room,
 --   registre or arbre; after MIN_STAY seconds from an earning room, den,
 --   caisses or titres): boss door open -> boss. Else take the best
---   worthwhile purchase of every open room: affordable -> go to its room;
---   paid in jetons -> go to caisses to earn them; otherwise (or nothing worth
---   buying) -> earn money in the den (the registre before the den opens).
+--   worthwhile purchase of every open room: the best affordable one -> go to
+--   its room; none affordable and the best paid in jetons -> go to caisses to
+--   earn them; otherwise (or nothing worth buying) -> earn money in the den
+--   (the registre before the den opens).
 -- - Boss: maxHp = BossReference.maxHp() (shared with the game session), the
 --   reference being the most a player can reach (Boss.reference: every button
---   and node at max, the two reference titles, the reference contraband
+--   and node at max, the two reference titles, the reference Smugglers' Den
 --   counts, Registre income only, room nil). One hit per Boss.hitInterval, damage
 --   BossFight.damage(Income.perSecond(state, "boss")),
 --   touched with probability Boss.touchChance; a lost fight restarts after
@@ -165,9 +169,20 @@ export type Result = {
 	-- seconds spent in each room, before the boss
 	roomSeconds: { [string]: number },
 	-- money per second when the first fight starts: anywhere (the Registre)
-	-- and in the den (the best money room)
+	-- and in the den (the Registre plus the strikes)
 	bossIncome: number,
 	bossIncomeDen: number,
+	-- strikes done in the den, in all
+	strikes: number,
+	-- items at MAX when the first fight starts, and the ids of those at MAX
+	chestsMaxed: number,
+	chestsMaxedIds: { string },
+	-- minute at which each item first reached MAX (absent: never)
+	itemMaxedAt: { [string]: number },
+	-- seconds spent in the den before the first arrival in the next room
+	denFirstPassSeconds: number,
+	-- the player's state when the first fight starts
+	bossState: State?,
 }
 
 export type Options = {
@@ -195,7 +210,7 @@ local Stairs = QuaisTuning.Stairs
 local TitresTuning = QuaisTuning.Titres
 local IncomeTuning = QuaisTuning.Income
 local BossTuning = QuaisTuning.Boss
-local ContrabandEntries = QuaisTuning.SmugglersDen.contraband
+local SmugglersDen = QuaisTuning.SmugglersDen
 
 -- Lune has no global Random: a seeded LCG (Numerical Recipes constants) with
 -- the NextNumber() contract of a Roblox Random, uniform in [0, 1).
@@ -209,11 +224,23 @@ local function newRng(seed: number)
 	}
 end
 
+local function itemOf(id: string): Chests.ChestItem?
+	for _, item in SmugglersDen.items do
+		if item.id == id then
+			return item
+		end
+	end
+	return nil
+end
+
 local function cloneState(q: State): State
 	return {
 		registre = table.clone(q.registre),
 		caisses = table.clone(q.caisses),
-		smugglersDen = table.clone(q.smugglersDen),
+		smugglersDen = {
+			counts = table.clone(q.smugglersDen.counts),
+			shiny = table.clone(q.smugglersDen.shiny),
+		},
 		arbre = table.clone(q.arbre),
 		titres = {
 			equipped = table.clone(q.titres.equipped),
@@ -278,7 +305,7 @@ end
 -- Expected relative income gain of one title roll.
 local function rollGain(owned: { string }, luck: number): number
 	local base = pairScore(owned)
-	local odds = rollOdds(TitresTuning.list, math.clamp(luck, 1, 4))
+	local odds = rollOdds(TitresTuning.list, math.max(1, luck))
 	local gain = 0
 	for i, entry in TitresTuning.list do
 		if odds[i] > 0 and table.find(owned, entry.id) == nil then
@@ -290,42 +317,44 @@ local function rollGain(owned: { string }, luck: number): number
 	return gain
 end
 
--- Contraband ----------------------------------------------------------------
+-- Chests ---------------------------------------------------------------------
 
-local function contrabandMultiplier(counts: { [string]: number }): number
-	local total = 1
-	for id, count in counts do
-		total += count * (IncomeTuning.contrabandBonusPerFind[id] or 0)
-	end
-	return total
+-- Luck of the strikes: only the tree raises it (the Chance button feeds the
+-- title roll only).
+local function strikeLuck(q: State): number
+	return Arbre.effectsOf(q.arbre).strikeLuck or 1
 end
 
--- Separate from the Titres luck: only the tree raises it.
-local function contrabandLuck(q: State): number
-	return Arbre.effectsOf(q.arbre).contrabandLuck or 1
+-- Luck of a title roll, as the session computes it.
+local function titresLuck(q: State): number
+	return Titres.rollLuck(
+		q.titres.chanceLevel,
+		Chests.multipliers(SmugglersDen, q.smugglersDen).luck
+	)
 end
 
-local function chestCount(q: State): number
-	return 1 + (Arbre.effectsOf(q.arbre).denChests or 0)
-end
-
--- Expected relative income gain per second spent in the den (contraband only).
+-- Expected relative gain of the money multiplier per second spent striking
+-- (the money bonus of the items only, never their jetons or luck bonus).
 local function chestGainRate(q: State): number
-	local odds = rollOdds(ContrabandEntries, math.max(1, contrabandLuck(q)))
-	local mult = contrabandMultiplier(q.smugglersDen)
-	local gain = 0
-	for i, entry in ContrabandEntries do
-		if (q.smugglersDen[entry.id] or 0) < entry.cap then
-			gain += odds[i] * (IncomeTuning.contrabandBonusPerFind[entry.id] or 0) / mult
+	local open: { Chests.ChestItem } = {}
+	for _, item in SmugglersDen.items do
+		if Chests.countOf(SmugglersDen, q.smugglersDen, item.id) < item.cap then
+			table.insert(open, item)
 		end
 	end
-	return gain * chestCount(q) / IncomeTuning.denChestInterval
+	local odds = rollOdds(open, math.max(1, strikeLuck(q)))
+	local base = Chests.multipliers(SmugglersDen, q.smugglersDen).money
+	local gain = 0
+	for i, item in open do
+		local after = Chests.applyFind(SmugglersDen, q.smugglersDen, item.id, false)
+		gain += odds[i] * (Chests.multipliers(SmugglersDen, after).money / base - 1)
+	end
+	return gain / Income.strikeInterval(q)
 end
 
 -- Relative income gain per second spent rolling titles.
 local function rollGainRate(q: State, owned: { string }): number
-	return rollGain(owned, Titres.luckMultiplier(q.titres.chanceLevel))
-		/ Titres.rollInterval(q.titres.vitesseLevel)
+	return rollGain(owned, titresLuck(q)) / Titres.rollInterval(q.titres.vitesseLevel)
 end
 
 -- Purchases ------------------------------------------------------------------
@@ -369,7 +398,7 @@ local function run(policy: string, options: Options?): Result
 	local q: State = {
 		registre = { rendement = 0, frequence = 0, vitesse = 0 },
 		caisses = { valeur = 0, apparition = 0, boost = 0 },
-		smugglersDen = {},
+		smugglersDen = { counts = {}, shiny = {} },
 		arbre = {},
 		titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
 		rebirths = if options and options.rebirths then options.rebirths else 0,
@@ -393,7 +422,12 @@ local function run(policy: string, options: Options?): Result
 	local timeIn: { [string]: number } = { den = 0, caisses = 0, titres = 0 }
 	local openedAt: { [string]: number } = {}
 	local enteredAt = 0
-	local chestClock, rollClock, hitClock = 0, 0, 0
+	local strikeClock, rollClock, hitClock = 0, 0, 0
+	local strikes = 0
+	local chestsMaxed, chestsMaxedIds = 0, {}
+	local itemMaxedAt: { [string]: number } = {}
+	local denFirstPass = 0
+	local bossState: State? = nil
 	local fight: BossFight.State? = nil
 	local restartAt = 0
 	local bossAttempts = 0
@@ -468,7 +502,7 @@ local function run(policy: string, options: Options?): Result
 	end
 
 	local function refIncome(s: State): BigNum
-		return Income.perSecond(s, if isOpen("den") then "den" else nil)
+		return Income.perSecond(s, if isOpen("den") then "den" else nil, true)
 	end
 
 	local function refresh()
@@ -477,7 +511,7 @@ local function run(policy: string, options: Options?): Result
 		end
 		dirty = false
 		incNil = Income.perSecond(q, nil)
-		incDen = Income.perSecond(q, "den")
+		incDen = Income.perSecond(q, "den", true)
 		jetonsRate = BigNum.toNumber(Income.jetonsPerSecond(q, "caisses"))
 		candidatesAt = -math.huge
 	end
@@ -584,9 +618,15 @@ local function run(policy: string, options: Options?): Result
 					s.arbre[node.id] = true
 					local gain = 0
 					local key = node.effect.key
-					if key == "moneyMult" or key == "denChests" then
+					if key == "moneyMult" then
 						gain = moneyGain(s)
-					elseif key == "contrabandLuck" then
+					elseif key == "strikeSpeed" then
+						-- more money per second, and the items come faster
+						gain = moneyGain(s)
+							+ (chestGainRate(s) - chestGainRate(q))
+								* PAYBACK_HORIZON
+								* shareOf("den")
+					elseif key == "strikeLuck" then
 						gain = (chestGainRate(s) - chestGainRate(q))
 							* PAYBACK_HORIZON
 							* shareOf("den")
@@ -640,7 +680,7 @@ local function run(policy: string, options: Options?): Result
 			if not disabled.titleRolls then
 				-- a roll also costs its time: one roll per interval in the room
 				local cost = BigNum.new(TitresTuning.rollCost)
-				local gain = rollGain(owned, Titres.luckMultiplier(q.titres.chanceLevel))
+				local gain = rollGain(owned, titresLuck(q))
 				local seconds = BigNum.ratio(cost, m) + Titres.rollInterval(q.titres.vitesseLevel)
 				add({
 					key = "titleRolls",
@@ -853,12 +893,19 @@ local function run(policy: string, options: Options?): Result
 		if isOpen("boss") then
 			return "boss"
 		end
-		local best = getCandidates()[1]
+		local list = getCandidates()
+		local best = list[1]
 		if best == nil then
 			return moneyRoom()
-		elseif affordable(best) then
-			return best.room
-		elseif best.currency == "jetons" then
+		end
+		-- an affordable worthwhile purchase is never left waiting for a better
+		-- one that is not affordable yet: go to the best of the affordable ones
+		for _, c in list do
+			if affordable(c) then
+				return c.room
+			end
+		end
+		if best.currency == "jetons" then
 			return "caisses"
 		end
 		return moneyRoom()
@@ -873,7 +920,14 @@ local function run(policy: string, options: Options?): Result
 			timeline.boss = t / 60
 			bossHitShare = BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
 			bossIncome = BigNum.toNumber(Income.perSecond(q, nil))
-			bossIncomeDen = BigNum.toNumber(Income.perSecond(q, "den"))
+			bossIncomeDen = BigNum.toNumber(Income.perSecond(q, "den", true))
+			bossState = cloneState(q)
+			chestsMaxed = Chests.maxed(SmugglersDen, q.smugglersDen)
+			for _, item in SmugglersDen.items do
+				if Chests.countOf(SmugglersDen, q.smugglersDen, item.id) >= item.cap then
+					table.insert(chestsMaxedIds, item.id)
+				end
+			end
 			longestGap = math.max(longestGap, (t - lastUpgrade) / 60)
 		end
 	end
@@ -907,13 +961,8 @@ local function run(policy: string, options: Options?): Result
 			end
 		end
 
-		-- income
-		if inRoom > 0 and room == "den" then
-			money = BigNum.add(money, BigNum.mulN(incNil, 1 - inRoom))
-			money = BigNum.add(money, BigNum.mulN(incDen, inRoom))
-		else
-			money = BigNum.add(money, incNil)
-		end
+		-- income: the Registre everywhere; the strikes are paid one by one below
+		money = BigNum.add(money, incNil)
 		if inRoom > 0 and room == "caisses" then
 			jetons += jetonsRate * inRoom
 		end
@@ -927,20 +976,29 @@ local function run(policy: string, options: Options?): Result
 
 		-- room loops
 		if inRoom > 0 and room == "den" then
-			chestClock += inRoom
-			while chestClock >= IncomeTuning.denChestInterval do
-				chestClock -= IncomeTuning.denChestInterval
-				local luck = contrabandLuck(q)
-				for _ = 1, chestCount(q) do
-					local id = Chests.rollContraband(rngDen, luck)
-					if id then
-						local after = Chests.applyFind(q.smugglersDen, id)
-						if after[id] ~= q.smugglersDen[id] then
-							q.smugglersDen = after
-							dirty = true
-						end
+			if timeline.caisses == nil then
+				denFirstPass += inRoom
+			end
+			strikeClock += inRoom
+			while strikeClock >= Income.strikeInterval(q) do
+				strikeClock -= Income.strikeInterval(q)
+				strikes += 1
+				money = BigNum.add(money, Income.moneyPerStrike(q))
+				local id = Chests.rollStrike(SmugglersDen, rngDen, strikeLuck(q), q.smugglersDen)
+				if id then
+					q.smugglersDen = Chests.applyFind(SmugglersDen, q.smugglersDen, id, false)
+					local item = itemOf(id) :: Chests.ChestItem
+					if
+						itemMaxedAt[id] == nil
+						and Chests.countOf(SmugglersDen, q.smugglersDen, id) >= item.cap
+					then
+						itemMaxedAt[id] = t / 60
 					end
 				end
+				for _, shinyId in Chests.rollShiny(SmugglersDen, rngDen, q.smugglersDen) do
+					q.smugglersDen = Chests.applyFind(SmugglersDen, q.smugglersDen, shinyId, true)
+				end
+				dirty = true
 			end
 		elseif inRoom > 0 and room == "titres" then
 			rollClock += inRoom
@@ -1034,6 +1092,12 @@ local function run(policy: string, options: Options?): Result
 		roomSeconds = roomSeconds,
 		bossIncome = bossIncome,
 		bossIncomeDen = bossIncomeDen,
+		strikes = strikes,
+		chestsMaxed = chestsMaxed,
+		chestsMaxedIds = chestsMaxedIds,
+		itemMaxedAt = itemMaxedAt,
+		denFirstPassSeconds = denFirstPass,
+		bossState = bossState,
 	}
 end
 

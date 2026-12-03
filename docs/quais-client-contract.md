@@ -154,7 +154,13 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `roll.interval` | number | seconds between rolls |
 | `roll.luck` | number | roulette luck multiplier |
 | `autoRoll` | boolean | automatic roll on (rolls only in the titres) |
-| `contraband[id]` | `{ count, cap }` | for `commune`, `rare`, `epique`, `legendaire` |
+| `smugglersDen.name` | string | the Chests floor's display name (`QuaisText.ui.chests.names`) |
+| `smugglersDen.striking` | boolean | the player is in the den and the server says he stands in the strike square: the strikes run (one per `strikeInterval` / the tree's `strikeSpeed`) |
+| `smugglersDen.strikes` | number | strikes done in all ("chests broken") |
+| `smugglersDen.moneyPerStrike` | number | money of one strike now (`moneyFraction` x one Registre payout x the money multiplier) |
+| `smugglersDen.items` | {`{ id, oneIn, count, cap, shiny, shinyCap }`} | the ten items from the most common to the rarest; counts whole and within the cap |
+| `smugglersDen.lastFinds` | `{ seq, id, shiny }`, absent until a strike finds something | the last find; `seq` increases at every find, so a client plays one effect per new `seq` |
+| `smugglersDen.mult` | `{ money, jetons, luck }` | the multipliers the finds give (`1 + the sum of the bonuses`); the money and jetons ones are in `incomePerSecond` and `jetonsPerSecond`, the luck one in `roll.luck` |
 | `tree.owned` | {string} | owned node ids |
 | `tree.buyable` | {string} | node ids buyable now (linked to an owned one) |
 | `tree.prices[nodeId]` | parts + `currency` (+ `amount` for jetons) | price of each node |

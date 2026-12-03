@@ -256,7 +256,7 @@ return {
 
 	["panel: titres buttons and the roulette info row"] = function()
 		local s = sessionIn("titres")
-		s.money = BigNum.new(1e6)
+		s.money = BigNum.new(QuaisTuning.Titres.rollCost * 2)
 		local panel = QuaisView.panel(snap(s))
 		local ids = rowIds(panel.rows)
 		assert(
@@ -438,12 +438,12 @@ return {
 	["lootBoard: the odds are short, the common item says Common"] = function()
 		local rows = assert(QuaisView.lootBoard(snap(QuaisSession.new()))).rows
 		assert(rowById(rows, "nail").odds == "Common", rowById(rows, "nail").odds)
-		assert(rowById(rows, "rope").odds == "1/5", rowById(rows, "rope").odds)
-		assert(rowById(rows, "salt").odds == "1/20", rowById(rows, "salt").odds)
-		assert(rowById(rows, "spyglass").odds == "1/1K", rowById(rows, "spyglass").odds)
-		assert(rowById(rows, "ring").odds == "1/25K", rowById(rows, "ring").odds)
-		assert(rowById(rows, "map").odds == "1/100K", rowById(rows, "map").odds)
-		assert(rowById(rows, "pearl").odds == "1/1M", rowById(rows, "pearl").odds)
+		assert(rowById(rows, "rope").odds == "1/4", rowById(rows, "rope").odds)
+		assert(rowById(rows, "salt").odds == "1/10", rowById(rows, "salt").odds)
+		assert(rowById(rows, "spyglass").odds == "1/250", rowById(rows, "spyglass").odds)
+		assert(rowById(rows, "ring").odds == "1/5K", rowById(rows, "ring").odds)
+		assert(rowById(rows, "map").odds == "1/25K", rowById(rows, "map").odds)
+		assert(rowById(rows, "pearl").odds == "1/150K", rowById(rows, "pearl").odds)
 	end,
 
 	["lootBoard: a count over its cap, then MAX"] = function()
@@ -462,8 +462,8 @@ return {
 		local s = QuaisSession.new()
 		local board = assert(QuaisView.lootBoard(snap(s)))
 		assert(board.strikes == "0 chests broken", board.strikes)
-		-- 10 x 0.5 at the start
-		assert(board.moneyPerStrike == "5 money per hit", board.moneyPerStrike)
+		-- 10 x 3.5 (moneyFraction) at the start
+		assert(board.moneyPerStrike == "35 money per hit", board.moneyPerStrike)
 		s.strikes = 5200
 		local view = snap(s)
 		view.smugglersDen.moneyPerStrike = 1200
@@ -545,8 +545,8 @@ return {
 		assert(nail.name == "Bent Nail" and nail.odds == "Common", nail.odds)
 		assert(nail.found and nail.count == 12 and nail.cap == 50)
 		assert(nail.progress == "12/50" and nail.maxed == false, nail.progress)
-		assert(rowById(cards, "salt").odds == "1/20")
-		assert(rowById(cards, "pearl").odds == "1/1M")
+		assert(rowById(cards, "salt").odds == "1/10")
+		assert(rowById(cards, "pearl").odds == "1/150K")
 		s.state.smugglersDen.counts.nail = 50
 		nail = rowById(QuaisView.chestIndex(snap(s)), "nail")
 		assert(nail.progress == "MAX 50/50" and nail.maxed == true, nail.progress)
@@ -577,7 +577,7 @@ return {
 		s.state.smugglersDen.counts.nail = 1
 		local rope = rowById(QuaisView.chestIndex(snap(s)), "rope")
 		assert(not rope.found and rope.count == 0 and rope.maxed == false)
-		assert(rope.name == "Frayed Rope" and rope.odds == "1/5")
+		assert(rope.name == "Frayed Rope" and rope.odds == "1/4")
 		assert(rope.progress == "0/40", rope.progress)
 		assert(deepEqual(rope.bonuses, { "???" }) and rope.buff == "???", rope.buff)
 		assert(rope.shiny == "", rope.shiny)
@@ -803,7 +803,7 @@ return {
 	-- roulette -----------------------------------------------------------------
 	["roulette: visible in the titres, cooldown, auto toggle, canRoll"] = function()
 		local s = sessionIn("titres")
-		s.money = BigNum.new(1e6)
+		s.money = BigNum.new(QuaisTuning.Titres.rollCost * 2)
 		local r = QuaisView.roulette(snap(s))
 		assert(r.visible and r.canRoll, "no cooldown, money enough")
 		assert(r.cooldown == QuaisText.roulette.ready, r.cooldown)

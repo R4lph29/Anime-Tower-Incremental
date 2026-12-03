@@ -137,6 +137,8 @@ print("maxed at: " .. (if #maxed > 0 then table.concat(maxed, ", ") else "none")
 print(string.format("longest stretch without an upgrade: %.1f min", r0.longestGap))
 
 local minutes, shares, firsts, incomes, incomesDen = {}, {}, {}, {}, {}
+local denPass, maxedCounts = {}, {}
+local maxedPerItem: { [string]: number } = {}
 local stays: { [string]: { number } } = {}
 local backs: { [string]: { number } } = {}
 for _, r in runs do
@@ -144,6 +146,11 @@ for _, r in runs do
 	table.insert(shares, r.bossHitShare)
 	table.insert(incomes, r.bossIncome)
 	table.insert(incomesDen, r.bossIncomeDen)
+	table.insert(denPass, r.denFirstPassSeconds / 60)
+	table.insert(maxedCounts, r.chestsMaxed)
+	for _, id in r.chestsMaxedIds do
+		maxedPerItem[id] = (maxedPerItem[id] or 0) + 1
+	end
 	table.insert(firsts, (r.firstUpgrade or 0) - (r.timeline.registre or 0))
 	for i, room in ROOMS do
 		local nextRoom = ROOMS[i + 1]
@@ -190,10 +197,34 @@ print("median stay per floor: " .. table.concat(line, ", "))
 table.sort(incomes)
 print(
 	string.format(
-		"money per second at the boss: anywhere median %s (lowest %s), in the den median %s",
+		"money per second at the boss: anywhere median %s (lowest %s), in the den (registre + strikes) median %s",
 		BigNum.format(BigNum.new(median(incomes))),
 		BigNum.format(BigNum.new(incomes[1])),
 		BigNum.format(BigNum.new(median(incomesDen)))
+	)
+)
+table.sort(denPass)
+table.sort(maxedCounts)
+local itemLine = {}
+for _, item in QuaisTuning.SmugglersDen.items do
+	table.insert(itemLine, string.format("%s %d/%d", item.id, maxedPerItem[item.id] or 0, SEEDS))
+end
+print(
+	string.format(
+		"den, first pass: median %.1f min (min %.1f, max %.1f); strikes seed 0: %d",
+		median(denPass),
+		denPass[1],
+		denPass[#denPass],
+		r0.strikes
+	)
+)
+print(
+	string.format(
+		"items at MAX at the boss: median %d (min %d, max %d); seeds with the item at MAX: %s",
+		median(maxedCounts),
+		maxedCounts[1],
+		maxedCounts[#maxedCounts],
+		table.concat(itemLine, ", ")
 	)
 )
 local maxState = BossReference.state()

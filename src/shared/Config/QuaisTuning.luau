@@ -73,9 +73,9 @@ local QuaisTuning = {
 		registre = 100,
 		den = 2500,
 		caisses = 90000,
-		arbre = 3200000,
-		titres = 20000000,
-		boss = 120000000,
+		arbre = 15000000,
+		titres = 300000000,
+		boss = 3000000000,
 	},
 	-- Rebirth (not in the game yet: its own plan). Each rebirth multiplies
 	-- every money income by moneyMultiplier (Income.moneyMultiplier), so that
@@ -111,37 +111,39 @@ local QuaisTuning = {
 	},
 	-- Stage 2, the Smugglers' Den, the Chests floor of zone 1 (a ChestsDef, see
 	-- the type above): the player
-	-- hits the floating chest on his own while he stands in the square. Odds and caps are
-	-- the first draft of the design; the bonuses at MAX are a first draft too
-	-- (the money ones grow with rarity, the Midnight Pearl is the strongest in
-	-- every currency); the simulator sets the real numbers.
+	-- hits the floating chest on his own while he stands in the square. Odds, shiny
+	-- and moneyFraction are set by the simulator (run of 2026-12-03 below): the
+	-- five most common items reach MAX in the first pass of the zone, the rarer
+	-- ones are for the returns. Caps and bonuses at MAX are the design's (the
+	-- money ones grow with rarity, the Midnight Pearl is the strongest in every
+	-- currency).
 	SmugglersDen = {
 		id = "quais",
 		strikeInterval = 1, -- seconds between two strikes, before the tree's strikeSpeed
-		moneyFraction = 0.5, -- money of one strike, as a fraction of one Registre payout
+		moneyFraction = 3.5, -- money of one strike, as a fraction of one Registre payout
 		items = {
 			{ id = "nail", oneIn = 1, cap = 50, bonus = { money = 0.1 } },
-			{ id = "rope", oneIn = 5, cap = 40, bonus = { money = 0.15 } },
-			{ id = "salt", oneIn = 20, cap = 30, bonus = { luck = 0.25 } },
-			{ id = "hook", oneIn = 80, cap = 25, bonus = { money = 0.25 } },
-			{ id = "compass", oneIn = 300, cap = 20, bonus = { jetons = 0.25 } },
-			{ id = "spyglass", oneIn = 1000, cap = 15, bonus = { money = 0.5, jetons = 0.5 } },
-			{ id = "spice", oneIn = 5000, cap = 10, bonus = { money = 1, luck = 0.5 } },
-			{ id = "ring", oneIn = 25000, cap = 6, bonus = { money = 2, jetons = 1 } },
+			{ id = "rope", oneIn = 4, cap = 40, bonus = { money = 0.15 } },
+			{ id = "salt", oneIn = 10, cap = 30, bonus = { luck = 0.25 } },
+			{ id = "hook", oneIn = 25, cap = 25, bonus = { money = 0.25 } },
+			{ id = "compass", oneIn = 45, cap = 20, bonus = { jetons = 0.25 } },
+			{ id = "spyglass", oneIn = 250, cap = 15, bonus = { money = 0.5, jetons = 0.5 } },
+			{ id = "spice", oneIn = 1000, cap = 10, bonus = { money = 1, luck = 0.5 } },
+			{ id = "ring", oneIn = 5000, cap = 6, bonus = { money = 2, jetons = 1 } },
 			{
 				id = "map",
-				oneIn = 100000,
+				oneIn = 25000,
 				cap = 4,
 				bonus = { money = 3, jetons = 1.5, luck = 1 },
 			},
 			{
 				id = "pearl",
-				oneIn = 1000000,
+				oneIn = 150000,
 				cap = 3,
 				bonus = { money = 5, jetons = 3, luck = 2 },
 			},
 		},
-		shiny = { oneIn = 200, factor = 2 },
+		shiny = { oneIn = 1500, factor = 2 },
 	} :: ChestsDef,
 	-- Stage 3, les Caisses: crates to click, three buttons paid in Jetons de
 	-- quai. Level n of a button costs baseCost x costGrowth^n (jetons).
@@ -158,8 +160,8 @@ local QuaisTuning = {
 			startInterval = 1.5, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.3, -- floor
-			baseCost = 20,
-			costGrowth = 1.77,
+			baseCost = 3,
+			costGrowth = 2.1,
 		},
 		boost = {
 			maxLevel = 30,
@@ -204,10 +206,10 @@ local QuaisTuning = {
 			startInterval = 2.4, -- seconds between rolls at level 0
 			step = 0.2, -- seconds removed per level
 			minInterval = 0.8, -- floor
-			baseCost = 39000,
+			baseCost = 4000,
 			costGrowth = 2.37,
 		},
-		rollCost = 9500, -- money paid for one roll of the roulette
+		rollCost = 4000000, -- money paid for one roll of the roulette
 	},
 
 	-- Stage 6, Capitaine Ronce.
@@ -222,12 +224,23 @@ local QuaisTuning = {
 		-- The most a player can REACH in the zone, which sets the boss hp: every
 		-- button and tree node at its max, these two titles equipped (the best
 		-- moneyMult among titles with oneIn <= 600) and these Smugglers' Den counts (the
-		-- five most common items at MAX, no shiny: the strike target before the
-		-- boss; the rarer items are for the returns), income of the Registre
-		-- alone (only the Registre pays in the boss room).
+		-- seven most common items at MAX and three rings, no shiny: the five most
+		-- common are the strike target before the boss, the rest what a lucky
+		-- player holds by then; the simulator's players reach more than the five
+		-- alone), income of the Registre alone (only the Registre pays in the
+		-- boss room).
 		reference = {
 			titles = { "maitre_de_quai", "docker" },
-			smugglersDen = { nail = 50, rope = 40, salt = 30, hook = 25, compass = 20 },
+			smugglersDen = {
+				nail = 50,
+				rope = 40,
+				salt = 30,
+				hook = 25,
+				compass = 20,
+				spyglass = 15,
+				spice = 10,
+				ring = 3,
+			},
 		},
 		-- Ground attacks of the greybox (BossAttacks). World-feel placeholders,
 		-- NOT simulated: the simulator only knows touchChance above.
@@ -261,13 +274,81 @@ local QuaisTuning = {
 
 return QuaisTuning
 
---[[ Change of 2026-12-03, CAISSES AND ARBRE HIGHER (no new run yet)
-roomSteps caisses 99 -> 121, arbre 143 -> 132 (the user's choice: the
-Caisses two landings higher, the Arbre on the very next landing after it;
-the landing at 99 keeps a plain wall). Total, prices and the
-other rooms unchanged. The run below still has the old steps: the simulator
-must be run again (Smugglers' Den plan, Task 7) before the prices are
-trusted.
+--[[ Run of 2026-12-03, THE STRIKES (Smugglers' Den plan, Task 7), after the
+Caisses and Arbre moved to roomSteps 121 and 132 (caisses 99 -> 121, arbre 143
+-> 132: the user's choice; the total of 187 and these two thresholds are not
+tuned). Target of zone 1: at least 1 M/s of money at the boss on every seed and
+10 M/s once the zone is maxed again after one rebirth; about 12 minutes spent in
+the Smugglers' Den on the first pass; at least the five most common items at
+MAX before the boss, the three rarest left for the returns; the boss beaten in
+62 to 78 minutes on the median.
+
+Simulator (tools/sim_quais/simulate.luau): the passive chests are gone; in the
+den the player strikes every Income.strikeInterval, each strike paying
+Income.moneyPerStrike and rolling Chests.rollStrike / rollShiny (the tree's
+strikeLuck only), the finds going through Chests.applyFind and raising the
+multipliers Income and Titres.rollLuck read, exactly as QuaisSession.tick. The
+tree nodes plus_coffres_1 (strikeSpeed) and chance_contrebande_1 (strikeLuck)
+are valued with the strikes' money and the money bonus of the items they find.
+New report fields: strikes, chestsMaxed, chestsMaxedIds, itemMaxedAt,
+denFirstPassSeconds, bossState. Policy fix (not a tuning change): a room with an
+affordable worthwhile purchase is now visited before the room of a better but
+unaffordable purchase; the old rule sent the bot to the caisses for the jetons
+of the best purchase while a money purchase waited in the arbre, so that the
+Caisses buttons looked harmful once the den paid well.
+
+Changed (old -> new):
+- SmugglersDen: moneyFraction 0.5 -> 3.5 (a strike is 35 money at the start);
+  oneIn rope 5 -> 4, salt 20 -> 10, hook 80 -> 25, compass 300 -> 45, spyglass
+  1000 -> 250, spice 5000 -> 1000, ring 25000 -> 5000, map 100000 -> 25000,
+  pearl 1000000 -> 150000 (nail stays 1); shiny.oneIn 200 -> 1500 (at 200 a
+  single ring plus its shinies gave a x4 money multiplier on its own); caps,
+  bonuses, strikeInterval and shiny.factor unchanged.
+- Doors: arbre 3.2M -> 15M, titres 20M -> 300M, boss 120M -> 3B (den 2.5K and
+  caisses 90K unchanged). With the den paying and the better policy, the
+  stairs alone made the zone 20 minutes too short; the doors lengthen the end
+  of the zone without touching the den's stay. They are now 3 to 10 times the
+  flight they follow, instead of a third of it.
+- Boss.reference.smugglersDen: the five most common items -> the seven most
+  common at MAX and three rings (the simulator's players hold shinies and more
+  items than the five, so the hit stayed at its cap).
+- Caisses.apparition: baseCost 20 -> 3, costGrowth 1.77 -> 2.1 (cheap first
+  levels so that it is useful, dear last levels so that it is not maxed early).
+- Titres: rollCost 9500 -> 4M (a roll cost nothing against the income at the
+  titres, so the Chance button was useless), vitesse baseCost 39000 -> 4000.
+- Unchanged: stairs (growth 1.0832, 187 steps, roomSteps 11/55/121/132/165/187),
+  tree prices and effects (strikeSpeed 1.25, strikeLuck 1.5), Registre, Caisses
+  valeur and boost, Rebirth, Income.
+
+Seed 0: boss beaten at 75.0 min, 1 attempt, 8 hits. Per floor: opens (min),
+stay before the next floor opens (min), entries after the next floor opened:
+  registre  0.6   4.7  30 returns
+  den       5.3  14.5  21 returns  (2305 strikes in all)
+  caisses  19.9  28.0   4 returns
+  arbre    47.8  16.0   -
+  titres   63.8  10.6   -
+  boss     74.5
+Seeds 0..9: median 75.4 min (min 67.2, max 99.3), boss hit share median 9.8 %.
+Money per second at the boss: median 4.86M, lowest 2.48M (target 1M, every seed
+above), 9.12M in the den. Zone at its max (boss reference): 7.46M/s; after one
+rebirth 74.6M/s (target 10M/s). First pass in the den (strikes before the first
+arrival in the caisses): median 12.6 min (11.1 to 14.4; target about 12). Items
+at MAX at the boss: nail, rope, salt, hook and compass on all 10 seeds (median
+5, one seed 6: the spyglass, which 3 seeds reach); spice, ring, map and pearl on
+none.
+Each button frozen at level 0, median minutes over the same seeds minus the base
+(75.4): rendement no win in 4 h, frequence +14.0, vitesse +0.7, valeur +19.8,
+apparition +2.3, boost +86.7, titres chance +4.1, titres vitesse +0.5.
+Tried: moneyFraction 0.5 to 8 with the growth 1.08 to 1.1 (a fast den shortens
+the zone, a higher growth lengthens the den too: the doors were the one knob that
+lengthens only the end); apparition baseCost 2 to 12 with costGrowth 1.6 to 2.4
+(cheaper is useful but maxed before three quarters of the run; 3 and 2.1 is the
+pair that is both); the Registre vitesse and the Titres vitesse stay within a
+minute of the base, as in the earlier runs.
+Tests changed (not targets): tests/Income.spec (strike money no longer a literal
+5 and 6.25), tests/QuaisSession.spec (strike luck roll derived from the salt's
+odds, the roll and auto-roll wallets from rollCost), tests/QuaisView.spec (odds
+strings, 35 money per hit, roll wallets from rollCost).
 ]]
 
 --[[ Run of 2026-12-02, 187 STEPS, EVERY LANDING A STEP, EVERY DOOR PRICED

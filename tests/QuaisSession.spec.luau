@@ -646,17 +646,24 @@ return {
 	end,
 
 	["strike luck comes from the tree only, not the titres chance nor the chests luck"] = function()
-		-- an rng stuck at 0.06 finds the salt (1 in 20) only with luck 1.5,
-		-- else the rope (1 in 5)
+		-- an rng stuck between 1/oneIn and 1.5/oneIn of the salt finds the salt
+		-- only with luck 1.5, else the rope (the item under it)
 		local s = QuaisSession.new()
 		reach(s, STEPS.den)
 		s.state.titres.chanceLevel = QuaisTuning.Titres.chance.maxLevel
 		s.state.smugglersDen.counts.map = 4 -- chests luck +1
 		strike(s)
-		QuaisSession.tick(s, 1, constRng(0.06))
+		local saltOneIn = 0
+		for _, item in QuaisTuning.SmugglersDen.items do
+			if item.id == "salt" then
+				saltOneIn = item.oneIn
+			end
+		end
+		local roll = 1.25 / saltOneIn
+		QuaisSession.tick(s, 1, constRng(roll))
 		assert(s.lastFind and s.lastFind.id == "rope", "only the tree feeds the strike luck")
 		s.state.arbre = { depart_argent = true, plus_coffres_1 = true, chance_contrebande_1 = true }
-		QuaisSession.tick(s, 1, constRng(0.06))
+		QuaisSession.tick(s, 1, constRng(roll))
 		assert(s.lastFind and s.lastFind.id == "salt", "the tree luck finds the salt")
 	end,
 
@@ -1257,7 +1264,7 @@ return {
 	["a roll costs rollCost, only in the titres, once per interval"] = function()
 		local s = rich()
 		-- a wallet close to the price keeps the subtraction exact enough
-		s.money = BigNum.new(1e6)
+		s.money = BigNum.new(QuaisTuning.Titres.rollCost * 3)
 		assertRefused(s, "roll outside the titres", function(x)
 			return QuaisSession.rollTitle(x, newRng(1))
 		end)
@@ -1392,7 +1399,7 @@ return {
 		local s = rich()
 		enter(s, "titres")
 		QuaisSession.setAutoRoll(s, true)
-		s.money = BigNum.new(1e6)
+		s.money = BigNum.new(QuaisTuning.Titres.rollCost * 100)
 		local before = s.money
 		-- always the docker: its money multiplier is on after the first roll
 		local rng = constRng(0.99)
