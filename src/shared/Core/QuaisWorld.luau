@@ -1,8 +1,9 @@
 --!strict
 -- The world of Les Quais, as plain geometry: the real rooms of the tower (the
--- registre workshop and the Smugglers' Den, each behind its door, the den with
--- its strike square, its floating chest and its loot board), the grey rooms (far from the user's
--- map), their tree tiles, crate spots and boss, the tower of the Studio place
+-- registre workshop, the Smugglers' Den, the crates and the skill tree, each
+-- behind its door, the den with its strike square, its floating chest and its
+-- loot board, the caisses with their crate area, the arbre with its walk-on
+-- plates), the grey rooms (far from the user's map) and the boss, the tower of the Studio place
 -- with its landings, the door of each room on its landing and the exit prompt
 -- spots of the grey rooms. Pure, no Roblox service, no Vector3: a position is
 -- a { x, y, z } table of studs. Numbers in QuaisWorldLayout. The staircase is
@@ -52,8 +53,6 @@ local L = QuaisWorldLayout
 local ROOMS = QuaisRequests.ROOMS
 
 local QuaisWorld = {}
-
-QuaisWorld.CRATE_MARGIN = L.crate.margin
 
 local function pos(x: number, y: number, z: number): Pos
 	return table.freeze({ x = x, y = y, z = z })
@@ -192,8 +191,9 @@ end
 table.freeze(doorRooms)
 for _, room in realRooms do
 	-- standing on its floor, just inside its door: on the face of the box its
-	-- `doorFace` names (+x or +z: the den's door is on its +x face), the +z
-	-- face when it names none (the registre's), across in the box's middle
+	-- `doorFace` names (the den's door is on its +x face, the caisses' on its
+	-- -x face, the arbre's on its +z face), the +z face when it names none
+	-- (the registre's), across in the box's middle
 	local real = (L.realRooms :: any)[room.id]
 	local inset = real.entryInset
 	local face = real.doorFace or { x = 0, z = 1 }
@@ -204,14 +204,28 @@ for _, room in realRooms do
 	)
 end
 
+-- The tree's plates: from the arbre's centre, `firstRowOffset` plus a row's
+-- spacing per row along the way in (from its door to its back: the opposite
+-- of its real room's `doorFace`, +z for a room without one), a column's
+-- spacing per column across it, column +1 on the left of a player coming in
+-- (across = (inward.z, 0, -inward.x): +x when walking in towards +z).
 local tiles: { [string]: Box } = {}
 local walks: { Box } = {}
+local treeYaw: number
 do
 	local arbre = roomById.arbre
 	local T = L.tree
+	local real = (L.realRooms :: any).arbre
+	local face = if real and real.doorFace then real.doorFace else { x = 0, z = -1 }
+	local inX, inZ = -face.x, -face.z
+	local acX, acZ = inZ, -inX
+	-- the plates' quarter turn reads upright from the entry towards +z
+	-- (checked in Play); a way in along another axis turns them with it
+	treeYaw = math.pi / 2 + math.atan2(inX, inZ)
 	local function plateCentre(col: number, row: number): (number, number)
-		return arbre.center.x + col * T.columnSpacing,
-			arbre.center.z + T.firstRowZ + row * T.rowSpacing
+		local along = T.firstRowOffset + row * T.rowSpacing
+		return arbre.center.x + col * T.columnSpacing * acX + along * inX,
+			arbre.center.z + col * T.columnSpacing * acZ + along * inZ
 	end
 	for _, node in ArbreLayout do
 		local x, z = plateCentre(node.slot.col, node.slot.row)
@@ -221,7 +235,7 @@ do
 		)
 	end
 	-- a flat strip between the facing edges of two linked plates (they share a
-	-- column or a row)
+	-- column or a row: their centres share x or z)
 	local byId: { [string]: ArbreLayout.Node } = {}
 	for _, node in ArbreLayout do
 		byId[node.id] = node
@@ -233,7 +247,7 @@ do
 			local ax, az = plateCentre(node.slot.col, node.slot.row)
 			local bx, bz = plateCentre(other.slot.col, other.slot.row)
 			local y = arbre.floorY + T.walkHeight / 2
-			if node.slot.col == other.slot.col then
+			if math.abs(ax - bx) < 1e-6 then
 				local lo, hi = math.min(az, bz) + half, math.max(az, bz) - half
 				table.insert(
 					walks,
@@ -250,6 +264,15 @@ do
 	end
 end
 table.freeze(walks)
+
+-- The crate area of the caisses (QuaisWorldLayout.crateAreas), on its floor.
+local crateArea: Box
+do
+	local caisses = roomById.caisses
+	local a = (L.crateAreas :: any).caisses
+	local h = L.crate.size
+	crateArea = box(pos(a.center.x, caisses.floorY + h / 2, a.center.z), pos(a.size.x, h, a.size.z))
+end
 
 local bossRoom = roomById.boss
 local bossCenter = pos(bossRoom.center.x, bossRoom.floorY + L.boss.size.y / 2, bossRoom.center.z)
@@ -331,7 +354,7 @@ function QuaisWorld.groundPart(): Box
 	return ground
 end
 
---- The ids of the grey rooms, in room order: the rooms that have a "Sortir"
+--- The ids of the grey rooms, in room order: the rooms that have an "Exit"
 --- prompt inside and that an open door moves the player into. Never a real
 --- room.
 function QuaisWorld.doorRooms(): { string }
@@ -372,7 +395,7 @@ function QuaisWorld.doorTouch(room: any): Sign?
 	return byRoom(doorTouches, room)
 end
 
---- The invisible part carrying the "Sortir" prompt inside the grey room, or
+--- The invisible part carrying the "Exit" prompt inside the grey room, or
 --- nil (a real room has none).
 function QuaisWorld.exitPart(room: any): Box?
 	return byRoom(exitParts, room)
@@ -466,17 +489,26 @@ local function draw(rng: Rng): number
 	return math.clamp(u, 0, 1)
 end
 
---- Where crate `_index` lies: a point drawn from `rng` on the caisses floor
---- (the crate's centre), at least CRATE_MARGIN from every edge. Two draws of
---- the rng; the index does not change the spot (it names the crate only).
+--- The box the crates' centres are drawn in, on the caisses floor
+--- (QuaisWorldLayout.crateAreas): its middle a crate's half height over the
+--- floor, `size.y` a crate's height.
+function QuaisWorld.crateArea(): Box
+	return crateArea
+end
+
+--- Where crate `_index` lies: a point drawn from `rng` in the crate area of
+--- the caisses (the crate's centre, on the floor). Two draws of the rng; the
+--- index does not change the spot (it names the crate only).
 function QuaisWorld.cratePosition(rng: Rng, _index: number): Pos
-	local room = roomById.caisses
-	local span = SIZE - 2 * L.crate.margin
-	return pos(
-		room.center.x + (draw(rng) - 0.5) * span,
-		room.floorY + L.crate.size / 2,
-		room.center.z + (draw(rng) - 0.5) * span
-	)
+	local c, size = crateArea.center, crateArea.size
+	return pos(c.x + (draw(rng) - 0.5) * size.x, c.y, c.z + (draw(rng) - 0.5) * size.z)
+end
+
+--- The yaw (radians, about +y) of the tree's plates, so that the text on
+--- their top face reads upright for a player walking in from the arbre's
+--- door: CFrame.new(centre) * CFrame.Angles(0, treeYaw(), 0).
+function QuaisWorld.treeYaw(): number
+	return treeYaw
 end
 
 --- The plate of a tree node on the arbre floor (ArbreLayout.slot on the
@@ -493,7 +525,7 @@ function QuaisWorld.treeWalks(): { Box }
 	return walks
 end
 
---- Centre of Capitaine Ronce, standing on the middle of the boss floor.
+--- Centre of Captain Bramble (the boss), standing on the middle of the boss floor.
 function QuaisWorld.bossCenter(): Pos
 	return bossCenter
 end

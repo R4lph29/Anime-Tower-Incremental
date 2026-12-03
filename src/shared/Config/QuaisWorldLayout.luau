@@ -7,17 +7,19 @@
 -- a landing, drawn and sold by its own scripts). Each room has a door on the
 -- tower wall at the corner of its landing (`doors`), bought by walking into
 -- it. The registre is played in the real first-floor room of the tower
--- (`realRooms`), the workshop behind its door, and the den in its own tower
--- room (E02, step 22): once the door is open they are entered on foot. Each other room of the zone is a grey room built far away
--- from the user's map (Map_desert-iles, about 2048 studs wide around the
--- origin) and from the tower; walking into its open door moves the player
--- into it, and an exit prompt inside it leads back to the landing.
+-- (`realRooms`), the workshop behind its door, the den in its own tower
+-- room (E02, step 22), the crates in the tower room of step 44 (E04) and
+-- the skill tree in the one of step 55 (E05): once the door is open they are
+-- entered on foot. The landing of step 33 has no room. Each other room of the
+-- zone (titres, boss) is a grey room built far away from the user's map
+-- (Map_desert-iles, about 2048 studs wide around the origin) and from the
+-- tower; walking into its open door moves the player into it, and an exit
+-- prompt inside it leads back to the landing.
 --
 -- The grey rooms keep their stacked shape: two columns of square rooms side
--- by side along x, going up in turn left, right, left... (the bottom left slot,
--- once the grey registre, and the one right of it, once the grey den, stay
--- empty; caisses left, arbre right...),
--- floorSpacing apart in height. No stairs join them.
+-- by side along x, going up in turn left, right, left... (the four bottom
+-- slots, once the grey registre, den, caisses and arbre, stay empty; titres
+-- left, boss right), floorSpacing apart in height. No stairs join them.
 
 local QuaisWorldLayout = {
 	-- centre of the bottom slot's floor surface (the bottom of the grey rooms),
@@ -57,6 +59,56 @@ local QuaisWorldLayout = {
 			size = { x = 51.3, y = 18.0, z = 50.03 },
 			entryInset = 4,
 			doorFace = { x = 1, y = 0, z = 0 },
+		},
+		-- The crates: the room "E04 - Quai de pêche" behind the door of step 44
+		-- (the user's room 3, 2026-12-05), grown from 32 x 32 to about 44 x 44
+		-- inside around its crate area (its front wall, doorway, threshold and
+		-- lintel never moved; the back wall went 12 studs further, each side
+		-- wall 6; the boat and the winch stand in the two back corners, the
+		-- flat basin and the pontoon's planks stay on the floor). Its door is
+		-- on its -x face (the room lies east of its landing). Measured by raycasts from
+		-- the floor's centre: x 5030.12 (its doorway: the middle of its
+		-- threshold, the Seuil) to 5074.93 (the back wall, "Mur du fond"),
+		-- z -69.77 to -27.74 (the side walls' inner faces at the floor's
+		-- middle x, 5053.42), floor top y 262.58, ceiling y 280.58 (the
+		-- Plafond). Six amber lamps (PointLights). Entered on foot.
+		caisses = {
+			center = { x = 5052.52, y = 271.58, z = -48.755 },
+			size = { x = 44.81, y = 18.0, z = 42.02 },
+			entryInset = 4,
+			doorFace = { x = -1, y = 0, z = 0 },
+		},
+		-- The skill tree: the room "E05 - Chambre des cartes" behind the door
+		-- of step 55 (the user's room 4, 2026-12-05), shrunk from 96 x 96 to
+		-- the plates plus 8 studs on every side, about 50 x 67 inside (its
+		-- front wall, doorway, threshold and lintel never moved; the back wall
+		-- came 29.5 studs nearer, each side wall 22). Its door is on its +z
+		-- face, like the registre's under it. Measured by raycasts from the
+		-- floor's centre: x 5001.73 to 5051.76 (the side walls), z -196.70
+		-- (the back wall) to -129.40 (its doorway: the middle of its
+		-- threshold), floor top y 287.33, ceiling y 305.33. Eight amber lamps
+		-- (PointLights). Entered on foot.
+		arbre = {
+			center = { x = 5026.745, y = 296.33, z = -163.05 },
+			size = { x = 50.03, y = 18.0, z = 67.3 },
+			-- the entry spot stands on the start plate (row 0, in line with the
+			-- doorway, 8 studs inside the front wall), as in the grey arbre
+			entryInset = 13.45,
+			doorFace = { x = 0, y = 0, z = 1 },
+		},
+	},
+
+	-- Where the crates of a real room lie: the box their centres are drawn
+	-- in (a crate is `crate.size` wide around its centre), on the floor. The
+	-- caisses': 32 deep (x, from 7.3 studs inside the doorway) x 26 wide (z),
+	-- centred across the room; clear of the boat (z > -32.1, x > 5063.4) and
+	-- of the winch (z < -65.5, x > 5068.3) in the back corners, every crate at
+	-- least 3.8 studs from every wall. The flat basin and the planks (0.2 high)
+	-- lie under part of it.
+	crateAreas = {
+		caisses = {
+			center = { x = 5053.6, z = -48.75 },
+			size = { x = 32, z = 26 },
 		},
 	},
 
@@ -126,8 +178,8 @@ local QuaisWorldLayout = {
 	landings = {
 		registre = { x = 5024.04, y = 188.33, z = -121.05 }, -- step 11
 		den = { x = 4954.08, y = 213.08, z = -123.32 }, -- step 22 (E02's door)
-		caisses = { x = 4951.81, y = 435.83, z = -53.36 }, -- step 121
-		arbre = { x = 5021.76, y = 460.58, z = -51.10 }, -- step 132
+		caisses = { x = 5021.76, y = 262.58, z = -51.10 }, -- step 44 (E04's door)
+		arbre = { x = 5024.03, y = 287.33, z = -121.04 }, -- step 55 (E05's door)
 		titres = { x = 4951.81, y = 534.83, z = -53.36 }, -- step 165
 		boss = { x = 5024.04, y = 584.33, z = -121.05 }, -- step 187
 	},
@@ -143,7 +195,8 @@ local QuaisWorldLayout = {
 	-- horizontal unit vector from the wall to the landing (the tower is turned
 	-- 1.86 degrees). Measured in the Studio place: the front edge of the Seuil
 	-- for the rooms with a real opening (E01 under the registre, E02 under the
-	-- den, its door on the tower's west wall), the plaster (Enduit) of the
+	-- den, its door on the tower's west wall, E04 under the caisses, E05
+	-- under the arbre), the plaster (Enduit) of the
 	-- wall for the others (`solid`: no
 	-- opening, a dark passage is drawn behind the leaves). y = landing top + 8.
 	-- Where the wall is solid, an indigo pillar of the place (Piliers_bois,
@@ -166,16 +219,14 @@ local QuaisWorldLayout = {
 				solid = false,
 			},
 			caisses = {
-				center = { x = 4952.446, y = 443.833, z = -46.634 },
-				facing = { x = 0.03242, y = 0, z = -0.99947 },
-				solid = true,
-				width = 12.3,
+				center = { x = 5028.770, y = 270.583, z = -50.864 },
+				facing = { x = -0.99947, y = 0, z = -0.03242 },
+				solid = false,
 			},
 			arbre = {
-				center = { x = 5028.498, y = 468.583, z = -51.732 },
-				facing = { x = -0.99947, y = 0, z = -0.03242 },
-				solid = true,
-				width = 12.3,
+				center = { x = 5024.268, y = 295.333, z = -128.048 },
+				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				solid = false,
 			},
 			titres = {
 				center = { x = 4952.446, y = 542.833, z = -46.634 },
@@ -201,7 +252,7 @@ local QuaisWorldLayout = {
 		refusalGap = 2,
 	},
 
-	-- the "Sortir" prompt inside each grey room (none for a real room)
+	-- the "Exit" prompt inside each grey room (none for a real room)
 	door = {
 		partSize = 2, -- the invisible, non-colliding prompt part, a cube
 		promptDistance = 8, -- studs, ProximityPrompt.MaxActivationDistance
@@ -224,8 +275,8 @@ local QuaisWorldLayout = {
 	-- studs inside the room's +z edge (the side away from the exit and the
 	-- entry spot, which are near the -z edge), centred on the room's x, its
 	-- middle 10 studs above the floor, facing -z (towards the entry). Grey
-	-- room centres: x 12000 (caisses, titres) or 12090 (arbre, boss),
-	-- z 0, floor y 20 (caisses), 30, 40, 50 (boss); see QuaisWorld.
+	-- room centres: x 12000 (titres) or 12090 (boss), z 0, floor y 40
+	-- (titres), 50 (boss); see QuaisWorld.
 	signs = {
 		registre = {
 			center = { x = 5026.05, y = 196.6, z = -160.55 },
@@ -242,15 +293,23 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
+		-- the caisses' stands 1.9 studs off its -z side wall (on the right of
+		-- a player coming in), facing +z, between the doorway and the winch,
+		-- its middle 5.8 studs above the floor: its top stays under the amber
+		-- lamps of that wall, which light over it (measured in the place)
 		caisses = {
-			center = { x = 12000, y = 30, z = 26 },
+			center = { x = 5051.70, y = 268.38, z = -68.42 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 0, y = 0, z = -1 },
+			facing = { x = 0, y = 0, z = 1 },
 		},
+		-- the arbre's stands 1.8 studs off its -x side wall (on the right of a
+		-- player coming in), facing +x, beside the first two rows of plates
+		-- (6 studs from their edge), its middle 8.3 studs above the floor;
+		-- no lamp of that wall behind it
 		arbre = {
-			center = { x = 12090, y = 40, z = 26 },
+			center = { x = 5003.06, y = 295.63, z = -149.45 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 0, y = 0, z = -1 },
+			facing = { x = 1, y = 0, z = 0 },
 		},
 		titres = {
 			center = { x = 12000, y = 50, z = 26 },
@@ -265,33 +324,37 @@ local QuaisWorldLayout = {
 	},
 	signColor = { 14, 22, 48 },
 
-	-- the names shown on the floors and the prompts, by room id
+	-- the names shown on the floors and the prompts, by room id: the player's
+	-- names of the rooms, exactly QuaisText.rooms (tests/QuaisView.spec)
 	names = {
-		registre = "Le Registre",
+		registre = "The Ledger",
 		den = "Smugglers' Den",
-		caisses = "Les Caisses",
-		arbre = "L'Arbre",
-		titres = "Les Titres",
-		boss = "Le Boss",
+		caisses = "The Crates",
+		arbre = "Skill Tree",
+		titres = "Titles",
+		boss = "The Boss",
 	},
 
 	crate = {
-		size = 3, -- a crate is a cube; its position is its centre
-		margin = 6, -- least distance from a crate's centre to a room edge
+		size = 3, -- a crate is a cube; its position is its centre (crateAreas)
 	},
 
 	tree = {
 		-- the walk-on plates of the arbre room (ArbreLayout.slot gives the cell):
 		-- `rowSpacing` and `columnSpacing` centre to centre, row 0 at
-		-- `firstRowZ` from the room's centre (the entry side, -z), columns
-		-- -1, 0, 1 across x
+		-- `firstRowOffset` from the room's centre along the way in (from its
+		-- door, `doorFace`, towards the back: -20.2 puts row 0 8 studs inside
+		-- the front wall, row 4 7.9 studs from the back wall), the columns
+		-- across it, -1, 0, 1 (column 1 on the left of a player coming in,
+		-- column 0 in line with the doorway); 5 studs of floor between two
+		-- columns, 2.5 between two rows
 		plateSize = 8,
 		plateHeight = 0.4,
 		rimOutset = 0.5, -- the coloured rim shows this far outside the plate
 		rimHeight = 0.25,
 		rowSpacing = 10.5,
-		columnSpacing = 20,
-		firstRowZ = -17,
+		columnSpacing = 13,
+		firstRowOffset = -20.2,
 		walkWidth = 2, -- the flat strip between two linked plates
 		walkHeight = 0.2,
 		-- studs from the root part to a plate's centre to buy its node: a plate
@@ -301,7 +364,7 @@ local QuaisWorldLayout = {
 	},
 
 	boss = {
-		name = "Capitaine Ronce",
+		name = "Captain Bramble",
 		size = { x = 8, y = 12, z = 8 }, -- the dummy, standing on the room centre
 	},
 

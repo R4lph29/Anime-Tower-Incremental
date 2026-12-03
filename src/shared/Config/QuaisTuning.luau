@@ -50,17 +50,17 @@ local QuaisTuning = {
 		flights = {
 			{ to = 11, start = 10, growth = 1.0832 },
 			{ to = 22, start = 125, growth = 1.016 },
-			{ to = 121, start = 3000, growth = 1.029 },
-			{ to = 132, start = 100000, growth = 1.02 },
-			{ to = 165, start = 12000000, growth = 1.02 },
+			{ to = 44, start = 3000, growth = 1.25 },
+			{ to = 55, start = 330000, growth = 1.02 },
+			{ to = 165, start = 3600000, growth = 1.008 },
 			{ to = 187, start = 55000000, growth = 1.01 },
 		},
 		total = 187,
 		roomSteps = {
 			registre = 11,
 			den = 22, -- the room E02 of the tower (was 55, E05)
-			caisses = 121,
-			arbre = 132,
+			caisses = 44, -- the room E04 of the tower (was a grey room at 121)
+			arbre = 55, -- the room E05 of the tower (was a grey room at 132)
 			titres = 165,
 			boss = 187,
 		},
@@ -84,7 +84,7 @@ local QuaisTuning = {
 		registre = 100,
 		den = 2500,
 		caisses = 90000,
-		arbre = 6000000,
+		arbre = 3500000,
 		titres = 50000000,
 		boss = 150000000,
 	},
@@ -292,6 +292,39 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-05, CRATES AT STEP 44, SKILL TREE AT STEP 55, IN THE TOWER
+(the user: a landing every 11 steps, the zone's rooms at 11, 22, 44, 55, 77,
+88, no room at 33; the crates go to the tower room of step 44, the skill tree
+to the one of step 55, both entered on foot). Titres and boss keep 165 and 187
+for now (a later round). Target: QuaisSim.spec unchanged, the floors opening
+about when they did.
+
+Changed (old -> new):
+- Stairs.roomSteps: caisses 121 -> 44, arbre 132 -> 55. The flights follow:
+  flight 3 (23..44) is 22 steps (was 99), flight 4 (45..55) 11 (was 11),
+  flight 5 (56..165) 110 (was 33).
+- Flight 3 growth 1.029 -> 1.25 (3000 .. 325K, 1.61M in all, was 1.65M): the
+  caisses open at 16.2 min (was 16.6).
+- Flight 4 start 100K -> 330K (330K .. 402K, 4.01M, was 1.21M): it starts
+  above flight 3's last stair (325K) and the caisses door (90K).
+- Doors.arbre 6M -> 3.5M: the arbre costs about what it did (4.01M + 3.5M,
+  was 1.21M + 6M), and flight 5 can start above it.
+- Flight 5 start 12M -> 3.6M, growth 1.02 -> 1.008 (3.6M .. 8.58M, 631M in
+  all, was 553M over 33 steps): 110 steps now, starting above the arbre door
+  (3.5M) and flight 4's last stair (402K), ending under flight 6's start (55M).
+- Unchanged: flights 1, 2 (125, 127, 129) and 6, every other door, every
+  button, the den, the Registre curve. Every stair still costs strictly more
+  than the one before.
+
+Seed 0: boss at 71.6 min, 1 fight, 14 hits (was 71.6). Opens (min): registre
+0.6, den 2.8, caisses 16.2, arbre 33.5, titres 57.2, boss 70.7 (were 0.6, 2.8,
+16.6, 37.2, 57.2, 70.6). Seeds 0..9: median 68.5 min (min 57.5, max 78.2; was
+67.1), boss hit share median 11.3 %, money per second at the boss median
+13.9M (lowest 9.11M). Median stays: registre 2.2, den 13.1, caisses 17.1,
+arbre 24.0, titres 10.7 min. Registre buys before the boss: median 154, longest
+run of one button 6.
+]]
 
 --[[ Run of 2026-12-04, THE REGISTRE: SMALL LEVELS, PRICES ALIKE, WALLS (the
 user: the money grew far too fast at the start, too few clicks, and the three

@@ -460,7 +460,8 @@ return {
 		rich(ctx)
 		local tile = assert(QuaisWorld.treeTile("depart_argent"))
 		local onTile = { x = tile.center.x, y = room("arbre").floorY + 3, z = tile.center.z }
-		local corner = standIn("arbre", 28, 28)
+		-- a back corner of the room, far from the start plate by the door
+		local corner = standIn("arbre", 20, -28)
 		QuaisServerLogic.step(ctx, 0.1, corner)
 		assert(ctx.session.room == "arbre")
 		local ok, reason = QuaisServerLogic.request(ctx, 1, corner, "BuyNode", "depart_argent")
@@ -670,19 +671,19 @@ return {
 	["door touch: a shut grey door is bought once and the player enters"] = function()
 		local ctx = newContext()
 		local s = ctx.session
-		local at = atDoor("caisses")
-		s.stairs = QuaisSession.roomUnlockStairs("caisses") :: number
-		s.money = BigNum.new(QuaisTuning.Doors.caisses + 50)
-		local ok, reason, target = QuaisServerLogic.touchDoor(ctx, 1, at, "caisses")
+		local at = atDoor("titres")
+		s.stairs = QuaisSession.roomUnlockStairs("titres") :: number
+		s.money = BigNum.new(QuaisTuning.Doors.titres + 50)
+		local ok, reason, target = QuaisServerLogic.touchDoor(ctx, 1, at, "titres")
 		assert(ok and reason == nil, tostring(reason))
-		assert(s.doors.caisses and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "door bought")
-		local entry = assert(QuaisWorld.roomEntry("caisses"))
+		assert(s.doors.titres and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "door bought")
+		local entry = assert(QuaisWorld.roomEntry("titres"))
 		assert(target and target.x == entry.x and target.y == entry.y and target.z == entry.z)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "no notice on success")
 		QuaisServerLogic.step(ctx, 0.01, target)
-		assert(s.room == "caisses", "standing at the entry is being in the room")
+		assert(s.room == "titres", "standing at the entry is being in the room")
 		-- through the open door again: nothing more to pay
-		ok, reason, target = QuaisServerLogic.touchDoor(ctx, 3, at, "caisses")
+		ok, reason, target = QuaisServerLogic.touchDoor(ctx, 3, at, "titres")
 		assert(ok and target ~= nil, tostring(reason))
 		assert(math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "bought once")
 	end,
@@ -826,7 +827,7 @@ return {
 			ok, reason = QuaisServerLogic.touchDoor(ctx, 4, atDoor("den"), bad)
 			assert(not ok and reason == "bad_request", tostring(reason))
 		end
-		ok, reason = QuaisServerLogic.exitRoom(ctx, 5, QuaisWorld.landing("caisses"), "caisses")
+		ok, reason = QuaisServerLogic.exitRoom(ctx, 5, QuaisWorld.landing("titres"), "titres")
 		assert(not ok and reason == "too_far", tostring(reason))
 		-- the den is a real room: it has no exit prompt to answer
 		ok, reason = QuaisServerLogic.exitRoom(ctx, 6, standIn("den"), "den")

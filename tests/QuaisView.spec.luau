@@ -132,10 +132,7 @@ end
 return {
 	-- texts --------------------------------------------------------------------
 	["text: the room names are the ones on the floors and prompts"] = function()
-		-- the floors' own names (QuaisWorldLayout.names) are the room agent's; the same rooms
-		for room in QuaisWorldLayout.names do
-			assert(QuaisText.rooms[room], room)
-		end
+		assert(deepEqual(QuaisText.rooms, QuaisWorldLayout.names))
 		for _, info in QuaisRequests.BUTTONS do
 			local b = QuaisText.buttons[info.id]
 			assert(b and type(b.name) == "string" and type(b.description) == "string", info.id)

@@ -1,19 +1,20 @@
 --!strict
 -- Les Quais, server: the shared greybox of the zone, built once at start under
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
--- the four grey room floors with their names (far from the user's map), the
+-- the two grey room floors with their names (titres and boss, far from the user's map), the
 -- ground under them, the boss dummy, the tree's walk-on plates and walkways
 -- (a Touched plate runs BuyNodeFor; QuaisWorldController writes the text on
 -- its top face and colours its rim), an invisible touch part in front of each room's door on its tower
 -- landing (`Workspace.Quais.Portes.Porte_<room>`, QuaisWorld.doorTouch: walking
 -- into it buys the door, or enters the grey room once it is open), the
--- "Sortir" prompt inside each grey room (QuaisWorld.doorRooms); and the room
+-- "Exit" prompt inside each grey room (QuaisWorld.doorRooms); and the room
 -- panel's signs, `Workspace.Quais.Signs.Sign_<room>` (QuaisWorld.sign), one
 -- per room, the client draws the panel on. Glue only. The doors themselves
 -- (frame, leaves, name, price) are drawn by each client: QuaisDoorController.
 --
--- The registre and the Smugglers' Den are played in the real rooms of the
--- tower: no floor and no exit prompt are made for them, the player walks in
+-- The registre, the Smugglers' Den, the crates and the skill tree are played
+-- in the real rooms of the tower (steps 11, 22, 44, 55): no floor and no exit
+-- prompt are made for them, the player walks in
 -- through the open door, and nothing teleports. Only their signs stand inside
 -- (parts of Workspace.Quais.Signs, off the walls, not of the tower). The den
 -- also gets, in Workspace.Quais.Den, the placeholders the client dresses: the
@@ -285,7 +286,7 @@ local function build(): Folder
 	for _, id in QuaisWorld.doorRooms() do
 		local room = QuaisWorld.room(id) :: QuaisWorld.Room
 		local exit = doorPart(doors, `Sortir_{id}`, QuaisWorld.exitPart(id) :: Box)
-		addPrompt(exit, "Sortir", room.name).Triggered:Connect(function(player: Player)
+		addPrompt(exit, "Exit", room.name).Triggered:Connect(function(player: Player)
 			Knit.GetService("QuaisService"):ExitFor(player, id)
 		end)
 	end
@@ -316,11 +317,12 @@ local function build(): Folder
 	end
 	for _, node in ArbreLayout do
 		local tile = QuaisWorld.treeTile(node.id) :: Box
-		-- the plate turns a quarter turn so the top face's text reads upright for
-		-- a player walking in from the entry (-z) towards +z (checked in Play)
+		-- the plate turns so the top face's text reads upright for a player
+		-- walking in from the arbre's door (a quarter turn for a way in towards
+		-- +z, checked in Play; QuaisWorld.treeYaw follows the door)
 		local plate = makePart(tree, node.id, tile, Look.plateColor)
 		plate.CFrame = CFrame.new(tile.center.x, tile.center.y, tile.center.z)
-			* CFrame.Angles(0, math.pi / 2, 0)
+			* CFrame.Angles(0, QuaisWorld.treeYaw(), 0)
 		plate:SetAttribute("NodeId", node.id)
 		-- the coloured rim, a slab a little wider under the plate; the client
 		-- colours it by state (owned, buyable now, locked or too poor)

@@ -18,8 +18,8 @@ local LANDING_BLOCK = 14
 local LANDING_TOPS: { [string]: { number } } = {
 	registre = { 5024.04, 188.33, -121.05 },
 	den = { 4954.08, 213.08, -123.32 }, -- step 22, in front of E02
-	caisses = { 4951.81, 435.83, -53.36 }, -- step 121
-	arbre = { 5021.76, 460.58, -51.10 }, -- step 132
+	caisses = { 5021.76, 262.58, -51.10 }, -- step 44, in front of E04
+	arbre = { 5024.03, 287.33, -121.04 }, -- step 55, in front of E05
 	titres = { 4951.81, 534.83, -53.36 },
 	boss = { 5024.04, 584.33, -121.05 },
 }
@@ -112,10 +112,43 @@ local REAL_DEN = {
 -- the strike square's side, the user's (was 12, then 24)
 local DEN_SQUARE = 32
 
-local REAL_IDS: { [string]: boolean } = { registre = true, den = true }
+-- the inner faces of the real crates room of the Studio place (E04 "Quai de
+-- pêche", behind the door of step 44), grown to about 44 x 44 around its crate
+-- area (the front wall and its doorway unchanged), measured there by
+-- raycasts from its floor's centre. Its door is on its -x face.
+local REAL_CAISSES = {
+	xMin = 5030.115, -- the doorway (the middle of its threshold)
+	xMax = 5074.925, -- the back wall
+	zMin = -69.765,
+	zMax = -27.745,
+	floor = 262.58,
+	ceiling = 280.58,
+}
 
--- the grey rooms only: the registre and the den are played in the real rooms
--- of the tower
+-- the inner faces of the real skill tree room of the Studio place (E05
+-- "Chambre des cartes", behind the door of step 55), shrunk to its plates
+-- plus 8 studs (the front wall and its doorway unchanged), measured there by
+-- raycasts from its floor's centre. Its door is on its +z face.
+local REAL_ARBRE = {
+	xMin = 5001.73,
+	xMax = 5051.76,
+	zMin = -196.70, -- the back wall
+	zMax = -129.40, -- the doorway (the middle of its threshold)
+	floor = 287.33,
+	ceiling = 305.33,
+}
+
+-- a room is only a bit bigger than its game: the crates and the plates keep
+-- at least this far from every wall
+local WALL_MARGIN = 3.5
+-- the user's rule for the tree's room: the plates plus about 8 studs
+local TREE_MARGIN = 7.5
+
+local REAL_IDS: { [string]: boolean } =
+	{ registre = true, den = true, caisses = true, arbre = true }
+
+-- the grey rooms only: the registre, the den, the crates and the tree are
+-- played in the real rooms of the tower
 local function greyRooms(): { QuaisWorld.Room }
 	local out = {}
 	for _, room in QuaisWorld.rooms() do
@@ -123,8 +156,33 @@ local function greyRooms(): { QuaisWorld.Room }
 			table.insert(out, room)
 		end
 	end
-	assert(#out == 4, `{#out} grey rooms`)
+	assert(#out == 2, `{#out} grey rooms`)
 	return out
+end
+
+-- the way into the arbre (from its door to its back) and across it (column
+-- +1 on the left of a player coming in)
+local function arbreAxes(): (Pos, Pos)
+	local face = QuaisWorldLayout.realRooms.arbre.doorFace
+	local inward = { x = -face.x, y = 0, z = -face.z }
+	return inward, { x = inward.z, y = 0, z = -inward.x }
+end
+
+local function dot(a: Pos, b: Pos): number
+	return a.x * b.x + a.z * b.z
+end
+
+-- the measured faces of a real room, verbatim within a hundredth of a stud
+local function measuredFaces(id: string, faces: any)
+	local room = assert(QuaisWorld.room(id))
+	assert(room.real, id)
+	local x1, x2 = minMax(room, "x")
+	local y1, y2 = minMax(room, "y")
+	local z1, z2 = minMax(room, "z")
+	assert(math.abs(x1 - faces.xMin) < 0.01 and math.abs(x2 - faces.xMax) < 0.01, `{id} x`)
+	assert(math.abs(y1 - faces.floor) < 0.01 and math.abs(y2 - faces.ceiling) < 0.01, `{id} y`)
+	assert(math.abs(z1 - faces.zMin) < 0.01 and math.abs(z2 - faces.zMax) < 0.01, `{id} z`)
+	return room
 end
 
 return {
@@ -142,8 +200,8 @@ return {
 		for i = 2, #grey do
 			assert(grey[i].floorY > grey[i - 1].floorY, "grey floors go up")
 		end
-		assert(rooms[1].name == "Le Registre" and rooms[4].name == "L'Arbre")
-		assert(rooms[6].name == "Le Boss")
+		assert(rooms[1].name == "The Ledger" and rooms[4].name == "Skill Tree")
+		assert(rooms[6].name == "The Boss")
 	end,
 
 	["the registre is the real room of the tower, verbatim"] = function()
@@ -238,7 +296,7 @@ return {
 			center = { x = 0, y = 0, z = 0 },
 			size = { x = MAP_SIZE, y = MAP_SIZE, z = MAP_SIZE },
 		}
-		for _, realId in { "registre", "den" } do
+		for _, realId in { "registre", "den", "caisses", "arbre" } do
 			local real = assert(QuaisWorld.room(realId))
 			for _, room in greyRooms() do
 				assert(not room.real)
@@ -253,13 +311,15 @@ return {
 		end
 	end,
 
-	["exit prompts: the four grey rooms, none for the registre or the den"] = function()
+	["exit prompts: the two grey rooms, none for a real room"] = function()
 		local doors = QuaisWorld.doorRooms()
-		assert(#doors == 4, `{#doors} door rooms`)
-		assert(QuaisWorld.exitPart("den") == nil, "a Sortir_den part is left")
+		assert(#doors == 2, `{#doors} door rooms`)
+		for id in REAL_IDS do
+			assert(QuaisWorld.exitPart(id) == nil, `a Sortir_{id} part is left`)
+		end
 		local grey = greyRooms()
 		for i, id in doors do
-			assert(id ~= "registre" and id ~= "den", "a prompt of a real room is left")
+			assert(not REAL_IDS[id], "a prompt of a real room is left")
 			assert(id == grey[i].id, `door {i} is {id}`)
 			assert(QuaisWorld.exitPart(id), id)
 		end
@@ -271,7 +331,7 @@ return {
 		assert(D.width == LANDING_BLOCK and D.height == 16, "as wide as a landing, 16 high")
 		-- 14 wide in the real openings; 12.3 against the corner pillar elsewhere
 		local WIDTHS =
-			{ registre = 14, den = 14, caisses = 12.3, arbre = 12.3, titres = 12.3, boss = 12.3 }
+			{ registre = 14, den = 14, caisses = 14, arbre = 14, titres = 12.3, boss = 12.3 }
 		for _, id in QuaisRequests.ROOMS do
 			local door = assert(QuaisWorld.door(id), id)
 			assert(table.isfrozen(door), id)
@@ -300,13 +360,13 @@ return {
 			-- the doorway is in the tower, on no room
 			assert(inside(QuaisWorld.tower(), door.center, { "x", "y", "z" }), id)
 		end
-		-- real openings under the registre and the Smugglers' Den; walls elsewhere
+		-- real openings into the four real rooms; walls elsewhere
 		for id, solid in
 			{
 				registre = false,
 				den = false,
-				caisses = true,
-				arbre = true,
+				caisses = false,
+				arbre = false,
 				titres = true,
 				boss = true,
 			}
@@ -762,6 +822,24 @@ return {
 		local neighbour = math.sqrt((T.rowSpacing - T.plateSize / 2) ^ 2 + 3 ^ 2)
 		assert(T.buyRange < neighbour + 1, "buyRange reaches the next plate's centre")
 		-- the rims lie inside the room too, and rims of two plates do not touch
+		-- the user's rule: the plates plus about 8 studs of floor on every side,
+		-- no more (a room is only a bit bigger than its game)
+		local x1, x2 = minMax(arbre, "x")
+		local z1, z2 = minMax(arbre, "z")
+		local lo = { x = math.huge, z = math.huge }
+		local hi = { x = -math.huge, z = -math.huge }
+		for _, tile in tiles do
+			lo.x = math.min(lo.x, tile.center.x - T.plateSize / 2)
+			hi.x = math.max(hi.x, tile.center.x + T.plateSize / 2)
+			lo.z = math.min(lo.z, tile.center.z - T.plateSize / 2)
+			hi.z = math.max(hi.z, tile.center.z + T.plateSize / 2)
+		end
+		for name, gap in
+			{ left = lo.x - x1, right = x2 - hi.x, back = lo.z - z1, front = z2 - hi.z }
+		do
+			assert(gap >= TREE_MARGIN, `plates {gap} studs from the {name} wall`)
+			assert(gap <= TREE_MARGIN + 2.5, `{gap} studs of bare floor on the {name}`)
+		end
 		for _, tile in tiles do
 			local half = T.plateSize / 2 + T.rimOutset
 			assert(tile.center.x - half >= arbre.center.x - arbre.size.x / 2)
@@ -786,6 +864,7 @@ return {
 
 	["tree plates: the start is nearest the entry, the branches go away, a walkway links each pair"] = function()
 		local arbre = QuaisWorld.rooms()[4]
+		local inward, across = arbreAxes()
 		local entry = assert(QuaisWorld.roomEntry("arbre"))
 		local nearest, nearestId = math.huge, ""
 		local byId: { [string]: ArbreLayout.Node } = {}
@@ -802,13 +881,24 @@ return {
 		-- the entry spot stands on the start plate
 		assert(math.abs(entry.x - start.center.x) <= start.size.x / 2)
 		assert(math.abs(entry.z - start.center.z) <= start.size.z / 2)
-		-- every other plate lies farther from the entry side (+z) than the start
-		-- row, in three columns
+		-- the start plate is in line with the doorway, the first one walked on:
+		-- all of it within the doorway's width
+		local door = assert(QuaisWorld.door("arbre"))
+		local off = (start.center.x - door.center.x) * across.x
+			+ (start.center.z - door.center.z) * across.z
+		assert(
+			math.abs(off) + start.size.x / 2 <= door.width / 2,
+			`the start plate is {off} studs off the doorway`
+		)
+		-- every other plate lies farther along the way in than the start row,
+		-- in three columns across it
 		local columns: { [number]: boolean } = {}
 		for _, node in ArbreLayout do
 			local tile = assert(QuaisWorld.treeTile(node.id))
-			assert(tile.center.z >= start.center.z, node.id .. " is behind the start")
-			columns[tile.center.x] = true
+			local ahead = (tile.center.x - start.center.x) * inward.x
+				+ (tile.center.z - start.center.z) * inward.z
+			assert(ahead >= -EPS, node.id .. " is behind the start")
+			columns[math.floor(dot(tile.center, across) * 1000 + 0.5)] = true
 		end
 		local count = 0
 		for _ in columns do
@@ -822,6 +912,7 @@ return {
 		for _, walk in walks do
 			assert(inside(arbre, walk.center, { "x", "z" }))
 			assert(walk.size.y < 0.4 and walk.center.y - walk.size.y / 2 - arbre.floorY < EPS)
+			assert(walk.size.x > 0 and walk.size.z > 0, "an empty walkway")
 			for _, node in ArbreLayout do
 				assert(
 					not overlaps(walk, assert(QuaisWorld.treeTile(node.id))),
@@ -831,33 +922,121 @@ return {
 		end
 	end,
 
-	["crate positions: in the caisses, away from the edges, deterministic"] = function()
+	["tree plates: their text turns with the way in"] = function()
+		local inward = arbreAxes()
+		-- a quarter turn reads upright walking in towards +z (checked in Play);
+		-- the arbre is walked into towards -z: three quarters
+		assert(inward.x == 0 and inward.z == -1, "the arbre is entered from its +z face")
+		local yaw = QuaisWorld.treeYaw()
+		assert(math.abs(yaw - (math.pi / 2 + math.atan2(inward.x, inward.z))) < EPS)
+		assert(math.abs(math.sin(yaw) + 1) < EPS and math.abs(math.cos(yaw)) < EPS, tostring(yaw))
+	end,
+
+	["crate positions: in the crate area of the caisses, clear of its walls, deterministic"] = function()
 		local caisses = QuaisWorld.rooms()[3]
 		assert(caisses.id == "caisses")
-		local margin = QuaisWorld.CRATE_MARGIN
-		assert(margin > 0)
-		local shrunk = {
-			center = caisses.center,
-			size = {
-				x = caisses.size.x - 2 * margin,
-				y = caisses.size.y,
-				z = caisses.size.z - 2 * margin,
-			},
-		}
+		local area = QuaisWorld.crateArea()
+		assert(table.isfrozen(area))
+		local half = QuaisWorldLayout.crate.size / 2
+		-- on the floor: a crate's half height over it
+		assert(math.abs(area.center.y - (caisses.floorY + half)) < EPS)
+		-- every crate of the area (its centre in it, its own half size around)
+		-- lies in the room's footprint, WALL_MARGIN or more from every wall, and
+		-- the room is only a bit bigger than the area
+		local x1, x2 = minMax(caisses, "x")
+		local z1, z2 = minMax(caisses, "z")
+		local a1, a2 = minMax(area, "x")
+		local b1, b2 = minMax(area, "z")
+		for name, gap in
+			{
+				door = a1 - half - x1,
+				back = x2 - (a2 + half),
+				left = b1 - half - z1,
+				right = z2 - (b2 + half),
+			}
+		do
+			assert(gap >= WALL_MARGIN, `crates {gap} studs from the {name} wall`)
+			assert(gap <= 8, `{gap} studs of bare floor by the {name} wall`)
+		end
+		-- room for the game: at least 24 x 24 studs of crate centres
+		assert(area.size.x >= 24 and area.size.z >= 24)
 		local rng = newRng(7)
 		for i = 1, 300 do
 			local p = QuaisWorld.cratePosition(rng, i)
-			assert(inside(shrunk, p, { "x", "z" }), `crate {i} too close to an edge`)
+			assert(inside(area, p, { "x", "y", "z" }), `crate {i} out of the crate area`)
 			local found = QuaisWorld.roomAt(p)
 			assert(found and found.id == "caisses", `crate {i} not in the caisses`)
 		end
 		local a = QuaisWorld.cratePosition(newRng(3), 1)
 		local b = QuaisWorld.cratePosition(newRng(3), 1)
 		assert(a.x == b.x and a.y == b.y and a.z == b.z)
-		-- extreme and broken rngs still give a point in the room
+		-- extreme and broken rngs still give a point in the area
 		for _, v in { 0, 0.999999, 1, -5, 0 / 0 } do
 			local p = QuaisWorld.cratePosition(constRng(v), 1)
-			assert(inside(shrunk, p, { "x", "z" }), `rng {v}`)
+			assert(inside(area, p, { "x", "z" }), `rng {v}`)
+		end
+		-- the crates stay off the entry spot's sign and every tree plate
+		local sign = assert(QuaisWorld.signBox("caisses"))
+		local reach: Box = {
+			center = area.center,
+			size = { x = area.size.x + 2 * half, y = area.size.y, z = area.size.z + 2 * half },
+		}
+		assert(not overlaps(reach, sign), "a crate in the sign")
+	end,
+
+	["the caisses is the real room E04 of the tower (step 44), its measured faces"] = function()
+		local room = measuredFaces("caisses", REAL_CAISSES)
+		assert(room.name == "The Crates")
+		local x1, x2 = minMax(room, "x")
+		local z1, z2 = minMax(room, "z")
+		-- the doorway is on the -x face (east of its landing), a stud and a bit
+		-- in front of it, facing -x towards the landing, opening into the room
+		local door = assert(QuaisWorld.door("caisses"))
+		assert(door.center.x < x1 and x1 - door.center.x < 1.5, tostring(door.center.x))
+		assert(door.facing.x < -0.99, "the door faces the landing, west")
+		assert(not door.solid and door.width == 14)
+		assert(door.center.z > z1 + 7 and door.center.z < z2 - 7, "the doorway opens into the room")
+		-- walked into: 4 studs inside the doorway, on the floor, across in the middle
+		local p = assert(QuaisWorld.roomEntry("caisses"))
+		local found = QuaisWorld.roomAt(p)
+		assert(found and found.id == "caisses")
+		assert(math.abs(p.x - (REAL_CAISSES.xMin + 4)) < 1e-3, "4 studs inside the doorway")
+		assert(math.abs(p.y - (REAL_CAISSES.floor + STAND)) < 1e-3)
+		assert(math.abs(p.z - (z1 + z2) / 2) < 1e-3)
+		assert(math.abs(p.z - door.center.z) < 7, "in line with the doorway")
+		-- nothing grey is left of the old caisses (grey floor, slot x 12000)
+		assert(p.x < 6000)
+		assert(QuaisWorld.floorPart("caisses") == nil and QuaisWorld.exitPart("caisses") == nil)
+		assert(QuaisWorld.roomAt(assert(QuaisWorld.landing("caisses"))) == nil)
+	end,
+
+	["the arbre is the real room E05 of the tower (step 55), its measured faces"] = function()
+		local room = measuredFaces("arbre", REAL_ARBRE)
+		assert(room.name == "Skill Tree")
+		local x1, x2 = minMax(room, "x")
+		local z1, z2 = minMax(room, "z")
+		-- the doorway is on the +z face (south of the room, like the
+		-- registre's under it), facing +z towards the landing
+		local door = assert(QuaisWorld.door("arbre"))
+		assert(door.center.z > z2 and door.center.z - z2 < 1.5, tostring(door.center.z))
+		assert(door.facing.z > 0.99, "the door faces the landing")
+		assert(not door.solid and door.width == 14)
+		assert(door.center.x > x1 + 7 and door.center.x < x2 - 7, "the doorway opens into the room")
+		local p = assert(QuaisWorld.roomEntry("arbre"))
+		local found = QuaisWorld.roomAt(p)
+		assert(found and found.id == "arbre")
+		assert(math.abs(p.y - (REAL_ARBRE.floor + STAND)) < 1e-3)
+		assert(math.abs(p.x - (x1 + x2) / 2) < 1e-3)
+		assert(p.x < 6000)
+		assert(QuaisWorld.floorPart("arbre") == nil and QuaisWorld.exitPart("arbre") == nil)
+		assert(QuaisWorld.roomAt(assert(QuaisWorld.landing("arbre"))) == nil)
+		-- every plate and walkway is in the room, the start plate first through
+		-- the doorway
+		for _, node in ArbreLayout do
+			local tile = assert(QuaisWorld.treeTile(node.id))
+			local found2 =
+				QuaisWorld.roomAt({ x = tile.center.x, y = room.floorY + 3, z = tile.center.z })
+			assert(found2 and found2.id == "arbre", node.id)
 		end
 	end,
 
