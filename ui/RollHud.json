@@ -16,13 +16,13 @@
         0.5,
         0,
         1,
-        -96
+        -24
       ],
       "size": [
         0,
         780,
         0,
-        560
+        650
       ],
       "anchor": [
         0.5,
@@ -193,7 +193,7 @@
             0,
             780,
             0,
-            484
+            574
           ],
           "anchor": [
             0.5,
@@ -241,7 +241,7 @@
                 1,
                 -32,
                 0,
-                170
+                100
               ],
               "anchor": [
                 0.5,
@@ -263,7 +263,97 @@
                 0,
                 8,
                 0,
+                108
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "gold",
+              "z": 6,
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Reel2",
+              "pos": [
+                0.5,
+                0,
+                0,
+                182
+              ],
+              "size": [
+                1,
+                -32,
+                0,
+                100
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "night",
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Pointer2",
+              "pos": [
+                0.5,
+                0,
+                0,
                 178
+              ],
+              "size": [
+                0,
+                8,
+                0,
+                108
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "gold",
+              "z": 6,
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Reel3",
+              "pos": [
+                0.5,
+                0,
+                0,
+                294
+              ],
+              "size": [
+                1,
+                -32,
+                0,
+                100
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "night",
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Pointer3",
+              "pos": [
+                0.5,
+                0,
+                0,
+                290
+              ],
+              "size": [
+                0,
+                8,
+                0,
+                108
               ],
               "anchor": [
                 0.5,
@@ -358,15 +448,15 @@
       "name": "LastTitle",
       "pos": [
         0,
-        24,
+        16,
         1,
         -24
       ],
       "size": [
         0,
-        560,
+        226,
         0,
-        150
+        170
       ],
       "anchor": [
         0,
@@ -416,7 +506,7 @@
             1,
             0,
             0,
-            84
+            110
           ],
           "anchor": [
             0,
@@ -424,11 +514,12 @@
           ],
           "align": "left",
           "textColour": "onDark",
-          "textScale": 0.8,
-          "textStroke": 5,
+          "textScale": 0.5,
+          "textStroke": 4,
           "samples": [
-            "Amiral des marees"
-          ]
+            "Admiral of the Tides"
+          ],
+          "wrap": true
         }
       ]
     }

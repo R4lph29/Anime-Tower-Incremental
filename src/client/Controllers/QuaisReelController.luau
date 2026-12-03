@@ -8,8 +8,9 @@
 -- Middle: the title reel, a strip of cards (name + "1 in N", rarity-coloured
 -- border) under a yellow pointer. RollTitle is sent as before and the server
 -- alone decides the title; the strip scrolls fast, slows down and stops on it
--- (TitleReel). The server rolls ONE title per request, so there is one reel;
--- three reels come only once a roll answers three titles. Buttons "Roll" and
+-- (TitleReel). A roll gives `snapshot.roll.titlesPerRoll` titles (1; 3 with the
+-- merchant upgrade): one reel per title, each with its pointer, and the window
+-- grows with them. Buttons "Roll" and
 -- "Auto: On/Off" (SetAutoRoll), footer "<price> money per roll". Bottom left:
 -- "Last title" and its name, big, in its rarity colour.
 -- API: `:Roll()` (also `:Open()`) rolls once; `:HoldNotice(text)` keeps a
@@ -29,8 +30,11 @@ local Screen = require(script.Parent.Parent.QuaisUi.Screen)
 local H = QuaisText.rollHud
 local CARD_W, GAP = 170, 8
 local STEP = CARD_W + GAP
-local CARD_H = 130
-local TITLES_PER_ROLL = 1 -- what one RollTitle gives today (the reference gives 3)
+local CARD_H = 84
+local MAX_REELS = 3
+local REEL_STEP = 112 -- px between two reels in RollHud.json
+local WINDOW_BASE = 238 -- Window height without any reel (574 - 3 reels)
+local LUCK_BAR = 76 -- the luck bar and its gap, above the window
 
 local function tbl(value: any): { [any]: any }
 	return if type(value) == "table" then value else {}
@@ -82,8 +86,7 @@ function QuaisReelController:KnitStart()
 	end
 	local hud = find("Hud") :: Frame
 	local last = find("LastTitle") :: Frame
-	local viewport = find("Reel1") :: Frame
-	local pointer = find("Pointer1") :: Frame
+	local window = find("Window") :: Frame
 	local footer = find("Footer") :: TextLabel
 	local lastName = find("LastName") :: TextLabel
 	local luckValue = find("LuckValue") :: TextLabel
@@ -94,15 +97,38 @@ function QuaisReelController:KnitStart()
 	local autoButton = find("AutoButton") :: TextButton
 	local rollLabel = rollButton:FindFirstChild("Label") :: TextLabel
 	local autoLabel = autoButton:FindFirstChild("Label") :: TextLabel
-	viewport.ClipsDescendants = true
 	screen.Enabled = false
 
-	local strip: Frame = Gui.make("Frame", {
-		Name = "Strip",
-		BackgroundTransparency = 1,
-		Position = UDim2.new(0.5, 0, 0.5, -CARD_H / 2),
-		Size = UDim2.new(0, 0, 0, CARD_H),
-	}, viewport)
+	-- one reel per title of a roll: a clipped viewport, a moving strip, a pointer
+	type Reel = { viewport: Frame, pointer: Frame, strip: Frame }
+	local reels: { Reel } = {}
+	for i = 1, MAX_REELS do
+		local viewport = find(`Reel{i}`) :: Frame
+		viewport.ClipsDescendants = true
+		local strip: Frame = Gui.make("Frame", {
+			Name = "Strip",
+			BackgroundTransparency = 1,
+			Position = UDim2.new(0.5, 0, 0.5, -CARD_H / 2),
+			Size = UDim2.new(0, 0, 0, CARD_H),
+		}, viewport)
+		table.insert(
+			reels,
+			{ viewport = viewport, pointer = find(`Pointer{i}`) :: Frame, strip = strip }
+		)
+	end
+	local reelCount = 1
+	local function showReels(count: number)
+		reelCount = math.clamp(count, 1, MAX_REELS)
+		for i, reel in reels do
+			reel.viewport.Visible = i <= reelCount
+			reel.pointer.Visible = i <= reelCount
+		end
+		-- the window is as high as its reels; the buttons and the footer hang
+		-- from its bottom
+		local height = WINDOW_BASE + reelCount * REEL_STEP
+		window.Size = UDim2.new(window.Size.X.Scale, window.Size.X.Offset, 0, height)
+		hud.Size = UDim2.new(hud.Size.X.Scale, hud.Size.X.Offset, 0, LUCK_BAR + height)
+	end
 
 	-- Luck slider ------------------------------------------------------------------
 
@@ -217,7 +243,7 @@ function QuaisReelController:KnitStart()
 		return false
 	end
 
-	local function buildStrip(ids: { string })
+	local function buildStrip(strip: Frame, ids: { string })
 		strip:ClearAllChildren()
 		strip.Size = UDim2.new(0, #ids * STEP, 0, CARD_H)
 		for i, id in ids do
@@ -252,7 +278,7 @@ function QuaisReelController:KnitStart()
 		end
 	end
 
-	local function place(position: number)
+	local function place(strip: Frame, position: number)
 		-- card `position` (1 = first) centred under the pointer
 		local x = -((position - 1) * STEP + CARD_W / 2)
 		strip.Position = UDim2.new(0.5, x, 0.5, -CARD_H / 2)
@@ -263,7 +289,9 @@ function QuaisReelController:KnitStart()
 		setLast(card)
 	end
 
-	local function play(titleId: string, duration: number?)
+	-- plays one reel per title id (the first reels; at most reelCount), the
+	-- result shows once the last one stops
+	local function play(titleIds: { string }, duration: number?)
 		local view = QuaisView.reel(quais:GetSnapshot())
 		local pool: { TitleReel.PoolEntry } = {}
 		cardsById = {}
@@ -271,31 +299,43 @@ function QuaisReelController:KnitStart()
 			cardsById[card.id] = card
 			table.insert(pool, { id = card.id, oneIn = card.oneIn })
 		end
-		local plan = TitleReel.plan(pool, titleId, Random.new(), duration)
-		if plan == nil then
+		local running: { { reel: Reel, plan: TitleReel.Plan, id: string, last: number, done: boolean } } =
+			{}
+		for i, id in titleIds do
+			local reel = reels[i]
+			local plan = if reel then TitleReel.plan(pool, id, Random.new(), duration) else nil
+			if reel and plan then
+				buildStrip(reel.strip, plan.cards)
+				place(reel.strip, 1)
+				table.insert(running, { reel = reel, plan = plan, id = id, last = 1, done = false })
+			end
+		end
+		if #running == 0 then
 			release()
 			return
 		end
-		buildStrip(plan.cards)
-		place(1)
 		local started = os.clock()
-		local lastIndex = 1
 		if spin then
 			spin:Disconnect()
 		end
 		local connection: RBXScriptConnection
 		connection = RunService.RenderStepped:Connect(function()
 			local t = os.clock() - started
-			local here = TitleReel.position(plan, t)
-			place(here)
-			if TitleReel.ticks(lastIndex, here) > 0 then
-				Gui.proc(pointer, 1.3) -- one pulse per frame with a card passing
+			local allDone = true
+			for _, item in running do
+				local here = TitleReel.position(item.plan, t)
+				place(item.reel.strip, here)
+				if TitleReel.ticks(item.last, here) > 0 then
+					Gui.proc(item.reel.pointer, 1.3) -- one pulse per frame with a card passing
+				end
+				item.last = here
+				item.done = TitleReel.done(item.plan, t)
+				allDone = allDone and item.done
 			end
-			lastIndex = here
-			if TitleReel.done(plan, t) then
+			if allDone then
 				connection:Disconnect()
 				spin = nil
-				finish(cardsById[titleId])
+				finish(cardsById[running[#running].id])
 			end
 		end)
 		spin = connection
@@ -309,9 +349,22 @@ function QuaisReelController:KnitStart()
 		rolling = true
 		Gui.setText(rollLabel, H.rolling)
 		local sent = quais:Request("RollTitle", function(ok: boolean, _reason: string?, extra: any)
-			if ok and type(extra) == "string" then
-				playedByRoll[extra] = true
-				play(extra)
+			-- one title, or the list of a multi-title roll
+			local ids: { string } = {}
+			if type(extra) == "string" then
+				ids = { extra }
+			elseif type(extra) == "table" then
+				for _, id in extra do
+					if type(id) == "string" then
+						table.insert(ids, id)
+					end
+				end
+			end
+			if ok and #ids > 0 then
+				for _, id in ids do
+					playedByRoll[id] = true
+				end
+				play(ids)
 			else
 				release()
 			end
@@ -346,7 +399,7 @@ function QuaisReelController:KnitStart()
 				local card = cardsById[id]
 				if screen.Enabled and not rolling then
 					rolling = true
-					play(id, TitleReel.AUTO_DURATION)
+					play({ id }, TitleReel.AUTO_DURATION)
 				elseif card then
 					setLast(card)
 					Knit.GetController("QuaisChestsController"):ShowLine(
@@ -377,16 +430,19 @@ function QuaisReelController:KnitStart()
 		Gui.setText(
 			footer,
 			string.format(
-				if TITLES_PER_ROLL == 1 then H.footer else H.footerMany,
+				if view.titlesPerRoll == 1 then H.footer else H.footerMany,
 				view.price,
-				TITLES_PER_ROLL
+				view.titlesPerRoll
 			)
 		)
+		if not rolling and view.titlesPerRoll ~= reelCount then
+			showReels(view.titlesPerRoll)
+		end
 		hud.Visible = view.inTitres
 		last.Visible = view.inTitres
 	end
 
-	-- the first strip shows every title once, so the reel is never empty
+	-- the first strips show every title once, so a reel is never empty
 	do
 		local view = QuaisView.reel(quais:GetSnapshot())
 		local ids: { string } = {}
@@ -394,8 +450,11 @@ function QuaisReelController:KnitStart()
 			cardsById[card.id] = card
 			table.insert(ids, card.id)
 		end
-		buildStrip(ids)
-		place(1)
+		for _, reel in reels do
+			buildStrip(reel.strip, ids)
+			place(reel.strip, 1)
+		end
+		showReels(view.titlesPerRoll)
 	end
 	render(quais:GetSnapshot())
 	trove:Connect(quais.Changed, render)

@@ -1259,6 +1259,7 @@ export type ReelView = {
 	autoRoll: boolean,
 	auto: string, -- "Auto roll: on"
 	luck: number, -- the player's whole title luck (the slider's maximum)
+	titlesPerRoll: number, -- 1, or 3 with the merchant upgrade: how many reels
 }
 
 --- The title reel window: the cards (name, rarity colour, effect, odds), the
@@ -1292,6 +1293,7 @@ function QuaisView.reel(snap: any): ReelView
 		autoRoll = autoRoll,
 		auto = string.format(R.auto, if autoRoll then R.autoOn else R.autoOff),
 		luck = num(tbl(s.roll).luck, 1),
+		titlesPerRoll = if num(tbl(s.roll).titlesPerRoll, 1) >= 3 then 3 else 1,
 	}
 end
 

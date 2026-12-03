@@ -895,6 +895,12 @@ return {
 		assert(view.auto == "Auto roll: off" and string.find(view.price, "money", 1, true))
 		assert(not QuaisView.reel(snap(sessionIn("registre"))).inTitres)
 		assert(view.luck >= 1, "the whole luck is the slider maximum")
+		assert(view.titlesPerRoll == 1, "one title a roll by default")
+		local three: any = table.clone(snap(sessionIn("titres")))
+		three.roll = { titlesPerRoll = 3, luck = 2 }
+		assert(QuaisView.reel(three).titlesPerRoll == 3)
+		three.roll = { titlesPerRoll = 2 }
+		assert(QuaisView.reel(three).titlesPerRoll == 1, "only 1 or 3")
 		assert(#QuaisView.reel(nil).cards > 0, "a broken snapshot never raises")
 	end,
 
