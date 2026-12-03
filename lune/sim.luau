@@ -237,6 +237,110 @@ print(
 		BigNum.format(Income.perSecond(reborn, nil))
 	)
 )
+-- Registre buttons bought before the first fight, and the longest run of one
+-- button bought in a row while another Registre button is not maxed yet.
+local function longestRun(order: { string }): (number, string)
+	local levels = { rendement = 0, frequence = 0, vitesse = 0 }
+	local best, bestKey, run, previous = 0, "-", 0, nil
+	for _, key in order do
+		local otherOpen = false
+		for other, level in levels do
+			if other ~= key and level < (QuaisTuning.Registre :: any)[other].maxLevel then
+				otherOpen = true
+			end
+		end
+		run = if otherOpen and key == previous then run + 1 elseif otherOpen then 1 else 0
+		previous = key
+		levels[key] += 1
+		if run > best then
+			best, bestKey = run, key
+		end
+	end
+	return best, bestKey
+end
+local counts, runsLong = {}, {}
+local worst, worstKey, worstSeed = 0, "-", 0
+for i, r in runs do
+	table.insert(counts, #r.registreOrder)
+	local n, key = longestRun(r.registreOrder)
+	table.insert(runsLong, n)
+	if n > worst then
+		worst, worstKey, worstSeed = n, key, i - 1
+	end
+end
+table.sort(counts)
+local function orderText(order: { string }): string
+	local letters = {}
+	for _, key in order do
+		table.insert(letters, string.sub(key, 1, 1))
+	end
+	return table.concat(letters)
+end
+print(
+	string.format(
+		"registre buys before the boss: seed 0 %d, median %d (min %d, max %d); longest run of one button (another not maxed): %d (%s, seed %d)",
+		#r0.registreOrder,
+		median(counts),
+		counts[1],
+		counts[#counts],
+		worst,
+		worstKey,
+		worstSeed
+	)
+)
+print("registre order seed 0: " .. orderText(r0.registreOrder))
+if worstSeed ~= 0 then
+	print(`registre order seed {worstSeed}: ` .. orderText(runs[worstSeed + 1].registreOrder))
+end
+-- Registre levels bought per stage of the first pass: from a room's opening
+-- to the next room's (the last stage ends at the first fight), and per minute.
+local STAGES = { "registre", "den", "caisses", "arbre", "titres" }
+local stageLine = {}
+local stageCounts: { [string]: { number } } = {}
+for _, r in runs do
+	for i, room in STAGES do
+		local from = r.timeline[room]
+		local to = r.timeline[ROOMS[i + 1]]
+		local n = 0
+		for _, minute in r.registreMinutes do
+			if from and to and minute >= from and minute < to then
+				n += 1
+			end
+		end
+		stageCounts[room] = stageCounts[room] or {}
+		table.insert(stageCounts[room], n)
+	end
+end
+for i, room in STAGES do
+	local from = r0.timeline[room] or 0
+	local to = r0.timeline[ROOMS[i + 1]] or r0.minutes
+	local n = stageCounts[room][1]
+	local sorted = table.clone(stageCounts[room])
+	table.sort(sorted)
+	table.insert(
+		stageLine,
+		string.format(
+			"%s %d (%.1f/min; min over seeds %d)",
+			room,
+			n,
+			n / math.max(to - from, 1e-9),
+			sorted[1]
+		)
+	)
+end
+print("registre levels per stage, seed 0: " .. table.concat(stageLine, ", "))
+local leftLine = {}
+for _, key in { "rendement", "frequence", "vitesse" } do
+	local least = math.huge
+	for _, r in runs do
+		local level = if r.bossState then (r.bossState.registre :: any)[key] else 0
+		least = math.min(least, (QuaisTuning.Registre :: any)[key].maxLevel - level)
+	end
+	table.insert(leftLine, string.format("%s %d", key, least))
+end
+print(
+	"registre levels left at the first fight (fewest over seeds): " .. table.concat(leftLine, ", ")
+)
 local Stairs = QuaisTuning.Stairs
 local cuts = {}
 for _, room in ROOMS do

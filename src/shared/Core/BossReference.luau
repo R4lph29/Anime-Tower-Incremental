@@ -1,9 +1,10 @@
 --!strict
 -- Max hp of Capitaine Ronce, from QuaisTuning.Boss.reference: the income of
 -- the most a player can reach in Les Quais (every button and tree node at its
--- max, the reference titles equipped, the reference Smugglers' Den counts,
--- Registre income only). One function for the game session and the
--- simulator. Pure rules, no Roblox service.
+-- max but the Registre's, at its reference levels, the reference titles
+-- equipped, the reference Smugglers' Den counts, Registre income only). One
+-- function for the game session and the simulator. Pure rules, no Roblox
+-- service.
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
 
@@ -45,9 +46,9 @@ function BossReference.state(): Income.PlayerQuaisState
 	end
 	return {
 		registre = {
-			rendement = Registre.maxLevel("rendement"),
-			frequence = Registre.maxLevel("frequence"),
-			vitesse = Registre.maxLevel("vitesse"),
+			rendement = math.min(reference.registre.rendement, Registre.maxLevel("rendement")),
+			frequence = math.min(reference.registre.frequence, Registre.maxLevel("frequence")),
+			vitesse = math.min(reference.registre.vitesse, Registre.maxLevel("vitesse")),
 		},
 		caisses = {
 			valeur = Caisses.maxLevel("valeur"),

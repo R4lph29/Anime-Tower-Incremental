@@ -183,6 +183,10 @@ export type Result = {
 	denFirstPassSeconds: number,
 	-- the player's state when the first fight starts
 	bossState: State?,
+	-- Registre buttons bought before the first fight, in order, and the
+	-- minute of each of those purchases
+	registreOrder: { string },
+	registreMinutes: { number },
 }
 
 export type Options = {
@@ -469,6 +473,8 @@ local function run(policy: string, options: Options?): Result
 	}
 	local timeline: { [string]: number } = {}
 	local maxedAt: { [string]: number } = {}
+	local registreOrder: { string } = {}
+	local registreMinutes: { number } = {}
 
 	-- cached incomes, recomputed when the state changes
 	local dirty = true
@@ -735,6 +741,10 @@ local function run(policy: string, options: Options?): Result
 		end
 		lastBuy[c.room] = t / 60
 		if key == "rendement" or key == "frequence" or key == "vitesse" then
+			if timeline.boss == nil then
+				table.insert(registreOrder, key)
+				table.insert(registreMinutes, t / 60)
+			end
 			local r = q.registre :: any
 			r[key] += 1
 			markMax(key, r[key], Registre.maxLevel(key :: any))
@@ -1097,6 +1107,8 @@ local function run(policy: string, options: Options?): Result
 		itemMaxedAt = itemMaxedAt,
 		denFirstPassSeconds = denFirstPass,
 		bossState = bossState,
+		registreOrder = registreOrder,
+		registreMinutes = registreMinutes,
 	}
 end
 

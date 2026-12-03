@@ -209,11 +209,11 @@ return {
 		local function effectOf(id: string): string?
 			return rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, id).effect
 		end
-		assert(effectOf("rendement") == "x1 » x1,25", tostring(effectOf("rendement")))
-		assert(effectOf("frequence") == "1 s » 0,9 s", tostring(effectOf("frequence")))
+		assert(effectOf("rendement") == "x1 » x1,07", tostring(effectOf("rendement")))
+		assert(effectOf("frequence") == "1 s » 0,98 s", tostring(effectOf("frequence")))
 		assert(effectOf("vitesse") == "x1 » x1,1", tostring(effectOf("vitesse")))
 		s.state.registre.frequence = 3
-		assert(effectOf("frequence") == "0,7 s » 0,6 s", tostring(effectOf("frequence")))
+		assert(effectOf("frequence") == "0,94 s » 0,92 s", tostring(effectOf("frequence")))
 		s.state.registre.vitesse = QuaisTuning.Registre.vitesse.maxLevel
 		assert(effectOf("vitesse") == "x2", tostring(effectOf("vitesse")))
 	end,

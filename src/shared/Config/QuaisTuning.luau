@@ -52,7 +52,7 @@ local QuaisTuning = {
 			{ to = 22, start = 125, growth = 1.016 },
 			{ to = 121, start = 3000, growth = 1.029 },
 			{ to = 132, start = 100000, growth = 1.02 },
-			{ to = 165, start = 6500000, growth = 1.02 },
+			{ to = 165, start = 12000000, growth = 1.02 },
 			{ to = 187, start = 55000000, growth = 1.01 },
 		},
 		total = 187,
@@ -86,7 +86,7 @@ local QuaisTuning = {
 		caisses = 90000,
 		arbre = 6000000,
 		titres = 50000000,
-		boss = 300000000,
+		boss = 150000000,
 	},
 	-- Rebirth (not in the game yet: its own plan). Each rebirth multiplies
 	-- every money income by moneyMultiplier (Income.moneyMultiplier), so that
@@ -95,29 +95,34 @@ local QuaisTuning = {
 		moneyMultiplier = 10,
 	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
-	-- costs baseCost x costGrowth^n (money): a first level bought within a
-	-- second or two of the start, the last levels as dear as ever.
+	-- costs baseCost x costGrowth^n (money). Many small levels: the first
+	-- dozens go in a burst in the first minute, then each price grows faster
+	-- than what the level adds (rendement: cost x1.215 for income x1.075), so
+	-- the Registre alone hits a wall and each new room's income buys a new
+	-- batch. The three are priced alike at the same share of their levels
+	-- (within x3, pinned by tests/RegistreTuning.spec), so the choice is real;
+	-- none is maxed when the boss is reached (run of 2026-12-04, the Registre).
 	Registre = {
 		rendement = {
-			maxLevel = 30,
-			growth = 1.25, -- payout per tick = base x growth^level
-			baseCost = 10,
-			costGrowth = 1.82,
+			maxLevel = 109,
+			growth = 1.075, -- payout per tick = base x growth^level (x2650 at max)
+			baseCost = 1,
+			costGrowth = 1.215,
 		},
 		frequence = {
-			maxLevel = 8,
+			maxLevel = 40,
 			startInterval = 1, -- seconds at level 0
-			step = 0.1, -- seconds removed per level
+			step = 0.02, -- seconds removed per level
 			minInterval = 0.2, -- floor, avoids one payout per frame
-			baseCost = 40,
-			costGrowth = 11,
+			baseCost = 1,
+			costGrowth = 1.71,
 		},
 		vitesse = {
 			maxLevel = 10,
 			stepPerLevel = 0.1, -- multiplier = 1 + level x step
 			cap = 2,
-			baseCost = 20,
-			costGrowth = 4,
+			baseCost = 1,
+			costGrowth = 8.5,
 		},
 	},
 	-- Stage 2, the Smugglers' Den, the Chests floor of zone 1 (a ChestsDef, see
@@ -233,7 +238,9 @@ local QuaisTuning = {
 		touchChance = 0.08, -- chance the boss touches the player, per hit
 		restartDelay = 20, -- seconds before a lost fight starts again
 		-- The most a player can REACH in the zone, which sets the boss hp: every
-		-- button and tree node at its max, these two titles equipped (the best
+		-- button and tree node at its max but the Registre's (these levels: the
+		-- last ones are left for the returns after a rebirth, see Registre
+		-- above), these two titles equipped (the best
 		-- moneyMult among titles with oneIn <= 600) and these Smugglers' Den counts (the
 		-- seven most common items at MAX and three rings, no shiny: the five most
 		-- common are the strike target before the boss, the rest what a lucky
@@ -241,6 +248,7 @@ local QuaisTuning = {
 		-- alone), income of the Registre alone (only the Registre pays in the
 		-- boss room).
 		reference = {
+			registre = { rendement = 105, frequence = 38, vitesse = 9 },
 			titles = { "maitre_de_quai", "docker" },
 			smugglersDen = {
 				nail = 50,
@@ -284,6 +292,63 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-04, THE REGISTRE: SMALL LEVELS, PRICES ALIKE, WALLS (the
+user: the money grew far too fast at the start, too few clicks, and the three
+buttons were not a choice since their prices could not be compared: rendement
+cost x1.82 a level for +25 %, frequence x11 for about +11 %. Then: the growth
+must be exponential, a burst of clicks at the start, then prices that outrun
+what the Registre alone earns, so the player must open the next rooms to earn
+and come back to buy a new batch). Targets: QuaisSim.spec unchanged, at least
+120 Registre purchases before the boss, never more than 6 of one button in a
+row while another is not maxed, a batch of Registre levels in every stage, the
+first the densest, no Registre button maxed when the boss is reached.
+
+Changed (old -> new):
+- Registre.rendement: 30 levels x1.25 -> 109 levels x1.075 (x2650 at max),
+  baseCost 10 -> 1, costGrowth 1.82 -> 1.215.
+- Registre.frequence: 8 levels of 0.1 s -> 40 levels of 0.02 s (1 s -> 0.2 s,
+  same floor; Registre.interval rounds to 0.01 s), baseCost 40 -> 1, costGrowth
+  11 -> 1.71.
+- Registre.vitesse: 10 levels of +0.1 kept, baseCost 20 -> 1, costGrowth 4 ->
+  8.5.
+- Boss.reference.registre (new): the boss hp counts the Registre at rendement
+  105, frequence 38, vitesse 9, not at its max (the last levels are left for
+  the returns after a rebirth; at the max the boss took 3 fights on seed 0).
+- Flight 5 (titres) start 6.5M -> 12M (12.0M .. 22.6M, 553M in all, was 299M),
+  boss door 300M -> 150M: the titres open later (their buttons were maxed on
+  arrival, before 3/4 of the run) and the boss stage is shorter. Every flight
+  still starts above the door it leaves (12M > 6M, 55M > 50M) and above the
+  previous flight's last stair (12M > 122K, 55M > 22.6M); flight 2 still 125,
+  127, 129.
+
+The shape: a level adds x1.075 (rendement), 1/0.98 .. 0.22/0.2 (frequence) or
++0.1 (vitesse) and its price grows x1.215, x1.71, x8.5: the price outruns the
+effect at every level (tests/RegistreTuning.spec), so with the Registre alone
+each next level waits about x1.13 longer than the one before. At the same share
+of their levels the three prices are within x3 (same spec). The first levels
+cost 1, 1.2, 1.5...: 59 levels in the first 2.2 minutes.
+
+Measured on the tree of 2603e2a (walk-on plates, zone-only upgrades).
+Seed 0: boss at 71.6 min, 1 fight, 14 hits (was 72.7). Opens (min): registre
+0.6, den 2.8, caisses 16.6, arbre 37.2, titres 57.2, boss 70.6. Seeds 0..9:
+median 67.1 min (min 58.3, max 75.2; was 67.1, 61.4 to 81.5), hit share median
+10.6 %. Money per second at the boss: median 13.0M, lowest 8.22M. Zone at the
+boss reference 18.4M/s (184M/s after one rebirth). First pass in the den:
+median 9.7 min (9.5 to 10.4; was 12.3). Registre purchases before the boss:
+seed 0 153, median 154, min 152 (was 47 / 48); longest run of one button while
+another is not maxed: 6 (was 4, with 47 purchases). Registre levels bought per
+stage, seed 0: registre 59 (26.6 a minute), den 37 (2.7), caisses 18 (0.9),
+arbre 23 (1.1), titres 16 (1.2); fewest over the seeds 59, 35, 14, 23, 5.
+Levels left at the first fight, fewest over the seeds: rendement 1, frequence
+1, vitesse 1. Medians frozen at 0: frequence 80.3, vitesse 69.7 (base 67.1).
+Tried: rendement 90 levels at 1.077 with frequence 16 levels of 0.05 s (the
+first brief) can not reach 120 purchases with levels left; frequence 16 to 32
+levels gave runs of 8 to 15 rendement in a row when the den opens (the strikes
+dilute frequence, whose levels are then worth less); flight 3 growth 1.032 to
+1.036 for a 12-minute first pass in the den made vitesse or titres chance
+useless on the median.
+]]
 
 --[[ Run of 2026-12-04, THE SMUGGLERS' DEN MOVES TO STEP 22 (the user's ruling:
 the den is played in the room E02 of the tower, at the landing of step 22, not

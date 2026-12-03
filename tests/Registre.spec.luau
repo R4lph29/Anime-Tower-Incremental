@@ -11,9 +11,11 @@ return {
 		assert(Registre.interval(0) == 1)
 	end,
 
-	["interval reaches 0.2 s exactly at level 8"] = function()
-		assert(Registre.interval(8) == 0.2)
-		assert(Registre.interval(3) == 0.7)
+	["interval reaches 0.2 s exactly at its last level, by steps of 0.02 s"] = function()
+		assert(Registre.interval(40) == 0.2)
+		assert(Registre.interval(39) == 0.22)
+		assert(Registre.interval(3) == 0.94)
+		assert(Registre.interval(25) == 0.5)
 	end,
 
 	["speed multiplier caps at 2"] = function()
@@ -43,8 +45,8 @@ return {
 	end,
 
 	["max levels come from the tuning"] = function()
-		assert(Registre.maxLevel("rendement") == 30)
-		assert(Registre.maxLevel("frequence") == 8)
+		assert(Registre.maxLevel("rendement") == 109)
+		assert(Registre.maxLevel("frequence") == 40)
 		assert(Registre.maxLevel("vitesse") == 10)
 	end,
 }

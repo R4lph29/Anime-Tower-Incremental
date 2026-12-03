@@ -34,12 +34,13 @@ function Registre.payoutPerTick(level: number, base: BigNum): BigNum
 	return BigNum.pow(base, t.growth, math.min(clampLevel(level), t.maxLevel))
 end
 
---- Seconds between two payouts: 1 s at level 0, -0.1 s per level, floor 0.2 s.
+--- Seconds between two payouts: 1 s at level 0, minus `step` per level, with
+--- a floor (QuaisTuning.Registre.frequence).
 function Registre.interval(level: number): number
 	local t = Tuning.frequence
 	local raw = math.max(t.minInterval, t.startInterval - t.step * clampLevel(level))
-	-- round to 1 decimal: 1 - 0.1 * 3 is 0.7000000000000001 in floats
-	return math.floor(raw * 10 + 0.5) / 10
+	-- round to 2 decimals: steps of 0.02 s, without the float noise
+	return math.floor(raw * 100 + 0.5) / 100
 end
 
 --- Walking speed multiplier: 1 + level / 10, capped at 2.
