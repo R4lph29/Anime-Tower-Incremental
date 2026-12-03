@@ -827,30 +827,39 @@ return {
 		assert(QuaisView.hud({}).rebirth == nil)
 	end,
 
-	-- titles page --------------------------------------------------------------
-	["titlesBoard: a line per title in its rarity colour, odds, owned and equipped, the roll price"] = function()
+	-- titles index ------------------------------------------------------------
+	["titlesIndex: a cell per title in its rarity colour with its odds, N/M found, Found without a counter"] = function()
 		local s = sessionIn("titres")
-		local board = QuaisView.titlesBoard(snap(s))
-		assert(board.title == "Titles" and #board.rows == #QuaisTuning.Titres.list)
-		assert(board.subtitle == `0 of {#board.rows} found`, board.subtitle)
-		assert(board.rows[1].odds == "Common" and board.rows[2].odds == "1/50", board.rows[2].odds)
-		assert(board.rows[#board.rows].odds == "1/100K", board.rows[#board.rows].odds)
-		for _, row in board.rows do
-			assert(row.state == "" and not row.equipped and row.name ~= "")
+		local index = QuaisView.titlesIndex(snap(s))
+		assert(index.title == "Titles Index" and #index.cells == #QuaisTuning.Titres.list)
+		assert(index.found == `0/{#index.cells} found`, index.found)
+		assert(index.cells[1].odds == "Common" and index.cells[2].odds == "1/50")
+		assert(index.cells[#index.cells].odds == "1/100K", index.cells[#index.cells].odds)
+		for _, cell in index.cells do
+			assert(cell.count == "Not found" and not cell.found and cell.name ~= "")
 		end
-		assert(string.find(board.footer, "money per roll", 1, true), board.footer)
 		s.ownedTitles = { "docker", "arrimeur" }
-		s.state.titres.equipped = { "arrimeur" }
-		board = QuaisView.titlesBoard(snap(s))
-		assert(board.subtitle == `2 of {#board.rows} found`)
-		assert(board.rows[1].state == "Owned" and not board.rows[1].equipped)
-		assert(board.rows[2].state == "Equipped" and board.rows[2].equipped)
-		assert(board.rows[3].state == "")
+		index = QuaisView.titlesIndex(snap(s))
+		assert(index.found == `2/{#index.cells} found`)
+		assert(index.cells[1].count == "Found" and index.cells[1].found)
+		assert(index.cells[3].count == "Not found")
 		assert(
-			board.rows[1].color.r ~= board.rows[2].color.r
-				or board.rows[1].color.g ~= board.rows[2].color.g
+			index.cells[1].color.r ~= index.cells[2].color.r
+				or index.cells[1].color.g ~= index.cells[2].color.g
 		)
-		assert(#QuaisView.titlesBoard(nil).rows > 0, "a broken snapshot never raises")
+		assert(#QuaisView.titlesIndex(nil).cells > 0, "a broken snapshot never raises")
+	end,
+
+	["titlesIndex: the times rolled come from titles.rolls when the snapshot has it"] = function()
+		local plain = snap(sessionIn("titres"))
+		local withRolls: any = table.clone(plain)
+		withRolls.titles =
+			{ owned = { "docker" }, equipped = {}, rolls = { docker = 41, arrimeur = 1500 } }
+		local index = QuaisView.titlesIndex(withRolls)
+		assert(index.cells[1].count == "x41", index.cells[1].count)
+		assert(index.cells[2].count == "x1500", index.cells[2].count)
+		assert(index.cells[3].count == "x0", index.cells[3].count)
+		assert(index.found == `1/{#index.cells} found`)
 	end,
 
 	-- title reel ---------------------------------------------------------------

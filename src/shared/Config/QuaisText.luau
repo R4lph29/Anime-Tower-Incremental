@@ -183,15 +183,15 @@ local QuaisText = {
 		confirmStays = "Titles and chest finds stay.",
 	},
 
-	-- the titles page of the titres room (QuaisView.titlesBoard), English
-	titlesBoard = {
-		title = "Titles",
-		found = "%d of %d found",
+	-- the titles index on the titres room's wall (QuaisView.titlesIndex), English
+	titlesIndex = {
+		title = "Titles Index",
+		foundLine = "%d/%d found",
 		odds = "1/%s",
 		common = "Common",
-		owned = "Owned",
-		equipped = "Equipped",
-		footer = "%s money per roll",
+		times = "x%s", -- times rolled
+		found = "Found",
+		notFound = "Not found",
 	},
 
 	-- the roll HUD of the titres room (QuaisReelController), English

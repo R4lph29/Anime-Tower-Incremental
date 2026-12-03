@@ -1064,54 +1064,59 @@ function QuaisView.roulette(snap: any): RouletteView
 	}
 end
 
--- Titles page ----------------------------------------------------------------------
+-- Titles index ---------------------------------------------------------------------
 
-export type TitlesBoardRow = {
+export type TitlesIndexCell = {
 	name: string,
 	color: Color, -- the colour of its rarity
 	odds: string, -- "1/50", "Common" for the first
-	state: string, -- "Equipped", "Owned" or ""
-	equipped: boolean,
+	count: string, -- "x41" (times rolled), or "Found" / "Not found" without a counter
+	found: boolean,
 }
 
-export type TitlesBoard = {
+export type TitlesIndex = {
 	title: string,
-	subtitle: string, -- "2 of 6 found"
-	rows: { TitlesBoardRow }, -- one per title, in roulette order
-	footer: string, -- "4M money per roll"
+	found: string, -- "2/6 found"
+	cells: { TitlesIndexCell }, -- one per title, in roulette order
 }
 
---- The titles page of the titres room: every title with its rarity colour and
---- odds, "Owned" or "Equipped" once drawn, the roll price as the footer.
-function QuaisView.titlesBoard(snap: any): TitlesBoard
+--- The titles index of the titres room's wall board: every title with its
+--- rarity colour and odds, how many times it was rolled ("xN", from
+--- `snap.titles.rolls`, a map title id -> count) and the N/M found line. A
+--- snapshot without the counter shows "Found" / "Not found" instead.
+function QuaisView.titlesIndex(snap: any): TitlesIndex
 	local s = tbl(snap)
-	local B = T.titlesBoard
+	local B = T.titlesIndex
 	local titles = tbl(s.titles)
 	local owned = stringSet(titles.owned)
-	local equipped = stringSet(titles.equipped)
-	local rows: { TitlesBoardRow } = {}
+	local rolls = if type(titles.rolls) == "table" then titles.rolls else nil
+	local cells: { TitlesIndexCell } = {}
 	local found = 0
 	for _, entry in QuaisTuning.Titres.list do
 		local isOwned = owned[entry.id] == true
-		local isEquipped = isOwned and equipped[entry.id] == true
 		if isOwned then
 			found += 1
 		end
-		table.insert(rows, {
+		local count: string
+		if rolls then
+			count = string.format(B.times, whole(num(rolls[entry.id], 0)))
+		else
+			count = if isOwned then B.found else B.notFound
+		end
+		table.insert(cells, {
 			name = (T.titles :: any)[entry.id] or entry.id,
 			color = rarityColor(entry.oneIn),
 			odds = if entry.oneIn <= 1
 				then B.common
 				else string.format(B.odds, QuaisView.shortCount(entry.oneIn)),
-			state = if isEquipped then B.equipped elseif isOwned then B.owned else "",
-			equipped = isEquipped,
+			count = count,
+			found = isOwned,
 		})
 	end
 	return {
 		title = B.title,
-		subtitle = string.format(B.found, found, #rows),
-		rows = rows,
-		footer = string.format(B.footer, textOf(tbl(s.roll).price)),
+		found = string.format(B.foundLine, found, #cells),
+		cells = cells,
 	}
 end
 
