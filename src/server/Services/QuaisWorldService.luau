@@ -316,11 +316,11 @@ local function build(): Folder
 	end
 	for _, node in ArbreLayout do
 		local tile = QuaisWorld.treeTile(node.id) :: Box
-		-- the plate turns half a turn so the top face's text reads upright for a
-		-- player walking in from the entry (-z) towards +z
+		-- the plate turns a quarter turn so the top face's text reads upright for
+		-- a player walking in from the entry (-z) towards +z (checked in Play)
 		local plate = makePart(tree, node.id, tile, Look.plateColor)
 		plate.CFrame = CFrame.new(tile.center.x, tile.center.y, tile.center.z)
-			* CFrame.Angles(0, math.pi, 0)
+			* CFrame.Angles(0, math.pi / 2, 0)
 		plate:SetAttribute("NodeId", node.id)
 		-- the coloured rim, a slab a little wider under the plate; the client
 		-- colours it by state (owned, buyable now, locked or too poor)
