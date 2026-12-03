@@ -1121,18 +1121,25 @@ return {
 			local f = g.facing
 			assert(f.y == 0 and math.abs(f.x * f.x + f.z * f.z - 1) < 1e-4, room.id)
 			-- inside the room, its bottom over the floor and its top under 12
+			-- (a guide hung from a gantry over the way in, rule 36 round 13b:
+			-- its bottom over the heads, 7.5 studs over the floor)
+			local hung = QuaisWorldLayout.hungGuides[room.id] == true
 			assert(
 				inside(room, { x = g.center.x, y = g.center.y, z = g.center.z }, { "x", "y", "z" }),
 				room.id
 			)
-			assert(g.center.y - g.size.y / 2 > room.floorY + 2, room.id)
-			assert(g.center.y + g.size.y / 2 < room.floorY + 12, room.id)
+			assert(g.center.y - g.size.y / 2 > room.floorY + (if hung then 7.5 else 2), room.id)
+			assert(hung or g.center.y + g.size.y / 2 < room.floorY + 12, room.id)
 			-- near the entry: at most 13 studs inside the front wall (the door's
-			-- plane), on the first stretch of a side wall
+			-- plane), on the first stretch of a side wall (a hung guide: at most
+			-- 20, over the way in; the rule 36 test checks the caisses' angle)
 			local door = assert(QuaisWorld.door(room.id))
 			local depth = (door.center.x - g.center.x) * door.facing.x
 				+ (door.center.z - g.center.z) * door.facing.z
-			assert(depth > 0 and depth < 13, `{room.id}: the guide is {depth} studs inside`)
+			assert(
+				depth > 0 and depth < (if hung then 20 else 13),
+				`{room.id}: the guide is {depth} studs inside`
+			)
 			-- its face looks at the player coming in (rule 36, round 13: until
 			-- then this asked for the room's middle, which the caisses' guide,
 			-- turned towards the door beside its room panel, no longer faces)
@@ -1161,7 +1168,7 @@ return {
 		end
 	end,
 
-	["rule 36: the caisses' guide and room panel side by side near the entry, facing the player coming in"] = function()
+	["rule 36: the caisses' guide and room panel side by side near the entry, straight ahead of the player coming in"] = function()
 		local g = assert(QuaisWorld.guide("caisses"))
 		local s = assert(QuaisWorld.sign("caisses"))
 		local f = g.facing
@@ -1190,14 +1197,21 @@ return {
 				cos >= math.cos(math.rad(45)),
 				`the {name} looks {math.deg(math.acos(cos))} degrees off the door`
 			)
-			-- on the right of a player coming in (facing -door.facing, his right
-			-- is that crossed with +y)
+			-- round 13b: within 30 degrees of straight ahead for a player in the
+			-- doorway (he looks along -door.facing; his right is that crossed
+			-- with +y). Until then the two stood right of the entry, turned 35
+			-- degrees towards the door, 74 to 82 degrees off straight ahead.
 			local right = { x = door.facing.z, z = -door.facing.x }
 			local side = (b.center.x - door.center.x) * right.x
 				+ (b.center.z - door.center.z) * right.z
-			assert(side > 0, `the {name} is on the left`)
-			-- its bottom edge over the floor
+			local ahead = math.deg(math.atan2(math.abs(side), depth))
+			assert(ahead <= 30, `the {name} is {ahead} degrees off straight ahead`)
+			-- its bottom edge over the floor; over the heads where it hangs
+			-- across the doorway's width (the way in stays clear)
 			assert(b.center.y - b.size.y / 2 >= room.floorY + 1.5, name)
+			if math.abs(side) - b.size.x / 2 < door.width / 2 then
+				assert(b.center.y - b.size.y / 2 >= room.floorY + 7.5, `the {name} is in the way`)
+			end
 		end
 		-- the crates' reach is clear of the panel (the guides' test checks the guide)
 		local area = QuaisWorld.crateArea()

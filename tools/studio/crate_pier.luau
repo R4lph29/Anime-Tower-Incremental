@@ -9,10 +9,13 @@
 --     centres, lifted 0.5);
 --   * a turquoise trim on the deck's edges, border posts and a rope around
 --     it, open in front (the way in from the door);
---   * the notice stand at the right of the entry, turned 35 degrees towards
---     the door: the server hangs the guide (GuideSupport_caisses) and the room
---     panel (Sign_caisses) side by side on it (rule 36; QuaisWorldLayout
---     guides.caisses / signs.caisses use the same numbers);
+--   * the notice gantry over the way in, 16 studs inside the doorway's
+--     plane: two posts and a beam with a turquoise trim; the server hangs the
+--     guide (GuideSupport_caisses, left of the doorway's axis) and the room
+--     panel (Sign_caisses, right of it) side by side under the beam, both
+--     facing the doorway, each 26 degrees off straight ahead for a player
+--     coming in (rule 36, round 13b; QuaisWorldLayout guides.caisses /
+--     signs.caisses use the same numbers);
 --   * CratePier.PropSlots: one placeholder per prop slot, named after the
 --     prop the Blender kit (assets/models/quais_props/) will put there:
 --     Crate_Wood, Crate_Gold, Bollard, RopeCoil, CrateStack, Barrel,
@@ -68,15 +71,17 @@ local FLOOR = -9 -- the floor's top, local y
 -- the deck (local x across, z in depth): in line with the doorway (x 1.3)
 local DECK = { x0 = -16.7, x1 = 19.3, z0 = 4.5, z1 = 48.5, top = FLOOR + 0.5 }
 local DECK_MID = Vector3.new((DECK.x0 + DECK.x1) / 2, 0, (DECK.z0 + DECK.z1) / 2)
--- the notice stand: from its outer end (by the right wall) along U, its
--- boards facing F (35 degrees from the doorway's axis towards the door)
-local ANGLE = math.rad(35)
-local F = Vector3.new(math.sin(ANGLE), 0, -math.cos(ANGLE))
-local U = Vector3.new(math.cos(ANGLE), 0, math.sin(ANGLE))
-local STAND_END = Vector3.new(-33, 0, -16)
-local GUIDE_AT = STAND_END + U * 5.25 -- the guide's middle (10 wide)
-local SIGN_AT = STAND_END + U * 21 -- the room panel's middle (20 wide)
-local STAND_LEN = 31.5
+-- the notice gantry: its boards face F (the doorway, square), side by side
+-- across the doorway's axis (local x 1.30981; the doorway's plane at local z
+-- -23.43958), 16 studs inside it; their tops level at BOARD_TOP
+local F = Vector3.new(0, 0, -1)
+local AXIS_X = 1.30981
+local STAND_Z = -23.43958 + 16
+local GUIDE_AT = Vector3.new(AXIS_X + 7.875, 0, STAND_Z) -- the guide's middle (10 wide)
+local SIGN_AT = Vector3.new(AXIS_X - 7.875, 0, STAND_Z) -- the room panel's middle (20 wide)
+local BOARD_TOP = FLOOR + 18
+local POST_L = AXIS_X + 13.475 -- 0.3 past the guide's outer edge (local +x)
+local POST_R = AXIS_X - 18.475 -- 0.3 past the panel's outer edge (local -x)
 
 local WOOD_DARK = Color3.fromRGB(44, 30, 24) -- QuaisWorldLayout.guideColor
 local WOOD_DECK = Color3.fromRGB(92, 62, 40)
@@ -360,36 +365,41 @@ for i, v in ring do
 	end
 end
 
--- the notice stand (rule 36) ------------------------------------------------------
+-- the notice gantry (rule 36, round 13b) ------------------------------------------
 do
-	local mid = STAND_END + U * (STAND_LEN / 2)
-	-- the panel's two back posts (the guide brings its own, server side)
-	for _, k in { -9.7, 9.7 } do
-		local p = SIGN_AT + U * k - F * 0.57
+	-- the beam: from 0.1 past one post to 0.1 past the other, its bottom 0.05
+	-- into the boards' tops, 0.1 behind their middle plane
+	local beamZ = STAND_Z - F.Z * 0.1
+	local beamLen = POST_L - POST_R + 0.6 + 0.2
+	local beamMid = Vector3.new((POST_L + POST_R) / 2, BOARD_TOP + 0.25, beamZ)
+	-- the two posts, from 0.05 into the floor to the beam's middle
+	local postTop = BOARD_TOP + 0.25
+	local postH = postTop - (FLOOR - 0.05)
+	for _, x in { POST_L, POST_R } do
 		part(
 			pierModel,
 			"Montant du pupitre",
-			Vector3.new(0.6, 12.9, 0.6),
-			facing(Vector3.new(p.X, FLOOR + 12.9 / 2, p.Z), F),
+			Vector3.new(0.6, postH, 0.6),
+			facing(Vector3.new(x, postTop - postH / 2, beamZ), F),
 			Enum.Material.Wood,
 			WOOD_DARK,
 			true
 		)
 	end
-	-- a beam over both boards, with a turquoise trim on its face
 	local beam = part(
 		pierModel,
 		"Auvent du pupitre",
-		Vector3.new(STAND_LEN + 1, 0.6, 1.2),
-		facing(Vector3.new(mid.X, FLOOR + 13.0, mid.Z) - F * 0.1, F),
+		Vector3.new(beamLen, 0.6, 1.2),
+		facing(beamMid, F),
 		Enum.Material.Wood,
 		WOOD_DARK
 	)
-	-- Front of `facing` is -z: the beam's front face is 0.6 along F
+	-- a turquoise trim on its face (Front of `facing` is -z: the face is 0.6
+	-- along F), 0.04 into it and 0.1 short of its ends
 	part(
 		pierModel,
 		"Liseré du pupitre",
-		Vector3.new(STAND_LEN + 1, 0.2, 0.1),
+		Vector3.new(beamLen - 0.2, 0.2, 0.1),
 		beam.CFrame * CFrame.new(0, 0, -0.6 - 0.01),
 		Enum.Material.SmoothPlastic,
 		TURQUOISE
@@ -583,8 +593,8 @@ end
 table.sort(summary)
 -- where the server hangs the boards (QuaisWorldLayout guides.caisses and
 -- signs.caisses must say the same)
-local g = BASE * Vector3.new(GUIDE_AT.X, FLOOR + 9, GUIDE_AT.Z)
-local sg = BASE * Vector3.new(SIGN_AT.X, FLOOR + 7, SIGN_AT.Z)
+local g = BASE * Vector3.new(GUIDE_AT.X, BOARD_TOP - 5.625 / 2, GUIDE_AT.Z)
+local sg = BASE * Vector3.new(SIGN_AT.X, BOARD_TOP - 10 / 2, SIGN_AT.Z)
 local fw = BASE:VectorToWorldSpace(F)
 local boards = string.format(
 	"guide (%.3f, %.3f, %.3f), sign (%.3f, %.3f, %.3f), facing (%.7f, 0, %.7f)",

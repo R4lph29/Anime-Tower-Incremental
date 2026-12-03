@@ -238,12 +238,15 @@ local QuaisWorldLayout = {
 	-- titres' on the left (its right wall carries the upgrades) and the
 	-- registre's on the inside of its front wall, left of the doorway, 9 wide
 	-- and higher, over the mooring post (its side walls are full: fresco,
-	-- barrels, ship, crates). The caisses' (rule 36, round 13) stands beside
-	-- its room panel on one notice stand, right of the entry, both turned 35
-	-- degrees from the doorway's axis towards the door (facing the player
-	-- coming in), their tops level (the guide's middle 9 studs over the
-	-- floor, the panel's 7). Placed and checked clear of every fixture in the
-	-- Studio place.
+	-- barrels, ship, crates). The caisses' (rule 36, rounds 13 and 13b) hangs
+	-- beside its room panel under one gantry over the way in, 16 studs inside
+	-- the doorway's plane, both facing the doorway square: the guide left of
+	-- the doorway's axis, the panel right of it, 0.75 studs apart, each
+	-- 26 degrees off straight ahead for a player coming in; their tops level
+	-- 18 studs over the floor (the panel's bottom at 8, over the heads). It
+	-- has no posts of its own (`hungGuides`): the gantry's posts and beam are
+	-- place parts (tools/studio/crate_pier.luau). Placed and checked clear of
+	-- every fixture in the Studio place.
 	guides = {
 		registre = {
 			center = { x = 5036.014, y = 197.333, z = -130.669 },
@@ -256,8 +259,8 @@ local QuaisWorldLayout = {
 			size = { x = 10, y = 5.625, z = 0.3 },
 		},
 		caisses = {
-			center = { x = 5038.242, y = 271.583, z = -20.532 },
-			facing = { x = -0.8001251, y = 0, z = -0.5998331 },
+			center = { x = 5045.017, y = 277.771, z = -58.216 },
+			facing = { x = -0.9994743, y = 0, z = -0.0324216 },
 			size = { x = 10, y = 5.625, z = 0.3 },
 		},
 		arbre = {
@@ -278,6 +281,9 @@ local QuaisWorldLayout = {
 	},
 	guideColor = { 44, 30, 24 }, -- the board and its posts, dark wood
 	guidePost = 0.5, -- a post's side, studs
+	-- the guides that hang from a place gantry instead of standing on their
+	-- own two posts (the server makes no posts for them)
+	hungGuides = { caisses = true } :: { [string]: boolean },
 
 	-- The titres' roll circle (Cercle des titres, 16 across): standing in it
 	-- rolls titles. `center` on the floor top.
@@ -413,15 +419,15 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
-		-- the caisses' stands on the notice stand right of the entry (rule 36,
-		-- round 13), beside the guide (0.75 studs between them), turned 35
-		-- degrees from the doorway's axis towards the door, its middle 7 studs
-		-- over the floor; two posts and an awning behind it
-		-- (tools/studio/crate_pier.luau), 2.4 studs off the pier
+		-- the caisses' hangs under the gantry over the way in (rule 36, rounds
+		-- 13 and 13b), right of the doorway's axis, beside the guide (0.75 studs
+		-- between them), 16 studs inside the doorway's plane, facing the doorway
+		-- square, its middle 13 studs over the floor (its bottom at 8); the
+		-- gantry's posts and beam are place parts (tools/studio/crate_pier.luau)
 		caisses = {
-			center = { x = 5047.690, y = 269.583, z = -33.134 },
+			center = { x = 5044.506, y = 275.583, z = -42.474 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = -0.8001251, y = 0, z = -0.5998331 },
+			facing = { x = -0.9994743, y = 0, z = -0.0324216 },
 		},
 		-- the arbre's stands 1.8 studs off its -x side wall (on the right of a
 		-- player coming in), facing +x, beside the first two rows of plates

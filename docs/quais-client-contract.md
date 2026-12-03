@@ -574,13 +574,13 @@ Built by the server under `Workspace.Quais` (any depth; Models with
 | `Boards.BoardSupport_titresUpgrades` | (4899.424, 343.333, -16.335): flat on the titres' right wall (-x), middle 6.5 over the floor | 16 x 10.4 x 0.2 (800:520) | (0.9994743, 0, 0.0324216) | invisible, CanQuery true (buttons) |
 | `Guides.GuideSupport_registre` | (5036.014, 197.333, -130.669): inside the front wall, left of the doorway, over the mooring post | 9 x 5.0625 x 0.3 | (0.0324216, 0, -0.9994743) | dark wood (44, 30, 24) on two posts `GuidePost_registre` |
 | `Guides.GuideSupport_den` | (4938.193, 218.383, -148.657): -z side wall, by the entry | 10 x 5.625 x 0.3 | (-0.0324216, 0, 0.9994743) | same |
-| `Guides.GuideSupport_caisses` | (5038.242, 271.583, -20.532): on the notice stand right of the entry, beside `Sign_caisses` (round 13, rule 36) | 10 x 5.625 x 0.3 | (-0.8001251, 0, -0.5998331) | same |
+| `Guides.GuideSupport_caisses` | (5045.017, 277.771, -58.216): hung under the notice gantry over the way in, left of the doorway's axis, beside `Sign_caisses` (rule 36, round 13b) | 10 x 5.625 x 0.3 | (-0.9994743, 0, -0.0324216) | dark wood (44, 30, 24), no posts (`QuaisWorldLayout.hungGuides`) |
 | `Guides.GuideSupport_arbre` | (5049.379, 292.633, -136.939): +x side wall, by the entry | 10 x 5.625 x 0.3 | (-0.9994743, 0, -0.0324216) | same |
 | `Guides.GuideSupport_titres` | (4966.452, 342.133, -36.173): +x side wall (left of the entry) | 10 x 5.625 x 0.3 | (-0.9994743, 0, -0.0324216) | same |
 | `Guides.GuideSupport_boss` | (5036.785, 366.883, -6.771): +z side wall, by the entry | 10 x 5.625 x 0.3 | (0.0324216, 0, -0.9994743) | same |
 
-Moved signs: `Sign_caisses` (5047.690, 269.583, -33.134) facing
-(-0.8001251, 0, -0.5998331) since round 13 (see below); `Sign_titres` (4965.731, 344.133, -13.944) facing
+Moved signs: `Sign_caisses` (5044.506, 275.583, -42.474) facing
+(-0.9994743, 0, -0.0324216) since round 13b (see below); `Sign_titres` (4965.731, 344.133, -13.944) facing
 (-0.9994743, 0, -0.0324216) on the titres' left wall; `Sign_rebirth`
 (5138.244, 368.88, -33.998). `Sign_boss` is gone.
 
@@ -593,8 +593,9 @@ radius 8), `QuaisWorld.inRollCircle(pos)`, `QuaisWorld.robuxStand("titres")`
 
 Crate props (Studio place, not Rojo): `ReplicatedStorage.QuaisProps.QuaisCrate`
 and `ReplicatedStorage.QuaisProps.QuaisCrateGolden`, Models 3 x 3 x 3 (3.06
-with the ropes), PrimaryPart `Body`, 28 anchored parts, none colliding or
-touching (`Body` alone has CanQuery). Clone, `PivotTo` the crate's centre.
+across and 3.1 high with the ropes), PrimaryPart `Body`, 28 anchored parts,
+none colliding or touching (`Body` alone has CanQuery), no two sharing a face
+(round 13b). Clone, `PivotTo` the crate's centre.
 
 ## The crates' pier (round 13, 2026-12-03)
 
@@ -608,15 +609,18 @@ is at y 264.583 (floor 262.583 + 0.5 + 1.5; was 264.083 on the floor).
 (`Caisses.CRATE_GAP` 1, was 4). Positions come from `snap.world.crates` as
 before: nothing to change on the client but the new height.
 
-`GuideSupport_caisses` and `Sign_caisses` stand side by side on one notice stand
-right of the entry (0.75 studs apart, tops level, both turned 35 degrees from
-the doorway's axis towards the door): values in the table and "Moved signs"
-above. Built server side as before; the stand's posts and awning are place
-parts (`Décor.CratePier`).
+`GuideSupport_caisses` and `Sign_caisses` hang side by side under one notice
+gantry over the way in (round 13b): 16 studs inside the doorway's plane, the
+guide left of the doorway's axis and the panel right of it, 0.75 studs apart,
+both facing the doorway square, each 26 degrees off straight ahead for a player
+coming in, their tops level 18 studs over the floor (the panel's bottom at 8,
+over the heads): values in the table and "Moved signs" above. Built server side
+as before; the guide gets no posts. The gantry's two posts, beam and trim are
+place parts (`Décor.CratePier`).
 
 Place parts (Studio, not Rojo; `tools/studio/crate_pier.luau`):
 `Workspace["Piece carree"].Zone_01_Arlong.Salles["E04 - Quai de pêche"].Décor.CratePier`
-holds the deck (`Deck`), the trim, the posts and ropes, the notice stand and
+holds the deck (`Deck`), the trim, the posts and ropes, the notice gantry and
 `PropSlots`: one placeholder per prop slot, named `Crate_Wood` (2), `Crate_Gold`
 (1), `Bollard` (2), `RopeCoil` (2), `CrateStack` (2), `Barrel` (3),
 `PierBorderPost` (13) and `LampPost` (4, each with the pier's light), each with

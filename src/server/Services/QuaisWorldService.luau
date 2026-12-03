@@ -256,7 +256,9 @@ end
 
 -- The GUIDE sign of each room (QuaisWorldLayout.guides): a dark wooden board
 -- `GuideSupport_<room>` (the client draws the guide on its Front face) on two
--- posts down to the floor, a little behind it. Nothing collides with them.
+-- posts down to the floor, a little behind it, but for the guides that hang
+-- from a place gantry (QuaisWorldLayout.hungGuides). Nothing collides with
+-- them.
 local function buildGuides(folder: Folder)
 	local guides = Instance.new("Model")
 	guides.Name = "Guides"
@@ -271,6 +273,9 @@ local function buildGuides(folder: Folder)
 			board.Name = `GuideSupport_{room.id}`
 			board.Material = Enum.Material.Wood
 			board.Color = wood
+			if QuaisWorldLayout.hungGuides[room.id] then
+				continue
+			end
 			-- the posts: from the floor to half a post over the board, at its
 			-- two edges, behind its face
 			local top = guide.center.y + guide.size.y / 2 + side / 2

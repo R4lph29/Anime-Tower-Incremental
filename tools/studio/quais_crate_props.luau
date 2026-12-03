@@ -7,7 +7,13 @@
 -- seam plank across each side, 8 corner brackets, two rope bands crossing on
 -- the lid and a small tag on the front. 28 parts, all anchored, none
 -- colliding or touching (the game sets what it needs on the clone).
--- Replayable: an existing model of the same name is replaced.
+-- No two parts share a face (round 13b, z-fighting): the 4 battens along x
+-- run the full side and hold the corners, the 8 others stop at them, and the
+-- seams sink 0.02 into the body, and the second rope band rides over the
+-- first.
+-- Replayable: an existing model of the same name is replaced, and so is
+-- every clone of it placed in the Workspace (the crate pier's PropSlots,
+-- tools/studio/crate_pier.luau), at the same pivot.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -64,26 +70,31 @@ local function build(name: string, look: Look): Model
 	for _, axis in { "X", "Y", "Z" } do
 		for _, s1 in { -1, 1 } do
 			for _, s2 in { -1, 1 } do
+				-- along x the full side (the corners); along y and z between
+				-- the x battens' ends, so no two battens overlap
 				local size, at
 				if axis == "X" then
 					size, at =
 						Vector3.new(SIZE, t, t), Vector3.new(0, s1 * (h - t / 2), s2 * (h - t / 2))
 				elseif axis == "Y" then
 					size, at =
-						Vector3.new(t, SIZE, t), Vector3.new(s1 * (h - t / 2), 0, s2 * (h - t / 2))
+						Vector3.new(t, SIZE - 2 * t, t),
+						Vector3.new(s1 * (h - t / 2), 0, s2 * (h - t / 2))
 				else
 					size, at =
-						Vector3.new(t, t, SIZE), Vector3.new(s1 * (h - t / 2), s2 * (h - t / 2), 0)
+						Vector3.new(t, t, SIZE - 2 * t),
+						Vector3.new(s1 * (h - t / 2), s2 * (h - t / 2), 0)
 				end
 				part("Batten", size, CFrame.new(at), look.batten, look.battenMat)
 			end
 		end
 	end
 	for _, f in { Vector3.xAxis, -Vector3.xAxis, Vector3.zAxis, -Vector3.zAxis } do
+		-- from 0.02 inside the body's face (h - 0.15) to 0.12 out of it
 		local size = if f.X ~= 0
-			then Vector3.new(0.12, 0.22, SIZE - 2 * t)
-			else Vector3.new(SIZE - 2 * t, 0.22, 0.12)
-		part("Seam", size, CFrame.new(f * (h - 0.09)), look.batten, look.battenMat)
+			then Vector3.new(0.14, 0.22, SIZE - 2 * t)
+			else Vector3.new(SIZE - 2 * t, 0.22, 0.14)
+		part("Seam", size, CFrame.new(f * (h - 0.1)), look.batten, look.battenMat)
 	end
 	for _, x in { -1, 1 } do
 		for _, y in { -1, 1 } do
@@ -105,9 +116,10 @@ local function build(name: string, look: Look): Model
 		look.rope,
 		Enum.Material.Fabric
 	)
+	-- the second band rides 0.02 over the first where they cross on the lid
 	part(
 		"Rope",
-		Vector3.new(0.24, SIZE + 0.06, SIZE + 0.06),
+		Vector3.new(0.24, SIZE + 0.1, SIZE + 0.06),
 		CFrame.new(-0.55, 0, 0),
 		look.rope,
 		Enum.Material.Fabric
@@ -145,4 +157,25 @@ build("QuaisCrateGolden", {
 	rope = Color3.fromRGB(120, 64, 30),
 	tag = Color3.fromRGB(120, 60, 24),
 })
-print("[quais_crate_props] QuaisCrate and QuaisCrateGolden in ReplicatedStorage.QuaisProps")
+
+-- the clones placed in the Workspace take the new look, at the same pivot
+local refreshed = 0
+for _, d in workspace:GetDescendants() do
+	if d:IsA("Model") and (d.Name == "QuaisCrate" or d.Name == "QuaisCrateGolden") then
+		local src = folder:FindFirstChild(d.Name) :: Model
+		local c = src:Clone()
+		for _, p in c:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.CanQuery = false
+				p.CanTouch = false
+			end
+		end
+		c:PivotTo(d:GetPivot())
+		c.Parent = d.Parent
+		d:Destroy()
+		refreshed += 1
+	end
+end
+print(
+	`[quais_crate_props] QuaisCrate and QuaisCrateGolden in ReplicatedStorage.QuaisProps; {refreshed} placed clones refreshed`
+)
