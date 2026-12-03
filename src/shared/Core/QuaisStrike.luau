@@ -94,7 +94,9 @@ function QuaisStrike.step(clock: Clock, dt: number, period: number, run: boolean
 	if not (dt > 0) then
 		return false
 	end
-	local length = math.clamp(period, QuaisStrike.MIN_PERIOD, QuaisStrike.MAX_PERIOD)
+	-- a broken period (NaN) counts as the default one
+	local safe = if period == period then period else QuaisTuning.SmugglersDen.strikeInterval
+	local length = math.clamp(safe, QuaisStrike.MIN_PERIOD, QuaisStrike.MAX_PERIOD)
 	if not clock.active then
 		if not run then
 			return false
@@ -151,7 +153,11 @@ function QuaisStrike.period(snap: any): number
 		end
 	end
 	local speed = Arbre.effectsOf(owned).strikeSpeed
-	return Chests.strikeInterval(QuaisTuning.SmugglersDen, speed or 1)
+	local seconds = Chests.strikeInterval(QuaisTuning.SmugglersDen, speed or 1)
+	if seconds ~= seconds or seconds <= 0 or seconds == math.huge then
+		return QuaisTuning.SmugglersDen.strikeInterval
+	end
+	return seconds
 end
 
 -- The found item's flight ---------------------------------------------------------
@@ -186,5 +192,38 @@ function QuaisStrike.shake(t: number): number
 	local x = 1 - t / QuaisStrike.SHAKE_TIME
 	return x * x
 end
+
+-- The chest's motion ----------------------------------------------------------------
+
+QuaisStrike.TURN_SPEED = 0.6 -- radians per second, the slow turn
+QuaisStrike.BOB_HEIGHT = 0.35 -- studs, how far it floats up and down
+QuaisStrike.BOB_SPEED = 1.7 -- radians per second
+QuaisStrike.SHAKE_OFFSET = 0.35 -- studs, the shake at its hardest
+QuaisStrike.SHAKE_ROLL = 0.14 -- radians, the roll at its hardest
+
+--- How the chest is moved away from its anchor, `elapsed` seconds into the
+--- session and `sinceImpact` seconds after the last impact: an offset in studs
+--- from the anchor, the yaw (the slow turn) and a roll in radians. The chest
+--- is placed at `anchor + offset`, turned about its own centre: the offset
+--- stays within MAX_OFFSET studs of the anchor, whatever the angle.
+function QuaisStrike.chestMotion(
+	elapsed: number,
+	sinceImpact: number
+): { x: number, y: number, z: number, yaw: number, roll: number }
+	local shake = QuaisStrike.shake(sinceImpact)
+	local x, y, z, roll =
+		0, math.sin(elapsed * QuaisStrike.BOB_SPEED) * QuaisStrike.BOB_HEIGHT, 0, 0
+	if shake > 0 then
+		local amount = QuaisStrike.SHAKE_OFFSET * shake
+		x += math.sin(elapsed * 95) * amount
+		y += 0.6 * math.cos(elapsed * 83) * amount
+		z += math.sin(elapsed * 71 + 1) * amount
+		roll = QuaisStrike.SHAKE_ROLL * shake * math.sin(elapsed * 110)
+	end
+	return { x = x, y = y, z = z, yaw = elapsed * QuaisStrike.TURN_SPEED, roll = roll }
+end
+
+-- the farthest the chest's centre can be from its anchor
+QuaisStrike.MAX_OFFSET = QuaisStrike.BOB_HEIGHT + QuaisStrike.SHAKE_OFFSET * math.sqrt(1 + 0.36 + 1)
 
 return QuaisStrike

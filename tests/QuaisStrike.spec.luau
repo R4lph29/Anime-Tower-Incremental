@@ -168,4 +168,34 @@ return {
 		assert(QuaisStrike.shake(QuaisStrike.SHAKE_TIME) == 0)
 		assert(QuaisStrike.shake(-1) == 0 and QuaisStrike.shake(5) == 0)
 	end,
+
+	["the chest stays on its anchor and turns about its own centre"] = function()
+		local worst = 0
+		for i = 0, 2000 do
+			local elapsed = i * 0.0137
+			for _, since in { 0, 0.05, 0.2, 5 } do
+				local m = QuaisStrike.chestMotion(elapsed, since)
+				local away = math.sqrt(m.x * m.x + m.y * m.y + m.z * m.z)
+				worst = math.max(worst, away)
+				assert(away <= QuaisStrike.MAX_OFFSET + 1e-9, `{away} studs away at {elapsed}`)
+				assert(math.abs(m.roll) <= QuaisStrike.SHAKE_ROLL + 1e-9)
+			end
+		end
+		assert(QuaisStrike.MAX_OFFSET < 1.5, "a small radius, never the world origin")
+		assert(worst > 0.3, "it does move")
+		-- the yaw grows without moving the centre: at a given moment the
+		-- offset does not depend on how far it has turned
+		local a = QuaisStrike.chestMotion(0, 5)
+		assert(a.x == 0 and a.y == 0 and a.z == 0 and a.yaw == 0 and a.roll == 0)
+		assert(QuaisStrike.chestMotion(100, 5).yaw > 50)
+	end,
+
+	["a NaN period counts as the default period"] = function()
+		local nan = 0 / 0
+		local clock = QuaisStrike.newClock()
+		local impacts = run(clock, 3.05, nan, true)
+		assert(#impacts == 3, `{#impacts} impacts with a NaN period`)
+		assert(clock.phase == clock.phase, "the phase is a number")
+		assert(near(QuaisStrike.period({ tree = { owned = {} } }), 1))
+	end,
 }

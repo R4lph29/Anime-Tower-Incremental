@@ -34,9 +34,6 @@ local Screen = require(script.Parent.Parent.QuaisUi.Screen)
 local T = QuaisText.ui
 
 local WAIT = 30 -- seconds to wait for the den's parts to replicate
-local TURN_SPEED = 0.6 -- radians per second, the chest's slow turn
-local BOB_HEIGHT = 0.35 -- studs, how far the chest floats up and down
-local BOB_SPEED = 1.7 -- radians per second
 local FACE_SPEED = 10 -- how fast the character turns to the chest
 
 local QuaisChestsController = Knit.CreateController({
@@ -231,7 +228,8 @@ local function buildChest(parent: Instance, base: Vector3): Chest
 		Enum.Material.SmoothPlastic
 	)
 	sparks.Transparency = 1
-	model.PrimaryPart = body
+	-- the whole turns about the anchor (the chest's centre), not the body's
+	model.WorldPivot = CFrame.new(base)
 
 	-- everything is placed once, relative to the body; the whole is moved by
 	-- PivotTo at each frame
@@ -301,6 +299,8 @@ function QuaisChestsController:KnitStart()
 	local lastStrikes: number? = nil
 	local lastSeq: number? = nil
 	local rig: Rig? = nil
+	local failed: { character: Model, retryAt: number }? = nil
+	local stopped = false -- the trove was cleaned: nothing may be added any more
 	local chest: Chest? = nil
 	local boardPart: BasePart? = nil
 	local sinceImpact = math.huge
@@ -456,22 +456,12 @@ function QuaisChestsController:KnitStart()
 		if current == nil then
 			return
 		end
-		local shake = QuaisStrike.shake(sinceImpact)
-		local bob = math.sin(elapsed * BOB_SPEED) * BOB_HEIGHT
-		local offset = Vector3.new(0, bob, 0)
-		local roll = 0
-		if shake > 0 then
-			offset += Vector3.new(
-				math.sin(elapsed * 95),
-				0.6 * math.cos(elapsed * 83),
-				math.sin(elapsed * 71 + 1)
-			) * (0.35 * shake)
-			roll = 0.14 * shake * math.sin(elapsed * 110)
-		end
+		local motion = QuaisStrike.chestMotion(elapsed, sinceImpact)
+		-- PivotTo is absolute: the model's pivot is the anchor, so the chest
+		-- stays on it and turns about its own centre
 		current.model:PivotTo(
-			CFrame.new(current.base + offset)
-				* CFrame.Angles(0, elapsed * TURN_SPEED, roll)
-				* CFrame.new(-current.base)
+			CFrame.new(current.base + Vector3.new(motion.x, motion.y, motion.z))
+				* CFrame.Angles(0, motion.yaw, motion.roll)
 		)
 	end
 
@@ -495,7 +485,22 @@ function QuaisChestsController:KnitStart()
 			rig = nil -- the old character is gone with its prop
 		end
 		if rig == nil and character then
-			rig = Hammer.attach(character)
+			-- a character that cannot swing is not tried again at every frame:
+			-- an R6 never, an R15 that is still loading once a second
+			local now = os.clock()
+			if failed == nil or failed.character ~= character or now >= failed.retryAt then
+				rig = Hammer.attach(character)
+				if rig == nil then
+					local humanoid = character:FindFirstChildOfClass("Humanoid")
+					local r6 = humanoid ~= nil and humanoid.RigType == Enum.HumanoidRigType.R6
+					if failed == nil or failed.character ~= character then
+						warn("[Quais] this character has no R15 right arm: no hammer swing")
+					end
+					failed = { character = character, retryAt = if r6 then math.huge else now + 1 }
+				else
+					failed = nil
+				end
+			end
 		end
 		local current = rig
 		if current then
@@ -518,6 +523,7 @@ function QuaisChestsController:KnitStart()
 	end)
 	trove:Add(releaseRig)
 	trove:Add(function()
+		stopped = true
 		for _, pop in pops do
 			pop.part:Destroy()
 		end
@@ -564,19 +570,25 @@ function QuaisChestsController:KnitStart()
 			return
 		end
 		local anchor = den:WaitForChild("ChestAnchor", WAIT)
+		if stopped then
+			return
+		end
 		if anchor and anchor:IsA("BasePart") then
 			chest = buildChest(den, anchor.Position)
 		else
 			warn("[Quais] the chest anchor is missing")
 		end
 		local support = den:WaitForChild("BoardSupport_den", WAIT)
+		if stopped then
+			return
+		end
 		if support and support:IsA("BasePart") then
 			boardPart = support
 			mountBoard(support)
 		else
 			warn("[Quais] the loot board's support is missing")
 		end
-		onSnapshot(quais:GetSnapshot())
+		renderBoard(quais:GetSnapshot())
 	end)
 
 	onSnapshot(quais:GetSnapshot())
