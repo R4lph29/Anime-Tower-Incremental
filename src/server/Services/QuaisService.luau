@@ -528,6 +528,36 @@ function QuaisService.Client:DevUnlockAll(player: Player)
 	return true
 end
 
+-- STUDIO ONLY, for tests: adds 1e12 money and 1e9 jetons, on every call
+-- (QuaisServerLogic.devGiveMoney). Refused ("refused") on any server that is
+-- not Studio's.
+function QuaisService.Client:DevGiveMoney(player: Player)
+	if not RunService:IsStudio() then
+		return false, "refused"
+	end
+	local ctx = contexts[player]
+	if ctx == nil then
+		return false, "error"
+	end
+	QuaisServerLogic.devGiveMoney(ctx.session)
+	return true
+end
+
+-- STUDIO ONLY, for tests: this run's boss is beaten (QuaisServerLogic
+-- .devBeatBoss), so the rebirth can be tried. Refused ("refused") on any
+-- server that is not Studio's.
+function QuaisService.Client:DevBeatBoss(player: Player)
+	if not RunService:IsStudio() then
+		return false, "refused"
+	end
+	local ctx = contexts[player]
+	if ctx == nil then
+		return false, "error"
+	end
+	QuaisServerLogic.devBeatBoss(ctx.session)
+	return true
+end
+
 -- The client listens: from now on snapshots and notices go to it. The notices
 -- queued before go out at once (handle), then one snapshot.
 function QuaisService.Client:Ready(player: Player, ...: any)

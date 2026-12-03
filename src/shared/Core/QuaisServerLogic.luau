@@ -548,7 +548,7 @@ function QuaisServerLogic.rebirth(ctx: Context, now: number, pos: Pos?): (boolea
 	return ok, reason
 end
 
--- The Studio-only test unlock ------------------------------------------------------
+-- The Studio-only test helpers -----------------------------------------------------
 
 QuaisServerLogic.DEV_MONEY = 1e15
 QuaisServerLogic.DEV_JETONS = 1e9
@@ -563,6 +563,27 @@ function QuaisServerLogic.devUnlockAll(s: Session)
 	end
 	s.money = BigNum.new(QuaisServerLogic.DEV_MONEY)
 	s.jetons = QuaisServerLogic.DEV_JETONS
+end
+
+QuaisServerLogic.DEV_GIVE_MONEY = 1e12
+QuaisServerLogic.DEV_GIVE_JETONS = 1e9
+
+--- For tests in Studio only (the service refuses it anywhere else): adds
+--- DEV_GIVE_MONEY money and DEV_GIVE_JETONS jetons to the session, on every
+--- call. Nothing else changes.
+function QuaisServerLogic.devGiveMoney(s: Session)
+	s.money = BigNum.add(s.money, BigNum.new(QuaisServerLogic.DEV_GIVE_MONEY))
+	s.jetons += QuaisServerLogic.DEV_GIVE_JETONS
+end
+
+--- For tests in Studio only (the service refuses it anywhere else): this
+--- run's boss is beaten, as if the last hit had landed (a fight on ends, the
+--- restart delay of a lost one is cleared), so the rebirth door opens and the
+--- rebirth can be tried. Nothing else changes (no money, no reward).
+function QuaisServerLogic.devBeatBoss(s: Session)
+	s.fight = nil
+	s.restartIn = 0
+	s.bossDefeated = true
 end
 
 --- One client request: rate limit, then argument check, then the session.

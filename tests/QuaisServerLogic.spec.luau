@@ -1234,4 +1234,53 @@ return {
 		assert(s.striking == true, "striking")
 		assert(QuaisSession.snapshot(s).smugglersDen.striking == true, "the snapshot says so")
 	end,
+
+	["devGiveMoney: 1e12 money and 1e9 jetons more on every call, nothing else"] = function()
+		local ctx = newContext()
+		local s = ctx.session
+		s.money = BigNum.new(500)
+		s.jetons = 7
+		local stairs = s.stairs
+		QuaisServerLogic.devGiveMoney(s)
+		local once = BigNum.toNumber(s.money)
+		assert(math.abs(once - (1e12 + 500)) < 1, tostring(once))
+		assert(s.jetons == 1e9 + 7, tostring(s.jetons))
+		QuaisServerLogic.devGiveMoney(s)
+		local twice = BigNum.toNumber(s.money)
+		assert(math.abs(twice - (2e12 + 500)) < 1, tostring(twice))
+		assert(s.jetons == 2e9 + 7, tostring(s.jetons))
+		assert(QuaisServerLogic.DEV_GIVE_MONEY == 1e12 and QuaisServerLogic.DEV_GIVE_JETONS == 1e9)
+		-- nothing else: no stair, no door, no upgrade
+		assert(s.stairs == stairs and next(s.doors) == nil)
+		assert(s.state.registre.rendement == 0 and s.bossDefeated == false)
+	end,
+
+	["devBeatBoss: a fight on ends beaten, the rebirth door opens and the rebirth goes through"] = function()
+		local ctx = newContext()
+		local s = ctx.session
+		assert(QuaisSession.rebirthDoorOpen(s) == false, "shut before")
+		assert(select(2, QuaisSession.rebirth(s)) == "boss", "refused before")
+		-- a fight on, and a lost one's restart delay
+		s.fight = { lives = 1, hp = BigNum.new(10), hitCooldown = 0 }
+		s.restartIn = 5
+		QuaisServerLogic.devBeatBoss(s)
+		assert(s.bossDefeated == true and s.fight == nil and s.restartIn == 0)
+		assert(QuaisSession.rebirthDoorOpen(s), "the door opens")
+		-- no reward: the money is unchanged, and a new fight is refused
+		assert(BigNum.isZero(s.money), "no money given")
+		s.room = "boss"
+		local ok, reason = QuaisSession.startBoss(s)
+		assert(not ok and reason == "defeated", tostring(reason))
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.boss.defeated == true and snap.rebirth.doorOpen == true)
+		-- with the price in hand, the rebirth goes through
+		s.money = QuaisSession.rebirthPrice(0)
+		local done, why = QuaisSession.rebirth(s)
+		assert(done, tostring(why))
+		assert(s.state.rebirths == 1 and s.bossDefeated == false)
+		-- twice in a row stays beaten, nothing else moves
+		QuaisServerLogic.devBeatBoss(s)
+		QuaisServerLogic.devBeatBoss(s)
+		assert(s.bossDefeated == true and s.state.rebirths == 1)
+	end,
 }

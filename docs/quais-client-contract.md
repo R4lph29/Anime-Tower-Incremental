@@ -104,6 +104,29 @@ local service = Knit.GetService("QuaisService")
 print(service:DevUnlockAll()) --> true (Studio) / false, "refused" (live)
 ```
 
+### `DevGiveMoney()`: STUDIO ONLY (test helper)
+
+**Studio only. Never call it from game code.** Refused like `DevUnlockAll`
+(`(false, "refused")` wherever `RunService:IsStudio()` is false). Each call adds
+1e12 money (`QuaisServerLogic.DEV_GIVE_MONEY`) and 1e9 jetons
+(`DEV_GIVE_JETONS`) to the session: nothing else. Answers `true`, or
+`(false, "error")` before the player's session exists. Pure rule:
+`QuaisServerLogic.devGiveMoney`.
+
+### `DevBeatBoss()`: STUDIO ONLY (test helper)
+
+**Studio only. Never call it from game code.** Refused like `DevUnlockAll`.
+This run's boss is beaten, as if the last hit had landed: a fight on ends, the
+restart delay of a lost one is cleared, `boss.defeated` is true in the next
+snapshot, so `rebirth.doorOpen` is true and the rebirth can be tried (with its
+price in hand). No reward, no money. Answers `true`, or `(false, "error")`
+before the player's session exists. Pure rule: `QuaisServerLogic.devBeatBoss`.
+
+```lua
+print(service:DevGiveMoney()) --> true (Studio) / false, "refused" (live)
+print(service:DevBeatBoss()) --> true (Studio) / false, "refused" (live)
+```
+
 ## Signals
 
 ### The ready handshake
