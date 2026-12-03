@@ -94,12 +94,14 @@ end
 --- canvas is the screen's reference size, holding a copy of the screen's
 --- first frame (what the CanvasFrame holds, without its UIScale: a part's
 --- face is not rescaled by the window). Added to `trove`. Nil when the screen
---- is missing.
+--- is missing. `instanceName` (default: `name`) names the SurfaceGui, so one
+--- screen can be drawn on several parts.
 function Screen.mountSurface(
 	name: string,
 	trove: any,
 	part: BasePart,
-	face: Enum.NormalId
+	face: Enum.NormalId,
+	instanceName: string?
 ): SurfaceGui?
 	local folder = script.Parent:FindFirstChild("Screens")
 	local source = if folder then folder:FindFirstChild(name) else nil
@@ -116,12 +118,14 @@ function Screen.mountSurface(
 		warn(`[Quais] the screen {name} could not be mounted on a surface`)
 		return nil
 	end
-	local old = playerGui:FindFirstChild(name)
+	-- a screen drawn on several parts (the guide signs) gives each its own name
+	local own = instanceName or name
+	local old = playerGui:FindFirstChild(own)
 	if old then
 		old:Destroy()
 	end
 	local surface = Instance.new("SurfaceGui")
-	surface.Name = name
+	surface.Name = own
 	surface.Adornee = part
 	surface.Face = face
 	surface.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize

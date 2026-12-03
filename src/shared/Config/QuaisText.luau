@@ -16,6 +16,59 @@ local QuaisText = {
 		boss = "The Boss",
 	},
 
+	-- the guide sign of each room (QuaisGuideController): a title and three
+	-- numbered lines saying what to do, by room id
+	guides = {
+		registre = {
+			title = "Ledger",
+			lines = {
+				"Stand in the Ledger and your money grows by itself.",
+				"Spend it on Yield, Frequency and Speed on the sign.",
+				"Climb the stairs: every door you open leads to a new game.",
+			},
+		},
+		den = {
+			title = "Smuggler's Chest",
+			lines = {
+				"Stand in the square and you hit the chest on your own.",
+				"Each chest can drop rare items that boost your money.",
+				"The loot page shows what you found, the bonus page what it gives.",
+			},
+		},
+		caisses = {
+			title = "Crate Pier",
+			lines = {
+				"Crates show up on the pier: run over them to pick them up.",
+				"Each crate gives jetons, and golden crates give more.",
+				"Spend jetons on Crate Value, Spawn and the skill tree.",
+			},
+		},
+		arbre = {
+			title = "Skill Tree",
+			lines = {
+				"Walk onto a plate next to one you own to buy it.",
+				"Each plate costs money or jetons, one currency per plate.",
+				"The branches boost your chests, your money and your crates.",
+			},
+		},
+		titres = {
+			title = "Titles",
+			lines = {
+				"Stand in the circle to roll a random title. Each roll costs money.",
+				"Rarer titles give bigger boosts. You keep them when you rebirth.",
+				"Equip your best titles from the Titles window to get their bonus.",
+			},
+		},
+		boss = {
+			title = "Boss Arena",
+			lines = {
+				"Captain Bramble guards the way up: start the fight when you are ready.",
+				"Hit him as often as you can. He hits back and you have three lives.",
+				"Beat him to open the rebirth door.",
+			},
+		},
+	},
+
 	buttons = {
 		rendement = { name = "Yield", description = "Every Ledger payout is bigger" },
 		frequence = {
