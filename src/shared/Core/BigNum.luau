@@ -13,7 +13,8 @@ export type BigNum = { m: number, e: number }
 -- beyond this gap the smaller number does not change the larger one
 local PRECISION = 16
 
--- one suffix per power of 1000, from 10^3
+-- one suffix per power of 1000, from 10^3 (K) to 10^120 (Notg); past it,
+-- format writes the power of ten ("1.23e123")
 local SUFFIXES = {
 	"K",
 	"M",
@@ -46,7 +47,17 @@ local SUFFIXES = {
 	"Ocvg",
 	"Novg",
 	"Tg",
+	"Utg",
+	"Dtg",
+	"Ttg",
+	"Qatg",
+	"Qitg",
+	"Sxtg",
+	"Sptg",
+	"Octg",
+	"Notg",
 }
+table.freeze(SUFFIXES)
 
 local function normalize(m: number, e: number): BigNum
 	-- zero, negative, NaN and both infinities: zero (+infinity would give a
@@ -134,9 +145,16 @@ function BigNum.mul(a: BigNum, b: BigNum): BigNum
 	return normalize(a.m * b.m, a.e + b.e)
 end
 
---- a times a plain number (a multiplier, a duration in seconds...).
+--- a times a plain number (a multiplier, a duration in seconds...). The
+--- number is split into its own mantissa and power of ten first, so even a
+--- factor near 1e308 cannot overflow the product (zero, negative, NaN and
+--- infinite factors give zero).
 function BigNum.mulN(a: BigNum, n: number): BigNum
-	return normalize(a.m * n, a.e)
+	local b = normalize(n, 0)
+	if a.m == 0 or b.m == 0 then
+		return { m = 0, e = 0 }
+	end
+	return normalize(a.m * b.m, a.e + b.e)
 end
 
 --- a / b as a plain number: how many times b fits in a (capped, not exact, when
@@ -185,7 +203,14 @@ local function digits(v: number): string
 	return tostring(math.floor(v))
 end
 
---- "476", "16.1K", "1.56Dvg"; past the last suffix, "1.23e120".
+--- The suffix of 1000^group ("K" for 1, "Notg" for 40), or nil past the
+--- last one (and for group 0 or less).
+function BigNum.suffix(group: number): string?
+	return SUFFIXES[group]
+end
+
+--- "476", "16.1K", "1.56Dvg", "1.00Notg" (1e120); past the last suffix,
+--- "1.23e123".
 function BigNum.format(a: BigNum): string
 	if a.m == 0 then
 		return "0"

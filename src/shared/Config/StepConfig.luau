@@ -25,23 +25,38 @@ function StepConfig.price(n: number): number
 	return math.floor(BigNum.toNumber(Pricing.stairCost(n, Stairs.flights)) + 0.5)
 end
 
-local NAMES = { "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }
-
 --- 1500 -> "$1.5K", 1520 -> "$1.52K", 152000 -> "$152K". Trois chiffres
 --- significatifs au plus, sans zéro inutile : un prix de marche (entier, 3
 --- chiffres significatifs au plus) s'affiche donc exactement.
+--- Les suffixes sont ceux de BigNum.format (K ... Notg, 1e120) ; au-delà,
+--- la puissance de dix ("$1.23e123").
 function StepConfig.format(n: number): string
+	if n ~= n or n == math.huge then
+		return "$inf"
+	end
 	n = math.floor(n)
 	if n < 1000 then
 		return "$" .. tostring(n)
 	end
-	local k = math.min(math.floor(math.log10(n) / 3), #NAMES)
-	local v = n / 10 ^ (3 * k)
-	local txt = if v >= 100
-		then string.format("%d", v)
-		elseif v >= 10 then (string.format("%.1f", v):gsub("%.?0+$", ""))
-		else (string.format("%.2f", v):gsub("%.?0+$", ""))
-	return "$" .. txt .. NAMES[k]
+	local digits = math.floor(math.log10(n))
+	-- log10 peut tomber un rien à côté juste sur une puissance de dix
+	if 10 ^ digits > n then
+		digits -= 1
+	elseif 10 ^ (digits + 1) <= n then
+		digits += 1
+	end
+	local k = digits // 3
+	local suffix = BigNum.suffix(k)
+	local function short(v: number): string
+		return if v >= 100
+			then string.format("%d", v)
+			elseif v >= 10 then (string.format("%.1f", v):gsub("%.?0+$", ""))
+			else (string.format("%.2f", v):gsub("%.?0+$", ""))
+	end
+	if suffix == nil then
+		return "$" .. short(n / 10 ^ digits) .. "e" .. tostring(digits)
+	end
+	return "$" .. short(n / 10 ^ (3 * k)) .. suffix
 end
 
 return StepConfig

@@ -2132,4 +2132,32 @@ return {
 		assert(snap.rebirth.cratesMultiplier == 3 and snap.rebirth.nextCratesMultiplier == 9)
 		assert(snap.rebirth.multiplier == 10 and snap.rebirth.nextMultiplier == 100)
 	end,
+
+	["numbers to 1e120: money, prices, income and the boss stay finite and readable"] = function()
+		local function sane(a: any, label: string)
+			assert(type(a) == "table" and a.m == a.m and a.e == a.e, `{label}: nan`)
+			assert(a.m ~= math.huge and a.e ~= math.huge, `{label}: inf`)
+		end
+		local s = QuaisSession.new()
+		reach(s, TOTAL)
+		s.money = BigNum.fromParts(1.5, 120)
+		s.state.rebirths = 100 -- money x1e100
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.money.text == "1.50Notg", snap.money.text)
+		-- the rebirth price after 90 rebirths: 1.5e9 x 10^90
+		local price = QuaisSession.rebirthPrice(90)
+		sane(price, "rebirth price")
+		assert(price.e == 99 and BigNum.format(price) == "1.50Dtg", BigNum.format(price))
+		local income = Income.perSecond(s.state, "boss")
+		sane(income, "income")
+		assert(income.e >= 100, `income {BigNum.format(income)}`)
+		-- a hit at that income is a full one, on the zone's boss
+		enter(s, "boss")
+		assert(QuaisSession.startBoss(s))
+		assert(QuaisSession.bossHit(s))
+		local fight = assert(s.fight)
+		sane(fight.hp, "boss hp")
+		local left = BigNum.ratio(fight.hp, QuaisSession.bossMaxHp())
+		assert(math.abs(left - (1 - QuaisTuning.Boss.fullHitFraction)) < 1e-9, tostring(left))
+	end,
 }

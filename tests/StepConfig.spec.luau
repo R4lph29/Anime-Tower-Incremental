@@ -119,4 +119,14 @@ return {
 		-- 1..total-1 is every n whose successor exists
 		assert(charged(Stairs.total) > charged(Stairs.total - 1))
 	end,
+
+	["format reads stair prices past Dc, to 1e120, then the power of ten"] = function()
+		assert(StepConfig.format(1e33) == "$1Dc", StepConfig.format(1e33))
+		assert(StepConfig.format(1.52e36) == "$1.52Ud", StepConfig.format(1.52e36))
+		assert(StepConfig.format(1e63) == "$1Vg", StepConfig.format(1e63))
+		assert(StepConfig.format(1e100) == "$10Dtg", StepConfig.format(1e100))
+		assert(StepConfig.format(1e120) == "$1Notg", StepConfig.format(1e120))
+		assert(StepConfig.format(1.23e123) == "$1.23e123", StepConfig.format(1.23e123))
+		assert(StepConfig.format(math.huge) == "$inf")
+	end,
 }
