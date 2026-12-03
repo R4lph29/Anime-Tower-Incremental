@@ -389,3 +389,46 @@ for _, room in ROOMS do
 	)
 end
 print("doors: " .. table.concat(doors, ", "))
+
+-- The second life: each seed's run again after one rebirth (rebirths = 1:
+-- money income x moneyMultiplier, the boss grown as much), starting from what
+-- the rebirth keeps (the chest finds, the titles owned and equipped).
+local second = {}
+for i, r in runs do
+	table.insert(second, QuaisSim.run(POLICY, { seed = i - 1, rebirths = 1, carry = r.carry }))
+end
+local s0 = second[1]
+local opens = {}
+for _, room in ROOMS do
+	local at = s0.timeline[room]
+	table.insert(opens, string.format("%s %s", room, if at then string.format("%.1f", at) else "-"))
+end
+print(
+	string.format(
+		"second life (1 rebirth), seed 0: boss at %.1f min, %d fight(s); opens (min): %s",
+		s0.minutes,
+		s0.bossAttempts,
+		table.concat(opens, ", ")
+	)
+)
+local secondMinutes, medianOpens = {}, {}
+for _, r in second do
+	table.insert(secondMinutes, if r.bossWon then r.minutes else math.huge)
+end
+for _, room in ROOMS do
+	local values = {}
+	for _, r in second do
+		table.insert(values, r.timeline[room] or math.huge)
+	end
+	table.insert(medianOpens, string.format("%s %.1f", room, median(values)))
+end
+table.sort(secondMinutes)
+print(
+	string.format(
+		"second life, seeds 0..9: median %.1f min (min %.1f, max %.1f); median opens (min): %s",
+		median(secondMinutes),
+		secondMinutes[1],
+		secondMinutes[#secondMinutes],
+		table.concat(medianOpens, ", ")
+	)
+)

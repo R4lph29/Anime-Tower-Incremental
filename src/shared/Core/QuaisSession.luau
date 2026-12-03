@@ -130,7 +130,9 @@ local QuaisSession = {}
 
 QuaisSession.TOTAL_STAIRS = TOTAL_STAIRS
 
---- Max hp of Capitaine Ronce (the simulator uses the same function).
+--- Max hp of Captain Bramble after `rebirths` rebirths (none when nil): it
+--- grows with them as the money income does (the simulator uses the same
+--- function).
 QuaisSession.bossMaxHp = BossReference.maxHp
 
 --- A brand new session: nothing owned, outside every room (the registre
@@ -641,7 +643,7 @@ function QuaisSession.startBoss(s: Session): (boolean, Reason?)
 	elseif s.restartIn > 0 then
 		return false, "cooldown"
 	end
-	local fresh = BossFight.newFight(BossReference.maxHp())
+	local fresh = BossFight.newFight(BossReference.maxHp(s.state.rebirths))
 	s.fight = { lives = fresh.lives, hp = fresh.hp, hitCooldown = 0 }
 	return true
 end
@@ -655,7 +657,8 @@ function QuaisSession.bossHit(s: Session): (boolean, Reason?)
 	elseif fight.hitCooldown > EPS then
 		return false, "cooldown"
 	end
-	local dmg = BossFight.damage(Income.perSecond(s.state, "boss"), BossReference.maxHp())
+	local dmg =
+		BossFight.damage(Income.perSecond(s.state, "boss"), BossReference.maxHp(s.state.rebirths))
 	local result = BossFight.hit({ lives = fight.lives, hp = fight.hp }, dmg, false)
 	fight.hitCooldown = BossTuning.hitInterval
 	settle(s, fight, result)
@@ -910,7 +913,7 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 	end
 
 	local fight = s.fight
-	local maxHp = BossReference.maxHp()
+	local maxHp = BossReference.maxHp(state.rebirths)
 	local stairsMaxed = s.stairs >= TOTAL_STAIRS
 
 	return {

@@ -84,7 +84,7 @@
 --   its room; none affordable and the best paid in jetons -> go to caisses to
 --   earn them; otherwise (or nothing worth buying) -> earn money in the den
 --   (the registre before the den opens).
--- - Boss: maxHp = BossReference.maxHp() (shared with the game session), the
+-- - Boss: maxHp = BossReference.maxHp(rebirths) (shared with the game session), the
 --   reference being the most a player can reach (Boss.reference: every button
 --   and node at max, the two reference titles, the reference Smugglers' Den
 --   counts, Registre income only, room nil). One hit per Boss.hitInterval, damage
@@ -175,6 +175,8 @@ export type Result = {
 	-- money held when the run ends (the boss beaten): what a rebirth starts
 	-- from (QuaisTuning.Rebirth.price)
 	moneyAtEnd: number,
+	-- what a rebirth at the end of this run keeps (Options.carry of the next)
+	carry: Carry,
 	-- strikes done in the den, in all
 	strikes: number,
 	-- items at MAX when the first fight starts, and the ids of those at MAX
@@ -197,6 +199,16 @@ export type Options = {
 	trace: boolean?, -- print one line per stair bought (tuning aid)
 	seed: number?, -- shifts every random stream (robustness checks); default 0
 	rebirths: number?, -- rebirths done before this run (Income.rebirthMultiplier)
+	-- what a rebirth keeps from the life before (QuaisSession.rebirth): the
+	-- chest finds, the titles owned and equipped; nil for a first life
+	carry: Carry?,
+}
+
+--- What a life leaves to the next one after a rebirth (Result.carry).
+export type Carry = {
+	smugglersDen: { counts: { [string]: number }, shiny: { [string]: number } },
+	owned: { string },
+	equipped: { string },
 }
 
 local POLICIES = { ["achat le plus rentable"] = true }
@@ -399,8 +411,8 @@ local function run(policy: string, options: Options?): Result
 		end
 	end
 
-	local maxHp = BossReference.maxHp()
 	local totalStairs = Stairs.total
+	local carry = if options then options.carry else nil
 
 	local q: State = {
 		registre = { rendement = 0, frequence = 0, vitesse = 0 },
@@ -411,6 +423,16 @@ local function run(policy: string, options: Options?): Result
 		rebirths = if options and options.rebirths then options.rebirths else 0,
 	}
 	local owned: { string } = {}
+	if carry then
+		q.smugglersDen = {
+			counts = table.clone(carry.smugglersDen.counts),
+			shiny = table.clone(carry.smugglersDen.shiny),
+		}
+		q.titres.equipped = table.clone(carry.equipped)
+		owned = table.clone(carry.owned)
+	end
+	-- the boss grows with the rebirths as the money income does
+	local maxHp = BossReference.maxHp(q.rebirths)
 	local money = BigNum.new(0)
 	local jetons = 0
 	local stairs = 0
@@ -1105,6 +1127,14 @@ local function run(policy: string, options: Options?): Result
 		bossIncome = bossIncome,
 		bossIncomeDen = bossIncomeDen,
 		moneyAtEnd = BigNum.toNumber(money),
+		carry = {
+			smugglersDen = {
+				counts = table.clone(q.smugglersDen.counts),
+				shiny = table.clone(q.smugglersDen.shiny),
+			},
+			owned = table.clone(owned),
+			equipped = table.clone(q.titres.equipped),
+		},
 		strikes = strikes,
 		chestsMaxed = chestsMaxed,
 		chestsMaxedIds = chestsMaxedIds,

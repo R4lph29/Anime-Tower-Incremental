@@ -301,6 +301,26 @@ local QuaisTuning = {
 
 return QuaisTuning
 
+--[[ Run of 2026-12-05 (4), THE BOSS GROWS WITH EACH REBIRTH. After a rebirth
+the money income is x Rebirth.moneyMultiplier; the boss's max hp now is too
+(BossReference.maxHp(rebirths)). A hit is a share of max hp set by income /
+max hp (BossFight.damage), so the same build fights the grown boss exactly as
+it fought the first (tests/QuaisSession.spec). No number changed.
+
+The simulator now plays a second life per seed: rebirths = 1, starting from
+what the rebirth keeps (the chest finds, the titles owned and equipped,
+Result.carry); lune run sim prints it. Seeds 0..9, first life median 68.5 min
+(58.6 to 77.7). Second life: median 16.1 min (10.0 to 21.9); seed 0 boss at
+19.1 min, 2 fights; median opens (min) registre 0.2, den 0.3, caisses 2.0,
+arbre 1.9, titres 8.9, boss 11.6. tests/QuaisSim.spec pins that every seed
+beats the grown boss, faster than its first life, no hit taking a bigger
+share of the boss than in the first fight.
+
+The rest of the second life runs about 4 times faster: the prices do not
+grow with the rebirths while the income is x10. Not changed here (proposal in
+the round report): prices x a per-rebirth factor.
+]]
+
 --[[ Run of 2026-12-05 (3), THE FIRST REBIRTH PRICE (plan
 docs/superpowers/plans/2026-12-02-rebirth.md, Task 7: the first rebirth
 possible at the boss). The simulator now gives the money held when the boss
