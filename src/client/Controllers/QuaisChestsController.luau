@@ -66,13 +66,21 @@ end
 
 -- What the character carries while it strikes: the two Parts of the prop and
 -- the two joints that swing it, with the C0 they had.
+-- Both joint systems expose a writable C0: classic Motor6D and the newer
+-- AnimationConstraint (Studio's R15 character uses the latter).
+type Joint = Motor6D | AnimationConstraint
+
+local function isJoint(inst: Instance): boolean
+	return inst:IsA("Motor6D") or inst:IsA("AnimationConstraint")
+end
+
 type Rig = {
 	character: Model,
 	humanoid: Humanoid?,
 	root: BasePart?,
 	autoRotate: boolean,
-	shoulder: Motor6D,
-	elbow: Motor6D?,
+	shoulder: Joint,
+	elbow: Joint?,
 	shoulderC0: CFrame,
 	elbowC0: CFrame,
 	props: Folder,
@@ -101,12 +109,7 @@ function Hammer.attach(character: Model): Rig?
 	local lower = character:FindFirstChild("RightLowerArm")
 	local shoulder = if upper then upper:FindFirstChild("RightShoulder") else nil
 	local elbow = if lower then lower:FindFirstChild("RightElbow") else nil
-	if
-		hand == nil
-		or not hand:IsA("BasePart")
-		or shoulder == nil
-		or not shoulder:IsA("Motor6D")
-	then
+	if hand == nil or not hand:IsA("BasePart") or shoulder == nil or not isJoint(shoulder) then
 		return nil
 	end
 	local props = Instance.new("Folder")
@@ -140,10 +143,10 @@ function Hammer.attach(character: Model): Rig?
 		humanoid = humanoid,
 		root = if rootPart and rootPart:IsA("BasePart") then rootPart else nil,
 		autoRotate = if humanoid then humanoid.AutoRotate else true,
-		shoulder = shoulder :: Motor6D,
-		elbow = if elbow and elbow:IsA("Motor6D") then elbow else nil,
-		shoulderC0 = (shoulder :: Motor6D).C0,
-		elbowC0 = if elbow and elbow:IsA("Motor6D") then elbow.C0 else CFrame.new(),
+		shoulder = shoulder :: Joint,
+		elbow = if elbow and isJoint(elbow) then elbow :: Joint else nil,
+		shoulderC0 = (shoulder :: Joint).C0,
+		elbowC0 = if elbow and isJoint(elbow) then (elbow :: Joint).C0 else CFrame.new(),
 		props = props,
 	}
 	if humanoid then
