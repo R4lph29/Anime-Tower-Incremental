@@ -1,0 +1,106 @@
+--!strict
+local TitleReel = require("../src/shared/Core/TitleReel")
+
+local function newRng(seed: number)
+	local state = seed % 4294967296
+	return {
+		NextNumber = function(_self: any): number
+			state = (state * 1664525 + 1013904223) % 4294967296
+			return state / 4294967296
+		end,
+	}
+end
+
+local POOL = {
+	{ id = "docker", oneIn = 1 },
+	{ id = "arrimeur", oneIn = 50 },
+	{ id = "calfat", oneIn = 400 },
+	{ id = "amiral_des_marees", oneIn = 100000 },
+}
+
+return {
+	["the strip has a fixed length and stops on the server's result"] = function()
+		for seed = 1, 40 do
+			for _, entry in POOL do
+				local plan = assert(TitleReel.plan(POOL, entry.id, newRng(seed)))
+				assert(#plan.cards == TitleReel.CARDS)
+				assert(plan.landing == TitleReel.LANDING)
+				assert(plan.cards[plan.landing] == entry.id, "the landing card is the result")
+				assert(plan.landing < #plan.cards, "cards follow the landing card")
+			end
+		end
+	end,
+
+	["every card is a title of the pool, and the strip is deterministic"] = function()
+		local ids: { [string]: boolean } = {}
+		for _, entry in POOL do
+			ids[entry.id] = true
+		end
+		local a = assert(TitleReel.plan(POOL, "calfat", newRng(7)))
+		local b = assert(TitleReel.plan(POOL, "calfat", newRng(7)))
+		for i, card in a.cards do
+			assert(ids[card], card)
+			assert(b.cards[i] == card, "same seed, same strip")
+		end
+	end,
+
+	["common titles fill more of the strip than rare ones"] = function()
+		local counts: { [string]: number } = {}
+		for seed = 1, 60 do
+			local plan = assert(TitleReel.plan(POOL, "docker", newRng(seed)))
+			for _, card in plan.cards do
+				counts[card] = (counts[card] or 0) + 1
+			end
+		end
+		assert(counts.docker > (counts.amiral_des_marees or 0))
+	end,
+
+	["a result outside the pool or an empty pool gives no plan"] = function()
+		assert(TitleReel.plan(POOL, "nope", newRng(1)) == nil)
+		assert(TitleReel.plan({}, "docker", newRng(1)) == nil)
+	end,
+
+	["the reel starts on the first card, stops exactly on the landing card in about 2.5 s"] = function()
+		local plan = assert(TitleReel.plan(POOL, "docker", newRng(3)))
+		assert(TitleReel.position(plan, 0) == 1)
+		assert(TitleReel.position(plan, plan.duration) == plan.landing)
+		assert(TitleReel.position(plan, plan.duration + 5) == plan.landing, "it stays")
+		assert(TitleReel.position(plan, -1) == 1)
+		assert(plan.duration >= 2 and plan.duration <= 3)
+		assert(
+			not TitleReel.done(plan, plan.duration - 0.01) and TitleReel.done(plan, plan.duration)
+		)
+	end,
+
+	["the reel never goes back and slows down all along"] = function()
+		local plan = assert(TitleReel.plan(POOL, "docker", newRng(3)))
+		local step = 1 / 60
+		local last = TitleReel.position(plan, 0)
+		local lastSpeed = math.huge
+		local t = step
+		while t <= plan.duration + step do
+			local here = TitleReel.position(plan, t)
+			local speed = (here - last) / step
+			assert(here >= last, "monotonic")
+			assert(speed <= lastSpeed + 1e-9, `speeding up at t={t}`)
+			last, lastSpeed = here, speed
+			t += step
+		end
+	end,
+
+	["ticks count the cards that cross the pointer, none while still"] = function()
+		assert(TitleReel.ticks(1, 1) == 0)
+		assert(TitleReel.ticks(1, 1.4) == 0)
+		assert(TitleReel.ticks(1, 2) == 1)
+		assert(TitleReel.ticks(1.4, 3.6) == 3)
+		assert(TitleReel.ticks(5, 3) == 0)
+		local plan = assert(TitleReel.plan(POOL, "docker", newRng(3)))
+		local total, last = 0, 1
+		for i = 1, 160 do
+			local here = TitleReel.position(plan, i / 60)
+			total += TitleReel.ticks(last, here)
+			last = here
+		end
+		assert(total == plan.landing - 1, `{total} ticks`)
+	end,
+}

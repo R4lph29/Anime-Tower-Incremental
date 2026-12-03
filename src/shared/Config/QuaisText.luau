@@ -154,6 +154,29 @@ local QuaisText = {
 		refused = "Indisponible",
 	},
 
+	-- the title reel window (QuaisView.reel), English
+	reel = {
+		title = "Title Roll",
+		open = "Roll",
+		roll = "Roll",
+		rolling = "Rolling...",
+		auto = "Auto roll: %s",
+		autoOn = "on",
+		autoOff = "off",
+		price = "%s %s",
+		hint = "Roll in the Titres room",
+		won = "You won",
+		odds = "1 in %s",
+		noEffect = "No effect yet",
+		effect = "%s x%s",
+		effects = {
+			moneyMult = "Money",
+			jetonsMult = "Jetons",
+			pickupSpeedMult = "Pickup speed",
+		},
+		pointer = "v",
+	},
+
 	-- the roulette controls of the titres (QuaisView.roulette)
 	roulette = {
 		auto = "Tirage auto : %s",

@@ -508,7 +508,7 @@ function QuaisPanelController:KnitStart()
 		Size = UDim2.new(0.4, 0, 0, r.row.height),
 	})
 	local rollButton = Gui.button(roulette, T.roll, function()
-		quais:Request("RollTitle", nil, "RollTitle")
+		Knit.GetController("QuaisReelController"):Roll()
 	end, {
 		AnchorPoint = Vector2.new(0, 1),
 		Position = UDim2.new(0, 0, 1, 0),

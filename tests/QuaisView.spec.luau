@@ -746,6 +746,30 @@ return {
 		assert(plate.effect == "5 % of crates are golden", plate.effect)
 	end,
 
+	-- title reel ---------------------------------------------------------------
+	["reel: every title with its rarity colour, effect and odds, in English, and the roll price"] = function()
+		local view = QuaisView.reel(snap(sessionIn("titres")))
+		assert(#view.cards == #QuaisTuning.Titres.list)
+		for i, card in view.cards do
+			assert(card.id == QuaisTuning.Titres.list[i].id and card.name ~= "")
+			assert(
+				card.effect ~= ""
+					and card.odds ~= ""
+					and card.color.r + card.color.g + card.color.b > 0
+			)
+		end
+		assert(
+			view.cards[1].odds == "Common" and view.cards[1].effect == "Money x1.1",
+			view.cards[1].effect
+		)
+		assert(view.cards[2].odds == "1 in 50", view.cards[2].odds)
+		assert(view.cards[3].effect == "No effect yet")
+		assert(view.inTitres and not view.canRoll, "no money for a roll")
+		assert(view.auto == "Auto roll: off" and string.find(view.price, "money", 1, true))
+		assert(not QuaisView.reel(snap(sessionIn("registre"))).inTitres)
+		assert(#QuaisView.reel(nil).cards > 0, "a broken snapshot never raises")
+	end,
+
 	-- notices ------------------------------------------------------------------
 	["notice: French text for each kind"] = function()
 		assert(QuaisView.notice({ kind = "title", id = "calfat" }) == "Nouveau titre : Calfat")

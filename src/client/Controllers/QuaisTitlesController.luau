@@ -3,7 +3,8 @@
 -- from QuaisView.titles. Every title of the roulette in roulette order: an
 -- owned one has "Équiper" (EquipTitle) or "Retirer" (UnequipTitle), enabled
 -- from canEquip / canUnequip; one not drawn yet is greyed, without button.
--- The header shows the two slots.
+-- The header shows the two slots; the "Roll" button opens the title reel
+-- (QuaisReelController).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
@@ -40,7 +41,10 @@ function QuaisTitlesController:KnitStart()
 	})
 	window = w
 
-	local header = Gui.label(w.body, { LayoutOrder = 0, TextColor3 = Gui.colors.muted })
+	local header = Gui.label(w.body, { LayoutOrder = -1, TextColor3 = Gui.colors.muted })
+	Gui.button(w.body, QuaisText.reel.open, function()
+		Knit.GetController("QuaisReelController"):Open()
+	end, { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 36) }, "gold")
 	local empty = Gui.label(w.body, {
 		LayoutOrder = 1,
 		Text = T.noTitle,

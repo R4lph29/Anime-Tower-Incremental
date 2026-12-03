@@ -1050,6 +1050,59 @@ function QuaisView.roulette(snap: any): RouletteView
 	}
 end
 
+-- Title reel -----------------------------------------------------------------------
+
+export type ReelCard = {
+	id: string,
+	name: string,
+	color: Color, -- the colour of its rarity, as on the loot pages
+	effect: string, -- "Money x1.1"
+	odds: string, -- "1 in 50"
+	oneIn: number,
+}
+
+export type ReelView = {
+	cards: { ReelCard }, -- every title of the roulette, in roulette order
+	price: string, -- "4M money"
+	canRoll: boolean, -- a manual roll would be accepted now
+	inTitres: boolean, -- the roll is only taken in the titres room
+	autoRoll: boolean,
+	auto: string, -- "Auto roll: on"
+}
+
+--- The title reel window: the cards (name, rarity colour, effect, odds), the
+--- roll price and the roll and auto-roll state.
+function QuaisView.reel(snap: any): ReelView
+	local s = tbl(snap)
+	local R = T.reel
+	local cards: { ReelCard } = {}
+	for _, entry in QuaisTuning.Titres.list do
+		local key = entry.effect.key
+		local label = (R.effects :: any)[key]
+		table.insert(cards, {
+			id = entry.id,
+			name = (T.titles :: any)[entry.id] or entry.id,
+			color = rarityColor(entry.oneIn),
+			effect = if key == "pickupSpeedMult" or label == nil
+				then R.noEffect
+				else string.format(R.effect, label, decimal(entry.effect.value)),
+			odds = if entry.oneIn <= 1
+				then "Common"
+				else string.format(R.odds, grouped(entry.oneIn)),
+			oneIn = entry.oneIn,
+		})
+	end
+	local autoRoll = s.autoRoll == true
+	return {
+		cards = cards,
+		price = string.format(R.price, textOf(tbl(s.roll).price), T.currencies.argent),
+		canRoll = s.room == "titres" and canRoll(s),
+		inTitres = s.room == "titres",
+		autoRoll = autoRoll,
+		auto = string.format(R.auto, if autoRoll then R.autoOn else R.autoOff),
+	}
+end
+
 -- Notices --------------------------------------------------------------------------
 
 --- The French text of a refusal reason answered by a QuaisService method
