@@ -828,7 +828,7 @@ return {
 	end,
 
 	-- titles index ------------------------------------------------------------
-	["titlesIndex: a cell per title in its rarity colour with its odds, N/M found, Found without a counter"] = function()
+	["titlesIndex: a cell per title in its rarity colour with its odds, N/M found, x0 without a counter"] = function()
 		local s = sessionIn("titres")
 		-- a snapshot without titles.rolls (an older server): no counter
 		local function withoutRolls(sn: any): any
@@ -841,13 +841,12 @@ return {
 		assert(index.cells[1].odds == "Common" and index.cells[2].odds == "1/50")
 		assert(index.cells[#index.cells].odds == "1/100K", index.cells[#index.cells].odds)
 		for _, cell in index.cells do
-			assert(cell.count == "Not found" and not cell.found and cell.name ~= "")
+			assert(cell.count == "x0" and not cell.found and cell.name ~= "")
 		end
 		s.ownedTitles = { "docker", "arrimeur" }
 		index = QuaisView.titlesIndex(withoutRolls(snap(s)))
 		assert(index.found == `2/{#index.cells} found`)
-		assert(index.cells[1].count == "Found" and index.cells[1].found)
-		assert(index.cells[3].count == "Not found")
+		assert(index.cells[1].count == "x0" and index.cells[1].found)
 		assert(
 			index.cells[1].color.r ~= index.cells[2].color.r
 				or index.cells[1].color.g ~= index.cells[2].color.g
@@ -901,6 +900,12 @@ return {
 		assert(not QuaisView.reel(snap(sessionIn("registre"))).inTitres)
 		assert(view.luck >= 1, "the whole luck is the slider maximum")
 		assert(view.titlesPerRoll == 1, "one title a roll by default")
+		assert(not view.inCircle and view.last == nil and view.chosenLuck >= 1)
+		local inside: any = table.clone(snap(sessionIn("titres")))
+		inside.roll = { inCircle = true, luck = 5, chosenLuck = 2.5 }
+		inside.titles = { owned = {}, last = "arrimeur" }
+		local seen = QuaisView.reel(inside)
+		assert(seen.inCircle and seen.chosenLuck == 2.5 and seen.last == "arrimeur")
 		local three: any = table.clone(snap(sessionIn("titres")))
 		three.roll = { titlesPerRoll = 3, luck = 2 }
 		assert(QuaisView.reel(three).titlesPerRoll == 3)

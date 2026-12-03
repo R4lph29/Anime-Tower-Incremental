@@ -235,6 +235,13 @@ function QuaisPanelController:KnitStart()
 				Position = UDim2.fromScale(0.5, 0.5),
 				Size = UDim2.fromScale(1, 1),
 			})
+		elseif entry and entry.pending then
+			-- its own icon is not uploaded yet: the old kit sprite does not fit,
+			-- so the slot stays empty
+			for _, child in column.iconSlot:GetChildren() do
+				child:Destroy()
+			end
+			return
 		elseif entry then
 			local ok, made = pcall(Kit.icon, entry.source)
 			if ok and made then

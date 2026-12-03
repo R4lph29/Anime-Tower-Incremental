@@ -1070,7 +1070,7 @@ export type TitlesIndexCell = {
 	name: string,
 	color: Color, -- the colour of its rarity
 	odds: string, -- "1/50", "Common" for the first
-	count: string, -- "x41" (times rolled), or "Found" / "Not found" without a counter
+	count: string, -- "x41": times rolled
 	found: boolean,
 }
 
@@ -1082,8 +1082,8 @@ export type TitlesIndex = {
 
 --- The titles index of the titres room's wall board: every title with its
 --- rarity colour and odds, how many times it was rolled ("xN", from
---- `snap.titles.rolls`, a map title id -> count) and the N/M found line. A
---- snapshot without the counter shows "Found" / "Not found" instead.
+--- `snap.titles.rolls`, a map title id -> count, x0 when absent) and the N/M
+--- found line.
 function QuaisView.titlesIndex(snap: any): TitlesIndex
 	local s = tbl(snap)
 	local B = T.titlesIndex
@@ -1097,12 +1097,7 @@ function QuaisView.titlesIndex(snap: any): TitlesIndex
 		if isOwned then
 			found += 1
 		end
-		local count: string
-		if rolls then
-			count = string.format(B.times, whole(num(rolls[entry.id], 0)))
-		else
-			count = if isOwned then B.found else B.notFound
-		end
+		local count = string.format(B.times, whole(num(if rolls then rolls[entry.id] else 0, 0)))
 		table.insert(cells, {
 			name = (T.titles :: any)[entry.id] or entry.id,
 			color = rarityColor(entry.oneIn),
@@ -1260,6 +1255,9 @@ export type ReelView = {
 	auto: string, -- "Auto roll: on"
 	luck: number, -- the player's whole title luck (the slider's maximum)
 	titlesPerRoll: number, -- 1, or 3 with the merchant upgrade: how many reels
+	inCircle: boolean, -- standing in the roll circle: the roll HUD shows
+	chosenLuck: number, -- the luck the rolls use now (the slider's value)
+	last: string?, -- id of the last title rolled
 }
 
 --- The title reel window: the cards (name, rarity colour, effect, odds), the
@@ -1294,6 +1292,9 @@ function QuaisView.reel(snap: any): ReelView
 		auto = string.format(R.auto, if autoRoll then R.autoOn else R.autoOff),
 		luck = num(tbl(s.roll).luck, 1),
 		titlesPerRoll = if num(tbl(s.roll).titlesPerRoll, 1) >= 3 then 3 else 1,
+		inCircle = tbl(s.roll).inCircle == true,
+		chosenLuck = num(tbl(s.roll).chosenLuck, num(tbl(s.roll).luck, 1)),
+		last = if type(tbl(s.titles).last) == "string" then tbl(s.titles).last else nil,
 	}
 end
 

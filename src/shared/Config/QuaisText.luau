@@ -243,8 +243,6 @@ local QuaisText = {
 		odds = "1/%s",
 		common = "Common",
 		times = "x%s", -- times rolled
-		found = "Found",
-		notFound = "Not found",
 	},
 
 	-- the roll HUD of the titres room (QuaisReelController), English

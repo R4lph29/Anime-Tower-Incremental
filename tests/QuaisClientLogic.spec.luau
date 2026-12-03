@@ -396,12 +396,13 @@ return {
 			count += 1
 		end
 		assert(count == 8, tostring(count))
-		assert(Icons.rendement.source == "money" and Icons.valeur.source == "money")
-		assert(Icons.boost.source == "money" and Icons.vitesse.source == "Spin")
-		assert(Icons.frequence.source == "Teleport" and Icons.apparition.source == "Teleport")
-		assert(
-			Icons.titresVitesse.source == "Teleport" and Icons.titresChance.source == "Inventory"
-		)
+		assert(Icons.rendement.source == "money" and Icons.boost.source == "money")
+		assert(Icons.vitesse.source == "Spin" and Icons.frequence.source == "Teleport")
+		-- the Caisses buttons wait for their own icons; the titres upgrades have theirs
+		assert(Icons.valeur.pending == "crateValue" and Icons.valeur.assetId == nil)
+		assert(Icons.apparition.pending == "crateSpawn" and Icons.apparition.assetId == nil)
+		assert(Icons.titresChance.assetId == 122269732124682)
+		assert(Icons.titresVitesse.assetId == 71236602727224)
 	end,
 
 	-- teleport alert -------------------------------------------------------------

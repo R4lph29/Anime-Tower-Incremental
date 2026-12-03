@@ -1,10 +1,11 @@
 --!strict
 -- Les Quais, client: the roll HUD of the titres room (reference 39), a screen
 -- built with the roblox-ui skill (ui/RollHud.json -> Screens/RollHud.model.json).
--- It shows by itself while the player stands in the titres room (the roll
--- circle: RollTitle is only taken there) and hides when he leaves: no world
+-- It shows by itself while the player stands in the roll circle
+-- (snapshot.roll.inCircle) and hides when he leaves: no world
 -- panel, no menu. Top: the "Title luck" slider, x1 up to the player's whole
--- luck (TitleLuck); the choice is sent as SetTitleLuck when the server has it.
+-- luck (TitleLuck); the choice is sent as SetTitleLuck on release and the slider starts at
+-- roll.chosenLuck.
 -- Middle: the title reel, a strip of cards (name + "1 in N", rarity-coloured
 -- border) under a yellow pointer. RollTitle is sent as before and the server
 -- alone decides the title; the strip scrolls fast, slows down and stops on it
@@ -133,11 +134,12 @@ function QuaisReelController:KnitStart()
 	-- Luck slider ------------------------------------------------------------------
 
 	local luckMax = 1
-	local luckChoice: number? = nil -- nil: the whole luck
+	local luckChoice: number? = nil -- a choice not answered yet (nil: the server's)
+	local luckChosen = 1 -- roll.chosenLuck, the luck the server uses
 	local dragging = false
 
 	local function luckNow(): number
-		return TitleLuck.clamp(luckChoice, luckMax)
+		return TitleLuck.clamp(luckChoice or luckChosen, luckMax)
 	end
 
 	local function drawLuck()
@@ -196,12 +198,12 @@ function QuaisReelController:KnitStart()
 			)
 		then
 			dragging = false
-			-- the server validates the choice (SetTitleLuck); until it has the
-			-- method the slider only shows the choice
-			local service: any = Knit.GetService("QuaisService")
-			if service.SetTitleLuck ~= nil then
-				quais:Request("SetTitleLuck", nil, "SetTitleLuck", luckNow())
-			end
+			-- the server clamps and keeps the choice (SetTitleLuck); the slider
+			-- follows roll.chosenLuck again once it answered
+			quais:Request("SetTitleLuck", function()
+				luckChoice = nil
+				drawLuck()
+			end, "SetTitleLuck", luckNow())
 		end
 	end)
 
@@ -217,7 +219,9 @@ function QuaisReelController:KnitStart()
 	local ownedBefore: { string }? = nil
 	local playedByRoll: { [string]: boolean } = {}
 
+	local shownLast: string? = nil
 	local function setLast(card: QuaisView.ReelCard)
+		shownLast = card.id
 		Gui.setText(lastName, card.name)
 		lastName.TextColor3 = color3(card.color)
 		Gui.proc(lastName, 1.2)
@@ -401,7 +405,6 @@ function QuaisReelController:KnitStart()
 					rolling = true
 					play({ id }, TitleReel.AUTO_DURATION)
 				elseif card then
-					setLast(card)
 					Knit.GetController("QuaisChestsController"):ShowLine(
 						`title:{id}`,
 						string.format(H.autoLine, card.name),
@@ -416,8 +419,22 @@ function QuaisReelController:KnitStart()
 	local function render(snap: any)
 		announceAuto(snap)
 		local view = QuaisView.reel(snap)
-		screen.Enabled = view.inTitres
+		screen.Enabled = view.inCircle
 		luckMax = TitleLuck.max(view.luck)
+		luckChosen = view.chosenLuck
+		-- the last title rolled, auto rolls included (titles.last)
+		if view.last ~= nil and view.last ~= shownLast and not rolling then
+			local card = cardsById[view.last]
+			if card == nil then
+				for _, c in view.cards do
+					cardsById[c.id] = c
+				end
+				card = cardsById[view.last]
+			end
+			if card then
+				setLast(card)
+			end
+		end
 		if not dragging then
 			drawLuck()
 		end
@@ -438,8 +455,8 @@ function QuaisReelController:KnitStart()
 		if not rolling and view.titlesPerRoll ~= reelCount then
 			showReels(view.titlesPerRoll)
 		end
-		hud.Visible = view.inTitres
-		last.Visible = view.inTitres
+		hud.Visible = view.inCircle
+		last.Visible = view.inCircle
 	end
 
 	-- the first strips show every title once, so a reel is never empty

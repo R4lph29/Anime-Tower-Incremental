@@ -17,12 +17,17 @@
 
 export type Source = "money" | "Teleport" | "Spin" | "Inventory"
 
-export type Entry = { source: Source, fallback: { number }, assetId: number? }
+-- `pending`: the name of an icon asked for (ui/icons/requests.md) and not
+-- uploaded yet; the old kit sprite does not fit, so nothing is drawn until an
+-- asset id is set.
+export type Entry = { source: Source, fallback: { number }, assetId: number?, pending: string? }
 
 -- button id -> uploaded image asset id (a whole number), read first
 local ASSET_IDS: { [string]: number } = {
 	frequence = 116117393660027, -- the stopwatch
 	vitesse = 82349409688755, -- the winged shoes
+	titresChance = 122269732124682, -- the clover
+	titresVitesse = 71236602727224, -- the dice
 }
 
 local Icons: { [string]: Entry } = {
@@ -31,8 +36,8 @@ local Icons: { [string]: Entry } = {
 	frequence = { source = "Teleport", fallback = { 80, 160, 230 } },
 	vitesse = { source = "Spin", fallback = { 240, 190, 60 } },
 	-- caisses
-	valeur = { source = "money", fallback = { 90, 200, 90 } },
-	apparition = { source = "Teleport", fallback = { 80, 160, 230 } },
+	valeur = { source = "money", fallback = { 90, 200, 90 }, pending = "crateValue" },
+	apparition = { source = "Teleport", fallback = { 80, 160, 230 }, pending = "crateSpawn" },
 	boost = { source = "money", fallback = { 90, 200, 90 } },
 	-- titres
 	titresChance = { source = "Inventory", fallback = { 200, 110, 230 } },
