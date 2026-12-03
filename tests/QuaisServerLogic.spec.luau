@@ -151,23 +151,6 @@ table.insert(BAD_ARGS.BuyDoor, { "grenier" })
 BAD_ARGS.Teleport = table.clone(BAD_ARGS.BuyDoor)
 
 return {
-	["a real player starts with the money of the first flight, enough for stairs 1 to 11"] = function()
-		local ctx = QuaisServerLogic.newPlayerContext(newRng(1), newRng(2))
-		local start = BigNum.new(QuaisTuning.StartMoney)
-		assert(BigNum.gte(ctx.session.money, start) and BigNum.gte(start, ctx.session.money))
-		for _ = 1, QuaisTuning.Stairs.roomSteps.registre do
-			local ok, reason = QuaisSession.buyStair(ctx.session)
-			assert(ok, `a step of the first flight is unaffordable: {reason}`)
-		end
-		-- the plain context (tests, simulator) still starts from zero
-		assert(
-			BigNum.gte(
-				BigNum.new(0),
-				QuaisServerLogic.newContext(newRng(1), newRng(2)).session.money
-			)
-		)
-	end,
-
 	["advance: dt above 1 s is split, broken dt does nothing, long gaps capped"] = function()
 		local ctx = newContext()
 		local manual = QuaisSession.new()

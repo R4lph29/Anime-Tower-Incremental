@@ -136,14 +136,6 @@ function QuaisServerLogic.newContext(rng: Rng, worldRng: Rng): Context
 	return QuaisServerLogic.contextFor(session, rng, worldRng)
 end
 
---- The context of a real player: the session plus the starting money
---- (QuaisTuning.StartMoney, the first flight of stairs).
-function QuaisServerLogic.newPlayerContext(rng: Rng, worldRng: Rng): Context
-	local session = QuaisSession.new()
-	session.money = BigNum.new(QuaisTuning.StartMoney)
-	return QuaisServerLogic.contextFor(session, rng, worldRng)
-end
-
 function QuaisServerLogic.contextFor(session: any, rng: Rng, worldRng: Rng): Context
 	return {
 		session = session,
