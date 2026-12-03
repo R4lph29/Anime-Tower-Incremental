@@ -47,8 +47,26 @@ function QuaisHudController:KnitStart()
 	local jetons = find("Jetons") :: GuiObject
 	local moneyBar = find("Money") :: GuiObject
 
+	-- the small rebirth line, top centre, only once a rebirth is done
+	local rebirthLine = Gui.label(quais.Root, {
+		Name = "RebirthLine",
+		AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, 8),
+		Size = UDim2.fromOffset(320, 24),
+		TextSize = 16,
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextWrapped = false,
+		TextColor3 = Gui.colors.gold,
+		Visible = false,
+	})
+	Gui.textStroke(rebirthLine, 3)
+
 	local function render(snap: any)
 		local view = QuaisView.hud(snap)
+		if view.rebirth then
+			Gui.setText(rebirthLine, view.rebirth)
+		end
+		Gui.setVisible(rebirthLine, view.rebirth ~= nil)
 		-- each currency pops on its own gain only
 		if amount.Text ~= view.money and amount.Text ~= UNBOUND then
 			Gui.proc(moneyBar, 1.08)
