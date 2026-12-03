@@ -273,6 +273,13 @@ for i, v in ring do
 		local post =
 			place("PierBorderPost", v, CFrame.fromMatrix(Vector3.zero, d, Vector3.yAxis), true)
 		local mesh = post.PrimaryPart :: BasePart
+		-- the imported mesh has its post at the FAR end of its rope (seen in
+		-- Studio: a doubled post at the way in and a rope hanging in the air on
+		-- its other side), so it is turned half a turn about its own middle:
+		-- its post on `v`, its rope toward the next post
+		local mid = mesh.Position
+		mesh.CFrame = CFrame.new(mid) * CFrame.Angles(0, math.pi, 0) * (mesh.CFrame - mid)
+		post:SetAttribute("PostFlipped", true)
 		mesh.CanCollide = false
 		mesh.CanQuery = false
 		-- the post's own collision: an invisible box on the post
