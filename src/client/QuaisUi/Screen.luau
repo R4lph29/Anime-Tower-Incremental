@@ -23,9 +23,9 @@ Screen.SCALE_MAX = 1.25
 Screen.ICONS = {
 	money = if Gui.MONEY_ASSET then `rbxassetid://{Gui.MONEY_ASSET}` else nil,
 	jeton = "rbxassetid://140297205611728",
-	-- pending, requested in ui/icons/requests.md (hidden until uploaded, with
-	-- the user's OK): clover = the Luck upgrade, dice = the Roll Speed upgrade.
-	-- Set the line here: clover = "rbxassetid://<id>", dice = "rbxassetid://<id>"
+	-- generated with Codex from ui/icons/requests.md, uploaded 2026-12-03
+	clover = "rbxassetid://122269732124682", -- the Luck upgrade
+	dice = "rbxassetid://71236602727224", -- the Roll Speed upgrade
 } :: { [string]: string? }
 
 --- The scale of a screen of `size` pixels drawn at `ref`.
