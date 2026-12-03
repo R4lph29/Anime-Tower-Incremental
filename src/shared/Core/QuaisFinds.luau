@@ -24,8 +24,8 @@ export type Stack = { toasts: { Toast } } -- the oldest first
 
 local QuaisFinds = {}
 
-QuaisFinds.MAX_TOASTS = 5
-QuaisFinds.LIFE = 3 -- seconds on screen at full opacity
+QuaisFinds.MAX_TOASTS = 9
+QuaisFinds.LIFE = 4 -- seconds on screen at full opacity
 QuaisFinds.FADE = 0.4 -- seconds of the fade after that
 
 local function whole(value: any): number

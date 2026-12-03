@@ -45,9 +45,9 @@ local WAIT = 30 -- seconds to wait for the den's parts to replicate
 local PAGE_STUDS = Vector2.new(9, 13) -- the two pages' size in the world (boards.den.size)
 local PAGE_DISTANCE = 200 -- studs beyond which a page is not drawn
 local FACE_SPEED = 10 -- how fast the character turns to the chest
-local TOAST_WIDTH = 280
+local TOAST_WIDTH = 560
 local TOAST_HEIGHT = 36
-local TOAST_GAP = 6
+local TOAST_GAP = 0
 local TOAST_MARGIN = 24 -- px from the bottom and right edges
 local TOAST_TOUCH_LIFT = 90 -- px more on touch devices (the jump button)
 
@@ -404,7 +404,7 @@ function QuaisChestsController:KnitStart()
 			assert(found, `BonusBoard has no {name}`)
 			return found :: TextLabel
 		end
-		for _, name in { "BonusTitle", "FindsHead", "TreeHead" } do
+		for _, name in { "BonusTitle", "FindsHead", "TreeHead", "BFooter" } do
 			bonusUi[name] = find(name)
 		end
 		for i = 1, 7 do
@@ -420,6 +420,8 @@ function QuaisChestsController:KnitStart()
 		Gui.setText(bonusUi.BonusTitle, view.title)
 		Gui.setText(bonusUi.FindsHead, view.findsTitle)
 		Gui.setText(bonusUi.TreeHead, view.treeTitle)
+		Gui.setText(bonusUi.BFooter, view.footer)
+		bonusUi.BFooter.TextColor3 = Gui.colors.muted
 		local rows = {}
 		for _, row in view.finds do
 			table.insert(rows, row)
@@ -445,6 +447,7 @@ function QuaisChestsController:KnitStart()
 		Gui.setText(boardUi.LootTitle, board.title)
 		Gui.setText(boardUi.Strikes, board.strikes)
 		Gui.setText(boardUi.MoneyPerHit, board.moneyPerStrike)
+		boardUi.MoneyPerHit.TextColor3 = Gui.colors.pill -- the big green footer
 		if board.strikes ~= lastStrikesText then
 			if lastStrikesText ~= "" and strikesPill then
 				Gui.proc(strikesPill)
@@ -468,13 +471,7 @@ function QuaisChestsController:KnitStart()
 
 	-- the finds, at the bottom right ----------------------------------------------
 
-	type ToastUi = {
-		frame: Frame,
-		border: UIStroke,
-		name: TextLabel,
-		count: TextLabel,
-		total: TextLabel,
-	}
+	type ToastUi = { line: TextLabel }
 	local stack = QuaisFinds.newStack()
 	local toastUi: { [QuaisFinds.Toast]: ToastUi } = {}
 	local toastList: Frame? = nil
@@ -518,45 +515,19 @@ function QuaisChestsController:KnitStart()
 		return list
 	end
 
+	-- one line of the feed: "Name x1.55K", big, heavy, outlined, no box, in the
+	-- colour of its rarity; a small gold "+N" follows while a burst merges
 	local function buildToast(list: Frame): ToastUi
-		local frame: Frame = Gui.make("Frame", {
-			Name = "FindToast",
-			BackgroundColor3 = Gui.colors.body,
-			BackgroundTransparency = Gui.GLASS,
-			BorderSizePixel = 0,
-			Size = UDim2.fromOffset(TOAST_WIDTH, TOAST_HEIGHT),
-		}, list)
-		Gui.corner(frame, 8)
-		local border = Gui.stroke(frame, Gui.colors.edge, 2)
-		local name = Gui.label(frame, {
-			Name = "Name",
-			Position = UDim2.fromOffset(10, 0),
-			Size = UDim2.new(1, -136, 1, 0),
-			TextSize = 20,
+		local line = Gui.label(list, {
+			Name = "FindLine",
+			Size = UDim2.new(1, 0, 0, TOAST_HEIGHT),
+			TextSize = 30,
 			TextWrapped = false,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-		})
-		local count = Gui.label(frame, {
-			Name = "Count",
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -64, 0.5, 0),
-			Size = UDim2.fromOffset(56, TOAST_HEIGHT),
-			TextSize = 22,
-			TextWrapped = false,
+			RichText = true,
 			TextXAlignment = Enum.TextXAlignment.Right,
-			TextColor3 = Gui.colors.gold,
 		})
-		local total = Gui.label(frame, {
-			Name = "Total",
-			AnchorPoint = Vector2.new(1, 0.5),
-			Position = UDim2.new(1, -10, 0.5, 0),
-			Size = UDim2.fromOffset(52, TOAST_HEIGHT),
-			TextSize = 18,
-			TextWrapped = false,
-			TextXAlignment = Enum.TextXAlignment.Right,
-			TextColor3 = Gui.colors.muted,
-		})
-		return { frame = frame, border = border, name = name, count = count, total = total }
+		Gui.textStroke(line, 3.5)
+		return { line = line }
 	end
 
 	-- every toast of the stack on screen, in order, with its fade
@@ -582,26 +553,30 @@ function QuaisChestsController:KnitStart()
 				name = string.format(T.chests.shinyFind, name)
 				color = Gui.colors.gold
 			end
-			ui.frame.LayoutOrder = index
-			ui.name.Text = name
-			ui.name.TextColor3 = color
-			ui.border.Color = color
-			ui.count.Text = if toast.n >= 1 then string.format(T.chests.findCount, toast.n) else ""
-			ui.total.Text = string.format(T.chests.findTotal, toast.count)
+			local text = string.format(
+				"%s %s",
+				name,
+				string.format(T.chests.findTotal, QuaisView.shortCount(toast.count))
+			)
+			if toast.n >= 2 then
+				text ..= ` <font size="22" color="#FFD23F">{string.format(
+					T.chests.findCount,
+					toast.n
+				)}</font>`
+			end
+			ui.line.LayoutOrder = index
+			ui.line.Text = text
+			ui.line.TextColor3 = color
 			local fade = 1 - QuaisFinds.alpha(toast, now)
-			ui.frame.BackgroundTransparency = Gui.GLASS + (1 - Gui.GLASS) * fade
-			ui.border.Transparency = fade
-			for _, label in { ui.name, ui.count, ui.total } do
-				label.TextTransparency = fade
-				local stroke = label:FindFirstChild("TextStroke")
-				if stroke and stroke:IsA("UIStroke") then
-					stroke.Transparency = fade
-				end
+			ui.line.TextTransparency = fade
+			local stroke = ui.line:FindFirstChild("TextStroke")
+			if stroke and stroke:IsA("UIStroke") then
+				stroke.Transparency = fade
 			end
 		end
 		for toast, ui in toastUi do
 			if not live[toast] then
-				ui.frame:Destroy()
+				ui.line:Destroy()
 				toastUi[toast] = nil
 			end
 		end
@@ -630,7 +605,7 @@ function QuaisChestsController:KnitStart()
 			renderToasts(now)
 			local ui = toastUi[toast]
 			if merged and ui then
-				Gui.proc(ui.frame)
+				Gui.proc(ui.line)
 			end
 		end
 	end

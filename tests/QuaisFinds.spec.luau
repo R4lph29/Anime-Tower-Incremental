@@ -68,13 +68,14 @@ return {
 		assert(shiny.shiny and shiny.n == 3)
 	end,
 
-	["a sixth toast drops the oldest"] = function()
+	["one toast past the cap drops the oldest"] = function()
 		local stack = QuaisFinds.newStack()
-		for i = 1, 6 do
+		local max = QuaisFinds.MAX_TOASTS
+		for i = 1, max + 1 do
 			QuaisFinds.push(stack, { id = `i{i}`, n = 1, count = 1, shiny = false }, i * 0.1)
 		end
-		assert(#stack.toasts == QuaisFinds.MAX_TOASTS)
-		assert(stack.toasts[1].id == "i2" and stack.toasts[5].id == "i6")
+		assert(#stack.toasts == max and max == 9)
+		assert(stack.toasts[1].id == "i2" and stack.toasts[max].id == `i{max + 1}`)
 	end,
 
 	["a toast lives, fades, then goes"] = function()
@@ -94,7 +95,7 @@ return {
 		local stack = QuaisFinds.newStack()
 		QuaisFinds.push(stack, { id = "old", n = 1, count = 1, shiny = false }, 0)
 		QuaisFinds.push(stack, { id = "new", n = 1, count = 1, shiny = false }, 3)
-		QuaisFinds.step(stack, 3.5)
+		QuaisFinds.step(stack, 4.5)
 		assert(#stack.toasts == 1 and stack.toasts[1].id == "new")
 	end,
 }

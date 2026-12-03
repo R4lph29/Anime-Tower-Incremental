@@ -1,5 +1,5 @@
 {
-  "_what": "The bonus page of the Smugglers' Den (Bonuses): a portrait page, 9 x 13 studs, drawn at 630 x 910 on a SurfaceGui of Workspace.Quais.Den.BonusSupport_den, upright, right of the chest. The multipliers the chest finds give (luck, jetons, money), then what the skill tree gives the den (strike speed, luck, jetons, money). Labels the controller writes ship as <unbound>. Build as ui/LootBoard.json.",
+  "_what": "The bonus page of the Smugglers' Den: a portrait page, 9 x 13 studs, drawn at 630 x 910 on a BillboardGui over BonusSupport_den. Big title, the finds' multipliers (luck, jetons, money), the skill tree's (speed, luck, jetons, money), one small footer. No header bars, no row boxes. Colours set by the controller. Build as ui/LootBoard.json.",
   "name": "BonusBoard",
   "theme": "quais.theme.json",
   "resolution": [
@@ -28,120 +28,76 @@
       ],
       "children": [
         {
-          "type": "panel",
-          "name": "TitleBand",
-          "colour": "amber",
-          "corner": 0.3,
-          "depth": 2,
+          "type": "label",
+          "name": "BonusTitle",
+          "text": "<unbound>",
+          "samples": [
+            "Bonuses"
+          ],
           "pos": [
+            0.5,
             0,
-            24,
             0,
-            16
+            18
           ],
           "size": [
+            1,
+            -24,
             0,
-            582,
-            0,
-            80
+            84
           ],
-          "children": [
-            {
-              "type": "label",
-              "name": "BonusTitle",
-              "text": "<unbound>",
-              "samples": [
-                "Bonuses"
-              ],
-              "pos": [
-                0.5,
-                0,
-                0.5,
-                0
-              ],
-              "size": [
-                1,
-                -24,
-                1,
-                0
-              ],
-              "align": "center",
-              "textColour": "onDark",
-              "textScale": 0.7,
-              "textStroke": 3,
-              "anchor": [
-                0.5,
-                0.5
-              ]
-            }
+          "align": "center",
+          "textColour": "gold",
+          "textScale": 0.8,
+          "textStroke": 4,
+          "anchor": [
+            0.5,
+            0
           ]
         },
         {
-          "type": "panel",
-          "name": "FindsHeadBand",
-          "colour": "night",
-          "corner": 0.4,
-          "depth": 2,
+          "type": "label",
+          "name": "FindsHead",
+          "text": "<unbound>",
+          "samples": [
+            "Skill tree"
+          ],
           "pos": [
+            0.5,
             0,
-            24,
             0,
-            118
+            120
           ],
           "size": [
+            1,
+            -24,
             0,
-            582,
-            0,
-            48
+            56
           ],
-          "children": [
-            {
-              "type": "label",
-              "name": "FindsHead",
-              "text": "<unbound>",
-              "samples": [
-                "Skill tree"
-              ],
-              "pos": [
-                0.5,
-                0,
-                0.5,
-                0
-              ],
-              "size": [
-                1,
-                -24,
-                1,
-                0
-              ],
-              "align": "center",
-              "textColour": "gold",
-              "textScale": 0.6,
-              "textStroke": 3,
-              "anchor": [
-                0.5,
-                0.5
-              ]
-            }
+          "align": "center",
+          "textColour": "gold",
+          "textScale": 0.62,
+          "textStroke": 3,
+          "anchor": [
+            0.5,
+            0
           ]
         },
         {
-          "type": "panel",
+          "type": "frame",
           "name": "BRow1",
-          "colour": "slot",
-          "corner": 0.18,
-          "depth": 2,
+          "transparent": true,
           "pos": [
             0,
             24,
             0,
-            178
+            182
           ],
           "size": [
             0,
             582,
             0,
-            76
+            64
           ],
           "children": [
             {
@@ -153,19 +109,19 @@
               ],
               "pos": [
                 0,
-                16,
+                0,
                 0.5,
                 0
               ],
               "size": [
                 0,
-                360,
+                380,
                 0,
-                36
+                52
               ],
               "align": "left",
               "textColour": "onDark",
-              "textScale": 0.7,
+              "textScale": 0.66,
               "textStroke": 3,
               "anchor": [
                 0,
@@ -181,7 +137,7 @@
               ],
               "pos": [
                 1,
-                -16,
+                0,
                 0.5,
                 0
               ],
@@ -189,7 +145,7 @@
                 0,
                 170,
                 0,
-                36
+                52
               ],
               "align": "right",
               "textColour": "gold",
@@ -203,22 +159,20 @@
           ]
         },
         {
-          "type": "panel",
+          "type": "frame",
           "name": "BRow2",
-          "colour": "slot",
-          "corner": 0.18,
-          "depth": 2,
+          "transparent": true,
           "pos": [
             0,
             24,
             0,
-            262
+            250
           ],
           "size": [
             0,
             582,
             0,
-            76
+            64
           ],
           "children": [
             {
@@ -230,19 +184,19 @@
               ],
               "pos": [
                 0,
-                16,
+                0,
                 0.5,
                 0
               ],
               "size": [
                 0,
-                360,
+                380,
                 0,
-                36
+                52
               ],
               "align": "left",
               "textColour": "onDark",
-              "textScale": 0.7,
+              "textScale": 0.66,
               "textStroke": 3,
               "anchor": [
                 0,
@@ -258,7 +212,7 @@
               ],
               "pos": [
                 1,
-                -16,
+                0,
                 0.5,
                 0
               ],
@@ -266,7 +220,7 @@
                 0,
                 170,
                 0,
-                36
+                52
               ],
               "align": "right",
               "textColour": "gold",
@@ -280,22 +234,20 @@
           ]
         },
         {
-          "type": "panel",
+          "type": "frame",
           "name": "BRow3",
-          "colour": "slot",
-          "corner": 0.18,
-          "depth": 2,
+          "transparent": true,
           "pos": [
             0,
             24,
             0,
-            346
+            318
           ],
           "size": [
             0,
             582,
             0,
-            76
+            64
           ],
           "children": [
             {
@@ -307,19 +259,19 @@
               ],
               "pos": [
                 0,
-                16,
+                0,
                 0.5,
                 0
               ],
               "size": [
                 0,
-                360,
+                380,
                 0,
-                36
+                52
               ],
               "align": "left",
               "textColour": "onDark",
-              "textScale": 0.7,
+              "textScale": 0.66,
               "textStroke": 3,
               "anchor": [
                 0,
@@ -335,7 +287,7 @@
               ],
               "pos": [
                 1,
-                -16,
+                0,
                 0.5,
                 0
               ],
@@ -343,7 +295,7 @@
                 0,
                 170,
                 0,
-                36
+                52
               ],
               "align": "right",
               "textColour": "gold",
@@ -357,71 +309,48 @@
           ]
         },
         {
-          "type": "panel",
-          "name": "TreeHeadBand",
-          "colour": "night",
-          "corner": 0.4,
-          "depth": 2,
+          "type": "label",
+          "name": "TreeHead",
+          "text": "<unbound>",
+          "samples": [
+            "Skill tree"
+          ],
           "pos": [
+            0.5,
             0,
-            24,
             0,
-            444
+            400
           ],
           "size": [
+            1,
+            -24,
             0,
-            582,
-            0,
-            48
+            56
           ],
-          "children": [
-            {
-              "type": "label",
-              "name": "TreeHead",
-              "text": "<unbound>",
-              "samples": [
-                "Skill tree"
-              ],
-              "pos": [
-                0.5,
-                0,
-                0.5,
-                0
-              ],
-              "size": [
-                1,
-                -24,
-                1,
-                0
-              ],
-              "align": "center",
-              "textColour": "gold",
-              "textScale": 0.6,
-              "textStroke": 3,
-              "anchor": [
-                0.5,
-                0.5
-              ]
-            }
+          "align": "center",
+          "textColour": "gold",
+          "textScale": 0.62,
+          "textStroke": 3,
+          "anchor": [
+            0.5,
+            0
           ]
         },
         {
-          "type": "panel",
+          "type": "frame",
           "name": "BRow4",
-          "colour": "slot",
-          "corner": 0.18,
-          "depth": 2,
+          "transparent": true,
           "pos": [
             0,
             24,
             0,
-            504
+            462
           ],
           "size": [
             0,
             582,
             0,
-            76
+            64
           ],
           "children": [
             {
@@ -433,19 +362,19 @@
               ],
               "pos": [
                 0,
-                16,
+                0,
                 0.5,
                 0
               ],
               "size": [
                 0,
-                360,
+                380,
                 0,
-                36
+                52
               ],
               "align": "left",
               "textColour": "onDark",
-              "textScale": 0.7,
+              "textScale": 0.66,
               "textStroke": 3,
               "anchor": [
                 0,
@@ -461,7 +390,7 @@
               ],
               "pos": [
                 1,
-                -16,
+                0,
                 0.5,
                 0
               ],
@@ -469,7 +398,7 @@
                 0,
                 170,
                 0,
-                36
+                52
               ],
               "align": "right",
               "textColour": "gold",
@@ -483,22 +412,20 @@
           ]
         },
         {
-          "type": "panel",
+          "type": "frame",
           "name": "BRow5",
-          "colour": "slot",
-          "corner": 0.18,
-          "depth": 2,
+          "transparent": true,
           "pos": [
             0,
             24,
             0,
-            588
+            530
           ],
           "size": [
             0,
             582,
             0,
-            76
+            64
           ],
           "children": [
             {
@@ -510,19 +437,19 @@
               ],
               "pos": [
                 0,
-                16,
+                0,
                 0.5,
                 0
               ],
               "size": [
                 0,
-                360,
+                380,
                 0,
-                36
+                52
               ],
               "align": "left",
               "textColour": "onDark",
-              "textScale": 0.7,
+              "textScale": 0.66,
               "textStroke": 3,
               "anchor": [
                 0,
@@ -538,7 +465,7 @@
               ],
               "pos": [
                 1,
-                -16,
+                0,
                 0.5,
                 0
               ],
@@ -546,7 +473,7 @@
                 0,
                 170,
                 0,
-                36
+                52
               ],
               "align": "right",
               "textColour": "gold",
@@ -560,22 +487,20 @@
           ]
         },
         {
-          "type": "panel",
+          "type": "frame",
           "name": "BRow6",
-          "colour": "slot",
-          "corner": 0.18,
-          "depth": 2,
+          "transparent": true,
           "pos": [
             0,
             24,
             0,
-            672
+            598
           ],
           "size": [
             0,
             582,
             0,
-            76
+            64
           ],
           "children": [
             {
@@ -587,19 +512,19 @@
               ],
               "pos": [
                 0,
-                16,
+                0,
                 0.5,
                 0
               ],
               "size": [
                 0,
-                360,
+                380,
                 0,
-                36
+                52
               ],
               "align": "left",
               "textColour": "onDark",
-              "textScale": 0.7,
+              "textScale": 0.66,
               "textStroke": 3,
               "anchor": [
                 0,
@@ -615,7 +540,7 @@
               ],
               "pos": [
                 1,
-                -16,
+                0,
                 0.5,
                 0
               ],
@@ -623,7 +548,7 @@
                 0,
                 170,
                 0,
-                36
+                52
               ],
               "align": "right",
               "textColour": "gold",
@@ -637,22 +562,20 @@
           ]
         },
         {
-          "type": "panel",
+          "type": "frame",
           "name": "BRow7",
-          "colour": "slot",
-          "corner": 0.18,
-          "depth": 2,
+          "transparent": true,
           "pos": [
             0,
             24,
             0,
-            756
+            666
           ],
           "size": [
             0,
             582,
             0,
-            76
+            64
           ],
           "children": [
             {
@@ -664,19 +587,19 @@
               ],
               "pos": [
                 0,
-                16,
+                0,
                 0.5,
                 0
               ],
               "size": [
                 0,
-                360,
+                380,
                 0,
-                36
+                52
               ],
               "align": "left",
               "textColour": "onDark",
-              "textScale": 0.7,
+              "textScale": 0.66,
               "textStroke": 3,
               "anchor": [
                 0,
@@ -692,7 +615,7 @@
               ],
               "pos": [
                 1,
-                -16,
+                0,
                 0.5,
                 0
               ],
@@ -700,7 +623,7 @@
                 0,
                 170,
                 0,
-                36
+                52
               ],
               "align": "right",
               "textColour": "gold",
@@ -711,6 +634,34 @@
                 0.5
               ]
             }
+          ]
+        },
+        {
+          "type": "label",
+          "name": "BFooter",
+          "text": "<unbound>",
+          "samples": [
+            "From chest finds and the skill tree"
+          ],
+          "pos": [
+            0.5,
+            0,
+            0,
+            790
+          ],
+          "size": [
+            1,
+            -40,
+            0,
+            80
+          ],
+          "align": "center",
+          "textColour": "onDark",
+          "textScale": 0.34,
+          "textStroke": 2,
+          "anchor": [
+            0.5,
+            0
           ]
         }
       ]

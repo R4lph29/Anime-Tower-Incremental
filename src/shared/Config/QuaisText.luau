@@ -309,9 +309,10 @@ local QuaisText = {
 				money = "Money",
 				speed = "Strike speed",
 				value = "x%s", -- "x1.5"
+				footer = "From chest finds and the skill tree",
 			},
 			findCount = "+%d", -- the number received, in a find toast
-			findTotal = "x%d", -- the total now owned, in a find toast
+			findTotal = "x%s", -- the total now owned, in a find toast
 			bonus = "%s x%s", -- "Money x1.5"
 			separator = " · ", -- between the bonuses of one item
 			hidden = "???", -- an item never found

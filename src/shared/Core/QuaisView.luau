@@ -314,6 +314,11 @@ local function short(n: number): string
 	return head .. (if kept == "" then "" else "." .. kept) .. (rest or "")
 end
 
+--- The short number of the HUD for a plain count: 1550 -> "1.55K".
+function QuaisView.shortCount(n: number): string
+	return short(n)
+end
+
 -- HUD ----------------------------------------------------------------------------
 
 --- Money and its per second, the jetons (only inside the zone), the stair
@@ -494,6 +499,7 @@ export type DenBonuses = {
 	treeTitle: string,
 	finds: { BonusRow },
 	tree: { BonusRow },
+	footer: string,
 }
 
 -- 1.5 -> "1.5", 2 -> "2", 1.25 -> "1.25": at most two decimals, no trailing zero
@@ -532,6 +538,7 @@ function QuaisView.denBonuses(snap: any): DenBonuses?
 		title = B.title,
 		findsTitle = B.finds,
 		treeTitle = B.tree,
+		footer = B.footer,
 		finds = {
 			bonusRow(B.luck, mult.luck),
 			bonusRow(B.jetons, mult.jetons),
