@@ -220,13 +220,17 @@ do
 end
 table.freeze(walks)
 
--- The crate area of the caisses (QuaisWorldLayout.crateAreas), on its floor.
+-- The crate area of the caisses (QuaisWorldLayout.crateAreas), on its pier:
+-- `lift` studs over the floor (the deck's top).
 local crateArea: Box
 do
 	local caisses = roomById.caisses
 	local a = (L.crateAreas :: any).caisses
 	local h = L.crate.size
-	crateArea = box(pos(a.center.x, caisses.floorY + h / 2, a.center.z), pos(a.size.x, h, a.size.z))
+	crateArea = box(
+		pos(a.center.x, caisses.floorY + (a.lift or 0) + h / 2, a.center.z),
+		pos(a.size.x, h, a.size.z)
+	)
 end
 
 -- The crate slots: Caisses.groundGrid's columns x rows spread over the whole
@@ -541,15 +545,15 @@ local function draw(rng: Rng): number
 	return math.clamp(u, 0, 1)
 end
 
---- The box the crates' centres are drawn in, on the caisses floor
+--- The box the crates' centres are drawn in, on the caisses' pick-up pier
 --- (QuaisWorldLayout.crateAreas): its middle a crate's half height over the
---- floor, `size.y` a crate's height.
+--- deck's top (`lift` over the floor), `size.y` a crate's height.
 function QuaisWorld.crateArea(): Box
 	return crateArea
 end
 
 --- Where crate `_index` lies: a point drawn from `rng` in the crate area of
---- the caisses (the crate's centre, on the floor). Two draws of the rng; the
+--- the caisses (the crate's centre, on the pier). Two draws of the rng; the
 --- index does not change the spot (it names the crate only).
 function QuaisWorld.cratePosition(rng: Rng, _index: number): Pos
 	local c, size = crateArea.center, crateArea.size

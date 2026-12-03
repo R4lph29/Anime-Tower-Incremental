@@ -58,10 +58,11 @@ end
 
 -- Rebirth: more crates ---------------------------------------------------------------
 
---- Studs left between two crates side by side on the ground: 4, so the 80
---- slots spread over the caisses' whole collecting floor (a crate every 7
---- studs, room to run between them; QuaisWorldLayout.crateAreas).
-Caisses.CRATE_GAP = 4
+--- Studs left between two crates side by side on the ground: 1, so the 80
+--- slots fit on the caisses' pick-up pier (rule 35: a crate every 4 studs,
+--- 10 x 8 of them on the deck in front of the entry, no running across the
+--- room; QuaisWorldLayout.crateAreas).
+Caisses.CRATE_GAP = 1
 
 --- Crates multiplier of `rebirths` rebirths: Rebirth.cratesMultiplier per
 --- whole rebirth; 1 for none (or a bad count: not a number, nan, negative,

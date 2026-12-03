@@ -864,32 +864,72 @@ return {
 		assert(math.abs(math.sin(yaw) + 1) < EPS and math.abs(math.cos(yaw)) < EPS, tostring(yaw))
 	end,
 
-	["crate positions: in the crate area of the caisses, clear of its walls, deterministic"] = function()
+	-- rule 35 (round 13, 2026-12-03): the crates spawn only on a pick-up pier
+	-- in front of the entry, no longer over the whole floor (until round 10c
+	-- this test asked for at most 8 studs of bare floor by every wall)
+	["crate positions: on the caisses' pick-up pier in front of the entry, deterministic"] = function()
 		local caisses = QuaisWorld.rooms()[3]
 		assert(caisses.id == "caisses")
 		local area = QuaisWorld.crateArea()
 		assert(table.isfrozen(area))
 		local half = QuaisWorldLayout.crate.size / 2
-		-- on the floor: a crate's half height over it
-		assert(math.abs(area.center.y - (caisses.floorY + half)) < EPS)
+		local layout = (QuaisWorldLayout.crateAreas :: any).caisses
+		-- on the deck: a crate's half height over its top, `lift` over the floor
+		assert(layout.lift > 0 and layout.lift <= 1, "a low deck, stepped onto")
+		assert(math.abs(area.center.y - (caisses.floorY + layout.lift + half)) < EPS)
+		-- the deck, in the room's frame: `along` the way in, `across` it
+		local deck = layout.deck
+		local d = deck.along
+		assert(d.y == 0 and math.abs(d.x * d.x + d.z * d.z - 1) < 1e-6, "along: a unit vector")
+		local function onDeck(p: { x: number, z: number }): (number, number)
+			local u, v = p.x - deck.center.x, p.z - deck.center.z
+			return u * d.x + v * d.z, u * d.z - v * d.x
+		end
 		-- every crate of the area (its centre in it, its own half size around)
-		-- lies in the room's footprint, WALL_MARGIN or more from every wall, and
-		-- the room is only a bit bigger than the area
+		-- lies on the deck, 1.5 studs or more inside its edge (the border posts
+		-- stand 0.6 inside it, 0.9 wide)
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				local corner = {
+					x = area.center.x + sx * (area.size.x / 2 + half),
+					z = area.center.z + sz * (area.size.z / 2 + half),
+				}
+				local along, across = onDeck(corner)
+				assert(math.abs(along) <= deck.depth / 2 - 1.5, `a crate {along} along the deck`)
+				assert(math.abs(across) <= deck.width / 2 - 1.5, `a crate {across} across the deck`)
+			end
+		end
+		-- the deck lies in the room, WALL_MARGIN or more from every wall
 		local x1, x2 = minMax(caisses, "x")
 		local z1, z2 = minMax(caisses, "z")
-		local a1, a2 = minMax(area, "x")
-		local b1, b2 = minMax(area, "z")
-		for name, gap in
-			{
-				door = a1 - half - x1,
-				back = x2 - (a2 + half),
-				left = b1 - half - z1,
-				right = z2 - (b2 + half),
-			}
-		do
-			assert(gap >= WALL_MARGIN, `crates {gap} studs from the {name} wall`)
-			assert(gap <= 8, `{gap} studs of bare floor by the {name} wall`)
+		for _, sa in { -1, 1 } do
+			for _, sc in { -1, 1 } do
+				local a, c = sa * deck.depth / 2, sc * deck.width / 2
+				local x = deck.center.x + a * d.x + c * d.z
+				local z = deck.center.z + a * d.z - c * d.x
+				assert(x - x1 >= WALL_MARGIN and x2 - x >= WALL_MARGIN, `deck corner x {x}`)
+				assert(z - z1 >= WALL_MARGIN and z2 - z >= WALL_MARGIN, `deck corner z {z}`)
+			end
 		end
+		-- in front of the entry: the deck in line with the doorway, the way in
+		-- running along it, its near edge a short walk ahead of the entry spot
+		local door = assert(QuaisWorld.door("caisses"))
+		local inward = { x = -door.facing.x, z = -door.facing.z }
+		assert(inward.x * d.x + inward.z * d.z > 0.99, "the deck runs along the way in")
+		local _, doorAcross = onDeck(door.center)
+		assert(math.abs(doorAcross) < 1, `the deck {doorAcross} studs off the doorway's line`)
+		local entry = assert(QuaisWorld.roomEntry("caisses"))
+		local entryAlong = onDeck(entry)
+		local walk = -deck.depth / 2 - entryAlong
+		assert(walk > 0 and walk <= 25, `{walk} studs from the entry spot to the deck`)
+		-- a part of the room, not the whole floor: the deck at most 30% of the
+		-- floor, the crates' reach at most 25%
+		local floor = caisses.size.x * caisses.size.z
+		assert(deck.depth * deck.width <= 0.3 * floor, "the deck covers the floor")
+		assert(
+			(area.size.x + 2 * half) * (area.size.z + 2 * half) <= 0.25 * floor,
+			"the crates cover the floor"
+		)
 		-- room for the game: at least 24 x 24 studs of crate centres
 		assert(area.size.x >= 24 and area.size.z >= 24)
 		local rng = newRng(7)
@@ -1093,9 +1133,12 @@ return {
 			local depth = (door.center.x - g.center.x) * door.facing.x
 				+ (door.center.z - g.center.z) * door.facing.z
 			assert(depth > 0 and depth < 13, `{room.id}: the guide is {depth} studs inside`)
-			-- its face looks into the room (towards its middle)
-			local toMiddle = (room.center.x - g.center.x) * f.x + (room.center.z - g.center.z) * f.z
-			assert(toMiddle > 0, `{room.id}: the guide turns its back to the room`)
+			-- its face looks at the player coming in (rule 36, round 13: until
+			-- then this asked for the room's middle, which the caisses' guide,
+			-- turned towards the door beside its room panel, no longer faces)
+			local entry = assert(QuaisWorld.roomEntry(room.id))
+			local toEntry = (entry.x - g.center.x) * f.x + (entry.z - g.center.z) * f.z
+			assert(toEntry > 0, `{room.id}: the guide turns its back to the entry`)
 			-- not on a tree plate, the boss, the den's square, the crates
 			local hx = math.abs(f.z) * g.size.x / 2 + math.abs(f.x) * g.size.z / 2
 			local hz = math.abs(f.x) * g.size.x / 2 + math.abs(f.z) * g.size.z / 2
@@ -1116,6 +1159,53 @@ return {
 		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
 			assert(QuaisWorld.guide(bad) == nil)
 		end
+	end,
+
+	["rule 36: the caisses' guide and room panel side by side near the entry, facing the player coming in"] = function()
+		local g = assert(QuaisWorld.guide("caisses"))
+		local s = assert(QuaisWorld.sign("caisses"))
+		local f = g.facing
+		-- one notice stand: the same facing, the two faces in one plane
+		assert(s.facing.x == f.x and s.facing.y == f.y and s.facing.z == f.z, "one facing")
+		local dx, dy, dz = s.center.x - g.center.x, s.center.y - g.center.y, s.center.z - g.center.z
+		assert(math.abs(dx * f.x + dz * f.z) < 0.01, "the two boards in one plane")
+		-- side by side: their edges 0.25 to 2 studs apart along the stand, and
+		-- their tops level within half a stud
+		local apart = math.abs(dx * f.z - dz * f.x)
+		local gap = apart - g.size.x / 2 - s.size.x / 2
+		assert(gap >= 0.25 and gap <= 2, `{gap} studs between the guide and the panel`)
+		local gTop, sTop = g.center.y + g.size.y / 2, s.center.y + s.size.y / 2
+		assert(math.abs(gTop - sTop) < 0.5 and math.abs(dy) < 3, "the tops level")
+		-- near the entry: both within 20 studs inside the front wall (the
+		-- doorway's plane), facing the doorway within 45 degrees
+		local door = assert(QuaisWorld.door("caisses"))
+		local room = assert(QuaisWorld.room("caisses"))
+		for name, b in { guide = g, panel = s } :: { [string]: any } do
+			local depth = (door.center.x - b.center.x) * door.facing.x
+				+ (door.center.z - b.center.z) * door.facing.z
+			assert(depth > 0 and depth <= 20, `the {name} is {depth} studs inside`)
+			local tx, tz = door.center.x - b.center.x, door.center.z - b.center.z
+			local cos = (tx * f.x + tz * f.z) / math.sqrt(tx * tx + tz * tz)
+			assert(
+				cos >= math.cos(math.rad(45)),
+				`the {name} looks {math.deg(math.acos(cos))} degrees off the door`
+			)
+			-- on the right of a player coming in (facing -door.facing, his right
+			-- is that crossed with +y)
+			local right = { x = door.facing.z, z = -door.facing.x }
+			local side = (b.center.x - door.center.x) * right.x
+				+ (b.center.z - door.center.z) * right.z
+			assert(side > 0, `the {name} is on the left`)
+			-- its bottom edge over the floor
+			assert(b.center.y - b.size.y / 2 >= room.floorY + 1.5, name)
+		end
+		-- the crates' reach is clear of the panel (the guides' test checks the guide)
+		local area = QuaisWorld.crateArea()
+		local reach: Box = {
+			center = area.center,
+			size = { x = area.size.x + 3, y = 40, z = area.size.z + 3 },
+		}
+		assert(not overlaps(reach, assert(QuaisWorld.signBox("caisses"))), "the panel on the pier")
 	end,
 
 	["the boss is the real room E06 of the tower (step 88), its measured faces"] = function()

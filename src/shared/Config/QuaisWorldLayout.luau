@@ -66,7 +66,9 @@ local QuaisWorldLayout = {
 		-- middle x, 5071.9: the room is turned 1.86 degrees, so over its depth
 		-- they run 2.6 studs askew), floor top y 262.58, ceiling y 306.58 (the
 		-- Plafond). Twelve amber lamps; the boat and the winch in the back
-		-- corners. Entered on foot.
+		-- corners. Entered on foot. Since round 13 (rule 35) the crates lie on
+		-- the pick-up pier in front of the entry (crateAreas.caisses), no
+		-- longer over the whole floor.
 		caisses = {
 			center = { x = 5071.023, y = 284.58, z = -48.154 },
 			size = { x = 81.806, y = 44.0, z = 68.036 },
@@ -136,15 +138,32 @@ local QuaisWorldLayout = {
 	},
 
 	-- Where the crates of a real room lie: the box their centres are drawn
-	-- in (a crate is `crate.size` wide around its centre), on the floor. The
-	-- caisses': 63.5 deep (x) x 49.5 wide (z), centred in the room: 10 x 8
-	-- slots 7 studs apart (Caisses.groundGrid), every crate 7.6 studs or more
-	-- from every wall (the boat and the winch stand in the back corners, out of
-	-- it). The flat basin and the planks (0.2 high) lie under part of it.
+	-- in (a crate is `crate.size` wide around its centre), `lift` studs over
+	-- the floor. The caisses' (rule 35, round 13, 2026-12-03,
+	-- tools/studio/crate_pier.luau): the pick-up pier, a raised wooden deck
+	-- (`deck`) in line with the doorway, edged with a turquoise trim, border
+	-- posts and a rope, open on the side of the entry; the crates spawn on it
+	-- only, so the player picks them up without running across the room. The
+	-- crates' centres: 36 deep (x) x 28 wide (z) around the deck's middle,
+	-- 10 x 8 slots 4 studs apart (Caisses.groundGrid), every crate 1.9 studs
+	-- or more inside the deck's edge (clear of its posts).
 	crateAreas = {
 		caisses = {
-			center = { x = 5071.02, z = -48.15 },
-			size = { x = 63.5, z = 49.5 },
+			center = { x = 5078.683, z = -49.235 },
+			size = { x = 36, z = 28 },
+			lift = 0.5, -- the deck's top over the floor
+			-- the deck, in the room's frame (turned 1.86 degrees with the
+			-- tower): `depth` along `along` (the way in, from the doorway to
+			-- the back wall), `width` across it, around `center`; its top
+			-- `lift` over the floor. Its near edge 25.5 studs inside the front
+			-- wall (the notice stand stands between), its far edge 11.3 studs
+			-- from the back wall (the strip of water and the moored boat).
+			deck = {
+				center = { x = 5078.683, z = -49.235 },
+				along = { x = 0.9994743, y = 0, z = 0.0324216 },
+				depth = 44,
+				width = 36,
+			},
 		},
 	},
 
@@ -219,7 +238,11 @@ local QuaisWorldLayout = {
 	-- titres' on the left (its right wall carries the upgrades) and the
 	-- registre's on the inside of its front wall, left of the doorway, 9 wide
 	-- and higher, over the mooring post (its side walls are full: fresco,
-	-- barrels, ship, crates). Placed and checked clear of every fixture in the
+	-- barrels, ship, crates). The caisses' (rule 36, round 13) stands beside
+	-- its room panel on one notice stand, right of the entry, both turned 35
+	-- degrees from the doorway's axis towards the door (facing the player
+	-- coming in), their tops level (the guide's middle 9 studs over the
+	-- floor, the panel's 7). Placed and checked clear of every fixture in the
 	-- Studio place.
 	guides = {
 		registre = {
@@ -233,8 +256,8 @@ local QuaisWorldLayout = {
 			size = { x = 10, y = 5.625, z = 0.3 },
 		},
 		caisses = {
-			center = { x = 5037.368, y = 267.883, z = -16.757 },
-			facing = { x = 0.0324216, y = 0, z = -0.9994743 },
+			center = { x = 5038.242, y = 271.583, z = -20.532 },
+			facing = { x = -0.8001251, y = 0, z = -0.5998331 },
 			size = { x = 10, y = 5.625, z = 0.3 },
 		},
 		arbre = {
@@ -390,14 +413,15 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
-		-- the caisses' stands 1.9 studs off its -z side wall (on the left of a
-		-- player coming in), facing into the room, a little in front of the
-		-- floor's middle, its middle 5.8 studs above the floor, outside the
-		-- crate area (7.7 studs of floor along that wall)
+		-- the caisses' stands on the notice stand right of the entry (rule 36,
+		-- round 13), beside the guide (0.75 studs between them), turned 35
+		-- degrees from the doorway's axis towards the door, its middle 7 studs
+		-- over the floor; two posts and an awning behind it
+		-- (tools/studio/crate_pier.luau), 2.4 studs off the pier
 		caisses = {
-			center = { x = 5052.746, y = 268.383, z = -80.893 },
+			center = { x = 5047.690, y = 269.583, z = -33.134 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = -0.0324216, y = 0, z = 0.9994743 },
+			facing = { x = -0.8001251, y = 0, z = -0.5998331 },
 		},
 		-- the arbre's stands 1.8 studs off its -x side wall (on the right of a
 		-- player coming in), facing +x, beside the first two rows of plates
