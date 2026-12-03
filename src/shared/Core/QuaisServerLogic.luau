@@ -217,13 +217,37 @@ function QuaisServerLogic.syncCrates(
 	local alive: { [number]: boolean } = {}
 	for _, crate in crates do
 		alive[crate.id] = true
-		if positions[crate.id] == nil then
-			positions[crate.id] = QuaisWorld.cratePosition(rng, crate.id)
-		end
 	end
 	for id in positions do
 		if not alive[id] then
 			positions[id] = nil
+		end
+	end
+	-- a new crate takes a free slot drawn at random (no two overlap); past
+	-- the last free slot, a point of the area (never with Caisses.crowd)
+	local slots = QuaisWorld.crateSlots()
+	local taken: { [Pos]: boolean } = {}
+	for _, p in positions do
+		taken[p] = true
+	end
+	for _, crate in crates do
+		if positions[crate.id] == nil then
+			local free: { Pos } = {}
+			for _, slot in slots do
+				if not taken[slot] then
+					table.insert(free, slot)
+				end
+			end
+			local spot: Pos
+			if #free == 0 then
+				spot = QuaisWorld.cratePosition(rng, crate.id)
+			else
+				local u = rng:NextNumber()
+				local k = if u == u then math.clamp(math.floor(u * #free) + 1, 1, #free) else 1
+				spot = free[k]
+			end
+			positions[crate.id] = spot
+			taken[spot] = true
 		end
 	end
 end

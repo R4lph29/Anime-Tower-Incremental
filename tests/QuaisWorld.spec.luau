@@ -1262,4 +1262,23 @@ return {
 		assert(not QuaisWorld.within(o, { x = 0, y = 0 } :: any, 5))
 		assert(not QuaisWorld.within(o, { x = "0", y = 0, z = 0 } :: any, 5))
 	end,
+
+	["crate slots: one per crate the area holds, in it, in the caisses, none overlapping"] = function()
+		local Caisses = require("../src/shared/Core/Caisses")
+		local slots = QuaisWorld.crateSlots()
+		assert(table.isfrozen(slots))
+		assert(#slots == Caisses.groundCapacity(), tostring(#slots))
+		local area = QuaisWorld.crateArea()
+		local apart = QuaisWorldLayout.crate.size + Caisses.CRATE_GAP
+		for i, p in slots do
+			assert(inside(area, p, { "x", "y", "z" }), `slot {i} out of the crate area`)
+			local found = QuaisWorld.roomAt(p)
+			assert(found and found.id == "caisses", `slot {i} not in the caisses`)
+			for j = i + 1, #slots do
+				local q = slots[j]
+				local gap = math.max(math.abs(p.x - q.x), math.abs(p.z - q.z))
+				assert(gap + EPS >= apart, `slots {i} and {j} {gap} apart`)
+			end
+		end
+	end,
 }

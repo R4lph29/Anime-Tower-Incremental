@@ -523,7 +523,12 @@ session: `snapshot.room` stays absent there, `world.inZone` is true.
   `Rebirth.price x Rebirth.priceGrowth^count`), `doorOpen` (the boss of this
   run is beaten, or a rebirth was done: the door stays open after it),
   `canRebirth` (boss of this run beaten and the price held), `multiplier`
-  (the money multiplier now, `10^count`) and `nextMultiplier` (after one more).
+  (the money multiplier now, `10^count`) and `nextMultiplier` (after one more),
+  `cratesMultiplier` (the crates multiplier now, `3^count`: that many times
+  more crates per second, `Caisses.crowd` putting as many more on the ground
+  as the crate area holds, 80 at most, and the rest into each crate's jetons)
+  and `nextCratesMultiplier` (after one more). Crate positions never overlap:
+  each new crate takes a free slot of `QuaisWorld.crateSlots()`.
 - Method `Rebirth()`: no argument. Answers `(true)` or `(false, reason)`:
   `no_character`, `too_far` (not standing in the rebirth room), `boss` (the
   boss of this run is not beaten: text `QuaisText.reasons.boss`),

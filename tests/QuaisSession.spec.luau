@@ -2064,4 +2064,72 @@ return {
 		assert(second < first, `{first} hits before, {second} after a rebirth`)
 		assert(first > 3, "not a one-hit fight before")
 	end,
+
+	["rebirth crates: x3 alive at once and spawning x3 as often, each worth the same"] = function()
+		local function run(rebirths: number): (Session, number)
+			local s = QuaisSession.new()
+			s.state.rebirths = rebirths
+			reach(s, STEPS.caisses)
+			enter(s, "caisses")
+			local rng = newRng(1)
+			-- 3 s from an empty ground, 1.5 s between two crates before a rebirth
+			for _ = 1, 3 do
+				QuaisSession.tick(s, 1, rng)
+			end
+			return s, #s.crates
+		end
+		local _, before = run(0)
+		local s, after = run(1)
+		assert(before == 2 and after == 6, `{before} -> {after}`)
+		-- the ground fills to 3 x the max alive
+		local rng = newRng(2)
+		for _ = 1, 60 do
+			QuaisSession.tick(s, 1, rng)
+		end
+		assert(#s.crates == 3 * Caisses.maxAlive(0), tostring(#s.crates))
+		-- each crate worth what it was (the area holds them all)
+		local jetons = s.jetons
+		assert(QuaisSession.collectCrate(s, s.crates[1].id))
+		local got = s.jetons - jetons
+		assert(
+			math.abs(got - Caisses.jetonsPerCrate(0) * Income.jetonsMultiplier(s.state)) < 1e-9,
+			tostring(got)
+		)
+		-- the jetons per second of the caisses: x3
+		local base = QuaisSession.new()
+		assert(
+			math.abs(
+				BigNum.toNumber(Income.jetonsPerSecond(s.state, "caisses"))
+						/ BigNum.toNumber(Income.jetonsPerSecond(base.state, "caisses"))
+					- 3
+			) < 1e-9
+		)
+	end,
+
+	["rebirth crates: past what the area holds, the rest goes into each crate's value"] = function()
+		local s = QuaisSession.new()
+		s.state.rebirths = 3 -- x27: 5 x 27 crates do not fit in 80
+		reach(s, STEPS.caisses)
+		enter(s, "caisses")
+		local rng = newRng(3)
+		for _ = 1, 60 do
+			QuaisSession.tick(s, 1, rng)
+		end
+		assert(#s.crates == Caisses.groundCapacity(), tostring(#s.crates))
+		local jetons = s.jetons
+		assert(QuaisSession.collectCrate(s, s.crates[1].id))
+		local each = Caisses.jetonsPerCrate(0) * Income.jetonsMultiplier(s.state)
+		local got = s.jetons - jetons
+		assert(math.abs(got / each - 27 / 16) < 1e-9, tostring(got / each))
+	end,
+
+	["rebirth crates: the snapshot tells the crates multiplier, now and after the next rebirth"] = function()
+		local s = QuaisSession.new()
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.rebirth.cratesMultiplier == 1 and snap.rebirth.nextCratesMultiplier == 3)
+		s.state.rebirths = 1
+		snap = QuaisSession.snapshot(s)
+		assert(snap.rebirth.cratesMultiplier == 3 and snap.rebirth.nextCratesMultiplier == 9)
+		assert(snap.rebirth.multiplier == 10 and snap.rebirth.nextMultiplier == 100)
+	end,
 }

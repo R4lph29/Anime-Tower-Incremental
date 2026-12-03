@@ -21,6 +21,8 @@ local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
 
 -- selene: allow(incorrect_standard_library_use)
 local ArbreLayout = require("../Config/ArbreLayout")
+-- selene: allow(incorrect_standard_library_use)
+local Caisses = require("./Caisses")
 
 export type Pos = { x: number, y: number, z: number }
 export type Box = { center: Pos, size: Pos }
@@ -219,6 +221,25 @@ do
 	local a = (L.crateAreas :: any).caisses
 	local h = L.crate.size
 	crateArea = box(pos(a.center.x, caisses.floorY + h / 2, a.center.z), pos(a.size.x, h, a.size.z))
+end
+
+-- The crate slots: Caisses.groundGrid's columns x rows spread over the whole
+-- crate area, so two neighbours are at least a crate plus Caisses.CRATE_GAP
+-- apart (no crate ever overlaps another).
+local crateSlots: { Pos } = {}
+do
+	local columns, rows = Caisses.groundGrid()
+	local c, size = crateArea.center, crateArea.size
+	for i = 0, columns - 1 do
+		for j = 0, rows - 1 do
+			local x = c.x
+				- size.x / 2
+				+ (if columns > 1 then size.x * i / (columns - 1) else size.x / 2)
+			local z = c.z - size.z / 2 + (if rows > 1 then size.z * j / (rows - 1) else size.z / 2)
+			table.insert(crateSlots, pos(x, c.y, z))
+		end
+	end
+	table.freeze(crateSlots)
 end
 
 -- The rebirth room behind the boss room (QuaisWorldLayout.rebirthRoom): no
@@ -465,6 +486,12 @@ end
 function QuaisWorld.cratePosition(rng: Rng, _index: number): Pos
 	local c, size = crateArea.center, crateArea.size
 	return pos(c.x + (draw(rng) - 0.5) * size.x, c.y, c.z + (draw(rng) - 0.5) * size.z)
+end
+
+--- The crate slots of the caisses (Caisses.groundCapacity of them): where
+--- crates lie side by side, none overlapping another. Frozen.
+function QuaisWorld.crateSlots(): { Pos }
+	return crateSlots
 end
 
 --- The yaw (radians, about +y) of the tree's plates, so that the text on

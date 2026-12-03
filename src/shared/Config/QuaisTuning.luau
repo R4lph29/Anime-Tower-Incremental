@@ -98,6 +98,10 @@ local QuaisTuning = {
 	-- money multiplier, so each rebirth asks for the same time of play.
 	Rebirth = {
 		moneyMultiplier = 10,
+		-- crates (the zone's game-loop resource) x this per rebirth
+		-- (docs/reference/RULES.md rule 15): Caisses.crowd puts as many more
+		-- on the ground as the crate area holds and the rest into each one's value
+		cratesMultiplier = 3,
 		-- the first rebirth: paid at the boss (run of 2026-12-05 (3) below)
 		price = 1500000000,
 		priceGrowth = 10,
@@ -300,6 +304,24 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-05 (5), A REBIRTH TRIPLES THE CRATES (docs/reference/RULES.md
+rules 15 to 17: a rebirth gives money x10 AND crates x3; prices inside a zone
+never grow with the rebirths, so the replay is a burst on purpose).
+Rebirth.cratesMultiplier = 3. Caisses.crowd(maxAlive, rebirths) splits the
+x3^rebirths: `count` x more crates alive at once and spawning count x as often,
+as far as the crate area holds them (a 10 x 8 grid of slots 3.56 x 3.71 studs
+apart, Caisses.groundCapacity 80; syncCrates gives each new crate a free slot,
+so none overlaps), the rest into each crate's value (count x value = 3^n). With
+the tree's max of 8 alive: 1 rebirth 24 crates (x3), 2 rebirths 72 (x9), 3
+rebirths 80 (count 10, each worth 2.7). Income.jetonsPerSecond is x3^n.
+
+Seeds 0..9, first life unchanged: median 68.5 min (58.6 to 77.7). Second life
+(1 rebirth: money x10, crates x3, the boss unchanged):
+median 8.3 min (5.1 to 9.4), was 12.1 with money x10 alone; seed 0 boss beaten
+at 9.4 min in 1 fight; median opens (min) registre 0.2, den 0.3, caisses 1.5,
+arbre 2.5, titres 6.4, boss 7.9.
+]]
 
 --[[ Run of 2026-12-05 (4), THE SECOND LIFE. The simulator plays a second
 life per seed: rebirths = 1, starting from what the rebirth keeps (the chest

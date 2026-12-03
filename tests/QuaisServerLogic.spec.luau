@@ -1283,4 +1283,34 @@ return {
 		QuaisServerLogic.devBeatBoss(s)
 		assert(s.bossDefeated == true and s.state.rebirths == 1)
 	end,
+
+	["syncCrates: every crate on its own slot, none overlapping, while the slots last"] = function()
+		local positions: { [number]: Pos } = {}
+		local rng = newRng(9)
+		local slots = QuaisWorld.crateSlots()
+		local crates = {}
+		for id = 1, #slots do
+			table.insert(crates, { id = id, golden = false })
+		end
+		QuaisServerLogic.syncCrates(positions, crates, rng)
+		local used: { [Pos]: boolean } = {}
+		for id = 1, #slots do
+			local p = positions[id]
+			assert(p and table.find(slots, p), `crate {id} not on a slot`)
+			assert(not used[p], `crate {id} shares a slot`)
+			used[p] = true
+		end
+		-- a picked crate frees its slot for the next one
+		local freed = positions[5]
+		table.remove(crates, 5)
+		table.insert(crates, { id = #slots + 1, golden = false })
+		QuaisServerLogic.syncCrates(positions, crates, rng)
+		assert(positions[5] == nil and positions[#slots + 1] == freed)
+		-- one more than the slots (never with Caisses.crowd): still in the caisses
+		table.insert(crates, { id = #slots + 2, golden = false })
+		QuaisServerLogic.syncCrates(positions, crates, rng)
+		local extra = positions[#slots + 2]
+		local found = extra and QuaisWorld.roomAt(extra)
+		assert(found and found.id == "caisses")
+	end,
 }

@@ -135,7 +135,9 @@ function Income.jetonsPerSecond(state: PlayerQuaisState, room: Room?): BigNum
 	if room ~= "caisses" then
 		return BigNum.new(0)
 	end
+	-- a rebirth's crates: Caisses.crowd's count x value is always this factor
 	local perCrate = Caisses.jetonsPerCrate(state.caisses.valeur)
+		* Caisses.rebirthMultiplier(state.rebirths)
 	local rate = perCrate / Caisses.spawnInterval(state.caisses.apparition)
 	return BigNum.new(rate * Income.jetonsMultiplier(state))
 end

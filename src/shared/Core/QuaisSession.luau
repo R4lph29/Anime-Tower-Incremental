@@ -282,13 +282,16 @@ end
 
 local function spawnCrates(s: Session, rng: Rng, step: number)
 	local fx = Arbre.effectsOf(s.state.arbre)
-	local maxAlive = Caisses.maxAlive(fx.maxAliveBonus or 0)
+	-- a rebirth puts count x more crates on the ground, count x as often
+	-- (Caisses.crowd: as many as the crate area holds)
+	local count = Caisses.crowd(Caisses.maxAlive(fx.maxAliveBonus or 0), s.state.rebirths)
+	local maxAlive = Caisses.maxAlive(fx.maxAliveBonus or 0) * count
 	if #s.crates >= maxAlive then
 		-- the spawn clock waits while the ground is full
 		s.spawnClock = 0
 		return
 	end
-	local interval = Caisses.spawnInterval(s.state.caisses.apparition)
+	local interval = Caisses.spawnInterval(s.state.caisses.apparition) / count
 	local goldenShare = fx.goldenShare or 0
 	s.spawnClock += step
 	while #s.crates < maxAlive and s.spawnClock + EPS >= interval do
@@ -554,7 +557,12 @@ function QuaisSession.collectCrate(s: Session, crateId: any): (boolean, Reason?)
 		return false, "no_crate"
 	end
 	local crate = table.remove(s.crates, index) :: Crate
-	local value = Caisses.jetonsPerCrate(s.state.caisses.valeur) * Income.jetonsMultiplier(s.state)
+	local fx = Arbre.effectsOf(s.state.arbre)
+	-- what the crate area cannot hold of a rebirth's crates, each one is worth
+	local _, worth = Caisses.crowd(Caisses.maxAlive(fx.maxAliveBonus or 0), s.state.rebirths)
+	local value = Caisses.jetonsPerCrate(s.state.caisses.valeur)
+		* Income.jetonsMultiplier(s.state)
+		* worth
 	if crate.golden then
 		value *= QuaisTuning.Caisses.goldenMultiplier
 	end
@@ -971,6 +979,8 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 				and BigNum.gte(s.money, QuaisSession.rebirthPrice(rebirthsOf(s))),
 			multiplier = finite(Income.rebirthMultiplier(rebirthsOf(s))),
 			nextMultiplier = finite(Income.rebirthMultiplier(rebirthsOf(s) + 1)),
+			cratesMultiplier = finite(Caisses.rebirthMultiplier(rebirthsOf(s))),
+			nextCratesMultiplier = finite(Caisses.rebirthMultiplier(rebirthsOf(s) + 1)),
 		},
 	}
 end
