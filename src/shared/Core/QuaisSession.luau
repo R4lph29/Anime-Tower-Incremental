@@ -198,7 +198,7 @@ function QuaisSession.canTeleport(s: Session, room: any): boolean
 end
 
 local function stairCost(index: number): BigNum
-	return Pricing.stairCost(index, Stairs.base, Stairs.growth)
+	return Pricing.stairCost(index, Stairs.flights)
 end
 
 local function registrePayout(s: Session): BigNum

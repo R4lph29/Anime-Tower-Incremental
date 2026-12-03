@@ -13,7 +13,7 @@ local Stairs = QuaisTuning.Stairs
 -- the price the Quais charge, as the whole number it is (BigNum keeps m x 10^e,
 -- which can sit a float epsilon away from the integer)
 local function charged(n: number): number
-	return math.floor(BigNum.toNumber(Pricing.stairCost(n, Stairs.base, Stairs.growth)) + 0.5)
+	return math.floor(BigNum.toNumber(Pricing.stairCost(n, Stairs.flights)) + 0.5)
 end
 
 return {
@@ -23,6 +23,16 @@ return {
 				StepConfig.price(n) == charged(n),
 				`step {n}: {StepConfig.price(n)} vs {charged(n)}`
 			)
+		end
+	end,
+
+	["price(n) gives 125, 127, 129 on the first stairs above the registre landing"] = function()
+		assert(StepConfig.price(12) == 125 and StepConfig.price(13) == 127)
+		assert(StepConfig.price(14) == 129, tostring(StepConfig.price(14)))
+		-- and 1..11 cost what they cost before the flights
+		local before = { 10, 11, 12, 13, 14, 15, 16, 17, 19, 21, 22 }
+		for n, price in before do
+			assert(StepConfig.price(n) == price, `step {n}: {StepConfig.price(n)} not {price}`)
 		end
 	end,
 

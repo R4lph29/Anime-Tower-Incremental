@@ -51,38 +51,106 @@ return {
 		assert(Pricing.jetonsCost(5, 1.35, 1) == 7) -- 6.75
 	end,
 
-	["stair prices are StairPricing.cost rounded to a whole number, 3 digits"] = function()
+	["stair prices are StairPricing.cost of their flight rounded to a whole number, 3 digits"] = function()
 		local Stairs = QuaisTuning.Stairs
-		for index = 1, Stairs.total do
-			local exact =
-				BigNum.toNumber(StairPricing.cost(index, BigNum.new(Stairs.base), Stairs.growth))
-			local price = BigNum.toNumber(Pricing.stairCost(index, Stairs.base, Stairs.growth))
-			local whole = math.floor(price + 0.5)
-			assert(math.abs(price - whole) < 1e-6 * whole and whole >= 1, `stair {index}: {price}`)
-			-- at most 3 significant digits
-			local unit = 10 ^ math.max(0, math.floor(math.log10(whole)) - 2)
-			assert(whole % unit == 0, `stair {index}: {whole}`)
-			-- the nearest such number to the exact price (or 1)
+		local first = 1
+		for _, flight in Stairs.flights do
+			for index = first, flight.to do
+				-- the exact price: start x growth^(stairs since the flight's first)
+				local exact = BigNum.toNumber(
+					StairPricing.cost(index - first + 1, BigNum.new(flight.start), flight.growth)
+				)
+				local price = BigNum.toNumber(Pricing.stairCost(index, Stairs.flights))
+				local whole = math.floor(price + 0.5)
+				assert(
+					math.abs(price - whole) < 1e-6 * whole and whole >= 1,
+					`stair {index}: {price}`
+				)
+				-- at most 3 significant digits
+				local unit = 10 ^ math.max(0, math.floor(math.log10(whole)) - 2)
+				assert(whole % unit == 0, `stair {index}: {whole}`)
+				-- the nearest such number to the exact price (or 1)
+				assert(
+					whole == 1 or math.abs(whole - exact) <= unit / 2 + 1e-6 * exact,
+					`stair {index}`
+				)
+			end
+			-- the first stair of a flight costs its start (rounded)
+			local startPrice = BigNum.toNumber(Pricing.stairCost(first, Stairs.flights))
 			assert(
-				whole == 1 or math.abs(whole - exact) <= unit / 2 + 1e-6 * exact,
-				`stair {index}`
+				math.abs(startPrice - flight.start) <= 0.005 * flight.start + 1,
+				`flight to {flight.to}: first stair {startPrice} for a start of {flight.start}`
+			)
+			first = flight.to + 1
+		end
+	end,
+
+	["stair prices follow the flights of the user: 1..11 as before, 125 127 129 on the second"] = function()
+		local flights = QuaisTuning.Stairs.flights
+		local function at(n: number): number
+			return BigNum.toNumber(Pricing.stairCost(n, flights))
+		end
+		-- the first flight is unchanged: start 10, growth 1.0832, up to 22
+		assert(at(1) == 10 and at(2) == 11 and at(3) == 12, `{at(1)} {at(2)} {at(3)}`)
+		assert(at(11) == 22, tostring(at(11)))
+		-- the second flight starts at 125 and goes 127, 129...
+		assert(at(12) == 125 and at(13) == 127 and at(14) == 129, `{at(12)} {at(13)} {at(14)}`)
+		assert(math.abs(at(55) - 247) <= 1, tostring(at(55)))
+	end,
+
+	["each flight's first stair costs more than the last of the flight before"] = function()
+		local flights = QuaisTuning.Stairs.flights
+		local previous = 0
+		for _, flight in flights do
+			if previous > 0 then
+				local firstPrice = BigNum.toNumber(Pricing.stairCost(previous + 1, flights))
+				local lastBefore = BigNum.toNumber(Pricing.stairCost(previous, flights))
+				assert(
+					firstPrice > lastBefore,
+					`stair {previous + 1} ({firstPrice}) is not dearer than stair {previous} ({lastBefore})`
+				)
+			end
+			previous = flight.to
+		end
+	end,
+
+	["each flight's first stair costs more than the door of the room it leaves"] = function()
+		local flights = QuaisTuning.Stairs.flights
+		local leaves = { "registre", "den", "caisses", "arbre", "titres" }
+		for i, room in leaves do
+			local door = (QuaisTuning.Doors :: any)[room] :: number
+			local first = flights[i].to + 1
+			local price = BigNum.toNumber(Pricing.stairCost(first, flights))
+			assert(
+				price > door,
+				`stair {first} ({price}) is not dearer than the {room} door ({door})`
 			)
 		end
-		assert(
-			BigNum.toNumber(Pricing.stairCost(1, Stairs.base, Stairs.growth))
-				== math.max(1, math.floor(Stairs.base + 0.5))
-		)
+	end,
+
+	["the flights end on the landings of the rooms, in order, the last on the total"] = function()
+		local Stairs = QuaisTuning.Stairs
+		local order = { "registre", "den", "caisses", "arbre", "titres", "boss" }
+		assert(#Stairs.flights == #order)
+		for i, room in order do
+			assert(
+				Stairs.flights[i].to == (Stairs.roomSteps :: any)[room],
+				`flight {i} ends at {Stairs.flights[i].to}, not at the {room} landing`
+			)
+			assert(Stairs.flights[i].start > 0 and Stairs.flights[i].growth >= 1, `flight {i}`)
+		end
+		assert(Stairs.flights[#Stairs.flights].to == Stairs.total)
 	end,
 
 	["stair prices round half up to 3 digits and never fall below 1"] = function()
 		local function at(base: number): number
-			return BigNum.toNumber(Pricing.stairCost(1, base, 2))
+			return BigNum.toNumber(Pricing.flightStairCost(1, base, 2))
 		end
 		assert(at(0.2) == 1 and at(1.4) == 1 and at(1.5) == 2)
 		assert(at(23.4) == 23 and at(123.4) == 123 and at(1234) == 1230 and at(1235) == 1240)
 		assert(math.abs(at(98765) - 98800) < 1e-6)
 		for _, base in { 0, -5, 0 / 0 } do
-			local cost = Pricing.stairCost(3, base, 2)
+			local cost = Pricing.flightStairCost(3, base, 2)
 			assert(BigNum.toNumber(cost) == 1, tostring(base))
 		end
 	end,

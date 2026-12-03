@@ -826,9 +826,9 @@ return {
 	["a stair costs Pricing.stairCost of the next index"] = function()
 		local s = QuaisSession.new()
 		local Stairs = QuaisTuning.Stairs
-		local price = Pricing.stairCost(1, Stairs.base, Stairs.growth)
+		local price = Pricing.stairCost(1, Stairs.flights)
 		-- left over: half the price of stair 2, not enough for it
-		local left = BigNum.toNumber(Pricing.stairCost(2, Stairs.base, Stairs.growth)) / 2
+		local left = BigNum.toNumber(Pricing.stairCost(2, Stairs.flights)) / 2
 		s.money = BigNum.add(price, BigNum.new(left))
 		assert(QuaisSession.buyStair(s))
 		assert(s.stairs == 1)
@@ -850,9 +850,9 @@ return {
 
 	["stair prices never decrease from one step to the next"] = function()
 		local Stairs = QuaisTuning.Stairs
-		local previous = Pricing.stairCost(1, Stairs.base, Stairs.growth)
+		local previous = Pricing.stairCost(1, Stairs.flights)
 		for index = 2, TOTAL do
-			local price = Pricing.stairCost(index, Stairs.base, Stairs.growth)
+			local price = Pricing.stairCost(index, Stairs.flights)
 			assert(BigNum.gte(price, previous), `stair {index} is cheaper than stair {index - 1}`)
 			previous = price
 		end

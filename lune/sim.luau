@@ -5,7 +5,7 @@
 -- it opens, how long the player stays before the next one, how often he comes
 -- back down to it (teleport) and when he last buys there; then the medians.
 -- Tuning values can be tried without editing the file:
---   lune run sim Stairs.growth=1.1 Registre.rendement.baseCost=15
+--   lune run sim Stairs.flights.3.growth=1.01 Registre.rendement.baseCost=15
 -- (each `path=number` overwrites one QuaisTuning number for this run only;
 -- `Arbre.<node id>=number` the cost of one tree node of ArbreLayout).
 local process = require("@lune/process")
@@ -42,10 +42,10 @@ for _, arg in process.args do
 	local node: any = QuaisTuning
 	local keys = string.split(path :: string, ".")
 	for i = 1, #keys - 1 do
-		node = node[keys[i]]
+		node = node[tonumber(keys[i]) or keys[i]]
 		assert(type(node) == "table", `no table at {path}`)
 	end
-	local last = keys[#keys]
+	local last = tonumber(keys[#keys]) or keys[#keys]
 	assert(type(node[last]) == "number", `{path} is not a number`)
 	node[last] = tonumber(value)
 	print(`override {path} = {value}`)
@@ -65,7 +65,7 @@ local function flight(first: number, last: number): string
 	local Stairs = QuaisTuning.Stairs
 	local total = BigNum.ZERO
 	for index = first, last do
-		total = BigNum.add(total, Pricing.stairCost(index, Stairs.base, Stairs.growth))
+		total = BigNum.add(total, Pricing.stairCost(index, Stairs.flights))
 	end
 	return BigNum.format(total)
 end
@@ -243,11 +243,7 @@ for _, room in ROOMS do
 	local n = (Stairs.roomSteps :: any)[room]
 	table.insert(
 		cuts,
-		string.format(
-			"%s %s",
-			tostring(n),
-			BigNum.format(Pricing.stairCost(n, Stairs.base, Stairs.growth))
-		)
+		string.format("%s %s", tostring(n), BigNum.format(Pricing.stairCost(n, Stairs.flights)))
 	)
 end
 print(

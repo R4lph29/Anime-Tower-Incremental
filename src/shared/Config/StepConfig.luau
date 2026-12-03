@@ -22,7 +22,7 @@ local StepConfig = {}
 function StepConfig.price(n: number): number
 	-- m x 10^e d'un entier peut tomber un rien à côté (1.13 x 100) : on
 	-- reprend l'entier
-	return math.floor(BigNum.toNumber(Pricing.stairCost(n, Stairs.base, Stairs.growth)) + 0.5)
+	return math.floor(BigNum.toNumber(Pricing.stairCost(n, Stairs.flights)) + 0.5)
 end
 
 local NAMES = { "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc" }

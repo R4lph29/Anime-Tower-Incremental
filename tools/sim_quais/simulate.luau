@@ -760,7 +760,7 @@ local function run(policy: string, options: Options?): Result
 
 	-- Buys one step (the caller checked the money).
 	local function buyStep()
-		local cost = Pricing.stairCost(stairs + 1, Stairs.base, Stairs.growth)
+		local cost = Pricing.stairCost(stairs + 1, Stairs.flights)
 		money = BigNum.sub(money, cost)
 		stairs += 1
 		purchases.stairs += 1
@@ -848,8 +848,7 @@ local function run(policy: string, options: Options?): Result
 			if flightFrom ~= stairs then
 				flightFrom, flightCost = stairs, BigNum.ZERO
 				for index = stairs + 1, landing do
-					flightCost =
-						BigNum.add(flightCost, Pricing.stairCost(index, Stairs.base, Stairs.growth))
+					flightCost = BigNum.add(flightCost, Pricing.stairCost(index, Stairs.flights))
 				end
 			end
 			if not BigNum.gte(money, flightCost) then

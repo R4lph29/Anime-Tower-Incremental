@@ -145,7 +145,7 @@ return {
 		local steps = Stairs.roomSteps.registre
 		local cost = QuaisTuning.Doors.registre
 		for index = 1, steps do
-			cost += BigNum.toNumber(Pricing.stairCost(index, Stairs.base, Stairs.growth))
+			cost += BigNum.toNumber(Pricing.stairCost(index, Stairs.flights))
 		end
 		local seconds = cost / QuaisTuning.Income.baseTickMoney + steps * Stairs.walkSecondsPerStep
 		local bound = (seconds + 10) / 60

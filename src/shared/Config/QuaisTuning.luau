@@ -33,7 +33,12 @@ export type ChestsDef = {
 
 local QuaisTuning = {
 	-- The stairs of the zone: the 187 steps of the existing tower, bought one
-	-- by one in money; stair n costs base x growth^(n - 1) (Pricing.stairCost).
+	-- by one in money. The tower is cut in flights, one per room, each ending
+	-- on its room's landing (`to` = roomSteps of that room): stair n of a
+	-- flight costs start x growth^(n - first of the flight), whole, 3 digits
+	-- (Pricing.stairCost). Each flight starts above the door of the room it
+	-- leaves (so that climbing past a floor before opening it is not the
+	-- cheap path) and above its own last stair.
 	-- Every 11th step is a landing block in a corner of the tower (steps 11,
 	-- 22, ... 187): bought like any step, at the next price of the sequence.
 	-- `roomSteps` is the number of steps a player must own to enter each room:
@@ -42,8 +47,14 @@ local QuaisTuning = {
 	-- x1 (the Registre vitesse button divides it); a room already reached is
 	-- gone back to by teleport (the simulator's model, see its header).
 	Stairs = {
-		base = 10,
-		growth = 1.0832,
+		flights = {
+			{ to = 11, start = 10, growth = 1.0832 },
+			{ to = 55, start = 125, growth = 1.016 },
+			{ to = 121, start = 3000, growth = 1.053 },
+			{ to = 132, start = 100000, growth = 1.02 },
+			{ to = 165, start = 6500000, growth = 1.02 },
+			{ to = 187, start = 55000000, growth = 1.01 },
+		},
 		total = 187,
 		roomSteps = {
 			registre = 11,
@@ -73,9 +84,9 @@ local QuaisTuning = {
 		registre = 100,
 		den = 2500,
 		caisses = 90000,
-		arbre = 15000000,
-		titres = 300000000,
-		boss = 3000000000,
+		arbre = 6000000,
+		titres = 50000000,
+		boss = 300000000,
 	},
 	-- Rebirth (not in the game yet: its own plan). Each rebirth multiplies
 	-- every money income by moneyMultiplier (Income.moneyMultiplier), so that
@@ -273,6 +284,48 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-03, A START PRICE AND A GROWTH PER FLIGHT (decided after a
+playtest: the stairs above the Registre landing, 12 at 24 and 15 at 31, were
+cheaper than the Registre door (100), so a player climbed past a floor before
+opening it). The tower is cut in six flights, one per room, each ending on its
+room's landing (Stairs.roomSteps); Stairs.base and Stairs.growth are gone,
+Stairs.flights = { to, start, growth } replaces them and Pricing.stairCost(index,
+flights) is the one price (QuaisSession, StepConfig and the simulators). Rules
+pinned by tests/Pricing.spec: the first stair of a flight costs more than the
+last of the flight before and more than the door of the room the flight leaves.
+Targets as in the run above.
+
+Changed (old -> new), start / growth, first and last price of each flight:
+- 1..11 (registre): 10 / 1.0832 -> 10 / 1.0832, 10 .. 22 (unchanged).
+- 12..55 (den): old 24 .. 749 -> 125 / 1.016 (the user's 125, 127, 129), 125 .. 247.
+- 56..121 (caisses): old 811 .. 146K -> 3K / 1.053, 3.00K .. 86.1K.
+- 122..132 (arbre): old 158K .. 352K -> 100K / 1.02, 100K .. 122K.
+- 133..165 (titres): old 382K .. 4.92M -> 6.5M / 1.02, 6.50M .. 12.2M.
+- 166..187 (boss): old 5.33M .. 28.6M -> 55M / 1.01, 55.0M .. 67.8M.
+- Doors: arbre 15M -> 6M, titres 300M -> 50M, boss 3B -> 300M (registre 100,
+  den 2.5K, caisses 90K unchanged). Each start is just above the door of the
+  room it leaves (3K > 2.5K, 100K > 90K, 6.5M > 6M, 55M > 50M). The doors of the
+  run above lengthened the end of the zone while the stairs were cheap there; the
+  flights now do it, so the doors came down (with 15M / 300M / 3B and starts
+  above them the zone lasted 104 min on the median). The boss door is free of
+  rule 3 and moves the boss time by less than a minute between 100M and 3B.
+- Unchanged: everything else (roomSteps, total 187, every button, the den).
+
+Seed 0: boss at 72.9 min. Opens (min): registre 0.6, den 5.2, caisses 19.0,
+arbre 38.8, titres 60.6, boss 72.9. Seeds 0..9: median 69.8 min (min 55.8, max
+83.1). Money per second at the boss: median 4.43M, lowest 1.99M (target 1M).
+Zone at its max 7.46M/s, after one rebirth 74.6M/s (target 10M/s). First pass in
+the den: median 12.0 min (10.7 to 13.5). Items at MAX at the boss: nail, rope,
+salt, hook, compass on all 10 seeds; spyglass on 2, spice, ring, map, pearl on
+none. The spec's rules hold: no button maxed before 3/4 of the run (the titres
+open after it), every button useful, no gap above 10 minutes.
+Tried: growths 1.04 to 1.05 on the caisses flight (the den first pass is 9.8 to
+11.3 min; 1.053 gives 12.0); 1.05 on the flights after it (the zone took 104
+min); titres door 30M to 100M with the last flight's start above it (the stay
+at the titres decides whether the Registre vitesse is maxed before 3/4 of the
+run: 50M and 55M).
+]]
 
 --[[ Run of 2026-12-03, THE STRIKES (Smugglers' Den plan, Task 7), after the
 Caisses and Arbre moved to roomSteps 121 and 132 (caisses 99 -> 121, arbre 143

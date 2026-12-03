@@ -59,13 +59,14 @@ function Pricing.jetonsCost(baseCost: number, costGrowth: number, level: number)
 	return math.ceil(price - 1e-9 * math.max(1, price))
 end
 
---- Price of stair `index` (1-based): StairPricing.cost, rounded to a whole
---- number with at most STAIR_DIGITS significant digits (half up), and never
---- below 1 (a zero, negative or NaN base gives 1). Whole, so the Studio label
+--- Price of the stair at `index` (1-based) of ONE flight that starts at
+--- `base`: StairPricing.cost, rounded to a whole number with at most
+--- STAIR_DIGITS significant digits (half up), and never below 1 (a zero,
+--- negative or NaN base gives 1). Whole, so the Studio label
 --- (StepConfig.format) shows exactly what is charged; few digits, so that
 --- label needs no more than "$1.52K". Rounding keeps the order: a stair never
 --- costs less than the one before (neighbours may be equal at the cheap end).
-function Pricing.stairCost(index: number, base: number, growth: number): BigNum
+function Pricing.flightStairCost(index: number, base: number, growth: number): BigNum
 	local exact = StairPricing.cost(index, BigNum.new(base), growth)
 	if exact.m ~= exact.m or exact.m <= 0 or exact.e < 0 then
 		return BigNum.new(1)
@@ -81,6 +82,31 @@ function Pricing.stairCost(index: number, base: number, growth: number): BigNum
 		return BigNum.new(1)
 	end
 	return price
+end
+
+--- One flight of the tower: the stairs up to `to` (the room's landing) start
+--- at `start` and grow by `growth` from stair to stair.
+export type Flight = { to: number, start: number, growth: number }
+
+--- Price of stair `index` (1-based) of the whole tower, as the game charges it
+--- and the Studio label shows it: the flight the stair belongs to (the first
+--- whose `to` is at least `index`; an index past the last flight is priced by
+--- the last), its start price times its growth to the number of stairs since
+--- the flight's first one, rounded by flightStairCost.
+function Pricing.stairCost(index: number, flights: { Flight }): BigNum
+	local first = 1
+	local flight = flights[#flights]
+	for _, f in flights do
+		if index <= f.to then
+			flight = f
+			break
+		end
+		first = f.to + 1
+	end
+	if flight == flights[#flights] and index > flight.to then
+		first = (if #flights > 1 then flights[#flights - 1].to else 0) + 1
+	end
+	return Pricing.flightStairCost(index - first + 1, flight.start, flight.growth)
 end
 
 return Pricing
