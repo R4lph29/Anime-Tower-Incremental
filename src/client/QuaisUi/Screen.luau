@@ -89,4 +89,56 @@ function Screen.mount(name: string, trove: any): ScreenGui?
 	return screen
 end
 
+--- The built screen `name` drawn on a SurfaceGui of `part` (its `face`)
+--- instead of the screen: a SurfaceGui in PlayerGui, Adornee `part`, whose
+--- canvas is the screen's reference size, holding a copy of the screen's
+--- first frame (what the CanvasFrame holds, without its UIScale: a part's
+--- face is not rescaled by the window). Added to `trove`. Nil when the screen
+--- is missing.
+function Screen.mountSurface(
+	name: string,
+	trove: any,
+	part: BasePart,
+	face: Enum.NormalId
+): SurfaceGui?
+	local folder = script.Parent:FindFirstChild("Screens")
+	local source = if folder then folder:FindFirstChild(name) else nil
+	local canvas = if source then source:FindFirstChild("CanvasFrame") else nil
+	local playerGui = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	local refWidth = if canvas then canvas:GetAttribute("RefWidth") else nil
+	local refHeight = if canvas then canvas:GetAttribute("RefHeight") else nil
+	if
+		canvas == nil
+		or playerGui == nil
+		or type(refWidth) ~= "number"
+		or type(refHeight) ~= "number"
+	then
+		warn(`[Quais] the screen {name} could not be mounted on a surface`)
+		return nil
+	end
+	local old = playerGui:FindFirstChild(name)
+	if old then
+		old:Destroy()
+	end
+	local surface = Instance.new("SurfaceGui")
+	surface.Name = name
+	surface.Adornee = part
+	surface.Face = face
+	surface.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	surface.CanvasSize = Vector2.new(refWidth, refHeight)
+	surface.LightInfluence = 0
+	surface.AlwaysOnTop = false
+	surface.MaxDistance = 140
+	surface.ResetOnSpawn = false
+	surface.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	for _, child in canvas:GetChildren() do
+		if not child:IsA("UIScale") then
+			child:Clone().Parent = surface
+		end
+	end
+	surface.Parent = playerGui
+	trove:Add(surface)
+	return surface
+end
+
 return Screen
