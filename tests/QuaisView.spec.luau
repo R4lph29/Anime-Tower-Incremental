@@ -862,6 +862,17 @@ return {
 		assert(index.found == `1/{#index.cells} found`)
 	end,
 
+	-- title upgrades ----------------------------------------------------------
+	["titleUpgrades: luck and roll speed with level, effect now and a buy row"] = function()
+		local up = QuaisView.titleUpgrades(snap(sessionIn("titres")))
+		assert(up.luck.id == "titresChance" and up.speed.id == "titresVitesse")
+		assert(up.luck.level == "0/20" and up.speed.level == "0/8", up.luck.level)
+		assert(up.luck.effect == "x1" and up.speed.effect == "2.4 s", up.speed.effect)
+		assert(up.luck.row.kind == "button" and up.speed.row.price ~= nil)
+		local broken = QuaisView.titleUpgrades(nil)
+		assert(broken.luck.effect == "x1", "a broken snapshot never raises")
+	end,
+
 	-- title reel ---------------------------------------------------------------
 	["reel: every title with its rarity colour, effect and odds, in English, and the roll price"] = function()
 		local view = QuaisView.reel(snap(sessionIn("titres")))

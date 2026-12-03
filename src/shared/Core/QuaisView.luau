@@ -1120,6 +1120,36 @@ function QuaisView.titlesIndex(snap: any): TitlesIndex
 	}
 end
 
+-- Title upgrades -------------------------------------------------------------------
+
+export type TitleUpgrade = {
+	id: string,
+	level: string, -- "3/20"
+	effect: string, -- what it gives now: "x2.2", "1.4 s"
+	row: Row, -- for the buy button (QuaisClientLogic.buyButton)
+}
+
+local function upgradeOf(s: { [any]: any }, id: string): TitleUpgrade
+	local row: Row = infoRow(id, "", "")
+	local effect = ""
+	for _, info in QuaisRequests.BUTTONS do
+		if info.id == id then
+			row = buttonRow(s, info)
+			local level = math.floor(math.max(0, num(tbl(tbl(s.buttons)[id]).level, 0)) + EPS)
+			effect = (EFFECTS[id] :: (number) -> string)(level)
+		end
+	end
+	return { id = id, level = row.level or "", effect = effect, row = row }
+end
+
+--- The two upgrades of the titres room, as the wall panel shows them: Luck
+--- (titresChance) and Roll Speed (titresVitesse), each with its level, what it
+--- gives now and the row for its buy button.
+function QuaisView.titleUpgrades(snap: any): { luck: TitleUpgrade, speed: TitleUpgrade }
+	local s = tbl(snap)
+	return { luck = upgradeOf(s, "titresChance"), speed = upgradeOf(s, "titresVitesse") }
+end
+
 -- Rebirth --------------------------------------------------------------------------
 
 export type RebirthPanel = {

@@ -1,0 +1,371 @@
+{
+  "_what": "The title upgrades panel (reference 40), on the right wall of the titres room (SurfaceGui, 800 x 520): two columns, Luck (level, effect xN, price or MAX) and Roll Speed (level, seconds, price or MAX), each with a clover or dice icon and a buy button. Labels ship as <unbound>.",
+  "name": "TitlesUpgrades",
+  "theme": "quais.theme.json",
+  "resolution": [
+    800,
+    520
+  ],
+  "kind": "hud",
+  "displayOrder": 4,
+  "children": [
+    {
+      "type": "panel",
+      "name": "Board",
+      "colour": "board",
+      "corner": 0.08,
+      "pos": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "children": [
+        {
+          "type": "label",
+          "name": "UpTitle",
+          "text": "Title Upgrades",
+          "pos": [
+            0.5,
+            0,
+            0,
+            20
+          ],
+          "size": [
+            1,
+            -40,
+            0,
+            70
+          ],
+          "anchor": [
+            0.5,
+            0
+          ],
+          "align": "center",
+          "textColour": "gold",
+          "textScale": 0.8,
+          "textStroke": 4,
+          "samples": [
+            "Title Upgrades"
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "LuckCol",
+          "pos": [
+            0,
+            40,
+            0,
+            120
+          ],
+          "size": [
+            0,
+            340,
+            0,
+            400
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "transparent": true,
+          "children": [
+            {
+              "type": "label",
+              "name": "LuckName",
+              "text": "Luck",
+              "pos": [
+                0.5,
+                0,
+                0,
+                0
+              ],
+              "size": [
+                1,
+                0,
+                0,
+                44
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "samples": [
+                "Luck"
+              ]
+            },
+            {
+              "type": "label",
+              "name": "LuckLevel",
+              "text": "<unbound>",
+              "pos": [
+                0.5,
+                0,
+                0,
+                46
+              ],
+              "size": [
+                1,
+                0,
+                0,
+                34
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "align": "center",
+              "textColour": "money",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "samples": [
+                "20/20"
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "LuckIcon",
+              "icon": "clover",
+              "pos": [
+                0.5,
+                0,
+                0,
+                88
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                150
+              ],
+              "anchor": [
+                0.5,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "LuckEffect",
+              "text": "<unbound>",
+              "pos": [
+                0.5,
+                0,
+                0,
+                244
+              ],
+              "size": [
+                1,
+                0,
+                0,
+                44
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "align": "center",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "samples": [
+                "x4",
+                "0.8s"
+              ]
+            },
+            {
+              "type": "button",
+              "name": "LuckBuy",
+              "colour": "money",
+              "text": "<unbound>",
+              "textScale": 0.42,
+              "pos": [
+                0.5,
+                0,
+                0,
+                300
+              ],
+              "size": [
+                1,
+                -20,
+                0,
+                70
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "children": []
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "SpeedCol",
+          "pos": [
+            0,
+            420,
+            0,
+            120
+          ],
+          "size": [
+            0,
+            340,
+            0,
+            400
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "transparent": true,
+          "children": [
+            {
+              "type": "label",
+              "name": "SpeedName",
+              "text": "Roll Speed",
+              "pos": [
+                0.5,
+                0,
+                0,
+                0
+              ],
+              "size": [
+                1,
+                0,
+                0,
+                44
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "samples": [
+                "Roll Speed"
+              ]
+            },
+            {
+              "type": "label",
+              "name": "SpeedLevel",
+              "text": "<unbound>",
+              "pos": [
+                0.5,
+                0,
+                0,
+                46
+              ],
+              "size": [
+                1,
+                0,
+                0,
+                34
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "align": "center",
+              "textColour": "money",
+              "textScale": 0.55,
+              "textStroke": 2,
+              "samples": [
+                "20/20"
+              ]
+            },
+            {
+              "type": "icon",
+              "name": "SpeedIcon",
+              "icon": "dice",
+              "pos": [
+                0.5,
+                0,
+                0,
+                88
+              ],
+              "size": [
+                0,
+                150,
+                0,
+                150
+              ],
+              "anchor": [
+                0.5,
+                0
+              ]
+            },
+            {
+              "type": "label",
+              "name": "SpeedEffect",
+              "text": "<unbound>",
+              "pos": [
+                0.5,
+                0,
+                0,
+                244
+              ],
+              "size": [
+                1,
+                0,
+                0,
+                44
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "align": "center",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "samples": [
+                "x4",
+                "0.8s"
+              ]
+            },
+            {
+              "type": "button",
+              "name": "SpeedBuy",
+              "colour": "money",
+              "text": "<unbound>",
+              "textScale": 0.42,
+              "pos": [
+                0.5,
+                0,
+                0,
+                300
+              ],
+              "size": [
+                1,
+                -20,
+                0,
+                70
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
