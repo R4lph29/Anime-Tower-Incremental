@@ -3,12 +3,12 @@
 -- of it local to this player (nothing is replicated, nothing is uploaded).
 --
 --  * The loot board: the screen LootBoard (built by roblox-ui, ui/LootBoard.json)
---    on a SurfaceGui of Workspace.Quais.Den.BoardSupport_den, an upright
---    portrait page standing left of the chest, written from
+--    on a BillboardGui over Workspace.Quais.Den.BoardSupport_den, a portrait
+--    page that always faces the camera, fixed left of the chest, written from
 --    QuaisView.lootBoard: title, "chests broken", ten item rows, money per hit.
 --    No progress bar anywhere.
---  * The bonus page: the screen BonusBoard on BonusSupport_den, right of the
---    chest, written from QuaisView.denBonuses (the multipliers of the finds and
+--  * The bonus page: the screen BonusBoard on a BillboardGui over BonusSupport_den,
+--    fixed right of the chest, facing the camera too, written from QuaisView.denBonuses (the multipliers of the finds and
 --    of the skill tree).
 --  * The Smuggler's Chest: built from simple Parts, floating and slowly turning
 --    over Workspace.Quais.Den.ChestAnchor. At each impact it shakes and
@@ -42,6 +42,8 @@ local Screen = require(script.Parent.Parent.QuaisUi.Screen)
 local T = QuaisText.ui
 
 local WAIT = 30 -- seconds to wait for the den's parts to replicate
+local PAGE_STUDS = Vector2.new(9, 13) -- the two pages' size in the world (boards.den.size)
+local PAGE_DISTANCE = 200 -- studs beyond which a page is not drawn
 local FACE_SPEED = 10 -- how fast the character turns to the chest
 local TOAST_WIDTH = 280
 local TOAST_HEIGHT = 36
@@ -363,7 +365,7 @@ function QuaisChestsController:KnitStart()
 
 	local function mountBoard(support: BasePart)
 		hideSupport(support)
-		local page = Screen.mountSurface("LootBoard", trove, support, Enum.NormalId.Front)
+		local page = Screen.mountBillboard("LootBoard", trove, support, PAGE_STUDS, PAGE_DISTANCE)
 		if page == nil then
 			return
 		end
@@ -393,7 +395,7 @@ function QuaisChestsController:KnitStart()
 
 	local function mountBonus(support: BasePart)
 		hideSupport(support)
-		local page = Screen.mountSurface("BonusBoard", trove, support, Enum.NormalId.Front)
+		local page = Screen.mountBillboard("BonusBoard", trove, support, PAGE_STUDS, PAGE_DISTANCE)
 		if page == nil then
 			return
 		end
@@ -705,10 +707,14 @@ function QuaisChestsController:KnitStart()
 		stepToasts()
 	end)
 	-- The arm is posed after the engine's animation step, which writes the
-	-- joints' Transform at every frame (the Animate script): RenderStepped runs
-	-- BEFORE it, so a pose written there is overwritten; Heartbeat runs after
-	-- it and before the frame is drawn, so the pose is what is seen.
-	trove:Connect(RunService.Heartbeat, stepHammer)
+	-- joints' Transform at every frame (the Animate script), and before the
+	-- physics step, which is what moves the arm: PreSimulation is that moment.
+	-- RenderStepped is before the animation (the pose is overwritten) and
+	-- Heartbeat after the physics (measured in Play: the Transform is written
+	-- but the hand never moves).
+	trove:Connect(RunService.PreSimulation, function(dt: number)
+		stepHammer(dt)
+	end)
 	trove:Add(releaseRig)
 	trove:Add(function()
 		stopped = true
