@@ -748,6 +748,85 @@ return {
 		assert(plate.effect == "5 % of crates are golden", plate.effect)
 	end,
 
+	-- rebirth --------------------------------------------------------------------
+	["rebirth panel: boss first, then the price, then the button is on"] = function()
+		local s = sessionIn(nil)
+		local panel = QuaisView.rebirth(snap(s))
+		assert(panel.title == "Rebirth" and panel.count == "Rebirths: 0", panel.count)
+		assert(panel.multiplier == "Money x1 -> x10", panel.multiplier)
+		assert(panel.hint == QuaisText.reasons.boss and not panel.canRebirth)
+		assert(
+			string.find(panel.price, "Price: ", 1, true)
+				and string.find(panel.price, "money", 1, true)
+		)
+		assert(not panel.affordable)
+		assert(
+			string.find(panel.resets, "stairs", 1, true)
+				and string.find(panel.stays, "titles", 1, true)
+		)
+		s.bossDefeated = true
+		panel = QuaisView.rebirth(snap(s))
+		assert(not panel.canRebirth and panel.hint == QuaisText.reasons.not_enough_money)
+		s.money = BigNum.new(1e40)
+		panel = QuaisView.rebirth(snap(s))
+		assert(panel.canRebirth and panel.affordable and panel.hint == "")
+		s.state.rebirths = 2
+		panel = QuaisView.rebirth(snap(s))
+		assert(
+			panel.count == "Rebirths: 2" and panel.multiplier == "Money x100 -> x1K",
+			panel.multiplier
+		)
+		assert(#QuaisView.rebirth(nil).title > 0, "a broken snapshot never raises")
+	end,
+
+	["rebirthConfirm: the price, the gain, what resets, what stays"] = function()
+		local s = sessionIn(nil)
+		local confirm = QuaisView.rebirthConfirm(snap(s))
+		assert(
+			confirm.title == "Rebirth?"
+				and confirm.confirm == "Rebirth"
+				and confirm.cancel == "Cancel"
+		)
+		assert(#confirm.lines == 4)
+		assert(
+			string.find(confirm.lines[1], "money", 1, true)
+				and string.find(confirm.lines[1], "pay", 1, true)
+		)
+		assert(confirm.lines[2] == "Money x1 -> x10 for good.", confirm.lines[2])
+		for _, word in { "Stairs", "jetons", "upgrades", "skill tree", "doors" } do
+			assert(string.find(confirm.lines[3], word, 1, true), word)
+		end
+		assert(
+			string.find(confirm.lines[4], "Titles", 1, true)
+				and string.find(confirm.lines[4], "chest finds", 1, true)
+		)
+		assert(#QuaisView.rebirthConfirm(nil).lines == 4)
+	end,
+
+	["rebirthDoorLook: shut with the price until the boss of the run is beaten, then open"] = function()
+		local s = sessionIn(nil)
+		local look = QuaisView.rebirthDoorLook(snap(s))
+		assert(look.state == "locked" and look.hint == QuaisText.reasons.boss, look.hint)
+		assert(string.find(look.price, "money", 1, true))
+		s.bossDefeated = true
+		look = QuaisView.rebirthDoorLook(snap(s))
+		assert(look.state == "open" and look.hint == "")
+		assert(QuaisView.rebirthDoorLook(nil).state == "locked")
+	end,
+
+	["hud: the rebirth line shows only once a rebirth is done"] = function()
+		local s = sessionIn(nil)
+		assert(QuaisView.hud(snap(s)).rebirth == nil)
+		s.state.rebirths = 1
+		assert(
+			QuaisView.hud(snap(s)).rebirth == "Rebirth 1 · Money x10",
+			QuaisView.hud(snap(s)).rebirth
+		)
+		s.state.rebirths = 3
+		assert(QuaisView.hud(snap(s)).rebirth == "Rebirth 3 · Money x1K")
+		assert(QuaisView.hud({}).rebirth == nil)
+	end,
+
 	-- titles page --------------------------------------------------------------
 	["titlesBoard: a line per title in its rarity colour, odds, owned and equipped, the roll price"] = function()
 		local s = sessionIn("titres")

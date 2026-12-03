@@ -153,6 +153,26 @@ local QuaisText = {
 		refused = "Unavailable",
 	},
 
+	-- the rebirth: the door behind the boss, the panel on its sign, the confirmation
+	-- window, the small HUD line (QuaisView.rebirth*, QuaisView.hud), English
+	rebirth = {
+		title = "Rebirth",
+		count = "Rebirths: %s",
+		multiplier = "Money x%s -> x%s",
+		resets = "Resets: stairs, money, jetons, upgrades, tree, doors",
+		stays = "Stays: titles, chest finds, rebirths",
+		price = "Price: %s money",
+		button = "Rebirth",
+		cancel = "Cancel",
+		doorPrice = "%s money",
+		hud = "Rebirth %s · Money x%s",
+		confirmTitle = "Rebirth?",
+		confirmPrice = "You pay %s money.",
+		confirmGain = "Money x%s -> x%s for good.",
+		confirmResets = "Stairs, money, jetons, upgrades, the skill tree and doors reset.",
+		confirmStays = "Titles and chest finds stay.",
+	},
+
 	-- the titles page of the titres room (QuaisView.titlesBoard), English
 	titlesBoard = {
 		title = "Titles",

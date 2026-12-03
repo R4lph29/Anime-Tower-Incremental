@@ -66,6 +66,7 @@ export type Hud = {
 	stairs: string,
 	room: string?,
 	nextRoom: string?,
+	rebirth: string?, -- "Rebirth 2 · Money x100" once a rebirth is done
 }
 
 export type Panel = { title: string, rows: { Row } }
@@ -331,6 +332,20 @@ end
 
 --- Money and its per second, the jetons (only inside the zone), the stair
 --- counter, the room and what the next room still needs.
+-- The small HUD line of the rebirths: nil until one is done.
+local function rebirthLine(s: { [any]: any }): string?
+	local r = tbl(s.rebirth)
+	local count = math.floor(num(r.count, 0) + EPS)
+	if count <= 0 then
+		return nil
+	end
+	return string.format(
+		T.rebirth.hud,
+		whole(count),
+		QuaisView.shortCount(math.max(1, num(r.multiplier, 1)))
+	)
+end
+
 function QuaisView.hud(snap: any): Hud
 	local s = tbl(snap)
 	local stairs = tbl(s.stairs)
@@ -372,6 +387,7 @@ function QuaisView.hud(snap: any): Hud
 		),
 		room = roomName(s.room),
 		nextRoom = nextRoom,
+		rebirth = rebirthLine(s),
 	}
 end
 
@@ -1096,6 +1112,96 @@ function QuaisView.titlesBoard(snap: any): TitlesBoard
 		subtitle = string.format(B.found, found, #rows),
 		rows = rows,
 		footer = string.format(B.footer, textOf(tbl(s.roll).price)),
+	}
+end
+
+-- Rebirth --------------------------------------------------------------------------
+
+export type RebirthPanel = {
+	title: string,
+	count: string, -- "Rebirths: 2"
+	multiplier: string, -- "Money x100 -> x1K"
+	resets: string,
+	stays: string,
+	price: string, -- "Price: 4M money"
+	affordable: boolean, -- the price is held: green, else red
+	button: string,
+	canRebirth: boolean, -- the boss of this run is beaten and the price held
+	hint: string, -- why the button is off, "" when it is on
+}
+
+export type RebirthConfirm = { title: string, lines: { string }, confirm: string, cancel: string }
+
+export type RebirthDoorLook = { state: "locked" | "open", price: string, hint: string }
+
+local function rebirthParts(snap: any): ({ [any]: any }, { [any]: any })
+	local s = tbl(snap)
+	return s, tbl(s.rebirth)
+end
+
+local function multiplierShort(value: any): string
+	return QuaisView.shortCount(math.max(1, num(value, 1)))
+end
+
+--- The panel of the rebirth room: the count, the multiplier now and after one
+--- more, what resets and what stays, the price (green or red) and the button.
+function QuaisView.rebirth(snap: any): RebirthPanel
+	local s, r = rebirthParts(snap)
+	local R = T.rebirth
+	local affordable = affords(s, "argent", r.price)
+	local canRebirth = r.canRebirth == true
+	local hint = ""
+	if not canRebirth then
+		hint = if tbl(s.boss).defeated == true then T.reasons.not_enough_money else T.reasons.boss
+	end
+	return {
+		title = R.title,
+		count = string.format(R.count, whole(math.max(0, num(r.count, 0)))),
+		multiplier = string.format(
+			R.multiplier,
+			multiplierShort(r.multiplier),
+			multiplierShort(r.nextMultiplier)
+		),
+		resets = R.resets,
+		stays = R.stays,
+		price = string.format(R.price, textOf(r.price)),
+		affordable = affordable,
+		button = R.button,
+		canRebirth = canRebirth,
+		hint = hint,
+	}
+end
+
+--- The confirmation window: the price, the gain, what resets, what stays.
+function QuaisView.rebirthConfirm(snap: any): RebirthConfirm
+	local _, r = rebirthParts(snap)
+	local R = T.rebirth
+	return {
+		title = R.confirmTitle,
+		lines = {
+			string.format(R.confirmPrice, textOf(r.price)),
+			string.format(
+				R.confirmGain,
+				multiplierShort(r.multiplier),
+				multiplierShort(r.nextMultiplier)
+			),
+			R.confirmResets,
+			R.confirmStays,
+		},
+		confirm = R.button,
+		cancel = R.cancel,
+	}
+end
+
+--- The rebirth door behind the boss: shut until the boss of the run is beaten
+--- (and for good once a rebirth was done), its plate showing the price.
+function QuaisView.rebirthDoorLook(snap: any): RebirthDoorLook
+	local _, r = rebirthParts(snap)
+	local open = r.doorOpen == true
+	return {
+		state = if open then "open" else "locked",
+		price = string.format(T.rebirth.doorPrice, textOf(r.price)),
+		hint = if open then "" else T.reasons.boss,
 	}
 end
 

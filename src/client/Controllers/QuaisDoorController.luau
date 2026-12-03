@@ -11,6 +11,11 @@
 -- in and stop colliding. Where the wall has no opening (QuaisWorld.door
 -- `solid`), a dark passage stands behind the leaves.
 --
+-- The rebirth door (QuaisWorld.rebirthDoor, the boss room's back wall) is drawn
+-- the same way, shut and colliding until the boss of the run is beaten
+-- (QuaisView.rebirthDoorLook), its banner "Rebirth" and its plate showing the
+-- price; nothing buys it, it just opens.
+--
 -- Walking into the door buys it: the server's touch part in front of it
 -- (QuaisWorldService, Workspace.Quais.Portes.Porte_<room>).
 local Players = game:GetService("Players")
@@ -102,8 +107,14 @@ end
 
 -- One room's door, closed. `cf` looks from the wall to the landing: its -Z
 -- side is the landing, its +X the left of a player facing the door.
-local function buildDoor(trove: any, folder: Instance, playerGui: Instance, id: string): DoorView
-	local door = QuaisWorld.door(id) :: QuaisWorld.Door
+local function buildDoor(
+	trove: any,
+	folder: Instance,
+	playerGui: Instance,
+	id: string,
+	door: QuaisWorld.Door,
+	title: string
+): DoorView
 	local W, H = door.width, door.height
 	local c = Vector3.new(door.center.x, door.center.y, door.center.z)
 	local f = Vector3.new(door.facing.x, 0, door.facing.z).Unit
@@ -201,7 +212,7 @@ local function buildDoor(trove: any, folder: Instance, playerGui: Instance, id: 
 	}, banner)
 	local name = Gui.label(bannerImage, {
 		Name = "Room",
-		Text = (QuaisWorld.room(id) :: QuaisWorld.Room).name,
+		Text = title,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextWrapped = false,
 		AnchorPoint = Vector2.new(0.5, 0.5),
@@ -318,9 +329,25 @@ function QuaisDoorController:KnitStart()
 	local views: { [string]: DoorView } = {}
 	for _, room in QuaisWorld.rooms() do
 		if QuaisWorld.door(room.id) then
-			views[room.id] = buildDoor(trove, folder, playerGui, room.id)
+			views[room.id] = buildDoor(
+				trove,
+				folder,
+				playerGui,
+				room.id,
+				QuaisWorld.door(room.id) :: QuaisWorld.Door,
+				room.name
+			)
 		end
 	end
+	local REBIRTH = "rebirth"
+	views[REBIRTH] = buildDoor(
+		trove,
+		folder,
+		playerGui,
+		REBIRTH,
+		QuaisWorld.rebirthDoor(),
+		QuaisText.rebirth.title
+	)
 
 	-- the leaves swing only after the first snapshot: a door found open at the
 	-- start is drawn open at once
@@ -335,7 +362,9 @@ function QuaisDoorController:KnitStart()
 		local animate = seen
 		seen = true
 		for id, view in views do
-			local look = QuaisView.doorLook(snap, id)
+			local look: { state: string, price: string, hint: string }? = if id == REBIRTH
+				then QuaisView.rebirthDoorLook(snap)
+				else QuaisView.doorLook(snap, id)
 			if look == nil then
 				continue
 			end
