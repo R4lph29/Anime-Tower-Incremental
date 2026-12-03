@@ -296,7 +296,7 @@ return {
 		assert(row.state == "maxed")
 		look = L.buyButton(row)
 		assert(not look.enabled and look.colorKey == "maxed")
-		assert(look.text == QuaisText.ui.maxed and look.text == "AU MAXIMUM")
+		assert(look.text == QuaisText.ui.maxed and look.text == "MAXED")
 
 		-- the caisses buttons are priced in jetons
 		local c = sessionIn("caisses")

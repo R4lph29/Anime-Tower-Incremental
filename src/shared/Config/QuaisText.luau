@@ -3,34 +3,33 @@
 -- tree node names and descriptions, chest item and title names, effect labels,
 -- state labels and the patterns QuaisView fills in (string.format, %s / %d).
 -- Pure data; QuaisView reads it, the GUI shows what QuaisView returns.
--- The game is going to English: everything of the Smugglers' Den (the Chests
--- floor of zone 1) is in English already, the other texts are still French.
+-- Everything the player reads is English.
 
 local QuaisText = {
 	-- the same names as on the floors and prompts (QuaisWorldLayout.names)
 	rooms = {
-		registre = "Le Registre",
+		registre = "The Ledger",
 		den = "Smugglers' Den",
-		caisses = "Les Caisses",
-		arbre = "L'Arbre",
-		titres = "Les Titres",
-		boss = "Le Boss",
+		caisses = "The Crates",
+		arbre = "Skill Tree",
+		titres = "Titles",
+		boss = "The Boss",
 	},
 
 	buttons = {
-		rendement = { name = "Rendement", description = "Chaque gain du Registre est plus gros" },
+		rendement = { name = "Yield", description = "Every Ledger payout is bigger" },
 		frequence = {
-			name = "Fréquence",
-			description = "Les gains du Registre tombent plus souvent",
+			name = "Frequency",
+			description = "Ledger payouts come more often",
 		},
-		vitesse = { name = "Vitesse", description = "Tu marches plus vite (x2 au plus)" },
-		valeur = { name = "Valeur des caisses", description = "Plus de jetons par caisse" },
-		apparition = { name = "Apparition", description = "Les caisses arrivent plus vite" },
-		boost = { name = "Boost d'argent", description = "Multiplie tout ton argent" },
-		titresChance = { name = "Chance", description = "Les titres rares sortent plus souvent" },
+		vitesse = { name = "Speed", description = "You walk faster (x2 at most)" },
+		valeur = { name = "Crate Value", description = "More jetons per crate" },
+		apparition = { name = "Spawn", description = "Crates show up faster" },
+		boost = { name = "Money Boost", description = "Multiplies all your money" },
+		titresChance = { name = "Luck", description = "Rare titles come up more often" },
 		titresVitesse = {
-			name = "Vitesse de roulement",
-			description = "La roulette tourne plus vite",
+			name = "Roll Speed",
+			description = "The roulette spins faster",
 		},
 	},
 
@@ -79,65 +78,65 @@ local QuaisText = {
 	-- titles of the roulette (QuaisTuning.Titres.list)
 	titles = {
 		docker = "Docker",
-		arrimeur = "Arrimeur",
-		calfat = "Calfat",
-		maitre_de_quai = "Maître de quai",
-		capitaine_de_port = "Capitaine de port",
-		amiral_des_marees = "Amiral des marées",
+		arrimeur = "Stevedore",
+		calfat = "Caulker",
+		maitre_de_quai = "Quay Master",
+		capitaine_de_port = "Harbor Captain",
+		amiral_des_marees = "Tide Admiral",
 	},
 
-	-- effect labels: "Argent x1.1"
+	-- effect labels: "Money x1.1"
 	effects = {
-		moneyMult = "Argent",
+		moneyMult = "Money",
 		jetonsMult = "Jetons",
-		pickupSpeedMult = "Vitesse de ramassage",
+		pickupSpeedMult = "Pickup speed",
 	},
 
 	-- the state of a panel row
 	states = {
-		buy = "Acheter",
+		buy = "Buy",
 		maxed = "MAX",
-		poor = "Pas assez",
-		locked = "Verrouillé",
+		poor = "Not enough",
+		locked = "Locked",
 		info = "",
 	},
 
 	hud = {
 		perSecond = "+%s/s", -- money or jetons per second
-		stairs = "Marche %s / %s",
-		nextRoomSteps = "%s : encore %s marches",
-		nextRoomStep = "%s : encore 1 marche",
-		nextRoomDoor = "%s : acheter la porte",
+		stairs = "Step %s / %s",
+		nextRoomSteps = "%s: %s more steps",
+		nextRoomStep = "%s: 1 more step",
+		nextRoomDoor = "%s: buy the door",
 	},
 
 	panel = {
-		walking = "En chemin",
+		walking = "On the way",
 		level = "%s/%s",
 		roulette = "Roulette",
-		rouletteDetail = "Chance x%s · un tirage toutes les %s s · tirage auto : %s",
-		autoOn = "activé",
-		autoOff = "désactivé",
+		rouletteDetail = "Luck x%s · one roll every %s s · auto roll: %s",
+		autoOn = "on",
+		autoOff = "off",
 		chestIndex = "Chest Index", -- the title of the index window (as ui.chests.index)
-		boss = "Capitaine Ronce",
+		boss = "Captain Bramble",
 	},
 
 	teleport = {
-		door = "Porte à acheter : %s",
-		freeDoor = "gratuite",
-		steps = "Marches manquantes",
-		percent = "%s %% terminé", -- "40 % terminé"
+		door = "Door to buy: %s",
+		freeDoor = "free",
+		steps = "Steps missing",
+		percent = "%s %% done", -- "40 % done"
 	},
 
 	titlesView = {
 		effect = "%s x%s",
-		odds = "1 sur %s", -- the odds of a title
+		odds = "1 in %s", -- the odds of a title
 	},
 
 	boss = {
-		ready = "Prêt au combat",
-		fighting = "Combat en cours : %d vie(s)",
-		restart = "Nouvel essai dans %d s",
-		defeated = "Capitaine Ronce est vaincu",
+		ready = "Ready to fight",
+		fighting = "Fighting: %d lives",
+		restart = "Try again in %d s",
+		defeated = "Captain Bramble is defeated",
 	},
 
 	tree = {
@@ -148,10 +147,10 @@ local QuaisText = {
 	},
 
 	notices = {
-		title = "Nouveau titre : %s",
-		boss_won = "Capitaine Ronce est vaincu !",
-		boss_lost = "Combat perdu",
-		refused = "Indisponible",
+		title = "New title: %s",
+		boss_won = "Captain Bramble is defeated!",
+		boss_lost = "Fight lost",
+		refused = "Unavailable",
 	},
 
 	-- the titles page of the titres room (QuaisView.titlesBoard), English
@@ -175,7 +174,7 @@ local QuaisText = {
 		autoOn = "on",
 		autoOff = "off",
 		price = "%s %s",
-		hint = "Roll in the Titres room",
+		hint = "Roll in the Titles room",
 		won = "You won",
 		autoLine = "Title: %s", -- the feed line of an auto-roll win
 		odds = "1 in %s",
@@ -191,43 +190,43 @@ local QuaisText = {
 
 	-- the roulette controls of the titres (QuaisView.roulette)
 	roulette = {
-		auto = "Tirage auto : %s",
-		cooldown = "Prochain tirage dans %s s",
-		ready = "Tirage prêt",
+		auto = "Auto roll: %s",
+		cooldown = "Next roll in %s s",
+		ready = "Roll ready",
 		price = "%s %s",
 	},
 
 	-- the refusal reasons of the QuaisService methods
 	-- (docs/quais-client-contract.md), shown in the toast (QuaisView.refusal)
 	reasons = {
-		rate_limited = "Trop de demandes",
-		bad_request = "Demande invalide",
-		too_far = "Trop loin",
-		error = "Indisponible",
-		timeout = "Le serveur ne répond pas",
-		max_level = "Niveau maximum atteint",
-		not_enough_money = "Pas assez d'argent",
-		not_enough_jetons = "Pas assez de jetons",
-		locked = "Verrouillé",
-		wrong_room = "Pas dans la bonne salle",
-		stale_level = "Déjà acheté",
-		already_owned = "Déjà acheté",
-		no_crate = "Caisse déjà ramassée",
-		cooldown = "Pas encore prêt",
-		not_owned = "Titre pas encore tiré",
-		already_equipped = "Déjà équipé",
-		full = "Deux titres sont déjà équipés",
-		not_equipped = "Ce titre n'est pas équipé",
-		defeated = "Capitaine Ronce est déjà vaincu",
-		fighting = "Un combat est en cours",
-		not_fighting = "Aucun combat en cours",
-		no_character = "Personnage introuvable",
+		rate_limited = "Too many requests",
+		bad_request = "Invalid request",
+		too_far = "Too far",
+		error = "Unavailable",
+		timeout = "The server is not answering",
+		max_level = "Maximum level reached",
+		not_enough_money = "Not enough money",
+		not_enough_jetons = "Not enough jetons",
+		locked = "Locked",
+		wrong_room = "Not in the right room",
+		stale_level = "Already bought",
+		already_owned = "Already bought",
+		no_crate = "Crate already picked up",
+		cooldown = "Not ready yet",
+		not_owned = "Title not rolled yet",
+		already_equipped = "Already equipped",
+		full = "Two titles are already equipped",
+		not_equipped = "This title is not equipped",
+		defeated = "Captain Bramble is already defeated",
+		fighting = "A fight is under way",
+		not_fighting = "No fight under way",
+		no_character = "Character not found",
 	},
 
 	-- the fixed words of the interface (buttons, headers, empty states)
 	ui = {
-		jetons = "Jetons : %s  %s",
-		titles = "Titres",
+		jetons = "Jetons: %s  %s",
+		titles = "Titles",
 		index = "Index",
 		treeButton = "Tree", -- the label of the left menu button
 		treeTitle = "Skill Tree", -- the title of the tree window
@@ -241,10 +240,10 @@ local QuaisText = {
 		treeMoney = "money", -- after the amount, in the tree window
 		treeJetons = "jetons",
 		treePrice = "Price: %s %s", -- "Price: 450 jetons"
-		teleport = "Téléportation",
-		teleportShort = "Téléport", -- the label of the left menu button
-		maxed = "AU MAXIMUM", -- the buy button of a button at its max level
-		buy = "Acheter", -- the green button of a column (its price is written above)
+		teleport = "Teleport",
+		teleportShort = "Teleport", -- the label of the left menu button
+		maxed = "MAXED", -- the buy button of a button at its max level
+		buy = "Buy", -- the green button of a column (its price is written above)
 		maximum = "Maximum", -- the gold button: as many levels as the money pays
 		buyMax = "MAX", -- the button that buys as many levels as the money pays
 		effectChange = "%s » %s", -- a button's effect now » after the next level
@@ -253,22 +252,22 @@ local QuaisText = {
 		multiplier = "x%s",
 		alert = "!",
 		close = "X",
-		locked = "Verrouillé", -- the red tag on a door's price plate
+		locked = "Locked", -- the red tag on a door's price plate
 		-- the line under a door's price (QuaisView.doorLook)
-		doorBuy = "Avance pour acheter",
-		doorPoor = "Pas assez d'argent",
-		doorStep = "Encore 1 marche",
-		doorSteps = "Encore %s marches",
-		roll = "Lancer",
-		equip = "Équiper",
-		unequip = "Retirer",
-		notOwned = "Pas encore tiré",
-		slots = "%s emplacements · %s équipé(s)",
-		noTitle = "Aucun titre tiré pour l'instant",
-		start = "Combattre",
-		hit = "Frapper",
-		lives = "Vies : %s",
-		waiting = "Connexion au serveur...",
+		doorBuy = "Walk up to buy",
+		doorPoor = "Not enough money",
+		doorStep = "1 more step",
+		doorSteps = "%s more steps",
+		roll = "Roll",
+		equip = "Equip",
+		unequip = "Remove",
+		notOwned = "Not rolled yet",
+		slots = "%s slots · %s equipped",
+		noTitle = "No title rolled yet",
+		start = "Fight",
+		hit = "Hit",
+		lives = "Lives: %s",
+		waiting = "Connecting to the server...",
 		price = "%s %s",
 		-- the Chests floors: the board on the wall of one and its index (left menu)
 		chests = {

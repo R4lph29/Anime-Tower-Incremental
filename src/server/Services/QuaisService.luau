@@ -165,7 +165,7 @@ end
 local function onTowerAction(player: Player, name: any): (boolean, string?)
 	local ctx = contexts[player]
 	if ctx == nil then
-		return false, "Indisponible"
+		return false, "Unavailable"
 	end
 	-- only the name is passed on: the client never supplies anything else
 	local ok, message = QuaisServerLogic.towerRequest(ctx, os.clock(), name)

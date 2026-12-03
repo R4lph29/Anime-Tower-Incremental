@@ -215,8 +215,8 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
   that room, or its "Sortir" prompt, was refused. `reason` is stable ASCII
   (`locked`, `not_enough_money`, `too_far`, `no_character`, `rate_limited`,
   `bad_request`, `error`); `text` is the server's French message
-  (`QuaisServerLogic.promptMessage`: "Marches manquantes (55 nécessaires)",
-  "Pas assez d'argent", "Trop loin", "Trop de demandes", "Indisponible"). A
+  (`QuaisServerLogic.promptMessage`: "Steps missing (55 needed)",
+  "Not enough money", "Too far", "Too many requests", "Unavailable"). A
   player leaning on a shut door gets at most one such notice every 2 s
   (`QuaisWorldLayout.doors.refusalGap`).
 
@@ -262,7 +262,7 @@ parts under `Workspace.QuaisDoors`, from `QuaisView.doorLook`): a sand stone
 frame, two turquoise leaves (ForgeGUI art) that collide while shut and swing
 in once bought, the room's name on a banner, and while shut a price plate
 that is always shown: the price in green when the money pays it, in red when
-not, with "Encore N marches" and a red "Verrouillé" tag while the room's
+not, with "N more steps" and a red "Locked" tag while the room's
 steps are not all owned. On solid walls a dark passage stands behind the
 leaves. The place's own grille of the registre and its four "Portes pleines"
 of those landings are kept in `ServerStorage`.
@@ -419,11 +419,11 @@ clicks.
 
 | `name` | Does | Messages on refusal |
 |---|---|---|
-| `"BuyStep"` | buys the next stair (`BuyStair`) | `"Pas assez d'argent"`, `"Escalier terminé"` |
-| `"BuyDoor"` | buys the registre door (the only door the tower knows) | `"Marches manquantes"` (fewer than 10 steps), `"Pas assez d'argent"` |
-| anything else, or not a string | nothing | `"Indisponible"` |
+| `"BuyStep"` | buys the next stair (`BuyStair`) | `"Not enough money"`, `"Staircase finished"` |
+| `"BuyDoor"` | buys the registre door (the only door the tower knows) | `"Steps missing"` (fewer than 10 steps), `"Not enough money"` |
+| anything else, or not a string | nothing | `"Unavailable"` |
 
-Also `"Trop de demandes"` (rate limited) and `"Erreur"` (a server bug,
+Also `"Too many requests"` (rate limited) and `"Error"` (a server bug,
 logged). `DoorConfig` (Price, StepsNeeded) reads `QuaisTuning.Doors.registre`
 and `QuaisTuning.Stairs.roomSteps.registre`.
 

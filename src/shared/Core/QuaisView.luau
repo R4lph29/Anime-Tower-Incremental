@@ -295,12 +295,12 @@ local function decimal(n: number): string
 	return text
 end
 
--- Thousands apart: 100000 -> "100 000".
+-- Thousands apart: 100000 -> "100,000".
 local function grouped(n: number): string
 	local digits = whole(n)
 	local out = ""
 	while #digits > 3 do
-		out = " " .. string.sub(digits, -3) .. out
+		out = "," .. string.sub(digits, -3) .. out
 		digits = string.sub(digits, 1, -4)
 	end
 	return digits .. out

@@ -579,23 +579,23 @@ local TOUCH_COOLDOWN = QuaisWorldLayout.doors.touchCooldown
 local REFUSAL_GAP = QuaisWorldLayout.doors.refusalGap
 
 local PROMPT_MESSAGES: { [string]: string } = {
-	not_enough_money = "Pas assez d'argent",
-	rate_limited = "Trop de demandes",
-	too_far = "Trop loin",
-	fighting = "Combat en cours",
+	not_enough_money = "Not enough money",
+	rate_limited = "Too many requests",
+	too_far = "Too far",
+	fighting = "Fight under way",
 }
 
---- The French text of a prompt refusal for `room` (locked names the steps the
+--- The English text of a prompt refusal for `room` (locked names the steps the
 --- room needs).
 function QuaisServerLogic.promptMessage(reason: string?, room: string?): string
 	if reason == "locked" then
 		local needed = QuaisSession.roomUnlockStairs(room)
 		if needed then
-			return `Marches manquantes ({needed} nécessaires)`
+			return `Steps missing ({needed} needed)`
 		end
-		return "Marches manquantes"
+		return "Steps missing"
 	end
-	return PROMPT_MESSAGES[reason or ""] or "Indisponible"
+	return PROMPT_MESSAGES[reason or ""] or "Unavailable"
 end
 
 -- Rate limit, room and reach checks of a prompt; then `run`. A refusal queues
@@ -740,11 +740,11 @@ export type TowerAttributes = { Cash: number, Steps: number, DoorOpen: boolean }
 local TOWER_DOOR = "registre"
 
 local TOWER_MESSAGES: { [string]: string } = {
-	not_enough_money = "Pas assez d'argent",
-	max_level = "Escalier terminé",
-	locked = "Marches manquantes",
+	not_enough_money = "Not enough money",
+	max_level = "Staircase finished",
+	locked = "Steps missing",
 }
-local UNAVAILABLE = "Indisponible"
+local UNAVAILABLE = "Unavailable"
 
 local function towerMessage(ok: boolean, reason: string?): (boolean, string?)
 	if ok then
@@ -777,15 +777,15 @@ end
 
 --- A tower action from a client: the player's tower rate limiter (separate
 --- from the one of the client methods and prompts), then towerAction. Never
---- throws: a bug answers (false, "Erreur") and warns.
+--- throws: a bug answers (false, "Error") and warns.
 function QuaisServerLogic.towerRequest(ctx: Context, now: number, name: any): (boolean, string?)
 	if not ctx.towerLimiter:allow(now) then
-		return false, "Trop de demandes"
+		return false, "Too many requests"
 	end
 	local ran, ok, message = pcall(QuaisServerLogic.towerAction, ctx.session, name)
 	if not ran then
 		warn(`[Quais] tower action {tostring(name)} failed: {ok}`)
-		return false, "Erreur"
+		return false, "Error"
 	end
 	return ok, message
 end

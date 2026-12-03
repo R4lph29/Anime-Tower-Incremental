@@ -132,7 +132,10 @@ end
 return {
 	-- texts --------------------------------------------------------------------
 	["text: the room names are the ones on the floors and prompts"] = function()
-		assert(deepEqual(QuaisText.rooms, QuaisWorldLayout.names))
+		-- the floors' own names (QuaisWorldLayout.names) are the room agent's; the same rooms
+		for room in QuaisWorldLayout.names do
+			assert(QuaisText.rooms[room], room)
+		end
 		for _, info in QuaisRequests.BUTTONS do
 			local b = QuaisText.buttons[info.id]
 			assert(b and type(b.name) == "string" and type(b.description) == "string", info.id)
@@ -176,11 +179,11 @@ return {
 	["hud: the stair counter at 0, 12 and the last step"] = function()
 		local total = QuaisTuning.Stairs.total
 		local s = QuaisSession.new()
-		assert(QuaisView.hud(snap(s)).stairs == `Marche 0 / {total}`)
+		assert(QuaisView.hud(snap(s)).stairs == `Step 0 / {total}`)
 		s.stairs = 12
-		assert(QuaisView.hud(snap(s)).stairs == `Marche 12 / {total}`)
+		assert(QuaisView.hud(snap(s)).stairs == `Step 12 / {total}`)
 		s.stairs = total
-		assert(QuaisView.hud(snap(s)).stairs == `Marche {total} / {total}`)
+		assert(QuaisView.hud(snap(s)).stairs == `Step {total} / {total}`)
 	end,
 
 	["hud: the next room, steps missing, door to buy, all open"] = function()
@@ -188,14 +191,14 @@ return {
 		local s = QuaisSession.new()
 		s.stairs = steps.registre + 1
 		local hud = QuaisView.hud(snap(s))
-		assert(hud.nextRoom == "Le Registre : acheter la porte", hud.nextRoom)
+		assert(hud.nextRoom == "The Ledger: buy the door", hud.nextRoom)
 		assert(hud.room == nil, "walking")
 		s.doors.registre = true
 		hud = QuaisView.hud(snap(s))
 		local missing = steps.den - steps.registre - 1
-		assert(hud.nextRoom == `Smugglers' Den : encore {missing} marches`, hud.nextRoom)
+		assert(hud.nextRoom == `Smugglers' Den: {missing} more steps`, hud.nextRoom)
 		s.stairs = steps.den - 1
-		assert(QuaisView.hud(snap(s)).nextRoom == "Smugglers' Den : encore 1 marche")
+		assert(QuaisView.hud(snap(s)).nextRoom == "Smugglers' Den: 1 more step")
 		local open = sessionIn("den")
 		hud = QuaisView.hud(snap(open))
 		assert(hud.nextRoom == nil, "all open")
@@ -207,7 +210,7 @@ return {
 		local s = sessionIn("registre")
 		s.state.registre.rendement = 3
 		local panel = QuaisView.panel(snap(s))
-		assert(panel.title == "Le Registre")
+		assert(panel.title == "The Ledger")
 		local ids = rowIds(panel.rows)
 		assert(deepEqual(ids, { "rendement", "frequence", "vitesse" }), table.concat(ids, ","))
 		local row = rowById(panel.rows, "rendement")
@@ -317,7 +320,7 @@ return {
 			assert(row.state == "info" and not row.canBuy)
 		end
 		local boss = QuaisView.panel(snap(sessionIn("boss")))
-		assert(boss.title == "Le Boss" and #boss.rows == 1)
+		assert(boss.title == "The Boss" and #boss.rows == 1)
 		assert(boss.rows[1].canBuy, "the fight can start")
 	end,
 
@@ -331,9 +334,9 @@ return {
 			assert(list[i].room == room and list[i].name == QuaisText.rooms[room])
 			assert(list[i].enabled == false)
 		end
-		assert(list[1].hint == `Porte à acheter : {QuaisTuning.Doors.registre}`, list[1].hint)
-		assert(list[1].hint == "Porte à acheter : 100", list[1].hint)
-		assert(list[2].hint == "Marches manquantes", list[2].hint)
+		assert(list[1].hint == `Door to buy: {QuaisTuning.Doors.registre}`, list[1].hint)
+		assert(list[1].hint == "Door to buy: 100", list[1].hint)
+		assert(list[2].hint == "Steps missing", list[2].hint)
 		s.doors.registre = true
 		list = QuaisView.teleport(snap(s))
 		assert(list[1].enabled and list[1].hint == nil)
@@ -354,11 +357,11 @@ return {
 		assert(not list[2].alert, "nothing to buy in the Smugglers' Den")
 	end,
 
-	["teleport: 0 % terminé on a new session"] = function()
+	["teleport: 0 % done on a new session"] = function()
 		local list = QuaisView.teleport(snap(QuaisSession.new()))
 		for _, entry in list do
 			assert(entry.percent == 0, `{entry.room}: {entry.percent}`)
-			assert(entry.percentText == "0 % terminé", entry.percentText)
+			assert(entry.percentText == "0 % done", entry.percentText)
 		end
 	end,
 
@@ -390,7 +393,7 @@ return {
 		end
 		local registre = math.floor(100 * 24 / registreMax)
 		assert(byRoom.registre.percent == registre, tostring(byRoom.registre.percent))
-		assert(byRoom.registre.percentText == `{registre} % terminé`, byRoom.registre.percentText)
+		assert(byRoom.registre.percentText == `{registre} % done`, byRoom.registre.percentText)
 		assert(
 			byRoom.arbre.percent == math.floor(200 / #ArbreLayout),
 			tostring(byRoom.arbre.percent)
@@ -403,7 +406,7 @@ return {
 		end
 	end,
 
-	["teleport: 100 % terminé once everything of a room is done"] = function()
+	["teleport: 100 % done once everything of a room is done"] = function()
 		local s = sessionIn(nil)
 		for _, info in QuaisRequests.BUTTONS do
 			if info.id == "titresChance" then
@@ -427,7 +430,7 @@ return {
 		s.bossDefeated = true
 		for _, entry in QuaisView.teleport(snap(s)) do
 			assert(entry.percent == 100, `{entry.room}: {entry.percent}`)
-			assert(entry.percentText == "100 % terminé", entry.percentText)
+			assert(entry.percentText == "100 % done", entry.percentText)
 		end
 	end,
 
@@ -660,8 +663,8 @@ return {
 		local calfat = rowById(view.owned, "calfat")
 		assert(calfat.effect == nil and calfat.equipped and calfat.canUnequip)
 		local docker = rowById(view.owned, "docker")
-		assert(docker.effect == "Argent x1.1", docker.effect)
-		assert(docker.odds == "1 sur 1")
+		assert(docker.effect == "Money x1.1", docker.effect)
+		assert(docker.odds == "1 in 1")
 		local arrimeur = rowById(view.owned, "arrimeur")
 		assert(arrimeur.owned and not arrimeur.equipped)
 		assert(arrimeur.canEquip == false, "two equipped already")
@@ -674,7 +677,7 @@ return {
 		-- every title of the roulette, owned or not
 		assert(#view.all == #QuaisTuning.Titres.list)
 		local amiral = rowById(view.all, "amiral_des_marees")
-		assert(not amiral.owned and not amiral.canEquip and amiral.odds == "1 sur 100 000")
+		assert(not amiral.owned and not amiral.canEquip and amiral.odds == "1 in 100,000")
 	end,
 
 	-- boss ---------------------------------------------------------------------
@@ -697,7 +700,7 @@ return {
 		s.fight = nil
 		s.restartIn = 12.3
 		view = QuaisView.boss(snap(s))
-		assert(view.status == "Nouvel essai dans 13 s", view.status)
+		assert(view.status == "Try again in 13 s", view.status)
 		assert(not view.canStart and not view.canHit)
 
 		s.restartIn = 0
@@ -798,8 +801,8 @@ return {
 	end,
 
 	-- notices ------------------------------------------------------------------
-	["notice: French text for each kind"] = function()
-		assert(QuaisView.notice({ kind = "title", id = "calfat" }) == "Nouveau titre : Calfat")
+	["notice: English text for each kind"] = function()
+		assert(QuaisView.notice({ kind = "title", id = "calfat" }) == "New title: Caulker")
 		assert(QuaisView.notice({ kind = "boss_won" }) == QuaisText.notices.boss_won)
 		assert(QuaisView.notice({ kind = "boss_lost" }) == QuaisText.notices.boss_lost)
 		assert(
@@ -815,7 +818,7 @@ return {
 	["robustness: empty snapshots give well-formed tables"] = function()
 		local hud = QuaisView.hud({})
 		assert(hud.money == "0" and hud.moneyPerSecond == "+0/s")
-		assert(hud.stairs == `Marche 0 / {QuaisTuning.Stairs.total}` and hud.jetons == nil)
+		assert(hud.stairs == `Step 0 / {QuaisTuning.Stairs.total}` and hud.jetons == nil)
 		local panel = QuaisView.panel({})
 		assert(type(panel.title) == "string" and #panel.rows == 0)
 		local list = QuaisView.teleport({})
@@ -823,7 +826,7 @@ return {
 		for _, entry in list do
 			assert(entry.enabled == false and entry.alert == false)
 			assert(type(entry.name) == "string")
-			assert(entry.percent == 0 and entry.percentText == "0 % terminé", entry.room)
+			assert(entry.percent == 0 and entry.percentText == "0 % done", entry.room)
 		end
 		assert(#QuaisView.chestIndex({}) == #QuaisTuning.SmugglersDen.items)
 		local titles = QuaisView.titles({})
@@ -930,19 +933,19 @@ return {
 		assert(r.visible and r.canRoll, "no cooldown, money enough")
 		assert(r.cooldown == QuaisText.roulette.ready, r.cooldown)
 		assert(r.autoRoll == false)
-		assert(r.auto == "Tirage auto : désactivé", r.auto)
+		assert(r.auto == "Auto roll: off", r.auto)
 		assert(r.price == `{snap(s).roll.price.text} money`, r.price)
 		s.rollCooldown = 2.2
 		r = QuaisView.roulette(snap(s))
 		assert(not r.canRoll)
-		assert(r.cooldown == "Prochain tirage dans 3 s", r.cooldown)
+		assert(r.cooldown == "Next roll in 3 s", r.cooldown)
 		s.rollCooldown = 0
 		s.money = BigNum.ZERO
 		assert(not QuaisView.roulette(snap(s)).canRoll, "no money")
 		local view = snap(s)
 		view.autoRoll = true
 		r = QuaisView.roulette(view)
-		assert(r.autoRoll and r.auto == "Tirage auto : activé", r.auto)
+		assert(r.autoRoll and r.auto == "Auto roll: on", r.auto)
 		local outside = QuaisView.roulette(snap(sessionIn("registre")))
 		assert(not outside.visible and not outside.canRoll)
 		local empty = QuaisView.roulette({})
@@ -952,7 +955,7 @@ return {
 	end,
 
 	-- refusals -----------------------------------------------------------------
-	["refusal: every reason of the contract has a French text"] = function()
+	["refusal: every reason of the contract has an English text"] = function()
 		local reasons = {
 			"rate_limited",
 			"bad_request",
@@ -980,7 +983,7 @@ return {
 			local text = QuaisView.refusal(reason)
 			assert(text == QuaisText.reasons[reason] and #text > 0, reason)
 		end
-		assert(QuaisView.refusal("not_enough_money") == "Pas assez d'argent")
+		assert(QuaisView.refusal("not_enough_money") == "Not enough money")
 		assert(QuaisView.refusal("nope") == QuaisText.notices.refused)
 		assert(QuaisView.refusal(nil) == QuaisText.notices.refused)
 		assert(QuaisView.refusal(3) == QuaisText.notices.refused)

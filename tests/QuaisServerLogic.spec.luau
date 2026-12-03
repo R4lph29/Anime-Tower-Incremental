@@ -756,7 +756,7 @@ return {
 		assert(#QuaisServerLogic.drainNotices(ctx) == 1)
 	end,
 
-	["door touch: refused before its landing is bought, or when poor, in French"] = function()
+	["door touch: refused before its landing is bought, or when poor, in English"] = function()
 		local ctx = newContext()
 		local s = ctx.session
 		s.money = BigNum.new(1e9)
@@ -768,14 +768,14 @@ return {
 		assert(#notices == 1, `{#notices} notices`)
 		local n = notices[1]
 		assert(n.kind == "refused" and n.id == "caisses" and n.reason == "locked")
-		assert(type(n.text) == "string" and string.find(n.text :: string, "Marches manquantes"))
+		assert(type(n.text) == "string" and string.find(n.text :: string, "Steps missing"))
 
 		s.stairs += 1 -- the landing bought: now only the money is missing
 		s.money = BigNum.new(QuaisTuning.Doors.caisses - 1)
 		ok, reason = QuaisServerLogic.touchDoor(ctx, 10, atDoor("caisses"), "caisses")
 		assert(not ok and reason == "not_enough_money", tostring(reason))
 		notices = QuaisServerLogic.drainNotices(ctx)
-		assert(#notices == 1 and notices[1].text == "Pas assez d'argent")
+		assert(#notices == 1 and notices[1].text == "Not enough money")
 		assert(not s.doors.caisses)
 	end,
 
@@ -868,14 +868,14 @@ return {
 	end,
 
 	-- the tower's own actions (the Studio stair and door scripts) ---------------
-	["towerAction BuyStep: buys the next stair, French messages on refusal"] = function()
+	["towerAction BuyStep: buys the next stair, English messages on refusal"] = function()
 		local s = QuaisSession.new()
 		local ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
-		assert(ok == false and message == "Pas assez d'argent", tostring(message))
+		assert(ok == false and message == "Not enough money", tostring(message))
 		assert(s.stairs == 0)
 		s.money = BigNum.new(QuaisTuning.Stairs.flights[1].start - 1)
 		ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
-		assert(ok == false and message == "Pas assez d'argent", tostring(message))
+		assert(ok == false and message == "Not enough money", tostring(message))
 		s.money = BigNum.new(QuaisTuning.Stairs.flights[1].start)
 		ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
 		assert(ok == true and message == nil, tostring(message))
@@ -883,7 +883,7 @@ return {
 		s.stairs = QuaisSession.TOTAL_STAIRS
 		s.money = BigNum.new(1e40)
 		ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
-		assert(ok == false and message == "Escalier terminé", tostring(message))
+		assert(ok == false and message == "Staircase finished", tostring(message))
 	end,
 
 	["towerAction BuyDoor: the registre door, the only one the tower knows"] = function()
@@ -911,7 +911,7 @@ return {
 		local poor = QuaisSession.new()
 		poor.stairs = QuaisSession.roomUnlockStairs("registre") :: number
 		ok, message = QuaisServerLogic.towerAction(poor, "BuyDoor")
-		assert(ok == false and message == "Pas assez d'argent", tostring(message))
+		assert(ok == false and message == "Not enough money", tostring(message))
 	end,
 
 	["towerAction: any other name is unavailable, garbage never errors"] = function()
@@ -933,12 +933,12 @@ return {
 		}
 		for _, name in names do
 			local ok, message = QuaisServerLogic.towerAction(s, name)
-			assert(ok == false and message == "Indisponible", `{tostring(name)}: {message}`)
+			assert(ok == false and message == "Unavailable", `{tostring(name)}: {message}`)
 		end
 		local ok, message = QuaisServerLogic.towerAction(s, nil)
-		assert(ok == false and message == "Indisponible", tostring(message))
+		assert(ok == false and message == "Unavailable", tostring(message))
 		ok, message = QuaisServerLogic.towerAction(s)
-		assert(ok == false and message == "Indisponible", tostring(message))
+		assert(ok == false and message == "Unavailable", tostring(message))
 		assert(deepEqual(before, QuaisSession.snapshot(s)), "nothing changed")
 	end,
 
@@ -949,7 +949,7 @@ return {
 		for _ = 1, Server.requestBurst + 10 do
 			local ok, message = QuaisServerLogic.towerRequest(ctx, 5, "BuyStep")
 			if not ok then
-				assert(message == "Trop de demandes", tostring(message))
+				assert(message == "Too many requests", tostring(message))
 				refused += 1
 			end
 		end
@@ -961,7 +961,7 @@ return {
 		assert(accepted and reason == nil, tostring(reason))
 		assert(QuaisServerLogic.towerRequest(ctx, 6, "BuyStep"), "time refills")
 		local ok, message = QuaisServerLogic.towerRequest(ctx, 7, { 1 } :: any)
-		assert(not ok and message == "Indisponible")
+		assert(not ok and message == "Unavailable")
 
 		local broken = newContext()
 		broken.session = {} :: any
