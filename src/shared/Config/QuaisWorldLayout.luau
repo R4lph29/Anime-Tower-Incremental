@@ -50,20 +50,23 @@ local QuaisWorldLayout = {
 			doorFace = { x = 1, y = 0, z = 0 },
 		},
 		-- The crates: the room "E04 - Quai de pêche" behind the door of step 44
-		-- (the user's room 3, 2026-12-05), grown from 32 x 32 to about 44 x 44
-		-- inside around its crate area (its front wall, doorway, threshold and
-		-- lintel never moved; the back wall went 12 studs further, each side
-		-- wall 6; the boat and the winch stand in the two back corners, the
-		-- flat basin and the pontoon's planks stay on the floor). Its door is
-		-- on its -x face (the room lies east of its landing). Measured by raycasts from
-		-- the floor's centre: x 5030.12 (its doorway: the middle of its
-		-- threshold, the Seuil) to 5074.93 (the back wall, "Mur du fond"),
-		-- z -69.77 to -27.74 (the side walls' inner faces at the floor's
-		-- middle x, 5053.42), floor top y 262.58, ceiling y 280.58 (the
-		-- Plafond). Six amber lamps (PointLights). Entered on foot.
+		-- (the user's room 3), sized from its game on 2026-12-03 (round 10,
+		-- tools/studio/rooms_by_level_design.luau): a collecting floor for 80
+		-- crates 7 studs apart (a rebirth brings 3x, two bring 9x more of them,
+		-- Caisses.crowd), room to run around them and 7.7 studs of floor along
+		-- every wall, about 68 wide x 82 deep inside, 22 high (was 42 x 45, 18;
+		-- its front wall, doorway, threshold and lintel never moved). Its door is
+		-- on its -x face (the room lies east of its landing). Measured by
+		-- raycasts from the floor's centre: x 5030.12 (its doorway: the middle
+		-- of its threshold, the Seuil) to 5111.93 (the back wall, "Mur du
+		-- fond"), z -82.17 to -14.14 (the side walls' inner faces at the floor's
+		-- middle x, 5071.9: the room is turned 1.86 degrees, so over its depth
+		-- they run 2.6 studs askew), floor top y 262.58, ceiling y 284.58 (the
+		-- Plafond). Twelve amber lamps; the boat and the winch in the back
+		-- corners. Entered on foot.
 		caisses = {
-			center = { x = 5052.52, y = 271.58, z = -48.755 },
-			size = { x = 44.81, y = 18.0, z = 42.02 },
+			center = { x = 5071.023, y = 273.58, z = -48.154 },
+			size = { x = 81.806, y = 22.0, z = 68.036 },
 			entryInset = 4,
 			doorFace = { x = -1, y = 0, z = 0 },
 		},
@@ -86,40 +89,42 @@ local QuaisWorldLayout = {
 			doorFace = { x = 0, y = 0, z = 1 },
 		},
 		-- The titles: the room "E07 - Salle des titres" behind the door of step
-		-- 77 (the user's room 5, 2026-12-05), built for it from a copy of E06
-		-- (same structure, materials and kit): 40 x 40 outside, 38 x 40.8
-		-- inside, 22 high; its +x side wall stands 2 studs in from E06's so
-		-- that it clears the tower's entrance corridor (Couloir gauche, x
-		-- 4970.8). The tower wall (E08_entree_v2, Enceinte_entree_D) was opened
-		-- 14 x 16 for its doorway, the drawn door "Porte pleine 7" and the
-		-- corner pillar Pilier_12_E08 hidden. Its door is on its -z face (the
-		-- room lies at +z of its landing). Measured by raycasts
-		-- from the floor's centre: x 4929.53 to 4967.55 (the side walls),
-		-- z -45.01 (its doorway: the middle of its threshold) to -4.24 (the
-		-- back wall), floor top y 336.83, ceiling y 358.83. The roll circle
-		-- (Cercle des titres) lies in the middle of the floor; the ship and the
-		-- fresco stand against the side walls; six amber lamps. Entered on foot.
+		-- 77 (the user's room 5), sized from its game on 2026-12-03 (round 10,
+		-- references 38 to 42): the roll circle in the middle, the titles index
+		-- (30 x 16.9) flat on the back wall, the upgrades panel on the right
+		-- wall (-x, for a player coming in), the guide by the entry, a spot for
+		-- a Robux stand. About 68 x 59 inside, 22 high (was 38 x 41): it grew
+		-- west and back; its +x side wall stays where it was, clear of the
+		-- tower's entrance corridor (Couloir gauche, x 4970.4), and its front
+		-- wall, doorway, threshold and lintel never moved. Its door is on its -z
+		-- face (the room lies at +z of its landing). Measured by raycasts from
+		-- the floor's centre: x 4899.23 to 4967.27 (the side walls, at z
+		-- -15.0), z -45.01 (its doorway: the middle of its threshold) to 13.78
+		-- (the back wall), floor top y 336.83, ceiling y 358.83. Six amber
+		-- lamps; the ship by the west wall, the fresco by the east wall, the
+		-- emblem on the back wall's east part. Entered on foot.
 		titres = {
-			center = { x = 4948.54, y = 347.83, z = -24.623 },
-			size = { x = 38.02, y = 22.0, z = 40.774 },
+			center = { x = 4933.248, y = 347.83, z = -15.6165 },
+			size = { x = 68.036, y = 22.0, z = 58.787 },
 			entryInset = 4,
+			-- the entry spot in line with the doorway (x 4951.58), not in the
+			-- room's middle: the room grew west
+			entryAcross = 4951.58,
 			doorFace = { x = 0, y = 0, z = -1 },
 		},
-		-- The boss: the room "E06 - Arène de Ronce" moved from step 66 (where
-		-- no room is meant to be: its doorway in the tower wall is closed
-		-- again) to the door of step 88 (the user's room 6, 2026-12-05), turned
-		-- half a turn, laid out like E04 at step 44 (the same corner, 99 studs
-		-- higher): 42 x 40 outside, 40.8 x 40.0 inside, 22 high, the fight's
-		-- reference. The tower wall (E09_gauche_v2, Enceinte_gauche) was opened
-		-- 14 x 16 for its doorway, the drawn door "Porte pleine 8" and the
-		-- corner pillar Pilier_03_E09 hidden. Its door is on its -x face.
-		-- Measured by raycasts from the floor's centre: x 5030.12 (its
-		-- doorway: the middle of its threshold) to 5070.93 (the back wall),
-		-- z -68.83 to -28.81, floor top y 361.58, ceiling y 383.58. Six amber
-		-- lamps. Entered on foot.
+		-- The boss: the room "E06 - Arène de Ronce" behind the door of step 88
+		-- (the user's room 6), an arena since 2026-12-03 (round 10): about 89 x
+		-- 88 inside, 40 high (was 41 x 40, 22), the boss at its far side
+		-- (`boss.spot`), the duel circle in its middle, no room panel. Its front
+		-- wall, doorway, threshold and lintel never moved; the rebirth room
+		-- moved back with its back wall. Its door is on its -x face. Measured
+		-- by raycasts from the floor's centre: x 5030.12 (its doorway: the
+		-- middle of its threshold) to 5119.43 (the back wall), z -92.06 to
+		-- -4.01, floor top y 361.58, ceiling y 401.58. Fourteen amber lamps.
+		-- Entered on foot.
 		boss = {
-			center = { x = 5050.523, y = 372.58, z = -48.8185 },
-			size = { x = 40.806, y = 22.0, z = 40.021 },
+			center = { x = 5074.773, y = 381.58, z = -48.033 },
+			size = { x = 89.306, y = 40.0, z = 88.046 },
 			entryInset = 4,
 			doorFace = { x = -1, y = 0, z = 0 },
 		},
@@ -127,15 +132,14 @@ local QuaisWorldLayout = {
 
 	-- Where the crates of a real room lie: the box their centres are drawn
 	-- in (a crate is `crate.size` wide around its centre), on the floor. The
-	-- caisses': 32 deep (x, from 7.3 studs inside the doorway) x 26 wide (z),
-	-- centred across the room; clear of the boat (z > -32.1, x > 5063.4) and
-	-- of the winch (z < -65.5, x > 5068.3) in the back corners, every crate at
-	-- least 3.8 studs from every wall. The flat basin and the planks (0.2 high)
-	-- lie under part of it.
+	-- caisses': 63.5 deep (x) x 49.5 wide (z), centred in the room: 10 x 8
+	-- slots 7 studs apart (Caisses.groundGrid), every crate 7.6 studs or more
+	-- from every wall (the boat and the winch stand in the back corners, out of
+	-- it). The flat basin and the planks (0.2 high) lie under part of it.
 	crateAreas = {
 		caisses = {
-			center = { x = 5053.6, z = -48.75 },
-			size = { x = 32, z = 26 },
+			center = { x = 5071.02, z = -48.15 },
+			size = { x = 63.5, z = 49.5 },
 		},
 	},
 
@@ -180,6 +184,87 @@ local QuaisWorldLayout = {
 			center = { x = 4919.19, y = 220.58, z = -138.76 },
 			facing = { x = 0, y = 0, z = 1 },
 			size = { x = 9, y = 13, z = 0.5 },
+		},
+		-- The titles index (reference 38, the part BoardSupport_titresIndex):
+		-- flat on the titres' back wall (its face 0.05 off it, facing the
+		-- room, square to the wall: the room is turned 1.86 degrees), 30 x
+		-- 16.875 (16:9), centred on the room's middle x, its bottom 1.5 studs
+		-- over the floor; the emblem hangs east of it.
+		titresIndex = {
+			center = { x = 4932.32, y = 346.771, z = 13.597 },
+			facing = { x = 0.0324216, y = 0, z = -0.9994743 },
+			size = { x = 30, y = 16.875, z = 0.2 },
+		},
+		-- The title upgrades (reference 40, BoardSupport_titresUpgrades): flat
+		-- on the right wall (-x) for a player coming in, 16 x 10.4 (800:520),
+		-- its middle 6.5 studs over the floor, across from the roll circle,
+		-- between that wall's lamps.
+		titresUpgrades = {
+			center = { x = 4899.424, y = 343.333, z = -16.335 },
+			facing = { x = 0.9994743, y = 0, z = 0.0324216 },
+			size = { x = 16, y = 10.4, z = 0.2 },
+		},
+	},
+
+	-- The GUIDE sign of each room (reference 42, the part GuideSupport_<room>):
+	-- a standing board on two posts near the entry, 10 x 5.625 (16:9), its
+	-- middle 5.3 studs over the floor, 1.5 studs off a side wall, the first 2
+	-- to 12 studs inside the front wall, facing across the room (the player
+	-- sees it on coming in). On the right of a player coming in, but the
+	-- titres' on the left (its right wall carries the upgrades) and the
+	-- registre's on the inside of its front wall, left of the doorway, 9 wide
+	-- and higher, over the mooring post (its side walls are full: fresco,
+	-- barrels, ship, crates). Placed and checked clear of every fixture in the
+	-- Studio place.
+	guides = {
+		registre = {
+			center = { x = 5036.014, y = 197.333, z = -130.669 },
+			facing = { x = 0.0324216, y = 0, z = -0.9994743 },
+			size = { x = 9, y = 5.0625, z = 0.3 },
+		},
+		den = {
+			center = { x = 4938.193, y = 218.383, z = -148.657 },
+			facing = { x = -0.0324216, y = 0, z = 0.9994743 },
+			size = { x = 10, y = 5.625, z = 0.3 },
+		},
+		caisses = {
+			center = { x = 5037.368, y = 267.883, z = -16.757 },
+			facing = { x = 0.0324216, y = 0, z = -0.9994743 },
+			size = { x = 10, y = 5.625, z = 0.3 },
+		},
+		arbre = {
+			center = { x = 5049.379, y = 292.633, z = -136.939 },
+			facing = { x = -0.9994743, y = 0, z = -0.0324216 },
+			size = { x = 10, y = 5.625, z = 0.3 },
+		},
+		titres = {
+			center = { x = 4966.452, y = 342.133, z = -36.173 },
+			facing = { x = -0.9994743, y = 0, z = -0.0324216 },
+			size = { x = 10, y = 5.625, z = 0.3 },
+		},
+		boss = {
+			center = { x = 5036.785, y = 366.883, z = -6.771 },
+			facing = { x = 0.0324216, y = 0, z = -0.9994743 },
+			size = { x = 10, y = 5.625, z = 0.3 },
+		},
+	},
+	guideColor = { 44, 30, 24 }, -- the board and its posts, dark wood
+	guidePost = 0.5, -- a post's side, studs
+
+	-- The titres' roll circle (Cercle des titres, 16 across): standing in it
+	-- rolls titles. `center` on the floor top.
+	rollCircle = {
+		center = { x = 4933.256, y = 336.833, z = -15.238 },
+		radius = 8,
+	},
+
+	-- Where a room's Robux stand will stand (rule 26, later): a spot on the
+	-- floor and the way its face looks. The titres': by the right wall, behind
+	-- the upgrades panel's lamp, facing into the room.
+	robuxStands = {
+		titres = {
+			center = { x = 4903.664, y = 336.833, z = 2.552 },
+			facing = { x = 0.9994743, y = 0, z = 0.0324216 },
 		},
 	},
 
@@ -229,32 +314,32 @@ local QuaisWorldLayout = {
 		rooms = {
 			registre = {
 				center = { x = 5024.268, y = 196.333, z = -128.048 },
-				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				facing = { x = -0.0324216, y = 0, z = 0.9994743 },
 				solid = false,
 			},
 			den = {
 				center = { x = 4947.083, y = 221.083, z = -123.546 },
-				facing = { x = 0.99947, y = 0, z = 0.03242 },
+				facing = { x = 0.9994743, y = 0, z = 0.0324216 },
 				solid = false,
 			},
 			caisses = {
 				center = { x = 5028.770, y = 270.583, z = -50.864 },
-				facing = { x = -0.99947, y = 0, z = -0.03242 },
+				facing = { x = -0.9994743, y = 0, z = -0.0324216 },
 				solid = false,
 			},
 			arbre = {
 				center = { x = 5024.268, y = 295.333, z = -128.048 },
-				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				facing = { x = -0.0324216, y = 0, z = 0.9994743 },
 				solid = false,
 			},
 			titres = {
 				center = { x = 4951.584, y = 344.833, z = -46.36 },
-				facing = { x = 0.03242, y = 0, z = -0.99947 },
+				facing = { x = 0.0324216, y = 0, z = -0.9994743 },
 				solid = false,
 			},
 			boss = {
 				center = { x = 5028.771, y = 369.583, z = -50.864 },
-				facing = { x = -0.99947, y = 0, z = -0.03242 },
+				facing = { x = -0.9994743, y = 0, z = -0.0324216 },
 				solid = false,
 			},
 		},
@@ -300,14 +385,14 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
-		-- the caisses' stands 1.9 studs off its -z side wall (on the right of
-		-- a player coming in), facing +z, between the doorway and the winch,
-		-- its middle 5.8 studs above the floor: its top stays under the amber
-		-- lamps of that wall, which light over it (measured in the place)
+		-- the caisses' stands 1.9 studs off its -z side wall (on the left of a
+		-- player coming in), facing into the room, a little in front of the
+		-- floor's middle, its middle 5.8 studs above the floor, outside the
+		-- crate area (7.7 studs of floor along that wall)
 		caisses = {
-			center = { x = 5051.70, y = 268.38, z = -68.42 },
+			center = { x = 5052.746, y = 268.383, z = -80.893 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 0, y = 0, z = 1 },
+			facing = { x = -0.0324216, y = 0, z = 0.9994743 },
 		},
 		-- the arbre's stands 1.8 studs off its -x side wall (on the right of a
 		-- player coming in), facing +x, beside the first two rows of plates
@@ -318,25 +403,14 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 1, y = 0, z = 0 },
 		},
-		-- the titres' stands 1.5 studs off its back wall (z -4.1 there), facing
-		-- -z (the entry), its middle 7.3 studs above the floor, 4.2 studs right
-		-- of the room's middle: the titles page (the client's TitlesBoard, 9
-		-- wide, mounted on this sign 15 studs towards -x and a stud towards
-		-- the entry) stands on its left on the same wall, half a stud apart,
-		-- x 4933.2 to 4942.2, the sign x 4942.7 to 4962.7 (the side walls'
-		-- inner faces 4929.5 and 4967.6). The emblem hangs over them.
+		-- the titres' stands 1.5 studs off its +x side wall (on the left of a
+		-- player coming in), facing into the room, between the guide and the
+		-- fresco, its middle 7.3 studs above the floor. The boss room has no
+		-- room panel (rule 22): its fight window is on screen.
 		titres = {
-			center = { x = 4952.71, y = 344.13, z = -5.85 },
+			center = { x = 4965.731, y = 344.133, z = -13.944 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 0, y = 0, z = -1 },
-		},
-		-- the boss's stands about 1.5 studs off its -z side wall (on the right
-		-- of a player coming in), facing +z, in the front half of the arena,
-		-- its middle 8.3 studs above the floor, under that wall's lamps
-		boss = {
-			center = { x = 5045.01, y = 369.88, z = -67.29 },
-			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 0, y = 0, z = 1 },
+			facing = { x = -0.9994743, y = 0, z = -0.0324216 },
 		},
 	},
 	signColor = { 14, 22, 48 },
@@ -384,33 +458,33 @@ local QuaisWorldLayout = {
 	-- behind the boss room (spec docs/superpowers/specs/2026-12-02-rebirth-design.md)
 	-- in E06's construction (limestone shell, threshold, ribs, four amber
 	-- lamps, a "Rebirth" sign over its doorway on the arena side), only as big
-	-- as it needs: 24 x 20 inside, 22 high. Its doorway is cut 14 x 16 in
+	-- as it needs: 20 x 24 inside, 22 high. Its doorway is cut 14 x 16 in
 	-- E06's back wall, off the wall's middle (the emblem and medallions keep
-	-- theirs; the four foam inlays that crossed it wait in
-	-- ServerStorage.Zone1_Parked_Decor). It is no room of the session (no
-	-- steps, no door to buy): its door opens once the boss of the run is
-	-- beaten, and stays open after a first rebirth (QuaisSession.rebirthDoorOpen;
-	-- the client draws it). Measured by raycasts from its floor's centre:
-	-- x 5071.52 (its side of E06's back wall, the doorway) to 5091.52 (its back
-	-- wall), z -47.83 to -23.81, floor top y 361.58, ceiling y 383.58.
+	-- theirs). It moved 48.5 studs back with that wall on 2026-12-03 (round
+	-- 10). It is no room of the session (no steps, no door to buy): its door
+	-- opens once the boss of the run is beaten, and stays open after a first
+	-- rebirth (QuaisSession.rebirthDoorOpen; the client draws it). Measured by
+	-- raycasts from its floor's centre: x 5119.99 (its side of E06's back
+	-- wall, the doorway) to 5139.99 (its back wall), z -46.25 to -22.24,
+	-- floor top y 361.58, ceiling y 383.58.
 	rebirthRoom = {
-		center = { x = 5081.52, y = 372.58, z = -35.82 },
-		size = { x = 20.0, y = 22.0, z = 24.02 },
+		center = { x = 5129.99, y = 372.58, z = -34.2475 },
+		size = { x = 20.0, y = 22.0, z = 24.013 },
 		doorFace = { x = -1, y = 0, z = 0 },
 		-- the doorway's middle on the arena side of E06's back wall, 8 studs
 		-- over the arena's floor, facing into the arena; 14 wide, 16 high
 		door = {
-			center = { x = 5070.517, y = 369.583, z = -36.193 },
-			facing = { x = -0.99947, y = 0, z = -0.03242 },
+			center = { x = 5118.991, y = 369.583, z = -34.621 },
+			facing = { x = -0.9994743, y = 0, z = -0.0324216 },
 			width = 14,
 		},
 		-- the middle of its floor circle (Cercle du rebirth), where the player
 		-- stands to rebirth
-		spot = { x = 5081.01, z = -35.85 },
+		spot = { x = 5129.484, z = -34.278 },
 		-- the panel the client draws the rebirth button on: off the back wall
 		-- by 1.5 studs, facing the doorway, its middle 7.3 over the floor
 		sign = {
-			center = { x = 5089.77, y = 368.88, z = -35.57 },
+			center = { x = 5138.244, y = 368.88, z = -33.998 },
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = -1, y = 0, z = 0 },
 		},
@@ -418,7 +492,11 @@ local QuaisWorldLayout = {
 
 	boss = {
 		name = "Captain Bramble",
-		size = { x = 8, y = 12, z = 8 }, -- the dummy, standing on the room centre
+		size = { x = 8, y = 12, z = 8 }, -- the dummy
+		-- where it stands on the arena's floor: at the far side, in line with
+		-- the doorway, 19 studs from the back wall (the duel circle and the
+		-- arena's middle lie between it and the entry)
+		spot = { x = 5100.13, z = -47.239 },
 	},
 
 	-- How the server's greybox looks (RGB 0-255; label sizes in pixels).

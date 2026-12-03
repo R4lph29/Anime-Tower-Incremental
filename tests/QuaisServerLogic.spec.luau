@@ -53,6 +53,13 @@ local function standIn(id: string, dx: number?, dz: number?): Pos
 	return { x = r.center.x + (dx or 0), y = r.floorY + 3, z = r.center.z + (dz or 0) }
 end
 
+-- Where a character stands `dx`, `dz` studs from the boss (on the arena's
+-- floor, root part height): the boss stands at the arena's far side.
+local function nearBoss(dx: number, dz: number): QuaisWorld.Pos
+	local c = QuaisWorld.bossCenter()
+	return { x = c.x + dx, y = room("boss").floorY + 3, z = c.z + dz }
+end
+
 -- Where a character pressed against the door of `id` stands (root part): on
 -- its landing, 1.2 studs out of the wall.
 local function atDoor(id: string): Pos
@@ -297,7 +304,7 @@ return {
 	["step: a player who never dodges loses the fight, with a notice"] = function()
 		local ctx = newContext()
 		rich(ctx)
-		local pos = standIn("boss", 8, 0)
+		local pos = nearBoss(-8, 0)
 		QuaisServerLogic.step(ctx, 0.1, pos)
 		assert(ctx.session.room == "boss")
 		local ok = QuaisServerLogic.request(ctx, 1, pos, "StartBoss")
@@ -331,7 +338,7 @@ return {
 		assert(#notices == 1 and notices[1].kind == "title" and notices[1].id == title)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "said once")
 
-		local pos = standIn("boss", 8, 0)
+		local pos = nearBoss(-8, 0)
 		QuaisServerLogic.step(ctx, 0.1, pos)
 		assert(QuaisServerLogic.request(ctx, 2, pos, "StartBoss"))
 		local fight = assert(ctx.session.fight)
@@ -493,7 +500,7 @@ return {
 		assert(not ok and reason == "too_far")
 		ok, reason = QuaisServerLogic.request(ctx, 3, nil, "BossHit")
 		assert(not ok and reason == "too_far")
-		local near = standIn("boss", 8, 0)
+		local near = nearBoss(-8, 0)
 		assert(QuaisWorld.within(near, QuaisWorld.bossCenter(), Boss.hitRange))
 		ok, reason = QuaisServerLogic.request(ctx, 4, near, "BossHit")
 		assert(ok, tostring(reason))
@@ -525,7 +532,7 @@ return {
 		end
 		assert(#world.attacks == 0)
 
-		local bossPos = standIn("boss", 8, 0)
+		local bossPos = nearBoss(-8, 0)
 		QuaisServerLogic.step(ctx, 0.1, bossPos)
 		assert(QuaisServerLogic.request(ctx, 1, bossPos, "StartBoss"))
 		for _ = 1, 3 do
@@ -730,7 +737,7 @@ return {
 	["Teleport: refused mid boss fight, and the fight goes on"] = function()
 		local ctx = newContext()
 		rich(ctx)
-		local pos = standIn("boss", 8, 0)
+		local pos = nearBoss(-8, 0)
 		QuaisServerLogic.step(ctx, 0.1, pos)
 		assert(QuaisServerLogic.request(ctx, 1, pos, "StartBoss"))
 		local ok, reason, target = QuaisServerLogic.request(ctx, 2, pos, "Teleport", "registre")

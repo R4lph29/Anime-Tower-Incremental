@@ -235,6 +235,69 @@ local function buildDen(folder: Folder)
 	end
 end
 
+-- The wall boards of QuaisWorldLayout.boards other than the den's pages
+-- (the titres' index and upgrades): invisible supports flat on their wall,
+-- `BoardSupport_<id>`, the client draws a SurfaceGui on the Front face. They
+-- keep CanQuery for the upgrades' buttons.
+local function buildBoards(folder: Folder)
+	local boards = Instance.new("Model")
+	boards.Name = "Boards"
+	boards.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	boards.Parent = folder
+	for id in QuaisWorldLayout.boards do
+		local board = QuaisWorld.board(id)
+		if board and id ~= "den" and id ~= "denBonus" then
+			local part = signPart(boards, id, board)
+			part.Name = `BoardSupport_{id}`
+			part.Transparency = 1
+		end
+	end
+end
+
+-- The GUIDE sign of each room (QuaisWorldLayout.guides): a dark wooden board
+-- `GuideSupport_<room>` (the client draws the guide on its Front face) on two
+-- posts down to the floor, a little behind it. Nothing collides with them.
+local function buildGuides(folder: Folder)
+	local guides = Instance.new("Model")
+	guides.Name = "Guides"
+	guides.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	guides.Parent = folder
+	local wood = color(QuaisWorldLayout.guideColor)
+	local side = QuaisWorldLayout.guidePost
+	for _, room in QuaisWorld.rooms() do
+		local guide = QuaisWorld.guide(room.id)
+		if guide then
+			local board = signPart(guides, room.id, guide)
+			board.Name = `GuideSupport_{room.id}`
+			board.Material = Enum.Material.Wood
+			board.Color = wood
+			-- the posts: from the floor to half a post over the board, at its
+			-- two edges, behind its face
+			local top = guide.center.y + guide.size.y / 2 + side / 2
+			local height = top - room.floorY
+			for _, edge in { -1, 1 } do
+				local post = Instance.new("Part")
+				post.Name = `GuidePost_{room.id}`
+				post.Anchored = true
+				post.CanCollide = false
+				post.CanTouch = false
+				post.CanQuery = false
+				post.Material = Enum.Material.Wood
+				post.Color = wood
+				post.Size = Vector3.new(side, height, side)
+				local across = (guide.size.x / 2 - side / 2) * edge
+				post.CFrame = board.CFrame
+					* CFrame.new(
+						across,
+						top - height / 2 - guide.center.y,
+						guide.size.z / 2 + side / 2
+					)
+				post.Parent = guides
+			end
+		end
+	end
+end
+
 local function build(): Folder
 	local old = Workspace:FindFirstChild("Quais")
 	if old then
@@ -275,6 +338,9 @@ local function build(): Folder
 	end
 	-- the rebirth room's panel (the client draws the rebirth button on it)
 	signPart(signs, "rebirth", QuaisWorld.rebirthSign())
+
+	buildBoards(folder)
+	buildGuides(folder)
 
 	buildDen(folder)
 

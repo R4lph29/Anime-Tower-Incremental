@@ -47,6 +47,13 @@ local function standIn(id: string, dx: number?, dz: number?): QuaisWorld.Pos
 	return { x = r.center.x + (dx or 0), y = r.floorY + 3, z = r.center.z + (dz or 0) }
 end
 
+-- Where a character stands `dx`, `dz` studs from the boss (on the arena's
+-- floor, root part height): the boss stands at the arena's far side.
+local function nearBoss(dx: number, dz: number): QuaisWorld.Pos
+	local c = QuaisWorld.bossCenter()
+	return { x = c.x + dx, y = assert(QuaisWorld.room("boss")).floorY + 3, z = c.z + dz }
+end
+
 local function same(a: { any }, b: { any }): boolean
 	if #a ~= #b then
 		return false
@@ -427,7 +434,7 @@ return {
 			assert(c.golden == raw.golden)
 		end
 
-		local bossPos = standIn("boss", 8, 0)
+		local bossPos = nearBoss(-8, 0)
 		QuaisServerLogic.step(ctx, 0.1, bossPos)
 		assert(QuaisServerLogic.request(ctx, 1, bossPos, "StartBoss"))
 		for _ = 1, 3 do

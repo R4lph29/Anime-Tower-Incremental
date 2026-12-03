@@ -309,7 +309,7 @@ no SpawnLocation (the place keeps its own spawn).
 ### The room panel's signs (Task 19)
 
 `Workspace.Quais.Signs` holds one part per room, `Sign_<room>` (registre,
-den, caisses, arbre, titres, boss), from `QuaisWorld.sign(room)`
+den, caisses, arbre, titres; the boss room has none since round 10, rule 22), from `QuaisWorld.sign(room)`
 (`QuaisWorldLayout.signs`): anchored, `CanCollide` and `CanTouch` false,
 **`CanQuery` true** (the mouse reaches a SurfaceGui's buttons through a ray
 against its part: with `CanQuery` false no click arrives, measured in
@@ -552,3 +552,38 @@ spot; more than 7 studs below it, within 70 studs, on no step, the root part is
 moved to the safe spot and its velocity zeroed. Nothing happens inside a room
 (`QuaisWorld.roomAt`), far from the stairs, or without a character. Nothing for
 the client to do.
+
+## Boards, guides and props (round 10, 2026-12-03)
+
+Built by the server under `Workspace.Quais` (any depth; Models with
+`ModelStreamingMode = Persistent`). Each part's CFrame is
+`CFrame.lookAt(center, center + facing)`: its **Front** face looks along
+`facing`, into the room. Values from `QuaisWorldLayout` (`boards`, `guides`).
+
+| Part | Centre | Size (x, y, z) | Facing | Look |
+|---|---|---|---|---|
+| `Boards.BoardSupport_titresIndex` | (4932.32, 346.771, 13.597): flat on the titres' back wall, centred on the room, bottom 1.5 over the floor | 30 x 16.875 x 0.2 (16:9) | (0.0324216, 0, -0.9994743) | invisible, CanQuery true |
+| `Boards.BoardSupport_titresUpgrades` | (4899.424, 343.333, -16.335): flat on the titres' right wall (-x), middle 6.5 over the floor | 16 x 10.4 x 0.2 (800:520) | (0.9994743, 0, 0.0324216) | invisible, CanQuery true (buttons) |
+| `Guides.GuideSupport_registre` | (5036.014, 197.333, -130.669): inside the front wall, left of the doorway, over the mooring post | 9 x 5.0625 x 0.3 | (0.0324216, 0, -0.9994743) | dark wood (44, 30, 24) on two posts `GuidePost_registre` |
+| `Guides.GuideSupport_den` | (4938.193, 218.383, -148.657): -z side wall, by the entry | 10 x 5.625 x 0.3 | (-0.0324216, 0, 0.9994743) | same |
+| `Guides.GuideSupport_caisses` | (5037.368, 267.883, -16.757): +z side wall, by the entry | 10 x 5.625 x 0.3 | (0.0324216, 0, -0.9994743) | same |
+| `Guides.GuideSupport_arbre` | (5049.379, 292.633, -136.939): +x side wall, by the entry | 10 x 5.625 x 0.3 | (-0.9994743, 0, -0.0324216) | same |
+| `Guides.GuideSupport_titres` | (4966.452, 342.133, -36.173): +x side wall (left of the entry) | 10 x 5.625 x 0.3 | (-0.9994743, 0, -0.0324216) | same |
+| `Guides.GuideSupport_boss` | (5036.785, 366.883, -6.771): +z side wall, by the entry | 10 x 5.625 x 0.3 | (0.0324216, 0, -0.9994743) | same |
+
+Moved signs: `Sign_caisses` (5052.746, 268.383, -80.893) facing
+(-0.0324216, 0, 0.9994743); `Sign_titres` (4965.731, 344.133, -13.944) facing
+(-0.9994743, 0, -0.0324216) on the titres' left wall; `Sign_rebirth`
+(5138.244, 368.88, -33.998). `Sign_boss` is gone.
+
+Pure helpers: `QuaisWorld.board(id)`, `QuaisWorld.guide(room)`,
+`QuaisWorld.rollCircle()` (centre (4933.256, 336.833, -15.238) on the floor,
+radius 8), `QuaisWorld.inRollCircle(pos)`, `QuaisWorld.robuxStand("titres")`
+(floor spot (4903.664, 336.833, 2.552), facing +x), `QuaisWorld.bossCenter()`
+(the boss now stands at the arena's far side, (5100.13, 367.58, -47.239)),
+`QuaisWorld.arenaCenter()`.
+
+Crate props (Studio place, not Rojo): `ReplicatedStorage.QuaisProps.QuaisCrate`
+and `ReplicatedStorage.QuaisProps.QuaisCrateGolden`, Models 3 x 3 x 3 (3.06
+with the ropes), PrimaryPart `Body`, 28 anchored parts, none colliding or
+touching (`Body` alone has CanQuery). Clone, `PivotTo` the crate's centre.

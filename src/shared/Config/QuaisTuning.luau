@@ -310,8 +310,9 @@ rules 15 to 17: a rebirth gives money x10 AND crates x3; prices inside a zone
 never grow with the rebirths, so the replay is a burst on purpose).
 Rebirth.cratesMultiplier = 3. Caisses.crowd(maxAlive, rebirths) splits the
 x3^rebirths: `count` x more crates alive at once and spawning count x as often,
-as far as the crate area holds them (a 10 x 8 grid of slots 3.56 x 3.71 studs
-apart, Caisses.groundCapacity 80; syncCrates gives each new crate a free slot,
+as far as the crate area holds them (a 10 x 8 grid of slots 7.06 x 7.07 studs
+apart since round 10, the room sized from its game; Caisses.groundCapacity 80;
+syncCrates gives each new crate a free slot,
 so none overlaps), the rest into each crate's value (count x value = 3^n). With
 the tree's max of 8 alive: 1 rebirth 24 crates (x3), 2 rebirths 72 (x9), 3
 rebirths 80 (count 10, each worth 2.7). Income.jetonsPerSecond is x3^n.

@@ -287,7 +287,7 @@ function QuaisServerLogic.updateBoss(
 	local room = bossRoom()
 	while boss.clock <= EPS do
 		boss.clock += Boss.attackInterval
-		local attack = BossAttacks.next(rng, QuaisWorld.bossCenter(), room.size, pos, boss.nextId)
+		local attack = BossAttacks.next(rng, QuaisWorld.arenaCenter(), room.size, pos, boss.nextId)
 		boss.nextId += 1
 		table.insert(boss.attacks, { attack = attack, landsIn = attack.telegraph })
 	end

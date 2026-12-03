@@ -142,14 +142,20 @@ for _, room in rooms do
 	-- `doorFace` names (the den's door is on its +x face, the caisses' and the
 	-- boss's on their -x face, the arbre's on its +z face, the titres' on its
 	-- -z face), the +z face when it names none
-	-- (the registre's), across in the box's middle
+	-- (the registre's), across in the box's middle, or at `entryAcross` when
+	-- the room says so (the titres', grown sideways away from its doorway)
 	local real = (L.realRooms :: any)[room.id]
 	local inset = real.entryInset
 	local face = real.doorFace or { x = 0, z = 1 }
+	local across = real.entryAcross
 	entries[room.id] = pos(
-		room.center.x + face.x * (room.size.x / 2 - inset),
+		if face.x ~= 0
+			then room.center.x + face.x * (room.size.x / 2 - inset)
+			else across or room.center.x,
 		room.floorY + STAND,
-		room.center.z + face.z * (room.size.z / 2 - inset)
+		if face.z ~= 0
+			then room.center.z + face.z * (room.size.z / 2 - inset)
+			else across or room.center.z
 	)
 end
 
@@ -270,7 +276,37 @@ do
 end
 
 local bossRoom = roomById.boss
-local bossCenter = pos(bossRoom.center.x, bossRoom.floorY + L.boss.size.y / 2, bossRoom.center.z)
+-- the boss stands on its spot at the arena's far side (QuaisWorldLayout
+-- .boss.spot), its middle half its height over the floor; the attacks are
+-- drawn around the arena's middle, at the same height
+local bossCenter = pos(L.boss.spot.x, bossRoom.floorY + L.boss.size.y / 2, L.boss.spot.z)
+local arenaCenter = pos(bossRoom.center.x, bossCenter.y, bossRoom.center.z)
+
+-- The GUIDE sign of each room (QuaisWorldLayout.guides), shaped like a sign.
+local guides: { [string]: Sign } = {}
+for id, g in L.guides :: any do
+	local c, size, f = g.center, g.size, g.facing
+	guides[id] = table.freeze({
+		center = pos(c.x, c.y, c.z),
+		size = pos(size.x, size.y, size.z),
+		facing = pos(f.x, f.y, f.z),
+	})
+end
+
+-- The titres' roll circle (QuaisWorldLayout.rollCircle), on its floor.
+local rollCircle = table.freeze({
+	center = pos(L.rollCircle.center.x, L.rollCircle.center.y, L.rollCircle.center.z),
+	radius = L.rollCircle.radius,
+})
+
+-- The Robux stand spots (QuaisWorldLayout.robuxStands), by room.
+local robuxStands: { [string]: { center: Pos, facing: Pos } } = {}
+for id, r in L.robuxStands :: any do
+	robuxStands[id] = table.freeze({
+		center = pos(r.center.x, r.center.y, r.center.z),
+		facing = pos(r.facing.x, r.facing.y, r.facing.z),
+	})
+end
 
 -- The room panel's signs (QuaisWorldLayout.signs), one per room.
 local signs: { [string]: Sign } = {}
@@ -422,10 +458,42 @@ function QuaisWorld.chestCenter(id: any): Pos?
 	return byRoom(chests, id)
 end
 
---- The loot board of room `id` (QuaisWorldLayout.boards), shaped like a sign,
---- or nil.
+--- The board `id` (QuaisWorldLayout.boards: the den's loot and bonus
+--- pages, the titres' index and upgrades), shaped like a sign, or nil.
 function QuaisWorld.board(id: any): Sign?
 	return byRoom(boards, id)
+end
+
+--- The GUIDE sign of `room` (QuaisWorldLayout.guides), or nil. The server
+--- makes a part `GuideSupport_<room>` of it whose Front face looks along
+--- `facing`.
+function QuaisWorld.guide(room: any): Sign?
+	return byRoom(guides, room)
+end
+
+--- The titres' roll circle: `center` on the floor top, `radius` in studs.
+function QuaisWorld.rollCircle(): { center: Pos, radius: number }
+	return rollCircle
+end
+
+--- Whether `p` (a root part position) stands in the roll circle: within its
+--- radius across, and from the floor to 8 studs over it (a jump included).
+--- False for a broken position.
+function QuaisWorld.inRollCircle(p: any): boolean
+	if not isPos(p) then
+		return false
+	end
+	local c = rollCircle.center
+	local dx, dz = p.x - c.x, p.z - c.z
+	return dx * dx + dz * dz <= rollCircle.radius * rollCircle.radius
+		and p.y >= c.y
+		and p.y <= c.y + 8
+end
+
+--- Where the Robux stand of `room` will stand (a floor spot and the way its
+--- face looks), or nil when the room has none yet.
+function QuaisWorld.robuxStand(room: any): { center: Pos, facing: Pos }?
+	return byRoom(robuxStands, room)
 end
 
 --- Whether `p` is in the zone: inside the tower's box or inside one of its
@@ -515,9 +583,16 @@ function QuaisWorld.treeWalks(): { Box }
 	return walks
 end
 
---- Centre of Captain Bramble (the boss), standing on the middle of the boss floor.
+--- Centre of Captain Bramble (the boss), standing on its spot at the far
+--- side of the arena.
 function QuaisWorld.bossCenter(): Pos
 	return bossCenter
+end
+
+--- The middle of the arena at the boss's height: the attacks are kept inside
+--- the arena around it (BossAttacks.next).
+function QuaisWorld.arenaCenter(): Pos
+	return arenaCenter
 end
 
 --- The boss dummy part.
