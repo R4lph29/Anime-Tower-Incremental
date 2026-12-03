@@ -584,7 +584,9 @@ return {
 		end
 	end,
 
-	["a strike pays moneyFraction x the Registre payout x the money multiplier"] = function()
+	-- rule 34: the Registre's levels and the Caisses boost raise the Registre
+	-- payout, never a strike
+	["a strike pays the den's fixed moneyPerStrike, beside the Registre payout"] = function()
 		local s = QuaisSession.new()
 		reach(s, STEPS.den)
 		s.state.registre.rendement = 3
@@ -592,9 +594,11 @@ return {
 		strike(s)
 		local multiplier = Income.moneyMultiplier(s.state)
 		local payout = QuaisTuning.Income.baseTickMoney * QuaisTuning.Registre.rendement.growth ^ 3
+		local hit = BigNum.toNumber(Income.moneyPerStrike(s.state))
+		assert(hit == QuaisTuning.SmugglersDen.moneyPerStrike, tostring(hit))
 		-- one second: one Registre payout and one strike (it finds the nail)
 		QuaisSession.tick(s, 1, constRng(0.99))
-		local expected = payout * multiplier * (1 + QuaisTuning.SmugglersDen.moneyFraction)
+		local expected = payout * multiplier + hit
 		assert(math.abs(moneyNumber(s) / expected - 1) < 1e-9, `{moneyNumber(s)} vs {expected}`)
 		assert(s.strikes == 1 and s.state.smugglersDen.counts.nail == 1)
 		local snap = QuaisSession.snapshot(s)
@@ -634,10 +638,12 @@ return {
 		end
 		strike(s)
 		local multiplier = Income.moneyMultiplier(s.state)
+		-- the items at MAX raise a strike by their money bonus
+		local items = Chests.multipliers(QuaisTuning.SmugglersDen, s.state.smugglersDen).money
+		local hit = BigNum.toNumber(Income.moneyPerStrike(s.state))
+		assert(math.abs(hit / (QuaisTuning.SmugglersDen.moneyPerStrike * items) - 1) < 1e-9)
 		QuaisSession.tick(s, 1, constRng(0.5))
-		local expected = QuaisTuning.Income.baseTickMoney
-			* multiplier
-			* (1 + QuaisTuning.SmugglersDen.moneyFraction)
+		local expected = QuaisTuning.Income.baseTickMoney * multiplier + hit
 		assert(math.abs(moneyNumber(s) / expected - 1) < 1e-9, `{moneyNumber(s)} vs {expected}`)
 		assert(s.lastFind == nil, "nothing found")
 		QuaisSession.tick(s, 1, constRng(0))
@@ -1833,7 +1839,7 @@ return {
 			assert(row.shiny == 0 and row.shinyCap == item.cap, item.id)
 		end
 		assert(den.mult.money == 1 and den.mult.jetons == 1 and den.mult.luck == 1)
-		local perStrike = QuaisTuning.Income.baseTickMoney * QuaisTuning.SmugglersDen.moneyFraction
+		local perStrike = QuaisTuning.SmugglersDen.moneyPerStrike
 		assert(math.abs(den.moneyPerStrike - perStrike) < 1e-9, tostring(den.moneyPerStrike))
 		-- standing in the square: striking, and the strike in the money per second
 		strike(s)

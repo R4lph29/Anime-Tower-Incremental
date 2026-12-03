@@ -18,7 +18,8 @@ export type ChestItem = {
 
 --- Everything proper to one Chests floor, the floor that comes back in every
 --- zone under its own name (zone 1: the Smugglers' Den): one strike (a hammer hit on its floating chest) every
---- `strikeInterval` seconds while the player stands in its square, paying `moneyFraction` of one Registre payout; its items from the
+--- `strikeInterval` seconds while the player stands in its square, paying a fixed `moneyPerStrike` (raised only by the tree's
+--- money plates, the items' money bonus and the rebirths, never by the Registre: rule 34); its items from the
 --- most common to the rarest; the shiny version of a found item, 1 in
 --- `shiny.oneIn` per strike, worth `shiny.factor` times the item's bonus. The
 --- rules (Core/Chests) read a definition and nothing else: a new Chests floor
@@ -26,7 +27,7 @@ export type ChestItem = {
 export type ChestsDef = {
 	id: string,
 	strikeInterval: number,
-	moneyFraction: number,
+	moneyPerStrike: number,
 	items: { ChestItem },
 	shiny: { oneIn: number, factor: number },
 }
@@ -139,30 +140,34 @@ local QuaisTuning = {
 	},
 	-- Stage 2, the Smugglers' Den, the Chests floor of zone 1 (a ChestsDef, see
 	-- the type above): the player
-	-- hits the floating chest on his own while he stands in the square. Odds, shiny
-	-- and moneyFraction are set by the simulator (run of 2026-12-03 below): the
-	-- five most common items reach MAX in the first pass of the zone, the rarer
-	-- ones are for the returns. Caps and bonuses at MAX are the design's (the
-	-- money ones grow with rarity, the Midnight Pearl is the strongest in every
-	-- currency).
+	-- hits the floating chest on his own while he stands in the square. Odds and
+	-- shiny are set by the simulator (run of 2026-12-03 below): the five most
+	-- common items reach MAX in the first pass of the zone, the rarer ones are
+	-- for the returns. moneyPerStrike is the design's fixed amount (rule 34); the
+	-- money bonuses at MAX were raised to make up for it (run of 2026-12-05 (6)
+	-- below). Caps and the other bonuses are the design's (the money ones grow
+	-- with rarity, the Midnight Pearl is the strongest in every currency).
 	SmugglersDen = {
 		id = "quais",
 		strikeInterval = 1, -- seconds between two strikes, before the tree's strikeSpeed
-		moneyFraction = 3.5, -- money of one strike, as a fraction of one Registre payout
+		-- money of one strike before the tree's money plates, the items' money bonus
+		-- and the rebirths (Income.moneyPerStrike): a fixed amount, the Registre's
+		-- levels do not raise it
+		moneyPerStrike = 100,
 		items = {
-			{ id = "nail", oneIn = 1, cap = 50, bonus = { money = 0.1 } },
-			{ id = "rope", oneIn = 4, cap = 40, bonus = { money = 0.15 } },
+			{ id = "nail", oneIn = 1, cap = 50, bonus = { money = 0.3 } },
+			{ id = "rope", oneIn = 4, cap = 40, bonus = { money = 0.5 } },
 			{ id = "salt", oneIn = 10, cap = 30, bonus = { luck = 0.25 } },
-			{ id = "hook", oneIn = 25, cap = 25, bonus = { money = 0.25 } },
+			{ id = "hook", oneIn = 25, cap = 25, bonus = { money = 0.7 } },
 			{ id = "compass", oneIn = 45, cap = 20, bonus = { jetons = 0.25 } },
-			{ id = "spyglass", oneIn = 250, cap = 15, bonus = { money = 0.5, jetons = 0.5 } },
-			{ id = "spice", oneIn = 1000, cap = 10, bonus = { money = 1, luck = 0.5 } },
-			{ id = "ring", oneIn = 5000, cap = 6, bonus = { money = 2, jetons = 1 } },
+			{ id = "spyglass", oneIn = 250, cap = 15, bonus = { money = 1, jetons = 0.5 } },
+			{ id = "spice", oneIn = 1000, cap = 10, bonus = { money = 1.5, luck = 0.5 } },
+			{ id = "ring", oneIn = 5000, cap = 6, bonus = { money = 2.5, jetons = 1 } },
 			{
 				id = "map",
 				oneIn = 25000,
 				cap = 4,
-				bonus = { money = 3, jetons = 1.5, luck = 1 },
+				bonus = { money = 3.5, jetons = 1.5, luck = 1 },
 			},
 			{
 				id = "pearl",
@@ -318,6 +323,61 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-05 (6), A HIT PAYS A FIXED AMOUNT SET BY THE ROOM
+(docs/reference/RULES.md rule 34). SmugglersDen.moneyFraction = 3.5 (a strike
+paid 3.5 Registre payouts x the whole money multiplier, so it climbed with
+every Registre level, the Caisses boost and the titles) is replaced by
+SmugglersDen.moneyPerStrike = 100: Income.moneyPerStrike = 100 x the tree's
+money plates (moneyMult) x the items' money bonus x the rebirths (x10 each),
+nothing else. A strike pays more at the start (100 against 35) and next to
+nothing late: at the boss the den paid median 32.5M/s (Registre 15.8M + the
+strikes); with the bonuses below a hit is worth 1.3K to 1.9K there (the tree's
+plates and the five items at MAX), 1.7K to 2.6K/s of strikes beside the
+Registre's 13M to 31M/s.
+
+Strike alone, every other number unchanged (seeds 0..9): median 80.9 min (72.1
+to 112.0), boss hit share median 10.2 %, money per second at the boss median
+12.5M (lowest 6.92M), den first pass 19.3 min; the first rebirth (1.50B)
+needed median 76 s of den income after the boss, max 136 s (target <= 60):
+tests/QuaisSim.spec failed on the median (> 78) and on the rebirth.
+
+Made up for by the items' money bonus at MAX (it raises every money income,
+the Registre's too), still growing with rarity:
+  nail 0.1 -> 0.3, rope 0.15 -> 0.5, hook 0.25 -> 0.7, spyglass 0.5 -> 1,
+  spice 1 -> 1.5, ring 2 -> 2.5, map 3 -> 3.5, pearl 5 (unchanged).
+The tree's values are unchanged. The boss reference counts spyglass 15,
+spice 10, ring 3, so the boss's hp grows with them: the zone at its max (boss
+reference, anywhere) 18.4M/s -> 28.9M/s.
+
+Seeds 0..9 after: median 66.7 min (58.9 to 84.4; before rule 34 68.7, 58.6 to
+80.8), boss hit share median 10.4 % (12.8 %), money per second at the boss
+median 19.9M (lowest 13.1M; before 15.8M, lowest 9.11M), den first pass median
+12.6 min (9.6), items at MAX at the boss 5 on every seed (nail, rope, salt,
+hook, compass, as before). First rebirth: money held at the boss median 1.05B
+(lowest 904M), den seconds still needed median 27, max 36 (26 / 47); 10 seeds
+of 10 still save for it. Second life median 7.2 min (8.1), every seed faster
+with a hit share of 15 %.
+
+Tried (all items' money bonuses, seeds 0..9):
+  0.25 0.4 0.6 0.75 1 2 3 5 (only the common ones): rebirth waits up to 73 s;
+  0.25 0.4 0.6 1 1.5 2.5 3.5 5: all targets, median 70.6 min, but a rebirth
+    wait of 57 s (seed 0), too close to 60;
+  0.3 0.45 0.65 / 0.25 0.45 0.7 (rest as kept): a wait of 61 s;
+  0.4 0.6 1 1.5 2 3 4 6: median 62.1 min, only 4 seeds save for the rebirth;
+  0.5 0.8 1.2 1.5 2 3 4 6: median 58.7 min.
+
+Prices that are formulas of income (rule 34: "any fixed price in a zone is
+data in the room's config"): none left. The den strike was the only payout
+that followed the player's income. The stairs (Stairs.flights), the doors
+(Doors), the Registre, Caisses and Titres buttons (baseCost x costGrowth^n),
+the title roll (Titres.rollCost), the merchant (Merchant.tripleRoll.price), the
+tree nodes (ArbreLayout cost) and the rebirth (Rebirth.price x priceGrowth^n)
+are all data. The boss's hp is 30 s of the income of a FIXED reference state
+(Boss.reference, every tree node, the Caisses at max): config, not the
+player's income, so left as it is; it moves when the tuning of the money
+multipliers moves (this run: x1.57).
+]]
 
 --[[ Run of 2026-12-05 (5), A REBIRTH TRIPLES THE CRATES (docs/reference/RULES.md
 rules 15 to 17: a rebirth gives money x10 AND crates x3; prices inside a zone

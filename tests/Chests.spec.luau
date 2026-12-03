@@ -84,7 +84,7 @@ end
 local TINY: QuaisTuning.ChestsDef = {
 	id = "tiny",
 	strikeInterval = 2,
-	moneyFraction = 1,
+	moneyPerStrike = 100,
 	items = {
 		{ id = "sable", oneIn = 1, cap = 2, bonus = { money = 1 } },
 		{ id = "ancre", oneIn = 10, cap = 1, bonus = { jetons = 4, luck = 2 } },

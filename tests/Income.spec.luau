@@ -106,31 +106,47 @@ return {
 			"in the Smugglers' Den, out of the square"
 		)
 		assert(close(num(Income.perSecond(state, "den", false)), base))
-		-- 1 strike per strikeInterval x (10 x moneyFraction) extra
-		local strike = QuaisTuning.Income.baseTickMoney * DEN.moneyFraction / DEN.strikeInterval
+		-- 1 strike per strikeInterval x moneyPerStrike extra
+		local strike = DEN.moneyPerStrike / DEN.strikeInterval
 		assert(close(num(Income.perSecond(state, "den", true)), base + strike))
 	end,
-	["the money of a strike is moneyFraction x the Registre payout x the money multiplier"] = function()
+	-- rule 34 (docs/reference/RULES.md): a hit pays a fixed amount set by the
+	-- room; only the tree's money plates, the items' money bonus and the
+	-- rebirths raise it, never what the player earns
+	["a strike pays the den's fixed moneyPerStrike, raised only by the tree, the items and the rebirths"] = function()
 		local state = newState()
-		assert(close(num(Income.moneyPerStrike(state)), 10 * DEN.moneyFraction))
-		state.registre.rendement = 4
-		state.caisses.boost = 30 -- x7
-		local payout = 10 * QuaisTuning.Registre.rendement.growth ^ 4
-		assert(close(num(Income.moneyPerStrike(state)), payout * DEN.moneyFraction * 7))
-		-- the frequence of the Registre does not change one strike
+		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike))
+		-- the Registre, the Caisses boost and the titles raise every other money
+		-- income, not a strike
+		local before = Income.moneyMultiplier(state)
+		local payout = num(Income.perSecond(state, nil))
+		state.registre.rendement = 40
 		state.registre.frequence = 5
-		assert(close(num(Income.moneyPerStrike(state)), payout * DEN.moneyFraction * 7))
+		state.caisses.boost = 30 -- x7
+		state.titres.equipped = { "docker" } -- x1.1
+		assert(num(Income.perSecond(state, nil)) > 100 * payout)
+		assert(close(Income.moneyMultiplier(state), before * 7 * 1.1))
+		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike))
+		-- the tree's money plates
+		state.arbre = { depart_argent = true, plus_argent_2 = true } -- 3
+		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike * 3))
+		-- the items' money bonus
+		state.smugglersDen = { counts = { nail = capOf("nail") }, shiny = {} }
+		local items = Chests.multipliers(DEN, state.smugglersDen).money
+		assert(items > 1)
+		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike * 3 * items))
+		-- the rebirths
+		state.rebirths = 2
+		local rebirths = QuaisTuning.Rebirth.moneyMultiplier ^ 2
+		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike * 3 * items * rebirths))
 	end,
 	["the tree's strike speed shortens the strike interval and raises the Smugglers' Den income"] = function()
 		local state = newState()
 		assert(Income.strikeInterval(state) == DEN.strikeInterval)
 		state.arbre = { plus_coffres_1 = true }
 		assert(close(Income.strikeInterval(state), DEN.strikeInterval / 1.25))
-		-- 1.25 strikes per strikeInterval x (10 x moneyFraction) extra
-		local extra = 1.25
-			* QuaisTuning.Income.baseTickMoney
-			* DEN.moneyFraction
-			/ DEN.strikeInterval
+		-- 1.25 strikes per strikeInterval x moneyPerStrike extra
+		local extra = 1.25 * DEN.moneyPerStrike / DEN.strikeInterval
 		assert(close(num(Income.perSecond(state, "den", true)), 10 + extra))
 	end,
 	["caisses give jetons only in room caisses"] = function()
@@ -170,9 +186,9 @@ return {
 		assert(close(Income.moneyMultiplier(state), 21))
 		state.titres.equipped = { "docker" } -- 1.1
 		assert(close(Income.moneyMultiplier(state), 21 * 1.1))
-		state.smugglersDen.counts.nail = capOf("nail") -- money +0.1 at MAX
+		state.smugglersDen.counts.nail = capOf("nail") -- money +0.3 at MAX
 		local chests = Chests.multipliers(DEN, state.smugglersDen).money
-		assert(close(chests, 1.1), tostring(chests))
+		assert(close(chests, 1.3), tostring(chests))
 		assert(close(Income.moneyMultiplier(state), 21 * 1.1 * chests))
 	end,
 	["chest counts above the cap are clamped"] = function()

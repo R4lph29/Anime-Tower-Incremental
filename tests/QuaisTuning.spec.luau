@@ -56,7 +56,9 @@ return {
 		local def = QuaisTuning.SmugglersDen
 		assert(def.id == "quais", tostring(def.id))
 		assert(isFinite(def.strikeInterval) and def.strikeInterval > 0, "strikeInterval")
-		assert(isFinite(def.moneyFraction) and def.moneyFraction > 0, "moneyFraction")
+		assert(isFinite(def.moneyPerStrike) and def.moneyPerStrike > 0, "moneyPerStrike")
+		assert(def.moneyPerStrike == math.floor(def.moneyPerStrike), "a whole number per hit")
+		assert((def :: any).moneyFraction == nil, "rule 34: no fraction of the Registre")
 		assert(isFinite(def.shiny.oneIn) and def.shiny.oneIn > 1, "shiny.oneIn")
 		assert(isFinite(def.shiny.factor) and def.shiny.factor > 1, "shiny.factor")
 		assert((def :: any).contraband == nil, "the old contraband is gone")

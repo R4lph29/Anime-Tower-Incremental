@@ -103,12 +103,17 @@ function Income.strikeInterval(state: PlayerQuaisState): number
 	return Chests.strikeInterval(SmugglersDen, Arbre.effectsOf(state.arbre).strikeSpeed or 1)
 end
 
---- Money of one strike: the Smugglers' Den's moneyFraction of one Registre payout, times
---- the money multiplier.
+--- Money of one strike: the Smugglers' Den's fixed moneyPerStrike, raised only by
+--- the tree's money plates, the items' money bonus and the rebirths (rule 34: not
+--- by the Registre, the Caisses boost or the titles).
 function Income.moneyPerStrike(state: PlayerQuaisState): BigNum
 	return BigNum.mulN(
-		registrePayout(state),
-		SmugglersDen.moneyFraction * Income.moneyMultiplier(state)
+		BigNum.new(SmugglersDen.moneyPerStrike),
+		Income.multiplier({
+			Arbre.effectsOf(state.arbre).moneyMult or 1,
+			Chests.multipliers(SmugglersDen, state.smugglersDen).money,
+			Income.rebirthMultiplier(state.rebirths),
+		})
 	)
 end
 

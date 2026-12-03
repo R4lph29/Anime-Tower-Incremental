@@ -513,8 +513,8 @@ return {
 		local s = QuaisSession.new()
 		local board = assert(QuaisView.lootBoard(snap(s)))
 		assert(board.strikes == "0 chests broken", board.strikes)
-		-- 10 x 3.5 (moneyFraction) at the start
-		assert(board.moneyPerStrike == "35 money per hit", board.moneyPerStrike)
+		-- the den's fixed moneyPerStrike (100, rule 34) at the start
+		assert(board.moneyPerStrike == "100 money per hit", board.moneyPerStrike)
 		s.strikes = 5200
 		local view = snap(s)
 		view.smugglersDen.moneyPerStrike = 1200
@@ -608,19 +608,19 @@ return {
 		s.state.smugglersDen.counts = { nail = 12, spyglass = 1, map = 1 }
 		local cards = QuaisView.chestIndex(snap(s))
 		local nail = rowById(cards, "nail")
-		assert(deepEqual(nail.bonuses, { "Money x1.1" }), table.concat(nail.bonuses, ","))
-		assert(nail.buff == "Money x1.1", nail.buff)
+		assert(deepEqual(nail.bonuses, { "Money x1.3" }), table.concat(nail.bonuses, ","))
+		assert(nail.buff == "Money x1.3", nail.buff)
 		local spyglass = rowById(cards, "spyglass")
 		assert(
-			deepEqual(spyglass.bonuses, { "Money x1.5", "Tokens x1.5" }),
+			deepEqual(spyglass.bonuses, { "Money x2", "Tokens x1.5" }),
 			table.concat(spyglass.bonuses, ",")
 		)
 		local map = rowById(cards, "map")
 		assert(
-			deepEqual(map.bonuses, { "Money x4", "Tokens x2.5", "Luck x2" }),
+			deepEqual(map.bonuses, { "Money x4.5", "Tokens x2.5", "Luck x2" }),
 			table.concat(map.bonuses, ",")
 		)
-		assert(map.buff == "Money x4 · Tokens x2.5 · Luck x2", map.buff)
+		assert(map.buff == "Money x4.5 · Tokens x2.5 · Luck x2", map.buff)
 	end,
 
 	["chestIndex: an item never found keeps its name and odds, hides the rest"] = function()
