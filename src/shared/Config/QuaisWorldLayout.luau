@@ -54,19 +54,22 @@ local QuaisWorldLayout = {
 		-- tools/studio/rooms_by_level_design.luau): a collecting floor for 80
 		-- crates 7 studs apart (a rebirth brings 3x, two bring 9x more of them,
 		-- Caisses.crowd), room to run around them and 7.7 studs of floor along
-		-- every wall, about 68 wide x 82 deep inside, 22 high (was 42 x 45, 18;
-		-- its front wall, doorway, threshold and lintel never moved). Its door is
+		-- every wall, about 68 wide x 82 deep inside, 44 high (was 42 x 45, 18;
+		-- then 22 high; taller on 2026-12-03, round 10c, rule 33:
+		-- tools/studio/rooms_taller.luau; 98 studs stay clear over its floor, up
+		-- to the boss arena's floor; its front wall, doorway, threshold and
+		-- lintel never moved). Its door is
 		-- on its -x face (the room lies east of its landing). Measured by
 		-- raycasts from the floor's centre: x 5030.12 (its doorway: the middle
 		-- of its threshold, the Seuil) to 5111.93 (the back wall, "Mur du
 		-- fond"), z -82.17 to -14.14 (the side walls' inner faces at the floor's
 		-- middle x, 5071.9: the room is turned 1.86 degrees, so over its depth
-		-- they run 2.6 studs askew), floor top y 262.58, ceiling y 284.58 (the
+		-- they run 2.6 studs askew), floor top y 262.58, ceiling y 306.58 (the
 		-- Plafond). Twelve amber lamps; the boat and the winch in the back
 		-- corners. Entered on foot.
 		caisses = {
-			center = { x = 5071.023, y = 273.58, z = -48.154 },
-			size = { x = 81.806, y = 22.0, z = 68.036 },
+			center = { x = 5071.023, y = 284.58, z = -48.154 },
+			size = { x = 81.806, y = 44.0, z = 68.036 },
 			entryInset = 4,
 			doorFace = { x = -1, y = 0, z = 0 },
 		},
@@ -93,19 +96,20 @@ local QuaisWorldLayout = {
 		-- references 38 to 42): the roll circle in the middle, the titles index
 		-- (30 x 16.9) flat on the back wall, the upgrades panel on the right
 		-- wall (-x, for a player coming in), the guide by the entry, a spot for
-		-- a Robux stand. About 68 x 59 inside, 22 high (was 38 x 41): it grew
+		-- a Robux stand. About 68 x 59 inside, 44 high (was 38 x 41, 22 high;
+		-- taller in round 10c, rule 33: nothing stands over it): it grew
 		-- west and back; its +x side wall stays where it was, clear of the
 		-- tower's entrance corridor (Couloir gauche, x 4970.4), and its front
 		-- wall, doorway, threshold and lintel never moved. Its door is on its -z
 		-- face (the room lies at +z of its landing). Measured by raycasts from
 		-- the floor's centre: x 4899.23 to 4967.27 (the side walls, at z
 		-- -15.0), z -45.01 (its doorway: the middle of its threshold) to 13.78
-		-- (the back wall), floor top y 336.83, ceiling y 358.83. Six amber
+		-- (the back wall), floor top y 336.83, ceiling y 380.83. Six amber
 		-- lamps; the ship by the west wall, the fresco by the east wall, the
 		-- emblem on the back wall's east part. Entered on foot.
 		titres = {
-			center = { x = 4933.248, y = 347.83, z = -15.6165 },
-			size = { x = 68.036, y = 22.0, z = 58.787 },
+			center = { x = 4933.248, y = 358.83, z = -15.6165 },
+			size = { x = 68.036, y = 44.0, z = 58.787 },
 			entryInset = 4,
 			-- the entry spot in line with the doorway (x 4951.58), not in the
 			-- room's middle: the room grew west
@@ -114,17 +118,18 @@ local QuaisWorldLayout = {
 		},
 		-- The boss: the room "E06 - Arène de Ronce" behind the door of step 88
 		-- (the user's room 6), an arena since 2026-12-03 (round 10): about 89 x
-		-- 88 inside, 40 high (was 41 x 40, 22), the boss at its far side
+		-- 88 inside, 80 high (was 41 x 40, 22 high, then 40; taller in round
+		-- 10c, rule 33: nothing stands over it), the boss at its far side
 		-- (`boss.spot`), the duel circle in its middle, no room panel. Its front
 		-- wall, doorway, threshold and lintel never moved; the rebirth room
 		-- moved back with its back wall. Its door is on its -x face. Measured
 		-- by raycasts from the floor's centre: x 5030.12 (its doorway: the
 		-- middle of its threshold) to 5119.43 (the back wall), z -92.06 to
-		-- -4.01, floor top y 361.58, ceiling y 401.58. Fourteen amber lamps.
-		-- Entered on foot.
+		-- -4.01, floor top y 361.58, ceiling y 441.58. Twenty-eight amber
+		-- lamps in two rows, 30 studs apart. Entered on foot.
 		boss = {
-			center = { x = 5074.773, y = 381.58, z = -48.033 },
-			size = { x = 89.306, y = 40.0, z = 88.046 },
+			center = { x = 5074.773, y = 401.58, z = -48.033 },
+			size = { x = 89.306, y = 80.0, z = 88.046 },
 			entryInset = 4,
 			doorFace = { x = -1, y = 0, z = 0 },
 		},
@@ -458,7 +463,7 @@ local QuaisWorldLayout = {
 	-- behind the boss room (spec docs/superpowers/specs/2026-12-02-rebirth-design.md)
 	-- in E06's construction (limestone shell, threshold, ribs, four amber
 	-- lamps, a "Rebirth" sign over its doorway on the arena side), only as big
-	-- as it needs: 20 x 24 inside, 22 high. Its doorway is cut 14 x 16 in
+	-- as it needs: 20 x 24 inside, 44 high (22 before round 10c). Its doorway is cut 14 x 16 in
 	-- E06's back wall, off the wall's middle (the emblem and medallions keep
 	-- theirs). It moved 48.5 studs back with that wall on 2026-12-03 (round
 	-- 10). It is no room of the session (no steps, no door to buy): its door
@@ -466,10 +471,10 @@ local QuaisWorldLayout = {
 	-- rebirth (QuaisSession.rebirthDoorOpen; the client draws it). Measured by
 	-- raycasts from its floor's centre: x 5119.99 (its side of E06's back
 	-- wall, the doorway) to 5139.99 (its back wall), z -46.25 to -22.24,
-	-- floor top y 361.58, ceiling y 383.58.
+	-- floor top y 361.58, ceiling y 405.58.
 	rebirthRoom = {
-		center = { x = 5129.99, y = 372.58, z = -34.2475 },
-		size = { x = 20.0, y = 22.0, z = 24.013 },
+		center = { x = 5129.99, y = 383.58, z = -34.2475 },
+		size = { x = 20.0, y = 44.0, z = 24.013 },
 		doorFace = { x = -1, y = 0, z = 0 },
 		-- the doorway's middle on the arena side of E06's back wall, 8 studs
 		-- over the arena's floor, facing into the arena; 14 wide, 16 high

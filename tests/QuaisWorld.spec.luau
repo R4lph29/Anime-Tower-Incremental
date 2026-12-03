@@ -104,16 +104,16 @@ local DEN_SQUARE = 32
 
 -- the inner faces of the real crates room of the Studio place (E04 "Quai de
 -- pêche", behind the door of step 44), sized from its game in round 10 (about
--- 68 x 82 around its collecting floor, 22 high; the front wall and its doorway
--- unchanged), measured there by raycasts from its floor's centre. Its door is
--- on its -x face.
+-- 68 x 82 around its collecting floor; the front wall and its doorway
+-- unchanged), 44 high since round 10c (rule 33: was 22), measured there by
+-- raycasts from its floor's centre. Its door is on its -x face.
 local REAL_CAISSES = {
 	xMin = 5030.12, -- the doorway (the middle of its threshold)
 	xMax = 5111.926, -- the back wall
 	zMin = -82.172,
 	zMax = -14.136,
 	floor = 262.58,
-	ceiling = 284.58,
+	ceiling = 306.58,
 }
 
 -- the inner faces of the real skill tree room of the Studio place (E05
@@ -131,40 +131,42 @@ local REAL_ARBRE = {
 
 -- the inner faces of the real titles room of the Studio place (E07 "Salle
 -- des titres", behind the door of step 77), sized from its game in round 10
--- (references 38 to 42: about 68 x 59 inside, 22 high), measured there by
--- raycasts from its floor's centre. Its door is on its -z face.
+-- (references 38 to 42: about 68 x 59 inside), 44 high since round 10c (was
+-- 22), measured there by raycasts from its floor's centre. Its door is on its
+-- -z face.
 local REAL_TITRES = {
 	xMin = 4899.23,
 	xMax = 4967.266,
 	zMin = -45.01, -- the doorway (the middle of its threshold)
 	zMax = 13.777, -- the back wall
 	floor = 336.83,
-	ceiling = 358.83,
+	ceiling = 380.83,
 }
 
 -- the inner faces of the real boss room of the Studio place (E06 "Arène de
 -- Ronce", behind the door of step 88), an arena since round 10 (about 89 x 88
--- inside, 40 high), measured there by raycasts from its floor's centre. Its
--- door is on its -x face.
+-- inside), 80 high since round 10c (was 40), measured there by raycasts from
+-- its floor's centre. Its door is on its -x face.
 local REAL_BOSS = {
 	xMin = 5030.12, -- the doorway (the middle of its threshold)
 	xMax = 5119.426, -- the back wall
 	zMin = -92.056,
 	zMax = -4.01,
 	floor = 361.58,
-	ceiling = 401.58,
+	ceiling = 441.58,
 }
 
 -- the inner faces of the rebirth room of the Studio place ("E06b - Rebirth
 -- Room", built behind E06's back wall), measured there by raycasts from its
--- floor's centre. Its door is on its -x face, in E06's back wall.
+-- floor's centre (44 high since round 10c, was 22). Its door is on its -x
+-- face, in E06's back wall.
 local REAL_REBIRTH = {
 	xMin = 5119.99, -- the doorway (the rebirth room's side of E06's back wall)
 	xMax = 5139.99, -- its back wall
 	zMin = -46.254,
 	zMax = -22.241,
 	floor = 361.58,
-	ceiling = 383.58,
+	ceiling = 405.58,
 }
 
 -- a room is only a bit bigger than its game: the crates and the plates keep
@@ -1389,5 +1391,28 @@ return {
 				assert(gap + EPS >= apart, `slots {i} and {j} {gap} apart`)
 			end
 		end
+	end,
+
+	["rule 33: the crates, titles and rebirth rooms are 44 high inside, the boss arena 80, each under what stands over it"] = function()
+		local function high(id: string): number
+			local r = assert(QuaisWorld.room(id))
+			return r.center.y + r.size.y / 2 - r.floorY
+		end
+		-- twice their height before round 10c (22, 22, 40 and 22)
+		assert(math.abs(high("caisses") - 44) < 1e-6, tostring(high("caisses")))
+		assert(math.abs(high("titres") - 44) < 1e-6, tostring(high("titres")))
+		assert(math.abs(high("boss") - 80) < 1e-6, tostring(high("boss")))
+		local rebirth = QuaisWorld.rebirthRoom()
+		local boss = assert(QuaisWorld.room("boss"))
+		assert(math.abs(rebirth.center.y - rebirth.size.y / 2 - boss.floorY) < 1e-6, "one floor")
+		assert(math.abs(rebirth.size.y - 44) < 1e-6, tostring(rebirth.size.y))
+		-- the crates room stays under the boss arena's floor (1 stud thick),
+		-- the first thing over it (measured in Studio: 98 studs over its floor)
+		local caisses = assert(QuaisWorld.room("caisses"))
+		assert(caisses.center.y + caisses.size.y / 2 + 1 <= boss.floorY - 1)
+		-- the floors did not move (the stairs' landings and the doors line up)
+		assert(math.abs(caisses.floorY - REAL_CAISSES.floor) < 1e-6)
+		assert(math.abs(assert(QuaisWorld.room("titres")).floorY - REAL_TITRES.floor) < 1e-6)
+		assert(math.abs(boss.floorY - REAL_BOSS.floor) < 1e-6)
 	end,
 }

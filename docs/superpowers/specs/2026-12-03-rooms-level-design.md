@@ -50,3 +50,32 @@ left of the doorway, over the mooring post.
 (3.06 with the ropes), 28 parts, PrimaryPart `Body`: plank body, 12 edge
 battens, seams, 8 indigo corner brackets, two rope bands over the lid, a
 turquoise tag (the golden one: foil planks, brass brackets).
+
+## Round 10c: rooms taller (rule 33)
+
+Built by `tools/studio/rooms_taller.luau` (replayable, after the round 10
+script). Only the ceilings went up: floors, doorways, thresholds and landings
+did not move. The walls, the lintels over the doorways and the ribs grow up to
+the new ceiling; the roof beams and their braces go up with it. The boss arena
+gets a second row of 14 amber lamps, 30 studs over the first (same range 30,
+brightness 1.6), so its upper half is lit too.
+
+Free height measured before, in Edit mode: parts over each room's inner
+footprint (1.1 studs in from its walls), from its floor up to 600 studs, the
+room itself excluded.
+
+| Room | Floor y | Inside high: was, now | Ceiling y now | First thing over its floor |
+|---|---|---|---|---|
+| E04 The Crates | 262.58 | 22, **44** | 306.58 | E06's floor (the boss arena), 98 studs up |
+| E07 Titles | 336.83 | 22, **44** | 380.83 | nothing up to 600 studs |
+| E06 Boss | 361.58 | 40, **80** | 441.58 | nothing up to 600 studs |
+| E06b Rebirth | 361.58 | 22, **44** | 405.58 | nothing up to 600 studs |
+| E01 Registre (not changed) | 188.33 | 18 | 206.33 | E05's floor, 98 studs up |
+| E02 Den (not changed) | 213.08 | 18 | 231.08 | nothing up to 600 studs |
+| E05 Tree (not changed) | 287.33 | 18 | 305.33 | nothing up to 600 studs |
+
+After the build no grown or raised part overlaps anything outside its room
+(GetPartBoundsInBox on each one); the front walls stand 0.18 stud or more
+off the tower's face (no shared face, rule 40). The titles and boss rooms now cover the tower's outer face up to their
+new ceilings (south face x 4944 to 4968 up to y 381.8; west face z -92 to -4 up
+to y 442.6): zone 2's doors must not be cut there.
