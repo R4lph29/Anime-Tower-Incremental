@@ -7,7 +7,11 @@
 -- - crates: one part per `snap.world.crates` entry (QuaisClientLogic.crates),
 --   gold when golden, removed when it leaves the list; touching it with the
 --   local character or clicking it sends CollectCrate(id), one pending
---   request per crate id, silent on refusal;
+--   request per crate id, silent on refusal. When the place holds the crate
+--   props (`ReplicatedStorage.QuaisProps.QuaisCrate` / `QuaisCrateGolden`,
+--   the Blender crates since round 14), the part turns invisible and a clone
+--   of the prop, with no collision, touch or query, sits on it as its look:
+--   the part stays the hitbox (same size, touch and click as before);
 -- - boss attack telegraphs: a red translucent circle or rectangle on the boss
 --   floor (QuaisWorld.room("boss").floorY) per `snap.world.attacks` entry,
 --   removed when it leaves the list;
@@ -71,6 +75,32 @@ function QuaisWorldController:KnitStart()
 		end, "CollectCrate", id)
 	end
 
+	-- the crate's look: a clone of the place's prop (none in a place without
+	-- it: the plain coloured part is the look then)
+	local function crateLook(golden: boolean, on: BasePart): Model?
+		local props = ReplicatedStorage:FindFirstChild("QuaisProps")
+		if props == nil then
+			return nil
+		end
+		local template = props:FindFirstChild(if golden then "QuaisCrateGolden" else "QuaisCrate")
+		if template == nil or not template:IsA("Model") then
+			return nil
+		end
+		local look = template:Clone()
+		look.Name = "Look"
+		for _, d in look:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanTouch = false
+				d.CanQuery = false
+			end
+		end
+		look:PivotTo(on.CFrame)
+		look.Parent = on
+		return look
+	end
+
 	local function createCrate(item: QuaisClientLogic.Crate): any
 		local id = item.id
 		local part: Part = Gui.make("Part", {
@@ -97,7 +127,11 @@ function QuaisWorldController:KnitStart()
 				collect(id)
 			end
 		end)
-		return { frame = part, part = part }
+		local look = crateLook(item.golden, part)
+		if look then
+			part.Transparency = 1
+		end
+		return { frame = part, part = part, look = look, golden = item.golden }
 	end
 
 	local function updateCrate(row: any, item: QuaisClientLogic.Crate)
@@ -105,6 +139,17 @@ function QuaisWorldController:KnitStart()
 		local at = Vector3.new(item.x, item.y, item.z)
 		if part.Position ~= at then
 			part.Position = at
+			if row.look then
+				row.look:PivotTo(part.CFrame)
+			end
+		end
+		if row.golden ~= item.golden then
+			row.golden = item.golden
+			if row.look then
+				row.look:Destroy()
+			end
+			row.look = crateLook(item.golden, part)
+			part.Transparency = if row.look then 1 else 0
 		end
 		local color = if item.golden then GOLD_COLOR else CRATE_COLOR
 		if part.Color ~= color then

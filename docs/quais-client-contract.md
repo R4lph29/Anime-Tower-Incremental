@@ -592,10 +592,18 @@ radius 8), `QuaisWorld.inRollCircle(pos)`, `QuaisWorld.robuxStand("titres")`
 `QuaisWorld.arenaCenter()`.
 
 Crate props (Studio place, not Rojo): `ReplicatedStorage.QuaisProps.QuaisCrate`
-and `ReplicatedStorage.QuaisProps.QuaisCrateGolden`, Models 3 x 3 x 3 (3.06
-across and 3.1 high with the ropes), PrimaryPart `Body`, 28 anchored parts,
-none colliding or touching (`Body` alone has CanQuery), no two sharing a face
-(round 13b). Clone, `PivotTo` the crate's centre.
+and `ReplicatedStorage.QuaisProps.QuaisCrateGolden`. Since round 14 they are
+the Blender crates (Crate_Wood and Crate_Gold, tools/studio/pier_blender_props
+.luau): Models 3 x 3 x 3, attribute `CrateSize` 3 (also `Look`, `AssetId`,
+`R14Gen`), PrimaryPart `Body` (an invisible 3 x 3 x 3 box at the centre, the
+only part with CanQuery) and the MeshPart `Look` (3 across, its base on the
+box's bottom), all anchored, none colliding or touching. Clone, `PivotTo` the
+crate's centre. The client (QuaisWorldController) draws one on each crate's
+hitbox part, which turns invisible and keeps its size, touch and click;
+without the props the part keeps its plain colour. (The part-built crates of
+round 10 / 13b, tools/studio/quais_crate_props.luau, are parked in
+`ServerStorage.Zone1_Parked_Decor.R14_Pier`; that script no longer replaces
+the Blender crates unless its FORCE is set.)
 
 ## The crates' pier (round 13, 2026-12-03)
 
@@ -626,3 +634,15 @@ holds the deck (`Deck`), the trim, the posts and ropes, the notice gantry and
 `PierBorderPost` (13) and `LampPost` (4, each with the pier's light), each with
 the attributes `Prop` and `Slot`. The Blender props (assets/models/quais_props/)
 replace them; nothing of the client reads them.
+
+Round 14 (2026-12-03, `tools/studio/pier_blender_props.luau`): the
+placeholders and the 16 ropes are parked (`ServerStorage.Zone1_Parked_Decor
+.R14_Pier`); `PropSlots` now holds the Blender props, each with `Prop`, `Slot`
+and `R14Gen`: 21 `PierBorderPost` and one `PierBorderPost_End` every 8 studs
+around the zone (40 x 48 on the floor around the deck, open in front in line
+with the doorway; each post carries the rope span to the next; an invisible
+`Collider` box on each post is all that collides), 6 `LampPost` (three on each
+side, 4 studs outside the border, PointLight 0.4 / 24; the 12 wall lamps 0.4 /
+18), the cargo at the back left (`CrateStack`, 2 `Barrel`) and the mooring at
+the back right (`Bollard`, `RopeCoil`; the winch and the boat moved there).
+Nothing of the client reads them; the crates' positions do not change.

@@ -14,12 +14,26 @@
 -- Replayable: an existing model of the same name is replaced, and so is
 -- every clone of it placed in the Workspace (the crate pier's PropSlots,
 -- tools/studio/crate_pier.luau), at the same pivot.
+-- Since round 14 the templates are the Blender crates (attribute R14Gen,
+-- tools/studio/pier_blender_props.luau): this script then stops without a
+-- change, unless FORCE is set to true (back to the part-built crates).
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local FORCE = false
 
 local folder = ReplicatedStorage:FindFirstChild("QuaisProps") or Instance.new("Folder")
 folder.Name = "QuaisProps"
 folder.Parent = ReplicatedStorage
+
+for _, c in folder:GetChildren() do
+	if c:GetAttribute("R14Gen") and not FORCE then
+		print(
+			"[quais_crate_props] the Blender crates (round 14) are in place: nothing changed (FORCE = true to rebuild)"
+		)
+		return
+	end
+end
 
 type Look = {
 	plank: Color3,

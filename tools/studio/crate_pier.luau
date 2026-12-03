@@ -34,7 +34,9 @@
 -- Replayable: everything it makes carries R13Gen and is made again; parts of
 -- the place it moves keep their first CFrame and size in R13Orig /
 -- R13OrigSize. Once a real prop sits in PropSlots (any child without
--- R13Gen), the slots are left alone.
+-- R13Gen), the slots are left alone, and so are what round 14
+-- (pier_blender_props.luau) took over: the ropes (the PierBorderPosts carry
+-- their own), the boat's and the winch's spots and the wall lamps' light.
 
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -360,7 +362,7 @@ for i, v in ring do
 end
 for i, v in ring do
 	local nextV = ring[i % #ring + 1]
-	if not (i == 2) then -- ring[2] -> ring[3] is the way in
+	if not (i == 2) and not keepSlots then -- ring[2] -> ring[3] is the way in
 		rope(pierModel, Vector3.new(v.X, ROPE_Y, v.Z), Vector3.new(nextV.X, ROPE_Y, nextV.Z))
 	end
 end
@@ -546,7 +548,7 @@ if basin then
 	move(basin, at(Vector3.new(0, FLOOR + 0.07, 55.1)), Vector3.new(66.8, 0.1, 8.2))
 end
 local boat = decor:FindFirstChild("Quais_Barque") :: Model?
-if boat then
+if boat and not keepSlots then
 	-- moored in the water, along the deck's back edge (its pivot's height
 	-- and turn as rooms_by_level_design.luau set them)
 	local o = boat:GetAttribute("R10Orig") :: CFrame
@@ -556,7 +558,7 @@ if boat then
 	)
 end
 local winch = decor:FindFirstChild("Quais_Treuil") :: Model?
-if winch then
+if winch and not keepSlots then
 	-- the crane by the water, at the deck's back left corner
 	local o = winch:GetAttribute("R10Orig") :: CFrame
 	moveModel(winch, BASE * CFrame.new(DECK.x1 + 4.2, -7.41, 49.2) * o.Rotation)
@@ -568,7 +570,7 @@ end
 
 -- light (rule 41): the wall lamps like the pier's -------------------------------------
 for _, p in decor:GetChildren() do
-	if p.Name == "Verre ambré" then
+	if p.Name == "Verre ambré" and not keepSlots then
 		for _, l in p:GetDescendants() do
 			if l:IsA("PointLight") then
 				l.Brightness = LAMP_BRIGHTNESS
