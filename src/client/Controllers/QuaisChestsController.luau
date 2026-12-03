@@ -331,6 +331,16 @@ end
 
 -- the loop ---------------------------------------------------------------------------
 
+local showLine: ((id: string, text: string, color: Color3) -> ())? = nil
+
+--- A line in the finds feed at the bottom right that is not a chest item (the
+--- title an auto roll won): `id` merges repeats, `text` is shown as it is.
+function QuaisChestsController:ShowLine(id: string, text: string, color: Color3)
+	if showLine then
+		showLine(id, text, color)
+	end
+end
+
 function QuaisChestsController:KnitStart()
 	local quais = Knit.GetController("QuaisController")
 	local trove = quais.Trove
@@ -473,6 +483,8 @@ function QuaisChestsController:KnitStart()
 
 	type ToastUi = { line: TextLabel }
 	local stack = QuaisFinds.newStack()
+	-- feed lines that are not chest items (a title won by auto roll), by id
+	local extraLines: { [string]: { text: string, color: Color3 } } = {}
 	local toastUi: { [QuaisFinds.Toast]: ToastUi } = {}
 	local toastList: Frame? = nil
 	local toastScreen: ScreenGui? = nil
@@ -545,6 +557,7 @@ function QuaisChestsController:KnitStart()
 				toastUi[toast] = ui
 			end
 			local row = rowsById[toast.id]
+			local extra = extraLines[toast.id]
 			local name = if row then row.name else toast.id
 			local color = if row
 				then Color3.fromRGB(row.color.r, row.color.g, row.color.b)
@@ -563,6 +576,10 @@ function QuaisChestsController:KnitStart()
 					T.chests.findCount,
 					toast.n
 				)}</font>`
+			end
+			if extra then
+				text = extra.text
+				color = extra.color
 			end
 			ui.line.LayoutOrder = index
 			ui.line.Text = text
@@ -603,6 +620,11 @@ function QuaisChestsController:KnitStart()
 				Gui.proc(ui.line)
 			end
 		end
+	end
+
+	showLine = function(id: string, text: string, color: Color3)
+		extraLines[id] = { text = text, color = color }
+		showFinds({ { id = id, n = 1, count = 1, shiny = false } })
 	end
 
 	-- the impact and the chest's motion ------------------------------------------

@@ -21,6 +21,7 @@ local TitleReel = {}
 TitleReel.CARDS = 48 -- cards in the strip
 TitleReel.LANDING = 44 -- the card the reel stops on; a few follow it, so it is not the last
 TitleReel.DURATION = 2.5 -- seconds from the start to the stop
+TitleReel.AUTO_DURATION = 1 -- seconds of the short reel an auto roll plays
 TitleReel.HIGHLIGHT = 1.6 -- seconds the won title stays highlighted after the stop
 
 -- Cards are drawn at random, the common ones more often (cosmetic: the result
@@ -42,8 +43,9 @@ end
 
 --- The strip for a roll that won `resultId`: CARDS cards from `pool`, with
 --- `resultId` on the landing card. An empty pool, or a result that is not in
---- it, gives nil.
-function TitleReel.plan(pool: { PoolEntry }, resultId: string, rng: Rng): Plan?
+--- it, gives nil. `duration` (seconds) defaults to DURATION; the auto-roll reel is
+--- AUTO_DURATION.
+function TitleReel.plan(pool: { PoolEntry }, resultId: string, rng: Rng, duration: number?): Plan?
 	local known = false
 	local total = 0
 	for _, entry in pool do
@@ -57,7 +59,7 @@ function TitleReel.plan(pool: { PoolEntry }, resultId: string, rng: Rng): Plan?
 	for i = 1, TitleReel.CARDS do
 		cards[i] = if i == TitleReel.LANDING then resultId else pick(pool, total, rng)
 	end
-	return { cards = cards, landing = TitleReel.LANDING, duration = TitleReel.DURATION }
+	return { cards = cards, landing = TitleReel.LANDING, duration = duration or TitleReel.DURATION }
 end
 
 --- Which card sits under the pointer `t` seconds after the start, as a
@@ -74,6 +76,28 @@ end
 --- (one tick sound or pulse each).
 function TitleReel.ticks(a: number, b: number): number
 	return math.max(0, math.floor(b + 0.5) - math.floor(a + 0.5))
+end
+
+--- The titles in `now` (the snapshot's owned list) that are not in `before`,
+--- in order: what an auto roll just won. `before` nil (the first snapshot)
+--- only learns: nothing is new then. Anything that is not a list of strings
+--- counts as empty.
+function TitleReel.newTitles(before: { string }?, now: any): { string }
+	local out: { string } = {}
+	if before == nil or type(now) ~= "table" then
+		return out
+	end
+	local known: { [string]: boolean } = {}
+	for _, id in before do
+		known[id] = true
+	end
+	for _, id in now do
+		if type(id) == "string" and not known[id] then
+			known[id] = true
+			table.insert(out, id)
+		end
+	end
+	return out
 end
 
 --- Whether the spin is over `t` seconds after the start.

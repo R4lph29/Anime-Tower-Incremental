@@ -23,6 +23,10 @@ local CARD_W, CARD_H, GAP = 150, 84, 8
 local STEP = CARD_W + GAP
 local VIEW_H = 108
 
+local function tbl(value: any): { [any]: any }
+	return if type(value) == "table" then value else {}
+end
+
 local QuaisReelController = Knit.CreateController({
 	Name = "QuaisReelController",
 })
@@ -153,6 +157,11 @@ function QuaisReelController:KnitStart()
 	local spin: RBXScriptConnection? = nil
 	local cardsById: { [string]: QuaisView.ReelCard } = {}
 
+	-- titles owned at the last snapshot (nil: none seen yet); a title the manual
+	-- roll just played is not played again when the snapshot shows it
+	local ownedBefore: { string }? = nil
+	local playedByRoll: { [string]: boolean } = {}
+
 	local function buildStrip(ids: { string })
 		strip:ClearAllChildren()
 		strip.Size = UDim2.new(0, #ids * STEP, 0, CARD_H)
@@ -194,7 +203,7 @@ function QuaisReelController:KnitStart()
 		Gui.proc(wonName, 1.25)
 	end
 
-	local function play(titleId: string)
+	local function play(titleId: string, duration: number?)
 		local view = QuaisView.reel(quais:GetSnapshot())
 		local pool: { TitleReel.PoolEntry } = {}
 		cardsById = {}
@@ -202,7 +211,7 @@ function QuaisReelController:KnitStart()
 			cardsById[card.id] = card
 			table.insert(pool, { id = card.id, oneIn = card.oneIn })
 		end
-		local plan = TitleReel.plan(pool, titleId, Random.new())
+		local plan = TitleReel.plan(pool, titleId, Random.new(), duration)
 		if plan == nil then
 			rolling = false
 			return
@@ -243,6 +252,7 @@ function QuaisReelController:KnitStart()
 		Gui.setText(rollButton, R.rolling)
 		local sent = quais:Request("RollTitle", function(ok: boolean, _reason: string?, extra: any)
 			if ok and type(extra) == "string" then
+				playedByRoll[extra] = true
 				play(extra)
 			else
 				rolling = false
@@ -253,7 +263,39 @@ function QuaisReelController:KnitStart()
 		end
 	end
 
+	-- what an auto roll won: a 1 s reel if the window is open and idle, else a
+	-- line in the finds feed at the bottom right
+	local function announceAuto(snap: any)
+		local owned = tbl(snap).titles
+		local list = if type(owned) == "table" then owned.owned else nil
+		for _, id in TitleReel.newTitles(ownedBefore, list) do
+			if playedByRoll[id] then
+				playedByRoll[id] = nil
+			elseif w:isOpen() and not rolling then
+				rolling = true
+				play(id, TitleReel.AUTO_DURATION)
+			else
+				local card = cardsById[id]
+				if card == nil then
+					for _, c in QuaisView.reel(snap).cards do
+						cardsById[c.id] = c
+					end
+					card = cardsById[id]
+				end
+				if card then
+					Knit.GetController("QuaisChestsController"):ShowLine(
+						`title:{id}`,
+						string.format(R.autoLine, card.name),
+						color3(card.color)
+					)
+				end
+			end
+		end
+		ownedBefore = if type(list) == "table" then table.clone(list) else ownedBefore
+	end
+
 	local function render(snap: any)
+		announceAuto(snap)
 		local view = QuaisView.reel(snap)
 		Gui.setText(rollButton, if rolling then R.rolling else `{R.roll}  ·  {view.price}`)
 		Gui.setEnabled(rollButton, view.canRoll and not rolling)

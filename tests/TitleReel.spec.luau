@@ -103,4 +103,27 @@ return {
 		end
 		assert(total == plan.landing - 1, `{total} ticks`)
 	end,
+
+	["an auto roll's short reel lasts a second and still stops on the result"] = function()
+		local plan = assert(TitleReel.plan(POOL, "arrimeur", newRng(5), TitleReel.AUTO_DURATION))
+		assert(plan.duration == 1 and TitleReel.AUTO_DURATION < TitleReel.DURATION)
+		assert(plan.cards[plan.landing] == "arrimeur")
+		assert(
+			TitleReel.position(plan, 1) == plan.landing
+				and TitleReel.position(plan, 0.5) < plan.landing
+		)
+	end,
+
+	["newTitles: what the owned list gained, nothing on the first snapshot"] = function()
+		assert(#TitleReel.newTitles(nil, { "docker" }) == 0, "the first snapshot only learns")
+		assert(#TitleReel.newTitles({ "docker" }, { "docker" }) == 0)
+		local won = TitleReel.newTitles({ "docker" }, { "docker", "arrimeur", "calfat" })
+		assert(#won == 2 and won[1] == "arrimeur" and won[2] == "calfat")
+		assert(#TitleReel.newTitles({}, { "docker", "docker" }) == 1, "a repeat counts once")
+		assert(#TitleReel.newTitles({ "docker" }, {}) == 0, "losing a title is not a win")
+		for _, garbage in { 3, "x", true } :: { any } do
+			assert(#TitleReel.newTitles({}, garbage) == 0)
+		end
+		assert(#TitleReel.newTitles({}, { 1, {}, "docker" }) == 1, "only strings count")
+	end,
 }

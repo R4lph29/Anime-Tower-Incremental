@@ -177,6 +177,7 @@ local QuaisText = {
 		price = "%s %s",
 		hint = "Roll in the Titres room",
 		won = "You won",
+		autoLine = "Title: %s", -- the feed line of an auto-roll win
 		odds = "1 in %s",
 		noEffect = "No effect yet",
 		effect = "%s x%s",
