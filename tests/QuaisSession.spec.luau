@@ -1887,4 +1887,126 @@ return {
 		assert(r.seconds <= 4 * 3600)
 		print(`     (bot beat the boss in {string.format("%.1f", r.seconds / 60)} min)`)
 	end,
+
+	-- rebirth -----------------------------------------------------------------
+	["rebirth: the price is price x priceGrowth^n, and grows every rebirth"] = function()
+		local R = QuaisTuning.Rebirth
+		local first = QuaisSession.rebirthPrice(0)
+		assert(BigNum.toNumber(first) == R.price, tostring(BigNum.toNumber(first)))
+		local second = QuaisSession.rebirthPrice(1)
+		assert(math.abs(BigNum.toNumber(second) - R.price * R.priceGrowth) < 1e-3)
+		for n = 0, 20 do
+			assert(
+				BigNum.cmp(QuaisSession.rebirthPrice(n + 1), QuaisSession.rebirthPrice(n)) > 0,
+				`{n}`
+			)
+		end
+		-- a broken count prices the first rebirth
+		for _, bad in { -1, 0 / 0, math.huge, "2", nil } :: { any } do
+			assert(BigNum.toNumber(QuaisSession.rebirthPrice(bad)) == R.price, tostring(bad))
+		end
+	end,
+
+	["rebirth: refused while the boss of this run is not beaten, nothing changes"] = function()
+		local s = QuaisSession.new()
+		s.money = BigNum.new(QuaisTuning.Rebirth.price * 1000)
+		reach(s, TOTAL)
+		assertRefused(s, "rebirth before the boss", QuaisSession.rebirth)
+		local ok, reason = QuaisSession.rebirth(s)
+		assert(not ok and reason == "boss", tostring(reason))
+	end,
+
+	["rebirth: refused without the money, nothing paid"] = function()
+		local s = QuaisSession.new()
+		reach(s, TOTAL)
+		s.bossDefeated = true
+		s.money = BigNum.new(QuaisTuning.Rebirth.price - 1)
+		assertRefused(s, "rebirth too poor", QuaisSession.rebirth)
+		local ok, reason = QuaisSession.rebirth(s)
+		assert(not ok and reason == "not_enough_money", tostring(reason))
+		assert(
+			math.abs(BigNum.toNumber(s.money) - (QuaisTuning.Rebirth.price - 1)) < 1e-3,
+			"nothing paid"
+		)
+	end,
+
+	["rebirth: resets the run, keeps the titles, the finds and the count"] = function()
+		local s = QuaisSession.new()
+		reach(s, TOTAL)
+		s.bossDefeated = true
+		s.money = BigNum.new(QuaisTuning.Rebirth.price + 5000)
+		s.jetons = 1234
+		s.state.registre.rendement = 30
+		s.state.registre.frequence = 7
+		s.state.registre.vitesse = 3
+		s.state.caisses.valeur = 4
+		s.state.arbre.depart_argent = true
+		s.state.titres.chanceLevel = 2
+		s.state.titres.vitesseLevel = 1
+		s.ownedTitles = { "t1", "t2" }
+		s.state.titres.equipped = { "t1" }
+		s.state.smugglersDen.counts.nail = 12
+		s.state.smugglersDen.shiny.nail = 1
+		s.strikes = 99
+		s.autoRoll = true
+		s.room = "boss"
+		local ok, reason = QuaisSession.rebirth(s)
+		assert(ok and reason == nil, tostring(reason))
+		-- reset: the climb, the money, every purchase and level, the doors
+		assert(s.stairs == 0 and BigNum.toNumber(s.money) == 0 and s.jetons == 0)
+		assert(next(s.doors) == nil, "every door shut again")
+		local fresh = QuaisSession.new()
+		assert(deepEqual(s.state.registre, fresh.state.registre))
+		assert(deepEqual(s.state.caisses, fresh.state.caisses))
+		assert(next(s.state.arbre) == nil, "tree nodes reset")
+		assert(s.state.titres.chanceLevel == 0 and s.state.titres.vitesseLevel == 0)
+		assert(s.room == nil and s.fight == nil and #s.crates == 0 and not s.striking)
+		-- the boss can be fought again in the new run
+		assert(s.bossDefeated == false)
+		-- kept: the titles (owned and equipped), the chest finds, the count
+		assert(deepEqual(s.ownedTitles, { "t1", "t2" }))
+		assert(deepEqual(s.state.titres.equipped, { "t1" }))
+		assert(s.state.smugglersDen.counts.nail == 12 and s.state.smugglersDen.shiny.nail == 1)
+		assert(s.strikes == 99 and s.autoRoll == true)
+		assert(s.state.rebirths == 1)
+		-- the money income is now x moneyMultiplier
+		assert(Income.rebirthMultiplier(s.state.rebirths) == QuaisTuning.Rebirth.moneyMultiplier)
+		-- the next one costs more, and needs the boss again
+		assert(BigNum.cmp(QuaisSession.rebirthPrice(1), QuaisSession.rebirthPrice(0)) > 0)
+		s.money = BigNum.new(QuaisTuning.Rebirth.price * 1000)
+		local again, why = QuaisSession.rebirth(s)
+		assert(not again and why == "boss", tostring(why))
+	end,
+
+	["rebirth: two requests in a row reset once and pay once"] = function()
+		local s = QuaisSession.new()
+		reach(s, TOTAL)
+		s.bossDefeated = true
+		local price = QuaisTuning.Rebirth.price
+		s.money = BigNum.new(price * 50)
+		assert(QuaisSession.rebirth(s))
+		local ok, reason = QuaisSession.rebirth(s)
+		assert(not ok and reason == "boss", tostring(reason))
+		assert(s.state.rebirths == 1)
+	end,
+
+	["rebirth: the snapshot tells the count, the price and the door"] = function()
+		local s = QuaisSession.new()
+		local snap = QuaisSession.snapshot(s)
+		local r = snap.rebirth
+		assert(r.count == 0 and r.doorOpen == false and r.canRebirth == false)
+		assert(r.multiplier == 1 and r.nextMultiplier == QuaisTuning.Rebirth.moneyMultiplier)
+		assert(r.price.text == BigNum.format(QuaisSession.rebirthPrice(0)))
+		s.bossDefeated = true
+		assert(QuaisSession.snapshot(s).rebirth.doorOpen == true)
+		assert(QuaisSession.snapshot(s).rebirth.canRebirth == false, "too poor")
+		s.money = BigNum.new(QuaisTuning.Rebirth.price)
+		assert(QuaisSession.snapshot(s).rebirth.canRebirth == true)
+		assert(QuaisSession.rebirth(s))
+		local after = QuaisSession.snapshot(s).rebirth
+		-- the door stays open after a rebirth, the boss alive again
+		assert(after.count == 1 and after.doorOpen == true and after.canRebirth == false)
+		assert(after.multiplier == QuaisTuning.Rebirth.moneyMultiplier)
+		assert(after.price.text == BigNum.format(QuaisSession.rebirthPrice(1)))
+	end,
 }

@@ -218,6 +218,7 @@ local QuaisText = {
 		full = "Two titles are already equipped",
 		not_equipped = "This title is not equipped",
 		defeated = "Captain Bramble is already defeated",
+		boss = "Defeat Captain Bramble first", -- a rebirth before the boss of this run
 		fighting = "A fight is under way",
 		not_fighting = "No fight under way",
 		no_character = "Character not found",

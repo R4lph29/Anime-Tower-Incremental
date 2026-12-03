@@ -78,7 +78,8 @@ export type Reason =
 	| "no_crate" -- no alive crate has this id (picked already, or cleared)
 	| "fighting" -- a fight is already on
 	| "not_fighting"
-	| "defeated" -- the boss is beaten for good
+	| "defeated" -- the boss of this run is beaten
+	| "boss" -- rebirth: the boss of this run is not beaten yet
 
 export type Crate = { id: number, golden: boolean }
 
@@ -109,7 +110,7 @@ export type Session = {
 	rollCooldown: number, -- seconds before the next roll
 	fight: Fight?,
 	restartIn: number, -- seconds before a lost fight can start again
-	bossDefeated: boolean,
+	bossDefeated: boolean, -- the boss of this run is beaten (a rebirth starts a new run)
 }
 
 local Stairs = QuaisTuning.Stairs
@@ -672,6 +673,70 @@ function QuaisSession.bossTouched(s: Session): (boolean, Reason?)
 	return true
 end
 
+-- Rebirth ---------------------------------------------------------------------------
+-- Spec docs/superpowers/specs/2026-12-02-rebirth-design.md. A rebirth starts a
+-- new run of the zone: the climb, the money, the jetons, every purchase and
+-- level (buttons, tree, titres buttons), the doors and the boss of the run
+-- start again; the titles (owned and equipped), the chest finds and the count
+-- of rebirths (state.rebirths, Income.rebirthMultiplier) stay.
+
+local function rebirthsOf(s: Session): number
+	local n = s.state.rebirths
+	if type(n) ~= "number" or n ~= n or n < 0 or n == math.huge then
+		return 0
+	end
+	return math.floor(n)
+end
+
+--- Price of rebirth number `rebirths` + 1 (`rebirths` done before it, from
+--- 0): Rebirth.price x Rebirth.priceGrowth^rebirths in money, rounded as every
+--- price of the zone. A broken count prices the first rebirth.
+function QuaisSession.rebirthPrice(rebirths: any): BigNum
+	local R = QuaisTuning.Rebirth
+	local n = if type(rebirths) == "number"
+			and rebirths == rebirths
+			and rebirths >= 0
+			and rebirths ~= math.huge
+		then math.floor(rebirths)
+		else 0
+	return Pricing.upgradeCost(R.price, R.priceGrowth, n)
+end
+
+--- Whether the door from the boss room to the rebirth room is open: once the
+--- boss is beaten, and for good after a first rebirth.
+function QuaisSession.rebirthDoorOpen(s: Session): boolean
+	return s.bossDefeated or rebirthsOf(s) > 0
+end
+
+--- Rebirth: the boss of this run beaten ("boss") and the price in money held
+--- ("not_enough_money"), from anywhere (the server checks the room). Pays the
+--- price, then resets the run (see above); rebirths + 1.
+function QuaisSession.rebirth(s: Session): (boolean, Reason?)
+	if not s.bossDefeated then
+		return false, "boss"
+	end
+	local done = rebirthsOf(s)
+	if not BigNum.gte(s.money, QuaisSession.rebirthPrice(done)) then
+		return false, "not_enough_money"
+	end
+	local fresh = QuaisSession.new()
+	local state = s.state
+	fresh.state.titres.equipped = table.clone(state.titres.equipped)
+	fresh.state.smugglersDen = state.smugglersDen
+	fresh.state.rebirths = done + 1
+	fresh.ownedTitles = s.ownedTitles
+	fresh.autoRoll = s.autoRoll
+	fresh.strikes = s.strikes
+	fresh.lastFind = s.lastFind
+	for key in s :: any do
+		(s :: any)[key] = nil
+	end
+	for key, value in fresh :: any do
+		(s :: any)[key] = value
+	end
+	return true
+end
+
 -- Upgrades within reach -------------------------------------------------------------
 
 -- Whether the money or jetons held cover `price` in `currency`.
@@ -894,6 +959,15 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			defeated = s.bossDefeated,
 			restartIn = finite(s.restartIn),
 			hitCooldown = if fight then finite(fight.hitCooldown) else 0,
+		},
+		rebirth = {
+			count = rebirthsOf(s),
+			price = parts(QuaisSession.rebirthPrice(rebirthsOf(s))),
+			doorOpen = QuaisSession.rebirthDoorOpen(s),
+			canRebirth = s.bossDefeated
+				and BigNum.gte(s.money, QuaisSession.rebirthPrice(rebirthsOf(s))),
+			multiplier = finite(Income.rebirthMultiplier(rebirthsOf(s))),
+			nextMultiplier = finite(Income.rebirthMultiplier(rebirthsOf(s) + 1)),
 		},
 	}
 end
