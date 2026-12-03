@@ -7,15 +7,16 @@
 -- a landing, drawn and sold by its own scripts). Each room has a door on the
 -- tower wall at the corner of its landing (`doors`), bought by walking into
 -- it. The registre is played in the real first-floor room of the tower
--- (`realRooms`), the workshop behind its door: once the door is open it is
--- entered on foot. Each other room of the zone is a grey room built far away
+-- (`realRooms`), the workshop behind its door, and the den in its own tower
+-- room (E05, step 55): once the door is open they are entered on foot. Each other room of the zone is a grey room built far away
 -- from the user's map (Map_desert-iles, about 2048 studs wide around the
 -- origin) and from the tower; walking into its open door moves the player
 -- into it, and an exit prompt inside it leads back to the landing.
 --
 -- The grey rooms keep their stacked shape: two columns of square rooms side
 -- by side along x, going up in turn left, right, left... (the bottom left slot,
--- once the grey registre, stays empty; den right, caisses left...),
+-- once the grey registre, and the one right of it, once the grey den, stay
+-- empty; caisses left, arbre right...),
 -- floorSpacing apart in height. No stairs join them.
 
 local QuaisWorldLayout = {
@@ -35,6 +36,46 @@ local QuaisWorldLayout = {
 			size = { x = 30.1, y = 18.0, z = 33.1 },
 			-- studs inside the door face (+z) where roomEntry stands
 			entryInset = 4,
+		},
+		-- The Smugglers' Den: the room "E05 - Chambre des cartes" behind the
+		-- door of step 55, measured the same way: x 5011.18 to 5041.19, z
+		-- -162.20 (back wall) to -129.3 (its doorway, +z), floor top y 287.33,
+		-- ceiling y 305.33 (the Plafond). Entered on foot, no grey geometry.
+		den = {
+			center = { x = 5026.185, y = 296.33, z = -145.75 },
+			size = { x = 30.01, y = 18.0, z = 32.9 },
+			entryInset = 4,
+		},
+	},
+
+	-- The strike square of a room: a floor zone where the character's hammer
+	-- loop strikes the chest. `center` is the middle of its floor marking (the
+	-- floor top, the centre of the room's floor: x 5026.18, z -146.70),
+	-- `size` its width x (height of the zone above the floor, a jump included) x
+	-- depth: 12 x 12 studs, clear of the room's fixtures (measured: nothing
+	-- stands on the floor, the nearest pulley is at x 5019, z -153.3, 8 studs up)
+	strikeSquares = {
+		den = {
+			center = { x = 5026.18, y = 291.33, z = -146.70 },
+			size = { x = 12, y = 8, z = 12 },
+		},
+	},
+
+	-- The floating chest: `center` is its middle, 4 studs above the square's
+	-- floor (hammer reach), over the square's centre.
+	chests = {
+		den = { center = { x = 5026.18, y = 291.33, z = -146.70 } },
+	},
+
+	-- The loot panel's board ("Smuggler's Loot", drawn by the client like the
+	-- room sign): on the west wall, 1.5 studs off it (the wall's inner face is
+	-- x 5011.18; the ribs and amber lamps are flush with it), facing +x (into
+	-- the room), middle 8 studs above the floor. `size` as a sign's.
+	boards = {
+		den = {
+			center = { x = 5012.68, y = 295.33, z = -146.70 },
+			facing = { x = 1, y = 0, z = 0 },
+			size = { x = 14, y = 8, z = 0.5 },
 		},
 	},
 
@@ -157,18 +198,21 @@ local QuaisWorldLayout = {
 	-- studs inside the room's +z edge (the side away from the exit and the
 	-- entry spot, which are near the -z edge), centred on the room's x, its
 	-- middle 10 studs above the floor, facing -z (towards the entry). Grey
-	-- room centres: x 12000 (caisses, titres) or 12090 (den, arbre, boss),
-	-- z 0, floor y 10 (den), 20, 30, 40, 50 (boss); see QuaisWorld.
+	-- room centres: x 12000 (caisses, titres) or 12090 (arbre, boss),
+	-- z 0, floor y 20 (caisses), 30, 40, 50 (boss); see QuaisWorld.
 	signs = {
 		registre = {
 			center = { x = 5026.05, y = 196.6, z = -160.55 },
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
+		-- the den's stands on the east wall (inner face x 5041.19), 1.5 studs
+		-- off it facing -x: the back wall carries the room's emblem, which a
+		-- 20 stud sign would hide. Its middle 8.3 studs above the floor.
 		den = {
-			center = { x = 12090, y = 20, z = 26 },
+			center = { x = 5039.69, y = 295.63, z = -146.70 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 0, y = 0, z = -1 },
+			facing = { x = -1, y = 0, z = 0 },
 		},
 		caisses = {
 			center = { x = 12000, y = 30, z = 26 },
@@ -233,6 +277,12 @@ local QuaisWorldLayout = {
 		floorColor = { 163, 162, 165 },
 		groundColor = { 99, 95, 98 },
 		tileColor = { 120, 144, 130 },
+		-- the den's strike square placeholder: a floor marking and its border
+		squareColor = { 60, 120, 200 },
+		squareBorderColor = { 255, 200, 60 },
+		squareBorder = 0.6, -- studs wide
+		squareThickness = 0.2, -- studs high, on the floor
+		chestAnchorSize = 1, -- the invisible chest anchor, a cube
 		bossColor = { 160, 50, 50 },
 		labelHeight = 8, -- studs above the part's top
 		labelWidth = 260,

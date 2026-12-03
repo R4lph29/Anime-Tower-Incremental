@@ -267,13 +267,16 @@ function QuaisServerLogic.updateBoss(
 	return touches
 end
 
---- One server frame for one player: room from the character, session ticks,
+--- One server frame for one player: room and strike square from the character, session ticks,
 --- crate positions, boss attacks. Returns whether a snapshot is due (every
 --- Server.snapshotInterval).
 function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 	local s = ctx.session
 	local step = cleanDt(dt)
 	QuaisServerLogic.syncRoom(s, pos)
+	-- standing on the den's strike square is striking its chest (refused, and
+	-- so false, anywhere but in the den: setStriking checks the room)
+	QuaisSession.setStriking(s, QuaisWorld.strikeSquareAt(pos) ~= nil)
 	QuaisServerLogic.advance(s, step, ctx.rng)
 	QuaisServerLogic.syncCrates(ctx.crates, s.crates, ctx.worldRng)
 

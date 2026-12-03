@@ -1,7 +1,7 @@
 --!strict
 -- Les Quais, server: the shared greybox of the zone, built once at start under
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
--- the five grey room floors with their names (far from the user's map), the
+-- the four grey room floors with their names (far from the user's map), the
 -- ground under them, the boss dummy, one tile per tree node with an "Acheter"
 -- prompt, an invisible touch part in front of each room's door on its tower
 -- landing (`Workspace.Quais.Portes.Porte_<room>`, QuaisWorld.doorTouch: walking
@@ -11,10 +11,14 @@
 -- per room, the client draws the panel on. Glue only. The doors themselves
 -- (frame, leaves, name, price) are drawn by each client: QuaisDoorController.
 --
--- The registre is played in the real first-floor room of the tower: no floor
--- and no exit prompt are made for it, the player walks in through its open
--- door; only its sign stands inside, 1.5 studs off the back wall (a part of
--- Workspace.Quais.Signs, not of the tower).
+-- The registre and the Smugglers' Den are played in the real rooms of the
+-- tower: no floor and no exit prompt are made for them, the player walks in
+-- through the open door, and nothing teleports. Only their signs stand inside
+-- (parts of Workspace.Quais.Signs, off the walls, not of the tower). The den
+-- also gets, in Workspace.Quais.Den, the placeholders the client dresses: the
+-- strike square (a floor marking and a border; the character standing on it
+-- strikes, QuaisServerLogic.step reads the position, no touch part), the
+-- anchor of the floating chest and the support of the loot board.
 --
 -- No staircase and no SpawnLocation: the stairs are the tower's own (187
 -- steps, drawn by the place's scripts) and the place keeps its spawn. Every
@@ -140,6 +144,84 @@ local function signPart(parent: Instance, room: string, sign: QuaisWorld.Sign): 
 	return part
 end
 
+-- A flat, non-colliding marking on the floor: a visibly placeholder part.
+local function markingPart(parent: Instance, name: string, b: Box, rgb: { number }): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = color(rgb)
+	part.Transparency = 0.35
+	part.Size = Vector3.new(b.size.x, b.size.y, b.size.z)
+	part.CFrame = CFrame.new(b.center.x, b.center.y, b.center.z)
+	part.Parent = parent
+	return part
+end
+
+-- The den's placeholders: the strike square's marking and border on the floor,
+-- the floating chest's anchor (an invisible part the client hangs the chest
+-- on) and the loot board's support (a dark board the client draws on).
+local function buildDen(folder: Folder)
+	local den = Instance.new("Folder")
+	den.Name = "Den"
+	den.Parent = folder
+	local square = QuaisWorld.strikeSquare("den")
+	if square then
+		local size = Look.squareBorder
+		local floorY = square.center.y - square.size.y / 2
+		local sx, sz = square.size.x, square.size.z
+		local function flat(
+			name: string,
+			x: number,
+			z: number,
+			w: number,
+			d: number,
+			rgb: { number }
+		)
+			markingPart(den, name, {
+				center = { x = x, y = floorY + Look.squareThickness / 2, z = z },
+				size = { x = w, y = Look.squareThickness, z = d },
+			}, rgb)
+		end
+		local c = square.center
+		flat("StrikeSquare", c.x, c.z, sx - 2 * size, sz - 2 * size, Look.squareColor)
+		flat("StrikeSquareBorder_N", c.x, c.z - (sz - size) / 2, sx, size, Look.squareBorderColor)
+		flat("StrikeSquareBorder_S", c.x, c.z + (sz - size) / 2, sx, size, Look.squareBorderColor)
+		flat(
+			"StrikeSquareBorder_W",
+			c.x - (sx - size) / 2,
+			c.z,
+			size,
+			sz - 2 * size,
+			Look.squareBorderColor
+		)
+		flat(
+			"StrikeSquareBorder_E",
+			c.x + (sx - size) / 2,
+			c.z,
+			size,
+			sz - 2 * size,
+			Look.squareBorderColor
+		)
+	end
+	local chest = QuaisWorld.chestCenter("den")
+	if chest then
+		doorPart(den, "ChestAnchor", {
+			center = chest,
+			size = { x = Look.chestAnchorSize, y = Look.chestAnchorSize, z = Look.chestAnchorSize },
+		})
+	end
+	local board = QuaisWorld.board("den")
+	if board then
+		local part = signPart(den, "den", board)
+		part.Name = "BoardSupport_den"
+	end
+end
+
 local function addPrompt(part: BasePart, action: string, object: string): ProximityPrompt
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = action
@@ -207,6 +289,8 @@ local function build(): Folder
 			signPart(signs, room.id, sign)
 		end
 	end
+
+	buildDen(folder)
 
 	local boss = makePart(folder, "CapitaineRonce", QuaisWorld.bossPart(), Look.bossColor)
 	addLabel(boss, QuaisWorldLayout.boss.name)

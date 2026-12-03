@@ -670,21 +670,67 @@ return {
 	["door touch: a shut grey door is bought once and the player enters"] = function()
 		local ctx = newContext()
 		local s = ctx.session
+		local at = atDoor("caisses")
+		s.stairs = QuaisSession.roomUnlockStairs("caisses") :: number
+		s.money = BigNum.new(QuaisTuning.Doors.caisses + 50)
+		local ok, reason, target = QuaisServerLogic.touchDoor(ctx, 1, at, "caisses")
+		assert(ok and reason == nil, tostring(reason))
+		assert(s.doors.caisses and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "door bought")
+		local entry = assert(QuaisWorld.roomEntry("caisses"))
+		assert(target and target.x == entry.x and target.y == entry.y and target.z == entry.z)
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "no notice on success")
+		QuaisServerLogic.step(ctx, 0.01, target)
+		assert(s.room == "caisses", "standing at the entry is being in the room")
+		-- through the open door again: nothing more to pay
+		ok, reason, target = QuaisServerLogic.touchDoor(ctx, 3, at, "caisses")
+		assert(ok and target ~= nil, tostring(reason))
+		assert(math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "bought once")
+	end,
+
+	["door touch: the Smugglers' Den door is bought and walked through, never a move"] = function()
+		local ctx = newContext()
+		local s = ctx.session
 		local at = atDoor("den")
 		s.stairs = QuaisSession.roomUnlockStairs("den") :: number
 		s.money = BigNum.new(QuaisTuning.Doors.den + 50)
 		local ok, reason, target = QuaisServerLogic.touchDoor(ctx, 1, at, "den")
-		assert(ok and reason == nil, tostring(reason))
+		assert(ok and reason == nil and target == nil, "no teleport: " .. tostring(reason))
 		assert(s.doors.den and math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "door bought")
-		local entry = assert(QuaisWorld.roomEntry("den"))
-		assert(target and target.x == entry.x and target.y == entry.y and target.z == entry.z)
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "no notice on success")
-		QuaisServerLogic.step(ctx, 0.01, target)
-		assert(s.room == "den", "standing at the entry is being in the room")
-		-- through the open door again: nothing more to pay
+		-- on foot: the character is still on the landing, in no room, then walks in
+		QuaisServerLogic.step(ctx, 0.01, QuaisWorld.landing("den"))
+		assert(s.room == nil, "the landing is no room")
+		QuaisServerLogic.step(ctx, 0.01, assert(QuaisWorld.roomEntry("den")))
+		assert(s.room == "den", "walked in through the open door")
+		-- the open door answers again without a move or a second payment
 		ok, reason, target = QuaisServerLogic.touchDoor(ctx, 3, at, "den")
-		assert(ok and target ~= nil, tostring(reason))
+		assert(ok and target == nil, tostring(reason))
 		assert(math.abs(BigNum.toNumber(s.money) - 50) < 1e-6, "bought once")
+	end,
+
+	["step: standing on the den's square strikes, off it does not, and leaving resets"] = function()
+		local ctx = newContext()
+		local s = ctx.session
+		s.stairs = QuaisSession.roomUnlockStairs("den") :: number
+		s.doors.den = true
+		local onSquare = standIn("den")
+		local c = onSquare
+		local off = { x = c.x + 7, y = c.y, z = c.z } -- 1 stud outside the square
+		assert(QuaisWorld.roomAt(off) and (QuaisWorld.roomAt(off) :: any).id == "den")
+		QuaisServerLogic.step(ctx, 0.01, off)
+		assert(s.room == "den" and not s.striking, "in the den, off the square")
+		QuaisServerLogic.step(ctx, 0.01, onSquare)
+		assert(s.striking, "on the square")
+		assert(ctx.session.strikeClock > 0, "the strike clock runs")
+		QuaisServerLogic.step(ctx, 0.01, off)
+		assert(not s.striking and s.strikeClock == 0, "stepping off stops and resets")
+		QuaisServerLogic.step(ctx, 0.01, onSquare)
+		QuaisServerLogic.step(ctx, 0.01, nil)
+		assert(not s.striking and s.room == nil, "no character: no strike")
+		-- the square without the door open (a locked room gives walking): no strike
+		local locked = newContext()
+		QuaisServerLogic.step(locked, 0.01, onSquare)
+		assert(locked.session.room == nil and not locked.session.striking)
 	end,
 
 	["door touch: the registre's door is bought and walked through, no move"] = function()
@@ -777,8 +823,11 @@ return {
 			ok, reason = QuaisServerLogic.touchDoor(ctx, 4, atDoor("den"), bad)
 			assert(not ok and reason == "bad_request", tostring(reason))
 		end
-		ok, reason = QuaisServerLogic.exitRoom(ctx, 5, QuaisWorld.landing("den"), "den")
+		ok, reason = QuaisServerLogic.exitRoom(ctx, 5, QuaisWorld.landing("caisses"), "caisses")
 		assert(not ok and reason == "too_far", tostring(reason))
+		-- the den is a real room: it has no exit prompt to answer
+		ok, reason = QuaisServerLogic.exitRoom(ctx, 6, standIn("den"), "den")
+		assert(not ok and reason == "bad_request", tostring(reason))
 		assert(not ctx.session.doors.den, "nothing bought from afar")
 		QuaisServerLogic.drainNotices(ctx)
 		-- doors, prompts and methods share the player's one rate limiter

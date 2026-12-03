@@ -1,6 +1,7 @@
 --!strict
--- The world of Les Quais, as plain geometry: the real registre room of the
--- tower (the workshop behind its door), the grey rooms (far from the user's
+-- The world of Les Quais, as plain geometry: the real rooms of the tower (the
+-- registre workshop and the Smugglers' Den, each behind its door, the den with
+-- its strike square, its floating chest and its loot board), the grey rooms (far from the user's
 -- map), their tree tiles, crate spots and boss, the tower of the Studio place
 -- with its landings, the door of each room on its landing and the exit prompt
 -- spots of the grey rooms. Pure, no Roblox service, no Vector3: a position is
@@ -244,6 +245,28 @@ for _, room in rooms do
 	end
 end
 
+-- The strike squares (QuaisWorldLayout.strikeSquares): a floor zone, `center`
+-- the middle of its volume; the floor marking lies at its bottom face. The
+-- chests floating over them and the loot boards on a wall.
+local strikeSquares: { [string]: Box } = {}
+local chests: { [string]: Pos } = {}
+local boards: { [string]: Sign } = {}
+for id, sq in L.strikeSquares :: any do
+	strikeSquares[id] =
+		box(pos(sq.center.x, sq.center.y, sq.center.z), pos(sq.size.x, sq.size.y, sq.size.z))
+end
+for id, c in L.chests :: any do
+	chests[id] = pos(c.center.x, c.center.y, c.center.z)
+end
+for id, b in L.boards :: any do
+	local c, size, f = b.center, b.size, b.facing
+	boards[id] = table.freeze({
+		center = pos(c.x, c.y, c.z),
+		size = pos(size.x, size.y, size.z),
+		facing = pos(f.x, f.y, f.z),
+	})
+end
+
 local function byRoom<T>(map: { [string]: T }, id: any): T?
 	if type(id) ~= "string" then
 		return nil
@@ -253,8 +276,8 @@ end
 
 -- API -----------------------------------------------------------------------------
 
---- The six rooms, in the order of QuaisRequests.ROOMS: the real registre,
---- then the grey rooms bottom to top.
+--- The six rooms, in the order of QuaisRequests.ROOMS: the real registre and
+--- den of the tower, then the grey rooms bottom to top.
 function QuaisWorld.rooms(): { Room }
 	return rooms
 end
@@ -322,7 +345,7 @@ end
 
 --- Where a character entering the room stands, inside it, root part height:
 --- in a grey room on its floor next to its exit; in a real room on its floor
---- just inside its door (the registre: 4 studs behind the doorway). Nil for
+--- just inside its door (4 studs behind the doorway). Nil for
 --- anything not a room.
 function QuaisWorld.roomEntry(room: any): Pos?
 	return byRoom(entries, room)
@@ -358,6 +381,38 @@ function QuaisWorld.roomAt(p: any): Room?
 		end
 	end
 	return nil
+end
+
+--- The strike square of room `id` (the den's): the volume above its floor
+--- marking where the hammer loop runs; its bottom face is the floor. nil for a
+--- room without one.
+function QuaisWorld.strikeSquare(id: any): Box?
+	return byRoom(strikeSquares, id)
+end
+
+--- The room whose strike square holds `p` (a character standing on it, a jump
+--- included), or nil: off the square, a broken position, anywhere else.
+function QuaisWorld.strikeSquareAt(p: any): string?
+	if not isPos(p) then
+		return nil
+	end
+	for id, square in strikeSquares do
+		if contains(square, p) then
+			return id
+		end
+	end
+	return nil
+end
+
+--- Where the floating chest of room `id` hangs (its middle), or nil.
+function QuaisWorld.chestCenter(id: any): Pos?
+	return byRoom(chests, id)
+end
+
+--- The loot board of room `id` (QuaisWorldLayout.boards), shaped like a sign,
+--- or nil.
+function QuaisWorld.board(id: any): Sign?
+	return byRoom(boards, id)
 end
 
 --- Whether `p` is in the zone: inside the tower's box (the real rooms lie in
