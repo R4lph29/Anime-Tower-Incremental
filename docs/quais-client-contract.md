@@ -221,8 +221,9 @@ as above. The GUI draws what these return and decides nothing itself.
 There is one staircase: the 187 steps of the Studio place's tower, drawn and
 sold by its own scripts (`StepsClient`, through `UIPack.Remotes.Action`, see
 below). Every 11th step is a landing (a step like the others, in the price
-sequence); the rooms' landings are steps 11, 55, 99, 143, 165 and 187
-(`QuaisTuning.Stairs.roomSteps`). Nothing in the Quais code draws steps.
+sequence); the rooms' landings are steps 11, 22, 121, 132, 165 and 187
+(`QuaisTuning.Stairs.roomSteps`; the Smugglers' Den is the tower room E02 at
+step 22, its door on the tower's west wall). Nothing in the Quais code draws steps.
 
 **Every room has a door on the tower wall, at the corner of its landing**
 (`QuaisWorld.door(room)`, numbers in `QuaisWorldLayout.doors`): 16 studs high,
@@ -290,7 +291,7 @@ that its **Front** face looks along `facing`:
 | Room | Centre | Facing |
 |---|---|---|
 | registre | (5026.05, 196.6, -160.55): 1.5 studs off the back wall z = -162.3 of the real room, straight ahead of the entry, top at y 201.6 under the roof beams | +z (the entry) |
-| den | (5072.72, 295.63, -178.68): 1.5 studs off the east wall x = 5074.22 of the real room (grown x3, 2026-12-03), at the floor centre's z, its middle 8.3 studs over the floor | -x (into the room) |
+| den | (4896.45, 221.38, -172.0): 1.5 studs off the -z side wall z = -173.5 of the real room E02 (step 22, grown x2, 2026-12-04), on the right of a player coming in, at the floor centre's x, its middle 8.3 studs over the floor | +z (into the room) |
 | arbre, boss | (12090, floor + 10, 26) | -z (towards the entry) |
 | caisses, titres | (12000, floor + 10, 26) | -z |
 

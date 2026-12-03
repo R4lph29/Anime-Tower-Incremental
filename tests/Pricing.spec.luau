@@ -93,9 +93,10 @@ return {
 		-- the first flight is unchanged: start 10, growth 1.0832, up to 22
 		assert(at(1) == 10 and at(2) == 11 and at(3) == 12, `{at(1)} {at(2)} {at(3)}`)
 		assert(at(11) == 22, tostring(at(11)))
-		-- the second flight starts at 125 and goes 127, 129...
+		-- the second flight starts at 125 and goes 127, 129... up to the den's
+		-- landing, step 22 (the room E02 of the tower)
 		assert(at(12) == 125 and at(13) == 127 and at(14) == 129, `{at(12)} {at(13)} {at(14)}`)
-		assert(math.abs(at(55) - 247) <= 1, tostring(at(55)))
+		assert(math.abs(at(22) - 147) <= 1, tostring(at(22)))
 	end,
 
 	["each flight's first stair costs more than the last of the flight before"] = function()

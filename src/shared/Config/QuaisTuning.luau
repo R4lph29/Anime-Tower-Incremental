@@ -49,8 +49,8 @@ local QuaisTuning = {
 	Stairs = {
 		flights = {
 			{ to = 11, start = 10, growth = 1.0832 },
-			{ to = 55, start = 125, growth = 1.016 },
-			{ to = 121, start = 3000, growth = 1.053 },
+			{ to = 22, start = 125, growth = 1.016 },
+			{ to = 121, start = 3000, growth = 1.029 },
 			{ to = 132, start = 100000, growth = 1.02 },
 			{ to = 165, start = 6500000, growth = 1.02 },
 			{ to = 187, start = 55000000, growth = 1.01 },
@@ -58,7 +58,7 @@ local QuaisTuning = {
 		total = 187,
 		roomSteps = {
 			registre = 11,
-			den = 55,
+			den = 22, -- the room E02 of the tower (was 55, E05)
 			caisses = 121,
 			arbre = 132,
 			titres = 165,
@@ -284,6 +284,38 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-04, THE SMUGGLERS' DEN MOVES TO STEP 22 (the user's ruling:
+the den is played in the room E02 of the tower, at the landing of step 22, not
+in E05 at step 55). Targets as in the runs below: the boss in 62 to 78 minutes
+on the median of seeds 0..9, at least 1 M/s at the boss on every seed, about
+12 minutes in the den on the first pass, the spec's rules.
+
+Changed (old -> new):
+- Stairs.roomSteps.den 55 -> 22; the flights follow: flight 2 (den) 12..55 ->
+  12..22, start / growth 125 / 1.016 unchanged (the user's 125, 127, 129), its
+  prices 125 .. 247 -> 125 .. 147 (11 stairs, 1.49K in all, was 7.89K);
+  flight 3 (caisses) 56..121 -> 23..121 (99 stairs, was 66), start 3000 kept
+  (above the den door, 2.5K), growth 1.053 -> 1.029: 3.00K .. 49.4K (was
+  3.00K .. 86.1K), 1.65M in all as before.
+- Unchanged: every door (registre 100, den 2.5K, caisses 90K, arbre 6M, titres
+  50M, boss 300M), the other flights, total 187, every button, the den's odds.
+
+Seed 0: boss at 72.7 min (was 74.2). Opens (min): registre 0.6, den 3.0 (was
+5.2), caisses 17.5, arbre 37.3, titres 59.2, boss 71.4. Seeds 0..9: median 67.1
+min (min 61.4, max 81.5; was 69.8, 55.8 to 83.1). Money per second at the boss:
+median 4.28M, lowest 1.99M (target 1M). Zone at its max 7.46M/s, after one
+rebirth 74.6M/s. First pass in the den: median 12.3 min (11.1 to 13.8). Median
+stays: registre 2.4 min (was 4.6: the den is 11 stairs up instead of 44), den
+14.7, caisses 17.8, arbre 18.2, titres 15.0. Items at MAX at the boss: nail,
+rope, salt, hook, compass on all 10 seeds, spyglass on 2. The spec's rules hold
+(lune run test: QuaisSim.spec unchanged).
+Tried, flight 3's growth with the den at 22: 1.053 (unchanged) puts the
+caisses landing at 473K, the first pass in the den at 28.2 min and the median
+at 73.3 min (max 102.5); 1.028 and 1.0285 give 12.0 and 12.2 min but a seed at
+55.6 min; 1.0295 and 1.03 a seed at 114 min; 1.031 and 1.032 13.0 and 13.6 min
+in the den. 1.029 is the one with every seed between 61 and 82 minutes.
+]]
 
 --[[ Run of 2026-12-03, A START PRICE AND A GROWTH PER FLIGHT (decided after a
 playtest: the stairs above the Registre landing, 12 at 24 and 15 at 31, were

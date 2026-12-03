@@ -8,7 +8,7 @@
 -- tower wall at the corner of its landing (`doors`), bought by walking into
 -- it. The registre is played in the real first-floor room of the tower
 -- (`realRooms`), the workshop behind its door, and the den in its own tower
--- room (E05, step 55): once the door is open they are entered on foot. Each other room of the zone is a grey room built far away
+-- room (E02, step 22): once the door is open they are entered on foot. Each other room of the zone is a grey room built far away
 -- from the user's map (Map_desert-iles, about 2048 studs wide around the
 -- origin) and from the tower; walking into its open door moves the player
 -- into it, and an exit prompt inside it leads back to the landing.
@@ -37,53 +37,60 @@ local QuaisWorldLayout = {
 			-- studs inside the door face (+z) where roomEntry stands
 			entryInset = 4,
 		},
-		-- The Smugglers' Den: the room "E05 - Chambre des cartes" behind the
-		-- door of step 55, grown x3 on 2026-12-03 (its floor 96 x 96, was 32 x
-		-- 32; the front wall, its doorway and the threshold did not move) and
-		-- measured the same way: x 4980.17 to 5074.22 (the side walls' inner
-		-- faces at the box's middle z, -177.75: the room is turned 1.86 degrees
-		-- with the tower, so over its depth they run 3 studs askew, x 4978.7 to
-		-- 5072.7 at the front, 4981.7 to 5075.7 at the back), z -226.20 (back
-		-- wall) to -129.3 (its doorway, +z), floor top y 287.33, ceiling y
-		-- 305.33 (the Plafond). Entered on foot, no grey geometry.
+		-- The Smugglers' Den: the room "E02 - Galerie des prises" behind the
+		-- door of step 22 (moved there from E05 at step 55 on 2026-12-04, the
+		-- user's room 2), grown x2 (its floor 96 x 96, was 48 x 48; the front
+		-- wall, its doorway, the threshold and the lintel did not move). Its
+		-- door is on its +x face (`doorFace`: the room lies west of the tower
+		-- wall, the landing east of it). Measured by raycasts from the floor's
+		-- centre: x 4848.93 (the back wall, "Mur du fond") to 4945.73 (its
+		-- doorway: the middle of its threshold, the Seuil), z -173.50 to -79.45
+		-- (the side walls' inner faces at the box's middle x, 4897.33: the room
+		-- is turned 1.86 degrees with the tower, so over its depth they run 3
+		-- studs askew, z -172.1 to -175.0 and -78.0 to -80.9 from the front to
+		-- the back), floor top y 213.08, ceiling y 231.08 (the Plafond). Most of
+		-- it lies west of the tower's measured box: only its doorway face is in
+		-- it. Entered on foot, no grey geometry.
 		den = {
-			center = { x = 5027.195, y = 296.33, z = -177.75 },
-			size = { x = 94.05, y = 18.0, z = 96.9 },
+			center = { x = 4897.33, y = 222.08, z = -126.475 },
+			size = { x = 96.8, y = 18.0, z = 94.05 },
 			entryInset = 4,
+			doorFace = { x = 1, y = 0, z = 0 },
 		},
 	},
 
 	-- The strike square of a room: a floor zone where the character's hammer
 	-- loop strikes the chest. `center` is the middle of the zone, 4 studs over
 	-- its floor marking, which lies on the floor top at the centre of the
-	-- room's floor (the Sol: x 5027.22, z -178.68); `size` its width x (height
-	-- of the zone above the floor, a jump included) x depth: 36 x 36 studs
-	-- (x3 on 2026-12-03, with the room: the skill tree breaks the chest faster
-	-- and faster), clear of the room's fixtures (measured: nothing stands in
-	-- its volume; the fresco and the pulley stand against the back wall, 27
-	-- studs or more past its edge, and it is 29 to 31 studs from every wall)
+	-- room's floor (the Sol: x 4896.45, z -126.50); `size` its width x (height
+	-- of the zone above the floor, a jump included) x depth: 24 x 24 studs
+	-- (the first 12 x 2, 2026-12-04, with the room x2), clear of the room's
+	-- fixtures (measured: nothing stands in its volume; the fresco and the boat
+	-- stand behind it, 9.5 studs or more from it, the hanging lamps beside it
+	-- 15.5 studs up, and it is 34.6 to 37.3 studs from every wall)
 	strikeSquares = {
 		den = {
-			center = { x = 5027.22, y = 291.33, z = -178.68 },
-			size = { x = 36, y = 8, z = 36 },
+			center = { x = 4896.45, y = 217.08, z = -126.5 },
+			size = { x = 24, y = 8, z = 24 },
 		},
 	},
 
 	-- The floating chest: `center` is its middle, 4 studs above the square's
 	-- floor (hammer reach), over the square's centre.
 	chests = {
-		den = { center = { x = 5027.22, y = 291.33, z = -178.68 } },
+		den = { center = { x = 4896.45, y = 217.08, z = -126.5 } },
 	},
 
 	-- The loot panel's board ("Smuggler's Loot"): its support part
 	-- (BoardSupport_den) is an invisible anchor until the loot page becomes a
 	-- floating page that always faces the camera. It hangs in the room's open
-	-- space, on no wall: 9 studs west of the chest (x - 9, same z), its middle
-	-- 12 studs above the floor. `facing` (+x, towards the chest) and `size`
-	-- (as a sign's) stay for the code that reads them.
+	-- space, on no wall: 9 studs west of the chest (x - 9, same z: between the
+	-- chest and the back wall), its middle 12 studs above the floor. `facing`
+	-- (+x, towards the chest and the door) and `size` (as a sign's) stay for
+	-- the code that reads them.
 	boards = {
 		den = {
-			center = { x = 5018.22, y = 299.33, z = -178.68 },
+			center = { x = 4887.45, y = 225.08, z = -126.5 },
 			facing = { x = 1, y = 0, z = 0 },
 			size = { x = 14, y = 8, z = 0.5 },
 		},
@@ -110,7 +117,7 @@ local QuaisWorldLayout = {
 	-- wall corner kept)
 	landings = {
 		registre = { x = 5024.04, y = 188.33, z = -121.05 }, -- step 11
-		den = { x = 5024.04, y = 287.33, z = -121.05 }, -- step 55
+		den = { x = 4954.08, y = 213.08, z = -123.32 }, -- step 22 (E02's door)
 		caisses = { x = 4951.81, y = 435.83, z = -53.36 }, -- step 121
 		arbre = { x = 5021.76, y = 460.58, z = -51.10 }, -- step 132
 		titres = { x = 4951.81, y = 534.83, z = -53.36 }, -- step 165
@@ -127,8 +134,9 @@ local QuaisWorldLayout = {
 	-- the width x height doorway on the wall's outer face, `facing` the
 	-- horizontal unit vector from the wall to the landing (the tower is turned
 	-- 1.86 degrees). Measured in the Studio place: the front edge of the Seuil
-	-- for the rooms with a real opening (E01 under the registre, E05 under the
-	-- den), the plaster (Enduit) of the wall for the others (`solid`: no
+	-- for the rooms with a real opening (E01 under the registre, E02 under the
+	-- den, its door on the tower's west wall), the plaster (Enduit) of the
+	-- wall for the others (`solid`: no
 	-- opening, a dark passage is drawn behind the leaves). y = landing top + 8.
 	-- Where the wall is solid, an indigo pillar of the place (Piliers_bois,
 	-- Pilier_12_E12, Pilier_03_E13, Pilier_12_E16, Pilier_05_E18) fills the
@@ -145,8 +153,8 @@ local QuaisWorldLayout = {
 				solid = false,
 			},
 			den = {
-				center = { x = 5024.268, y = 295.333, z = -128.048 },
-				facing = { x = -0.03242, y = 0, z = 0.99947 },
+				center = { x = 4947.083, y = 221.083, z = -123.546 },
+				facing = { x = 0.99947, y = 0, z = 0.03242 },
 				solid = false,
 			},
 			caisses = {
@@ -216,15 +224,15 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = 1 },
 		},
-		-- the den's stands on the east wall (inner face x 5074.22, the room's
-		-- since it grew x3), 1.5 studs off it facing -x, at the z of the floor's
-		-- centre: the back wall carries the room's emblem, which a 20 stud sign
-		-- would hide (no amber lamp on the east wall behind it). Its middle 8.3
-		-- studs above the floor.
+		-- the den's stands on its -z side wall (inner face z -173.50, on the
+		-- right of a player coming in), 1.5 studs off it facing +z, at the x of
+		-- the floor's centre: the back wall carries the room's emblem, which a
+		-- 20 stud sign would hide (no amber lamp on that wall behind it). Its
+		-- middle 8.3 studs above the floor.
 		den = {
-			center = { x = 5072.72, y = 295.63, z = -178.68 },
+			center = { x = 4896.45, y = 221.38, z = -172.0 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = -1, y = 0, z = 0 },
+			facing = { x = 0, y = 0, z = 1 },
 		},
 		caisses = {
 			center = { x = 12000, y = 30, z = 26 },

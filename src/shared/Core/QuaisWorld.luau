@@ -191,10 +191,17 @@ for _, room in greyRooms do
 end
 table.freeze(doorRooms)
 for _, room in realRooms do
-	-- standing on its floor, just inside its door (the +z face)
-	local inset = (L.realRooms :: any)[room.id].entryInset
-	entries[room.id] =
-		pos(room.center.x, room.floorY + STAND, room.center.z + room.size.z / 2 - inset)
+	-- standing on its floor, just inside its door: on the face of the box its
+	-- `doorFace` names (+x or +z: the den's door is on its +x face), the +z
+	-- face when it names none (the registre's), across in the box's middle
+	local real = (L.realRooms :: any)[room.id]
+	local inset = real.entryInset
+	local face = real.doorFace or { x = 0, z = 1 }
+	entries[room.id] = pos(
+		room.center.x + face.x * (room.size.x / 2 - inset),
+		room.floorY + STAND,
+		room.center.z + face.z * (room.size.z / 2 - inset)
+	)
 end
 
 local tiles: { [string]: Box } = {}
@@ -345,7 +352,8 @@ end
 
 --- Where a character entering the room stands, inside it, root part height:
 --- in a grey room on its floor next to its exit; in a real room on its floor
---- just inside its door (4 studs behind the doorway). Nil for
+--- just inside its door (4 studs behind the doorway, on the face of the box
+--- that holds it: QuaisWorldLayout.realRooms doorFace, +z by default). Nil for
 --- anything not a room.
 function QuaisWorld.roomEntry(room: any): Pos?
 	return byRoom(entries, room)
