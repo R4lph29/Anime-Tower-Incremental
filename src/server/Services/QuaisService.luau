@@ -334,7 +334,9 @@ end
 -- these templates and the number of steps owned). Empty when StairParts is
 -- missing: the fall rule then does nothing. Since tools/studio/stairs_187.luau
 -- every landing is a step (a Model with an Idx); a bare "Bloc palier" with a
--- Need is the older 170-step layout, still read.
+-- Need is the older 170-step layout, still read. Since
+-- tools/studio/park_zone2_stairs.luau the folder holds steps 1..88 only (the
+-- rest waits for zone 2 in ServerStorage.Zone2_Stairs_Parked).
 local stairSupports: { QuaisFall.Support }? = nil
 
 local function boxOf(item: Instance): (CFrame?, Vector3?)

@@ -491,7 +491,7 @@ around it keeps its size, so nothing else moves.
 
 A player who falls off the tower's stairs is put back on the step he fell
 from (`src/shared/Core/QuaisFall.luau`, tuning in `QuaisTuning.Stairs.fall`).
-The server reads the place's `ReplicatedStorage.StairParts` (the 187 steps,
+The server reads the place's `ReplicatedStorage.StairParts` (steps 1..88; 89..187 are parked in `ServerStorage.Zone2_Stairs_Parked` for zone 2,
 landings included, by their `Idx` attribute) as plain boxes;
 the client's local stair clones are never seen by it. A step counts only once
 owned (`Steps >= Idx`). Standing on a step or a palier records it as the safe

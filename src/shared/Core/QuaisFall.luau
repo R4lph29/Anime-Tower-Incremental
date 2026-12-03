@@ -5,7 +5,7 @@
 -- place's StairParts into plain `Support`s and calls `step` every frame.
 --
 -- A support is a flat box a player can stand on: a bought step (one of the
--- 170, `need` = its index) or a palier block (`need` = the steps to own for it
+-- tower's steps, `need` = its index) or a palier block (`need` = the steps to own for it
 -- to exist). It counts only once `owned >= need` (the next step is a ghost,
 -- the client draws it without collision).
 --   - standing on a support: that support becomes the safe spot;
