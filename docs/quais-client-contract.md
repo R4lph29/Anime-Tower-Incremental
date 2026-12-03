@@ -487,6 +487,31 @@ screen height. Each time the amount changes (`Gui.setMoney`), the whole bar
 (note and pill included, its `Body` frame) scales 1 -> 1.08 -> 1; the block
 around it keeps its size, so nothing else moves.
 
+## Rebirth
+
+Spec `docs/superpowers/specs/2026-12-02-rebirth-design.md`. The rebirth room
+lies behind the boss room (`QuaisWorld.rebirthRoom()`, the Studio model
+"E06b - Rebirth Room"), reached through a 14 x 16 doorway in the arena's back
+wall (`QuaisWorld.rebirthDoor()`, facing into the arena). It is no room of the
+session: `snapshot.room` stays absent there, `world.inZone` is true.
+
+- `snapshot.rebirth`: `count` (rebirths done), `price` (`{ m, e, text }`, the
+  money price of the next one, `QuaisSession.rebirthPrice(count)` =
+  `Rebirth.price x Rebirth.priceGrowth^count`), `doorOpen` (the boss of this
+  run is beaten, or a rebirth was done: the door stays open after it),
+  `canRebirth` (boss of this run beaten and the price held), `multiplier`
+  (the money multiplier now, `10^count`) and `nextMultiplier` (after one more).
+- Method `Rebirth()`: no argument. Answers `(true)` or `(false, reason)`:
+  `no_character`, `too_far` (not standing in the rebirth room), `boss` (the
+  boss of this run is not beaten: text `QuaisText.reasons.boss`),
+  `not_enough_money`, `rate_limited`, `bad_request`, `error`. On success the
+  server resets the run (stairs, money, jetons, every button level and tree
+  node, the doors, the boss of the run; the titles, the chest finds and the
+  count stay) and respawns the character at the place's spawn. A second click
+  answers `boss`: a double click resets once.
+- The panel of the rebirth room: `Workspace.Quais.Signs.Sign_rebirth`
+  (`QuaisWorld.rebirthSign()`, 20 x 10, facing the doorway), for the button.
+
 ## The fall off the stairs (server)
 
 A player who falls off the tower's stairs is put back on the step he fell

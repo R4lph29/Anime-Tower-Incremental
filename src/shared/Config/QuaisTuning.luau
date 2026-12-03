@@ -98,7 +98,8 @@ local QuaisTuning = {
 	-- money multiplier, so each rebirth asks for the same time of play.
 	Rebirth = {
 		moneyMultiplier = 10,
-		price = 1000000000, -- provisional, to be set at the simulator
+		-- the first rebirth: paid at the boss (run of 2026-12-05 (3) below)
+		price = 1500000000,
 		priceGrowth = 10,
 	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
@@ -299,6 +300,30 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-05 (3), THE FIRST REBIRTH PRICE (plan
+docs/superpowers/plans/2026-12-02-rebirth.md, Task 7: the first rebirth
+possible at the boss). The simulator now gives the money held when the boss
+falls (Result.moneyAtEnd); lune run sim prints it with the seconds of den
+income (registre + strikes, the state of the fight) still needed to hold
+Rebirth.price after the boss.
+
+Money held when the boss falls, seeds 0..9: 592M, 1.76B, 658M, 669M, 686M,
+580M, 620M, 669M, 600M, 658M (median 658M); den income at the boss 19.7M to
+46.0M/s (median 32.5M).
+
+Changed: Rebirth.price 1B (provisional) -> 1.5B; priceGrowth 10 (the money
+multiplier: each rebirth asks for the same time of play), so rebirth 2 costs
+15B, rebirth 3 150B. With 1.5B the first rebirth is paid 26 s of den income
+after the boss (median; 47 s at most, seeds 0 and 5; seed 1 holds it already).
+tests/QuaisSim.spec pins it: within 60 s on every seed, and at least 8 seeds
+of 10 still saving for it. 1B was paid within 21 s but needed no saving at
+all on more seeds; above about 1.76B the slowest seeds wait more than a minute.
+
+Unchanged: everything else (the run itself does not rebirth). Seeds 0..9:
+median 68.5 min (min 58.6, max 77.7), boss hit share 12.8 %; zone at its max
+18.4M/s, 184M/s after one rebirth (target 10M/s).
+]]
 
 --[[ Run of 2026-12-05 (2), TITLES AT STEP 77, BOSS AT STEP 88, IN THE TOWER
 (the user: the titles go to a new tower room E07 behind the door of step 77,

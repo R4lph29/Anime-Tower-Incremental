@@ -237,6 +237,30 @@ print(
 		BigNum.format(Income.perSecond(reborn, nil))
 	)
 )
+-- The first rebirth (QuaisTuning.Rebirth.price): the money held when the
+-- boss falls, and the seconds of den income (registre + strikes, the state of
+-- the fight) still needed to hold the price after it.
+local held, waits = {}, {}
+local rebirthPrice = BigNum.toNumber(
+	Pricing.upgradeCost(QuaisTuning.Rebirth.price, QuaisTuning.Rebirth.priceGrowth, 0)
+)
+for _, r in runs do
+	table.insert(held, r.moneyAtEnd)
+	local rate = math.max(r.bossIncomeDen, 1e-9)
+	table.insert(waits, math.max(0, (rebirthPrice - r.moneyAtEnd) / rate))
+end
+table.sort(held)
+table.sort(waits)
+print(
+	string.format(
+		"first rebirth %s: money held at the boss median %s (lowest %s); den seconds still needed after the boss median %.0f (max %.0f)",
+		BigNum.format(BigNum.new(rebirthPrice)),
+		BigNum.format(BigNum.new(median(held))),
+		BigNum.format(BigNum.new(held[1])),
+		median(waits),
+		waits[#waits]
+	)
+)
 -- Registre buttons bought before the first fight, and the longest run of one
 -- button bought in a row while another Registre button is not maxed yet.
 local function longestRun(order: { string }): (number, string)

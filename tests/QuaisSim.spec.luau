@@ -3,6 +3,7 @@ local QuaisSim = require("../tools/sim_quais/simulate")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local BigNum = require("../src/shared/Core/BigNum")
 local Pricing = require("../src/shared/Core/Pricing")
+local QuaisSession = require("../src/shared/Core/QuaisSession")
 
 local POLICY = "achat le plus rentable"
 
@@ -310,5 +311,23 @@ return {
 			assert(found ~= nil, id .. " is not a title")
 			assert(found.oneIn <= 600, id .. " is too rare for the reference")
 		end
+	end,
+
+	-- the rebirth (spec docs/superpowers/specs/2026-12-02-rebirth-design.md):
+	-- the first one is possible at the boss, on every seed: the money held
+	-- when the boss falls plus at most a minute of den income pays it; and it
+	-- is not given away: most seeds still save for it after the boss
+	["the first rebirth is paid at the boss, within a minute of the den, on every seed"] = function()
+		local price = BigNum.toNumber(QuaisSession.rebirthPrice(0))
+		local saving = 0
+		for seed, r in runsWithout("") do
+			assert(r.bossWon, `seed {seed - 1}: no win`)
+			local wait = math.max(0, (price - r.moneyAtEnd) / r.bossIncomeDen)
+			assert(wait <= 60, `seed {seed - 1}: {wait} s of den income after the boss`)
+			if r.moneyAtEnd < price then
+				saving += 1
+			end
+		end
+		assert(saving >= 8, `{saving} seeds of 10 still save for the first rebirth`)
 	end,
 }

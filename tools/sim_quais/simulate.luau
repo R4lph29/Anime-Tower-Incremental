@@ -172,6 +172,9 @@ export type Result = {
 	-- and in the den (the Registre plus the strikes)
 	bossIncome: number,
 	bossIncomeDen: number,
+	-- money held when the run ends (the boss beaten): what a rebirth starts
+	-- from (QuaisTuning.Rebirth.price)
+	moneyAtEnd: number,
 	-- strikes done in the den, in all
 	strikes: number,
 	-- items at MAX when the first fight starts, and the ids of those at MAX
@@ -1101,6 +1104,7 @@ local function run(policy: string, options: Options?): Result
 		roomSeconds = roomSeconds,
 		bossIncome = bossIncome,
 		bossIncomeDen = bossIncomeDen,
+		moneyAtEnd = BigNum.toNumber(money),
 		strikes = strikes,
 		chestsMaxed = chestsMaxed,
 		chestsMaxedIds = chestsMaxedIds,
