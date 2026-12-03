@@ -321,7 +321,14 @@ function QuaisView.hud(snap: any): Hud
 	local world = tbl(s.world)
 
 	local jetons = nil
-	if world.inZone == true then
+	-- the jetons pill shows once the room that gives them (the Caisses) is unlocked
+	local caissesUnlocked = false
+	for _, room in tbl(s.unlockedRooms) do
+		if room == "caisses" then
+			caissesUnlocked = true
+		end
+	end
+	if world.inZone == true and caissesUnlocked then
 		jetons = { text = textOf(s.jetons), perSecond = perSecond(s.jetonsPerSecond) }
 	end
 

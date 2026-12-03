@@ -41,6 +41,10 @@ local QuaisTuning = {
 	-- Climbing a flight lasts (its steps) x walkSecondsPerStep at walking speed
 	-- x1 (the Registre vitesse button divides it); a room already reached is
 	-- gone back to by teleport (the simulator's model, see its header).
+	-- Money a new player starts with: the first flight (stairs 1 to 11 cost 170
+	-- and a few cents of rounding) with a small margin, so the player reaches
+	-- the Registre door before needing money for anything else.
+	StartMoney = 175,
 	Stairs = {
 		base = 10,
 		growth = 1.0832,

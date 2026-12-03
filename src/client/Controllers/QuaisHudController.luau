@@ -5,8 +5,8 @@
 -- QuaisUi/Screen): the green money bar with the game's note sticking out of
 -- its left end and the amount on its right, the "+X/s" pill hanging on its
 -- bottom edge and, under them, the jetons pill (only when QuaisView.hud gives
--- jetons: inside the zone). The whole HUD scales shortly at each money proc
--- (Gui.proc). This controller only writes the labels the screen ships as
+-- jetons: inside the zone, once the Caisses are unlocked). The money bar and
+-- the jetons pill each scale shortly on their own gain (Gui.proc). This controller only writes the labels the screen ships as
 -- "<unbound>": Amount, Rate and JetonsText. The buttons that open the
 -- windows are the left menu (QuaisMenuController).
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -45,11 +45,19 @@ function QuaisHudController:KnitStart()
 	local rate = find("Rate") :: TextLabel
 	local jetonsText = find("JetonsText") :: TextLabel
 	local jetons = find("Jetons") :: GuiObject
+	local moneyBar = find("Money") :: GuiObject
 
 	local function render(snap: any)
 		local view = QuaisView.hud(snap)
+		-- each currency pops on its own gain only
 		if amount.Text ~= view.money and amount.Text ~= UNBOUND then
-			Gui.proc(hud :: GuiObject, 1.08)
+			Gui.proc(moneyBar, 1.08)
+		end
+		if view.jetons then
+			local text = string.format(T.jetons, view.jetons.text, view.jetons.perSecond)
+			if jetonsText.Text ~= text and jetonsText.Text ~= UNBOUND then
+				Gui.proc(jetons, 1.08)
+			end
 		end
 		Gui.setText(amount, view.money)
 		Gui.setText(rate, view.moneyPerSecond)

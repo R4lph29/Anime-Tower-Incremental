@@ -159,11 +159,18 @@ return {
 		assert(hud.moneyPerSecond == `+{outside.incomePerSecond.text}/s`, hud.moneyPerSecond)
 		assert(hud.jetons == nil, "no jetons outside the zone")
 
+		-- inside the zone but before the Caisses are unlocked: still no jetons
+		s.stairs = QuaisTuning.Stairs.roomSteps.caisses - 1
 		local inside = serverSnap(s, standIn("registre"))
 		assert(inside.world.inZone)
-		local jetons = assert(QuaisView.hud(inside).jetons)
+		assert(QuaisView.hud(inside).jetons == nil, "no jetons before the Caisses are unlocked")
+
+		-- once the stairs of the Caisses are owned the pill shows
+		s.stairs = QuaisTuning.Stairs.roomSteps.caisses
+		local unlocked = serverSnap(s, standIn("registre"))
+		local jetons = assert(QuaisView.hud(unlocked).jetons)
 		assert(jetons.text == "42", jetons.text)
-		assert(jetons.perSecond == `+{inside.jetonsPerSecond.text}/s`, jetons.perSecond)
+		assert(jetons.perSecond == `+{unlocked.jetonsPerSecond.text}/s`, jetons.perSecond)
 	end,
 
 	["hud: the stair counter at 0, 12 and the last step"] = function()

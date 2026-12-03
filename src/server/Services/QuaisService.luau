@@ -238,7 +238,7 @@ end
 local function addPlayer(player: Player)
 	if contexts[player] == nil then
 		-- one Random per player for the session, one for crate spots and attacks
-		contexts[player] = QuaisServerLogic.newContext(Random.new(), Random.new())
+		contexts[player] = QuaisServerLogic.newPlayerContext(Random.new(), Random.new())
 		-- the tower scripts wait for Steps before drawing the stairs
 		trySyncTower(player, contexts[player])
 	end
