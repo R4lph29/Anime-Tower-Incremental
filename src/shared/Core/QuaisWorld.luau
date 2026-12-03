@@ -221,6 +221,33 @@ do
 	crateArea = box(pos(a.center.x, caisses.floorY + h / 2, a.center.z), pos(a.size.x, h, a.size.z))
 end
 
+-- The rebirth room behind the boss room (QuaisWorldLayout.rebirthRoom): no
+-- room of the session, a box of its own, its door, spot and sign.
+local rebirthRoom: Box
+local rebirthDoor: Door
+local rebirthSpot: Pos
+local rebirthSign: Sign
+do
+	local R = L.rebirthRoom
+	local c, size = R.center, R.size
+	rebirthRoom = box(pos(c.x, c.y, c.z), pos(size.x, size.y, size.z))
+	local d = R.door
+	rebirthDoor = table.freeze({
+		center = pos(d.center.x, d.center.y, d.center.z),
+		facing = pos(d.facing.x, d.facing.y, d.facing.z),
+		width = d.width,
+		height = DOORS.height,
+		solid = false,
+	})
+	rebirthSpot = pos(R.spot.x, c.y - size.y / 2 + STAND, R.spot.z)
+	local sg = R.sign
+	rebirthSign = table.freeze({
+		center = pos(sg.center.x, sg.center.y, sg.center.z),
+		size = pos(sg.size.x, sg.size.y, sg.size.z),
+		facing = pos(sg.facing.x, sg.facing.y, sg.facing.z),
+	})
+end
+
 local bossRoom = roomById.boss
 local bossCenter = pos(bossRoom.center.x, bossRoom.floorY + L.boss.size.y / 2, bossRoom.center.z)
 
@@ -381,9 +408,39 @@ function QuaisWorld.board(id: any): Sign?
 end
 
 --- Whether `p` is in the zone: inside the tower's box or inside one of its
---- rooms (some lie partly outside the box).
+--- rooms, the rebirth room included (some lie partly outside the box).
 function QuaisWorld.inZone(p: any): boolean
-	return isPos(p) and (contains(tower, p) or QuaisWorld.roomAt(p) ~= nil)
+	return isPos(p)
+		and (contains(tower, p) or QuaisWorld.roomAt(p) ~= nil or contains(rebirthRoom, p))
+end
+
+--- The rebirth room's volume above its floor (QuaisWorldLayout.rebirthRoom).
+function QuaisWorld.rebirthRoom(): Box
+	return rebirthRoom
+end
+
+--- Whether `p` stands in the rebirth room; false for a broken position.
+function QuaisWorld.inRebirthRoom(p: any): boolean
+	return isPos(p) and contains(rebirthRoom, p)
+end
+
+--- The door from the boss room to the rebirth room, in the boss room's back
+--- wall, facing into the arena (open once the boss of the run is beaten:
+--- QuaisSession.rebirthDoorOpen; the client draws it).
+function QuaisWorld.rebirthDoor(): Door
+	return rebirthDoor
+end
+
+--- Where a character stands to rebirth (root part height): the middle of
+--- the rebirth room's floor circle.
+function QuaisWorld.rebirthSpot(): Pos
+	return rebirthSpot
+end
+
+--- The panel of the rebirth room the client draws the rebirth button on
+--- (`Workspace.Quais.Signs.Sign_rebirth`).
+function QuaisWorld.rebirthSign(): Sign
+	return rebirthSign
 end
 
 -- A draw of the rng in [0, 1]; a broken rng gives the middle.

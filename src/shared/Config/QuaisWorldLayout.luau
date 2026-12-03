@@ -380,6 +380,42 @@ local QuaisWorldLayout = {
 		buyRange = 7,
 	},
 
+	-- The rebirth room: "E06b - Rebirth Room" of the Studio place, built
+	-- behind the boss room (spec docs/superpowers/specs/2026-12-02-rebirth-design.md)
+	-- in E06's construction (limestone shell, threshold, ribs, four amber
+	-- lamps, a "Rebirth" sign over its doorway on the arena side), only as big
+	-- as it needs: 24 x 20 inside, 22 high. Its doorway is cut 14 x 16 in
+	-- E06's back wall, off the wall's middle (the emblem and medallions keep
+	-- theirs; the four foam inlays that crossed it wait in
+	-- ServerStorage.Zone1_Parked_Decor). It is no room of the session (no
+	-- steps, no door to buy): its door opens once the boss of the run is
+	-- beaten, and stays open after a first rebirth (QuaisSession.rebirthDoorOpen;
+	-- the client draws it). Measured by raycasts from its floor's centre:
+	-- x 5071.52 (its side of E06's back wall, the doorway) to 5091.52 (its back
+	-- wall), z -47.83 to -23.81, floor top y 361.58, ceiling y 383.58.
+	rebirthRoom = {
+		center = { x = 5081.52, y = 372.58, z = -35.82 },
+		size = { x = 20.0, y = 22.0, z = 24.02 },
+		doorFace = { x = -1, y = 0, z = 0 },
+		-- the doorway's middle on the arena side of E06's back wall, 8 studs
+		-- over the arena's floor, facing into the arena; 14 wide, 16 high
+		door = {
+			center = { x = 5070.517, y = 369.583, z = -36.193 },
+			facing = { x = -0.99947, y = 0, z = -0.03242 },
+			width = 14,
+		},
+		-- the middle of its floor circle (Cercle du rebirth), where the player
+		-- stands to rebirth
+		spot = { x = 5081.01, z = -35.85 },
+		-- the panel the client draws the rebirth button on: off the back wall
+		-- by 1.5 studs, facing the doorway, its middle 7.3 over the floor
+		sign = {
+			center = { x = 5089.77, y = 368.88, z = -35.57 },
+			size = { x = 20, y = 10, z = 0.5 },
+			facing = { x = -1, y = 0, z = 0 },
+		},
+	},
+
 	boss = {
 		name = "Captain Bramble",
 		size = { x = 8, y = 12, z = 8 }, -- the dummy, standing on the room centre

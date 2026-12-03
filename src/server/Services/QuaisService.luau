@@ -397,7 +397,8 @@ fallCheck = function(player: Player, ctx: Context, pos: Pos?)
 		state = QuaisFall.new()
 		fallStates[player] = state
 	end
-	local inRoom = pos ~= nil and QuaisWorld.roomAt(pos) ~= nil
+	-- the rebirth room is no room of the session, but no stair either
+	local inRoom = pos ~= nil and (QuaisWorld.roomAt(pos) ~= nil or QuaisWorld.inRebirthRoom(pos))
 	local active = pos ~= nil and not inRoom
 	local target = QuaisFall.step(state, pos, supports, ctx.session.stairs, active)
 	if target then

@@ -15,7 +15,9 @@
 -- titles at 77, the boss at 88): nothing is built away from the tower, no
 -- floor, no ground, no exit prompt; the player walks in through the open
 -- door, and nothing teleports into a room. Only their signs stand inside
--- (parts of Workspace.Quais.Signs, off the walls, not of the tower). The den
+-- (parts of Workspace.Quais.Signs, off the walls, not of the tower). The
+-- rebirth room behind the boss room gets its panel too, `Sign_rebirth`
+-- (QuaisWorld.rebirthSign); its door is drawn by the client. The den
 -- also gets, in Workspace.Quais.Den, the placeholders the client dresses: the
 -- strike square (a floor marking and a border; the character standing on it
 -- strikes, QuaisServerLogic.step reads the position, no touch part), the
@@ -271,6 +273,8 @@ local function build(): Folder
 			signPart(signs, room.id, sign)
 		end
 	end
+	-- the rebirth room's panel (the client draws the rebirth button on it)
+	signPart(signs, "rebirth", QuaisWorld.rebirthSign())
 
 	buildDen(folder)
 

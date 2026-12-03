@@ -154,6 +154,18 @@ local REAL_BOSS = {
 	ceiling = 383.58,
 }
 
+-- the inner faces of the rebirth room of the Studio place ("E06b - Rebirth
+-- Room", built behind E06's back wall), measured there by raycasts from its
+-- floor's centre. Its door is on its -x face, in E06's back wall.
+local REAL_REBIRTH = {
+	xMin = 5071.52, -- the doorway (the rebirth room's side of E06's back wall)
+	xMax = 5091.52, -- its back wall
+	zMin = -47.83,
+	zMax = -23.81,
+	floor = 361.58,
+	ceiling = 383.58,
+}
+
 -- the client's titles page (QuaisTitlesBoardController): mounted on the titres
 -- sign, this far from its centre in world studs, this wide and high
 local PAGE_OFFSET = { x = -15, y = 0, z = -1 }
@@ -1061,6 +1073,101 @@ return {
 		-- coming in through the door is out of reach: the fight starts on purpose
 		local entry = assert(QuaisWorld.roomEntry("boss"))
 		assert(not QuaisWorld.within(entry, QuaisWorld.bossCenter(), Boss.hitRange))
+	end,
+
+	["the rebirth room lies behind the boss room, its measured faces"] = function()
+		local room = QuaisWorld.rebirthRoom()
+		assert(table.isfrozen(room))
+		local x1, x2 = minMax(room, "x")
+		local y1, y2 = minMax(room, "y")
+		local z1, z2 = minMax(room, "z")
+		assert(math.abs(x1 - REAL_REBIRTH.xMin) < 0.01 and math.abs(x2 - REAL_REBIRTH.xMax) < 0.01)
+		assert(
+			math.abs(y1 - REAL_REBIRTH.floor) < 0.01 and math.abs(y2 - REAL_REBIRTH.ceiling) < 0.01
+		)
+		assert(math.abs(z1 - REAL_REBIRTH.zMin) < 0.01 and math.abs(z2 - REAL_REBIRTH.zMax) < 0.01)
+		-- behind the boss room: past its back wall, farther from the tower
+		local boss = assert(QuaisWorld.room("boss"))
+		local _, bossBack = minMax(boss, "x")
+		assert(x1 >= bossBack, "the rebirth room starts inside the boss room")
+		local tower = QuaisWorld.tower()
+		local function fromTower(b: Box): number
+			return math.abs(b.center.x - tower.center.x) + math.abs(b.center.z - tower.center.z)
+		end
+		assert(fromTower(room) > fromTower(boss), "not behind the boss room")
+		-- in no other room, and none of them is in it
+		for _, other in QuaisWorld.rooms() do
+			assert(not overlaps(room, other), `the rebirth room overlaps {other.id}`)
+		end
+		-- only as big as it needs: about 20 x 24 inside
+		assert(room.size.x <= 24 and room.size.z <= 26)
+	end,
+
+	["the rebirth door: a 14 wide doorway in the boss room's back wall, facing the arena"] = function()
+		local door = QuaisWorld.rebirthDoor()
+		assert(table.isfrozen(door))
+		assert(door.width == 14 and door.height == 16 and not door.solid)
+		local f = door.facing
+		assert(f.y == 0 and math.abs(f.x * f.x + f.z * f.z - 1) < 1e-3)
+		assert(f.x < -0.99, "the door faces the boss room (west)")
+		-- on the boss room's back wall, its foot on the arena's floor
+		local boss = assert(QuaisWorld.room("boss"))
+		assert(inside(boss, door.center, { "x", "y", "z" }), "the door is not in the boss room")
+		assert(math.abs(door.center.y - door.height / 2 - boss.floorY) < 0.01)
+		local room = QuaisWorld.rebirthRoom()
+		local x1 = minMax(room, "x")
+		assert(x1 - door.center.x > 0 and x1 - door.center.x < 1.5, "a wall's thickness away")
+		-- the doorway opens into the rebirth room
+		local z1, z2 = minMax(room, "z")
+		assert(door.center.z > z1 + 7 and door.center.z < z2 - 7)
+		-- and it does not stand on the boss dummy, nor on the boss room's own door
+		assert(
+			not overlaps(
+				{ center = door.center, size = { x = 1, y = door.height, z = door.width } },
+				QuaisWorld.bossPart()
+			)
+		)
+	end,
+
+	["the rebirth spot: on the rebirth room's floor, the room counts as in the zone"] = function()
+		local spot = QuaisWorld.rebirthSpot()
+		local room = QuaisWorld.rebirthRoom()
+		assert(inside(room, spot, { "x", "y", "z" }), "the spot is not in the rebirth room")
+		assert(math.abs(spot.y - (REAL_REBIRTH.floor + STAND)) < 0.01, "standing on the floor")
+		assert(QuaisWorld.inRebirthRoom(spot))
+		assert(QuaisWorld.inZone(spot))
+		-- the rebirth room is no room of the session
+		assert(QuaisWorld.roomAt(spot) == nil)
+		assert(not QuaisWorld.inRebirthRoom(QuaisWorld.bossCenter()))
+		assert(not QuaisWorld.inRebirthRoom(assert(QuaisWorld.landing("boss"))))
+		for _, bad in { nil, 1, "x", { x = 0 / 0, y = 0, z = 0 } } :: { any } do
+			assert(not QuaisWorld.inRebirthRoom(bad))
+		end
+	end,
+
+	["the rebirth sign: inside the rebirth room, facing the way in, off the back wall"] = function()
+		local sign = QuaisWorld.rebirthSign()
+		assert(sign.size.x == 20 and sign.size.y == 10 and sign.size.z == 0.5)
+		assert(sign.facing.x == -1 and sign.facing.z == 0, "facing the doorway")
+		local room = QuaisWorld.rebirthRoom()
+		local hx, hz = sign.size.z / 2, sign.size.x / 2
+		for _, sx in { -1, 1 } do
+			for _, sy in { -1, 1 } do
+				for _, sz in { -1, 1 } do
+					local corner = {
+						x = sign.center.x + sx * hx,
+						y = sign.center.y + sy * sign.size.y / 2,
+						z = sign.center.z + sz * hz,
+					}
+					assert(inside(room, corner, { "x", "y", "z" }), "the sign leaves the room")
+				end
+			end
+		end
+		local _, back = minMax(room, "x")
+		local gap = back - (sign.center.x + hx)
+		assert(gap > 1 and gap < 2, `{gap} studs off the back wall`)
+		-- the spot is in front of it
+		assert(QuaisWorld.rebirthSpot().x < sign.center.x - 5)
 	end,
 
 	["boss centre is in the boss room"] = function()
