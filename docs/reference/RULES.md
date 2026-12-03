@@ -52,3 +52,31 @@ Read this before any design, UI, room, economy or tree change. Every time the us
 
 ## Titles per roll (user, 2026-12-03)
 32. A roll gives ONE title by default. Three titles per roll comes from a merchant upgrade bought in the shop (the "marchand" upgrade), not from the start. The HUD shows one reel until the upgrade is owned, then three. Never make three the base value.
+
+## Room height (user, 2026-12-03)
+33. Rooms must be taller, not only wider: the current ceilings feel very low. Measure the free height above each room's floor before changing it, and stop at the next floor's structure (report the largest height that stays clear, the tower's landings and doors must still line up).
+
+## Chest rooms: fixed price per hit (user, 2026-12-03)
+34. In a chest room (Smugglers' Den and later chest rooms) the money of a hit is a FIXED number set by the room (for example 100 per hit), never a fraction of the Registre payout or of the money per second. It must not climb as the player earns more. Things that raise what a hit gives are only what the player buys or finds (tree plates, found items' bonuses, rebirth x10). The only reason a price or a payout is higher is that the room is higher in the tower: the second chest room (a later floor) has its own, bigger fixed number. Same for any fixed price in a zone: it is data in the room's config, not a formula of the player's income.
+
+## Readable rooms, props, light (user, 2026-12-03, about the crates room)
+35. A big room is not enough: it must be READABLE at a glance. The game area is delimited (a marked pier/zone with a border, a different floor, posts or rope), and the crates only spawn inside it, where the player wants to pick them up. The player must not run around the whole room.
+36. Group what the player reads in one place, near the entry, facing him: the GUIDE sign and the upgrades panel side by side (not the guide at the far right and the panel on the left).
+37. Props are placed with intent (a stack of crates by the pier edge, a crane by the water, rope coils by the posts), never scattered at random. If a prop does not help the room read, remove it.
+38. Props and crates must look good: model them in Blender through the asset skills (game-asset-modeling, reference-modeling, uv-guided-texturing, use-3d-software, environment-artist; and roblox-3d-model for the Roblox export), or ask ForgeGUI when its credits are back. Never plain boxes. Uploading a model needs the user's OK.
+39. Every upgrade button has its own icon (Crate Value, Spawn...): generate it with Codex, never reuse an unfit kit sprite. Uploading needs the user's OK.
+40. No flicker: no two faces at the same place (z-fighting). Every decal/trim sits at least 0.05 stud off the surface it covers; check every room for coplanar faces after building.
+41. Light is even and soft: no wall flooded with light while the rest is dark. Lamps on both sides with the same range and brightness, warm, low; check the room in Play from the entry before saying it is done.
+
+## How to work on this game (process, user, 2026-12-03)
+45. For every Roblox task, first load the skills that fit (roblox-map for any room, map or stairs; roblox-ui + stud-ui-clean-roblox for any screen; rk-plan, rk-kit, rk-blockout, rk-lumiere for rooms; game-asset-modeling, reference-modeling, uv-guided-texturing, use-3d-software, environment-artist and roblox-3d-model for any Blender prop or crate; codex-image:generate for icons). Say which skills were loaded and what each made you do, in the report.
+46. Split big work between agents by role (Sonnet for screens, Opus for rooms/economy/Blender), each brief names the rules to read first. Verify each report yourself (gates, captures, rendered images) before telling the user it is done.
+47. Look at every reference image before building (docs/reference/), and compare the Play result with it. Never say a thing is done without seeing it in Studio or the render; if the 3D view is black, say so instead of claiming success.
+48. Assets (uploads, icons, models) go to Roblox only after the user's OK in chat.
+
+## Imported props look like their Blender render (user, 2026-12-03)
+49. An imported Blender prop must look in Studio like its Blender render, not only have the same shape.
+    - The place grades every colour: Lighting.ColorCorrection adds saturation +0.2, contrast +0.08 and a warm tint, and Brightness is 2.5. A raw wood texture therefore comes out bright orange.
+    - Compare a close Studio capture with the render. Fix the TEXTURE, not the place's lighting: pre-grade it with `assets/models/quais_props/_src/studio_grade.py`, upload it with the user's OK, then swap it in with `tools/studio/prop_textures_graded.luau`.
+    - A MeshPart's Color does not tint its TextureID, so do not try to fix the colour that way.
+    - Also look at each imported piece from above. Check it sits the right way round: each post on its own spot, and no rope hanging in the air.
