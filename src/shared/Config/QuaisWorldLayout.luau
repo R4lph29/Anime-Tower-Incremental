@@ -36,6 +36,28 @@ local QuaisWorldLayout = {
 			-- studs inside the door face (+z) where roomEntry stands
 			entryInset = 4,
 		},
+		-- Smugglers' Den: the decorated room E05 "Chambre des cartes" of the
+		-- Studio place, floor top y 287.33, centred on its floor
+		den = {
+			center = { x = 5026.18, y = 296.33, z = -146.70 },
+			size = { x = 32, y = 18, z = 32 },
+			entryInset = 4,
+		},
+	},
+
+	-- Smugglers' Den: the strike square at the room's centre, on the floor.
+	-- A player standing in it (box test on the server) gets the strikes.
+	strikeSquares = {
+		den = {
+			center = { x = 5026.18, y = 287.33, z = -146.70 },
+			size = { x = 10, y = 4, z = 10 },
+		},
+	},
+
+	-- Smugglers' Den: the floating Smuggler's Chest, centre of its volume,
+	-- above the strike square (the hammer hits it from the square)
+	chests = {
+		den = { center = { x = 5026.18, y = 293.33, z = -146.70 } },
 	},
 
 	room = {
