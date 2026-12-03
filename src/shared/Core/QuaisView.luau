@@ -555,7 +555,6 @@ function QuaisView.denBonuses(snap: any): DenBonuses?
 		tree = {
 			bonusRow(B.speed, effects.strikeSpeed),
 			bonusRow(B.luck, effects.strikeLuck),
-			bonusRow(B.jetons, effects.jetonsMult),
 			bonusRow(B.money, effects.moneyMult),
 		},
 	}

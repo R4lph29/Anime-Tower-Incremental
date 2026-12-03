@@ -434,7 +434,7 @@ return {
 	-- bonus page -----------------------------------------------------------------
 	["denBonuses: x1 everywhere at the start, the finds and the tree add up"] = function()
 		local fresh = assert(QuaisView.denBonuses(snap(QuaisSession.new())))
-		assert(fresh.title == "Bonuses" and #fresh.finds == 3 and #fresh.tree == 4)
+		assert(fresh.title == "Bonuses" and #fresh.finds == 3 and #fresh.tree == 3)
 		for _, row in fresh.finds do
 			assert(row.value == "x1" and not row.active, row.name)
 		end
@@ -453,7 +453,8 @@ return {
 		assert(byName["Strike speed"].value == "x1.25" and byName["Strike speed"].active)
 		assert(byName["Luck"].value == "x1.5")
 		assert(byName["Money"].value == "x1.5")
-		assert(byName["Jetons"].value == "x1" and not byName["Jetons"].active)
+		-- no plate gives jetons any more: the page has no such row
+		assert(byName["Jetons"] == nil and #view.tree == 3, #view.tree)
 		local snapshot = snap(QuaisSession.new())
 		snapshot.smugglersDen.mult = { money = 1.3, jetons = 2, luck = 1.25 }
 		local found = assert(QuaisView.denBonuses(snapshot))

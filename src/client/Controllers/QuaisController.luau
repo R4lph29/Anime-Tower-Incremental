@@ -184,7 +184,12 @@ function QuaisController:KnitStart()
 	end))
 	trove:Add(service.Notice:Connect(function(notice: any)
 		local text = QuaisView.notice(notice)
-		if text then
+		if text and notice.kind == "title" then
+			-- the reel keeps the title back until it stops
+			if not Knit.GetController("QuaisReelController"):HoldNotice(text) then
+				QuaisController.Toast:Fire(text)
+			end
+		elseif text then
 			QuaisController.Toast:Fire(text)
 		end
 	end))

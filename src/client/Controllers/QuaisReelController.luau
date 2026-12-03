@@ -33,6 +33,7 @@ local QuaisReelController = Knit.CreateController({
 
 local window: Gui.Window? = nil
 local rollNow: (() -> ())? = nil
+local holdNotice: ((text: string) -> boolean)? = nil
 
 local function color3(c: QuaisView.Color): Color3
 	return Color3.fromRGB(c.r, c.g, c.b)
@@ -52,6 +53,13 @@ function QuaisReelController:Open()
 	end
 end
 
+--- Keeps a new-title notice back while the reel spins, so it does not spoil the
+--- result: true when it was kept (it shows after the stop if the window is
+--- closed, else the highlight says it).
+function QuaisReelController:HoldNotice(text: string): boolean
+	return holdNotice ~= nil and holdNotice(text)
+end
+
 --- Opens the window and rolls once (the server refuses it outside the titres or
 --- before the cooldown: the toast says why).
 function QuaisReelController:Roll()
@@ -66,11 +74,13 @@ function QuaisReelController:KnitStart()
 	local trove = quais.Trove
 
 	local w = Gui.window(quais.Root, "TitleReel", R.title, {
-		size = UDim2.new(0.5, 0, 0.5, 0),
+		-- as high as its content: the title bar, the reel, the won line, the
+		-- effect line, the buttons and the hint
+		size = UDim2.new(0.5, 0, 0, 336),
 		position = UDim2.new(0.5, 0, 0.5, 0),
 		anchor = Vector2.new(0.5, 0.5),
-		min = Vector2.new(360, 330),
-		max = Vector2.new(660, 440),
+		min = Vector2.new(360, 336),
+		max = Vector2.new(660, 336),
 	})
 	window = w
 
@@ -154,6 +164,27 @@ function QuaisReelController:KnitStart()
 	})
 
 	local rolling = false
+	-- a new-title notice that came while the reel spins waits for its stop
+	local heldNotices: { string } = {}
+
+	local function release()
+		rolling = false
+		local held = heldNotices
+		heldNotices = {}
+		-- the open window already shows the won title; a closed one says it
+		if not w:isOpen() then
+			for _, text in held do
+				quais.Toast:Fire(text)
+			end
+		end
+	end
+	holdNotice = function(text: string): boolean
+		if rolling then
+			table.insert(heldNotices, text)
+			return true
+		end
+		return false
+	end
 	local spin: RBXScriptConnection? = nil
 	local cardsById: { [string]: QuaisView.ReelCard } = {}
 
@@ -196,7 +227,7 @@ function QuaisReelController:KnitStart()
 	end
 
 	local function finish(card: QuaisView.ReelCard)
-		rolling = false
+		release()
 		Gui.setText(wonName, `{R.won}: {card.name}`)
 		wonName.TextColor3 = color3(card.color)
 		Gui.setText(wonEffect, `{card.effect}  ·  {card.odds}`)
@@ -213,12 +244,13 @@ function QuaisReelController:KnitStart()
 		end
 		local plan = TitleReel.plan(pool, titleId, Random.new(), duration)
 		if plan == nil then
-			rolling = false
+			release()
 			return
 		end
 		buildStrip(plan.cards)
 		place(1)
-		Gui.setText(wonName, "")
+		Gui.setText(wonName, R.rolling)
+		wonName.TextColor3 = Gui.colors.muted
 		Gui.setText(wonEffect, "")
 		local started = os.clock()
 		local last = 1
@@ -255,11 +287,11 @@ function QuaisReelController:KnitStart()
 				playedByRoll[extra] = true
 				play(extra)
 			else
-				rolling = false
+				release()
 			end
 		end, "RollTitle")
 		if not sent then
-			rolling = false
+			release()
 		end
 	end
 

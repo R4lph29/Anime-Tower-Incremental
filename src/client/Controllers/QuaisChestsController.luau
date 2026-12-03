@@ -441,6 +441,8 @@ function QuaisChestsController:KnitStart()
 		end
 		for i, ui in bonusRows do
 			local row = rows[i]
+			ui.name.Visible = row ~= nil
+			ui.value.Visible = row ~= nil
 			if row then
 				Gui.setText(ui.name, row.name)
 				Gui.setText(ui.value, row.value)
