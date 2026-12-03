@@ -611,9 +611,13 @@ function QuaisPanelController:KnitStart()
 		if hud.room ~= nil and type(snap) == "table" and type(snap.room) == "string" then
 			room = snap.room
 		end
-		-- the Smugglers' Den has its loot board (QuaisChestsController), not
-		-- this sign
-		if room == "den" then
+		-- the Smugglers' Den has its loot board (QuaisChestsController) and the
+		-- boss room its fight window (QuaisBossController): no sign here. A room
+		-- whose panel has nothing to show but its name gets no sign either.
+		if room == "den" or room == "boss" then
+			room = nil
+		end
+		if room ~= nil and #QuaisView.panel(snap).rows == 0 then
 			room = nil
 		end
 		place(room)
