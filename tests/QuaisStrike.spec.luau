@@ -1,7 +1,7 @@
 --!strict
 -- The timing of a strike (Core/QuaisStrike): the three beats of the arm, the
 -- free-running loop and its impact, the nudge towards the server's strikes,
--- the period from the tree, the flight of a found item and the shake.
+-- the period from the tree, and the shake.
 local QuaisStrike = require("../src/shared/Core/QuaisStrike")
 
 local function near(a: number, b: number, eps: number?): boolean
@@ -143,23 +143,6 @@ return {
 		local asSet = QuaisStrike.period({ tree = { owned = { plus_coffres_1 = true } } })
 		assert(near(asSet, fast))
 		assert(near(QuaisStrike.period(nil), 1))
-	end,
-
-	["the found item rises out of the chest then flies to the board and fades"] = function()
-		local start = QuaisStrike.pop(0)
-		assert(start.rise == 0 and start.travel == 0 and start.alpha == 1 and not start.done)
-		local mid = QuaisStrike.pop(QuaisStrike.POP_RISE)
-		assert(near(mid.rise, 1) and mid.travel == 0, "out of the chest before it travels")
-		local flying = QuaisStrike.pop(QuaisStrike.POP_RISE + QuaisStrike.POP_TRAVEL / 2)
-		assert(flying.travel > 0 and flying.travel < 1 and flying.alpha == 1)
-		local last = QuaisStrike.pop(QuaisStrike.POP_RISE + QuaisStrike.POP_TRAVEL)
-		assert(last.done and near(last.travel, 1) and near(last.alpha, 0))
-		local before = 0
-		for i = 0, 100 do
-			local state = QuaisStrike.pop((QuaisStrike.POP_RISE + QuaisStrike.POP_TRAVEL) * i / 100)
-			assert(state.travel >= before - 1e-9, "never goes back")
-			before = state.travel
-		end
 	end,
 
 	["the shake is 1 at the impact and gone after its time"] = function()

@@ -160,28 +160,6 @@ function QuaisStrike.period(snap: any): number
 	return seconds
 end
 
--- The found item's flight ---------------------------------------------------------
-
-QuaisStrike.POP_RISE = 0.3 -- seconds: out of the chest, up
-QuaisStrike.POP_TRAVEL = 1.1 -- seconds: from there to the board
-
---- Where a find is `t` seconds after the impact: `rise` 0..1 (out of the chest,
---- fast then slowing, with a small overshoot), `travel` 0..1 (towards the
---- board, slow then fast) and `alpha` 0..1 (opaque, then fading as it arrives).
---- `done` once it has arrived.
-function QuaisStrike.pop(t: number): { rise: number, travel: number, alpha: number, done: boolean }
-	local rise = math.clamp(t / QuaisStrike.POP_RISE, 0, 1)
-	local overshoot = 1 + 0.12 * math.sin(math.pi * rise)
-	local travel = math.clamp((t - QuaisStrike.POP_RISE) / QuaisStrike.POP_TRAVEL, 0, 1)
-	local alpha = if travel < 0.7 then 1 else 1 - (travel - 0.7) / 0.3
-	return {
-		rise = easeOut(rise) * overshoot,
-		travel = easeIn(travel),
-		alpha = alpha,
-		done = t >= QuaisStrike.POP_RISE + QuaisStrike.POP_TRAVEL,
-	}
-end
-
 --- How hard the chest shakes `t` seconds after an impact: 1 at the impact,
 --- 0 from SHAKE_TIME on.
 QuaisStrike.SHAKE_TIME = 0.32

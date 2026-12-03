@@ -3,7 +3,8 @@
 -- of it local to this player (nothing is replicated, nothing is uploaded).
 --
 --  * The loot board: the screen LootBoard (built by roblox-ui, ui/LootBoard.json)
---    on a SurfaceGui of Workspace.Quais.Den.BoardSupport_den, written from
+--    on a BillboardGui over Workspace.Quais.Den.BoardSupport_den, a page that
+--    floats (a slow bob) and always faces the camera, written from
 --    QuaisView.lootBoard: title, "chests broken", ten item rows, money per hit.
 --    No progress bar anywhere.
 --  * The Smuggler's Chest: built from simple Parts, floating and slowly turning
@@ -16,15 +17,19 @@
 --    and is nudged by the server's strike counter so that its impact is the
 --    moment a strike counts. `Hammer` below is the placeholder a real
 --    animation can replace: it is the only code that touches the arm.
---  * The find: at each new `lastFinds.seq` the item pops out of the chest and
---    flies up to the board, its name in the colour of its rarity.
+--  * The finds: a stack of toasts at the bottom right of the screen, one per
+--    item received (name in its rarity colour, +N, xTotal). They come from the
+--    rise of each item's count between two snapshots (Core/QuaisFinds), so no
+--    find is missed when the chest is broken fast.
 -- The server decides everything: this reads the snapshot and never sends.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local QuaisFinds = require(ReplicatedStorage.Shared.Core.QuaisFinds)
 local QuaisStrike = require(ReplicatedStorage.Shared.Core.QuaisStrike)
 local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
@@ -35,6 +40,15 @@ local T = QuaisText.ui
 
 local WAIT = 30 -- seconds to wait for the den's parts to replicate
 local FACE_SPEED = 10 -- how fast the character turns to the chest
+local BOARD_STUDS = Vector2.new(14, 8) -- the loot page's size in the world (boards.den.size)
+local BOARD_DISTANCE = 200 -- studs beyond which the page is not drawn
+local BOARD_BOB = 0.4 -- studs, how far the page floats up and down
+local BOARD_BOB_PERIOD = 4 -- seconds
+local TOAST_WIDTH = 280
+local TOAST_HEIGHT = 36
+local TOAST_GAP = 6
+local TOAST_MARGIN = 24 -- px from the bottom and right edges
+local TOAST_TOUCH_LIFT = 90 -- px more on touch devices (the jump button)
 
 local QuaisChestsController = Knit.CreateController({
 	Name = "QuaisChestsController",
@@ -325,12 +339,12 @@ function QuaisChestsController:KnitStart()
 	local striking = false
 	local period = 1
 	local lastStrikes: number? = nil
-	local lastSeq: number? = nil
+	local seen: { [string]: QuaisFinds.Seen }? = nil
 	local rig: Rig? = nil
 	local failed: { character: Model, retryAt: number }? = nil
 	local stopped = false -- the trove was cleaned: nothing may be added any more
 	local chest: Chest? = nil
-	local boardPart: BasePart? = nil
+	local boardGui: BillboardGui? = nil
 	local sinceImpact = math.huge
 	local elapsed = 0
 
@@ -342,12 +356,18 @@ function QuaisChestsController:KnitStart()
 	local lastStrikesText = ""
 
 	local function mountBoard(support: BasePart)
-		local surface = Screen.mountSurface("LootBoard", trove, support, Enum.NormalId.Front)
-		if surface == nil then
+		-- the anchor is only a point in the air: never seen, never in the way
+		support.Transparency = 1
+		support.CanCollide = false
+		support.CanQuery = false
+		support.CanTouch = false
+		local page = Screen.mountBillboard("LootBoard", trove, support, BOARD_STUDS, BOARD_DISTANCE)
+		if page == nil then
 			return
 		end
+		boardGui = page
 		local function find(name: string): Instance
-			local found = surface:FindFirstChild(name, true)
+			local found = page:FindFirstChild(name, true)
 			assert(found, `LootBoard has no {name}`)
 			return found
 		end
@@ -394,78 +414,164 @@ function QuaisChestsController:KnitStart()
 		end
 	end
 
-	-- the finds that pop out -----------------------------------------------------
+	-- the finds, at the bottom right ----------------------------------------------
 
-	type Pop = { part: Part, label: TextLabel, age: number, from: Vector3, to: Vector3 }
-	local pops: { Pop } = {}
+	type ToastUi = {
+		frame: Frame,
+		border: UIStroke,
+		name: TextLabel,
+		count: TextLabel,
+		total: TextLabel,
+	}
+	local stack = QuaisFinds.newStack()
+	local toastUi: { [QuaisFinds.Toast]: ToastUi } = {}
+	local toastList: Frame? = nil
+	local rowsById: { [string]: any } = {}
 
-	local function startPop(snap: any, find: any)
-		local current = chest
-		local support = boardPart
-		if current == nil or support == nil then
+	local function ensureToastList(): Frame?
+		if toastList then
+			return toastList
+		end
+		local playerGui = player:FindFirstChildOfClass("PlayerGui")
+		if playerGui == nil then
+			return nil
+		end
+		local lift = if UserInputService.TouchEnabled then TOAST_TOUCH_LIFT else 0
+		local screen = Gui.make("ScreenGui", {
+			Name = "QuaisFinds",
+			ResetOnSpawn = false,
+			IgnoreGuiInset = true,
+			DisplayOrder = 6,
+			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+		}, playerGui)
+		trove:Add(screen)
+		-- the stack grows upward: the newest at the bottom, the oldest above
+		local list = Gui.make("Frame", {
+			Name = "Finds",
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(1, 1),
+			Position = UDim2.new(1, -TOAST_MARGIN, 1, -(TOAST_MARGIN + lift)),
+			Size = UDim2.fromOffset(
+				TOAST_WIDTH,
+				QuaisFinds.MAX_TOASTS * (TOAST_HEIGHT + TOAST_GAP)
+			),
+		}, screen)
+		local layout = Gui.listLayout(list, TOAST_GAP)
+		layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+		layout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		toastList = list
+		return list
+	end
+
+	local function buildToast(list: Frame): ToastUi
+		local frame: Frame = Gui.make("Frame", {
+			Name = "FindToast",
+			BackgroundColor3 = Gui.colors.body,
+			BackgroundTransparency = Gui.GLASS,
+			BorderSizePixel = 0,
+			Size = UDim2.fromOffset(TOAST_WIDTH, TOAST_HEIGHT),
+		}, list)
+		Gui.corner(frame, 8)
+		local border = Gui.stroke(frame, Gui.colors.edge, 2)
+		local name = Gui.label(frame, {
+			Name = "Name",
+			Position = UDim2.fromOffset(10, 0),
+			Size = UDim2.new(1, -136, 1, 0),
+			TextSize = 20,
+			TextWrapped = false,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+		})
+		local count = Gui.label(frame, {
+			Name = "Count",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -64, 0.5, 0),
+			Size = UDim2.fromOffset(56, TOAST_HEIGHT),
+			TextSize = 22,
+			TextWrapped = false,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextColor3 = Gui.colors.gold,
+		})
+		local total = Gui.label(frame, {
+			Name = "Total",
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -10, 0.5, 0),
+			Size = UDim2.fromOffset(52, TOAST_HEIGHT),
+			TextSize = 18,
+			TextWrapped = false,
+			TextXAlignment = Enum.TextXAlignment.Right,
+			TextColor3 = Gui.colors.muted,
+		})
+		return { frame = frame, border = border, name = name, count = count, total = total }
+	end
+
+	-- every toast of the stack on screen, in order, with its fade
+	local function renderToasts(now: number)
+		local list = ensureToastList()
+		if list == nil then
 			return
 		end
-		local board = QuaisView.lootBoard(snap)
-		local color = Color3.new(1, 1, 1)
-		local name = tostring(find.id)
-		if board then
-			for _, row in board.rows do
-				if row.id == find.id then
-					color = Color3.fromRGB(row.color.r, row.color.g, row.color.b)
-					name = row.name
+		local live: { [QuaisFinds.Toast]: boolean } = {}
+		for index, toast in stack.toasts do
+			live[toast] = true
+			local ui = toastUi[toast]
+			if ui == nil then
+				ui = buildToast(list)
+				toastUi[toast] = ui
+			end
+			local row = rowsById[toast.id]
+			local name = if row then row.name else toast.id
+			local color = if row
+				then Color3.fromRGB(row.color.r, row.color.g, row.color.b)
+				else Gui.colors.text
+			if toast.shiny then
+				name = string.format(T.chests.shinyFind, name)
+				color = Gui.colors.gold
+			end
+			ui.frame.LayoutOrder = index
+			ui.name.Text = name
+			ui.name.TextColor3 = color
+			ui.border.Color = color
+			ui.count.Text = if toast.n >= 1 then string.format(T.chests.findCount, toast.n) else ""
+			ui.total.Text = string.format(T.chests.findTotal, toast.count)
+			local fade = 1 - QuaisFinds.alpha(toast, now)
+			ui.frame.BackgroundTransparency = Gui.GLASS + (1 - Gui.GLASS) * fade
+			ui.border.Transparency = fade
+			for _, label in { ui.name, ui.count, ui.total } do
+				label.TextTransparency = fade
+				local stroke = label:FindFirstChild("TextStroke")
+				if stroke and stroke:IsA("UIStroke") then
+					stroke.Transparency = fade
 				end
 			end
 		end
-		local shiny = find.shiny == true
-		if shiny then
-			name = string.format(T.chests.shinyFind, name)
-			color = Gui.colors.gold
+		for toast, ui in toastUi do
+			if not live[toast] then
+				ui.frame:Destroy()
+				toastUi[toast] = nil
+			end
 		end
-		local orb = part(
-			current.model.Parent :: Instance,
-			"Find",
-			Vector3.new(0.9, 0.9, 0.9) * (if shiny then 1.5 else 1),
-			color,
-			Enum.Material.Neon
-		)
-		orb.Shape = Enum.PartType.Ball
-		orb.CFrame = CFrame.new(current.base)
-		local tag = Gui.make("BillboardGui", {
-			Adornee = orb,
-			Size = UDim2.fromOffset(300, 40),
-			StudsOffsetWorldSpace = Vector3.new(0, 1.7, 0),
-			AlwaysOnTop = true,
-			LightInfluence = 0,
-		}, orb)
-		local label = Gui.label(tag, {
-			Size = UDim2.fromScale(1, 1),
-			Text = name,
-			TextSize = 26,
-			TextXAlignment = Enum.TextXAlignment.Center,
-			TextColor3 = color,
-		})
-		table.insert(pops, {
-			part = orb,
-			label = label,
-			age = 0,
-			from = current.base,
-			to = support.Position + support.CFrame.LookVector * 0.8,
-		})
 	end
 
-	local function stepPops(dt: number)
-		for i = #pops, 1, -1 do
-			local pop = pops[i]
-			pop.age += dt
-			local state = QuaisStrike.pop(pop.age)
-			if state.done then
-				pop.part:Destroy()
-				table.remove(pops, i)
-			else
-				local up = pop.from + Vector3.new(0, 3.2 * state.rise, 0)
-				pop.part.Position = up:Lerp(pop.to, state.travel)
-				pop.part.Transparency = 1 - state.alpha
-				pop.label.TextTransparency = 1 - state.alpha
+	local function stepToasts()
+		if #stack.toasts == 0 then
+			return
+		end
+		local now = os.clock()
+		QuaisFinds.step(stack, now)
+		renderToasts(now)
+	end
+
+	local function showFinds(finds: { QuaisFinds.Find })
+		local now = os.clock()
+		for _, find in finds do
+			local before = #stack.toasts
+			local toast = QuaisFinds.push(stack, find, now)
+			local merged = #stack.toasts == before and toastUi[toast] ~= nil
+			renderToasts(now)
+			local ui = toastUi[toast]
+			if merged and ui then
+				Gui.proc(ui.frame)
 			end
 		end
 	end
@@ -547,15 +653,17 @@ function QuaisChestsController:KnitStart()
 		sinceImpact += dt
 		stepHammer(dt)
 		moveChest()
-		stepPops(dt)
+		stepToasts()
+		local page = boardGui
+		if page and page.Parent then
+			-- the page floats: the Adornee's offset moves, not the part
+			page.StudsOffsetWorldSpace =
+				Vector3.new(0, math.sin(elapsed * 2 * math.pi / BOARD_BOB_PERIOD) * BOARD_BOB, 0)
+		end
 	end)
 	trove:Add(releaseRig)
 	trove:Add(function()
 		stopped = true
-		for _, pop in pops do
-			pop.part:Destroy()
-		end
-		table.clear(pops)
 		if chest then
 			chest.model:Destroy()
 		end
@@ -575,15 +683,18 @@ function QuaisChestsController:KnitStart()
 			QuaisStrike.serverStrike(clock)
 		end
 		lastStrikes = strikes
-		local find = den.lastFinds
-		if type(find) == "table" and type(find.seq) == "number" then
-			-- the first snapshot only learns the sequence: no effect for a find of before
-			if lastSeq ~= nil and find.seq ~= lastSeq then
-				startPop(snap, find)
+		-- every rise of an item's count is a find; the first snapshot only learns
+		local board = QuaisView.lootBoard(snap)
+		if board then
+			table.clear(rowsById)
+			for _, row in board.rows do
+				rowsById[row.id] = row
 			end
-			lastSeq = find.seq
-		elseif lastSeq == nil then
-			lastSeq = 0
+		end
+		local finds, nextSeen = QuaisFinds.diff(seen, den.items)
+		seen = nextSeen
+		if #finds > 0 then
+			showFinds(finds)
 		end
 		renderBoard(snap)
 	end
@@ -611,7 +722,6 @@ function QuaisChestsController:KnitStart()
 			return
 		end
 		if support and support:IsA("BasePart") then
-			boardPart = support
 			mountBoard(support)
 		else
 			warn("[Quais] the loot board's support is missing")
