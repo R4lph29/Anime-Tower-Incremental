@@ -20,6 +20,9 @@ local QuaisRequests = require("./QuaisRequests")
 -- selene: allow(incorrect_standard_library_use)
 local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
 
+-- selene: allow(incorrect_standard_library_use)
+local ArbreLayout = require("../Config/ArbreLayout")
+
 export type Pos = { x: number, y: number, z: number }
 export type Box = { center: Pos, size: Pos }
 export type Room = {
@@ -200,6 +203,53 @@ for _, room in realRooms do
 		room.center.z + face.z * (room.size.z / 2 - inset)
 	)
 end
+
+local tiles: { [string]: Box } = {}
+local walks: { Box } = {}
+do
+	local arbre = roomById.arbre
+	local T = L.tree
+	local function plateCentre(col: number, row: number): (number, number)
+		return arbre.center.x + col * T.columnSpacing,
+			arbre.center.z + T.firstRowZ + row * T.rowSpacing
+	end
+	for _, node in ArbreLayout do
+		local x, z = plateCentre(node.slot.col, node.slot.row)
+		tiles[node.id] = box(
+			pos(x, arbre.floorY + T.plateHeight / 2, z),
+			pos(T.plateSize, T.plateHeight, T.plateSize)
+		)
+	end
+	-- a flat strip between the facing edges of two linked plates (they share a
+	-- column or a row)
+	local byId: { [string]: ArbreLayout.Node } = {}
+	for _, node in ArbreLayout do
+		byId[node.id] = node
+	end
+	local half = T.plateSize / 2
+	for _, node in ArbreLayout do
+		for _, otherId in node.neighbours do
+			local other = byId[otherId]
+			local ax, az = plateCentre(node.slot.col, node.slot.row)
+			local bx, bz = plateCentre(other.slot.col, other.slot.row)
+			local y = arbre.floorY + T.walkHeight / 2
+			if node.slot.col == other.slot.col then
+				local lo, hi = math.min(az, bz) + half, math.max(az, bz) - half
+				table.insert(
+					walks,
+					box(pos(ax, y, (lo + hi) / 2), pos(T.walkWidth, T.walkHeight, hi - lo))
+				)
+			else
+				local lo, hi = math.min(ax, bx) + half, math.max(ax, bx) - half
+				table.insert(
+					walks,
+					box(pos((lo + hi) / 2, y, az), pos(hi - lo, T.walkHeight, T.walkWidth))
+				)
+			end
+		end
+	end
+end
+table.freeze(walks)
 
 local bossRoom = roomById.boss
 local bossCenter = pos(bossRoom.center.x, bossRoom.floorY + L.boss.size.y / 2, bossRoom.center.z)
@@ -427,6 +477,20 @@ function QuaisWorld.cratePosition(rng: Rng, _index: number): Pos
 		room.floorY + L.crate.size / 2,
 		room.center.z + (draw(rng) - 0.5) * span
 	)
+end
+
+--- The plate of a tree node on the arbre floor (ArbreLayout.slot on the
+--- layout's grid), or nil.
+function QuaisWorld.treeTile(nodeId: any): Box?
+	if type(nodeId) ~= "string" then
+		return nil
+	end
+	return tiles[nodeId]
+end
+
+--- The flat walkway strips between linked plates.
+function QuaisWorld.treeWalks(): { Box }
+	return walks
 end
 
 --- Centre of Capitaine Ronce, standing on the middle of the boss floor.

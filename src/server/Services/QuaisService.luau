@@ -410,6 +410,11 @@ fallCheck = function(player: Player, ctx: Context, pos: Pos?)
 	end
 end
 
+--- A player stepped on a tree plate: the same path as the BuyNode remote.
+function QuaisService:BuyNodeFor(player: Player, nodeId: string)
+	handle(player, "BuyNode", nodeId)
+end
+
 -- A door touch or an exit prompt (the room is the part's own, bound by
 -- QuaisWorldService): the pure decision, then the move; a refusal goes out as
 -- a Notice.

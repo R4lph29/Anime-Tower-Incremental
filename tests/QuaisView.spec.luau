@@ -124,8 +124,8 @@ local function everyView(value: any)
 	QuaisView.lootBoard(value)
 	QuaisView.boss(value)
 	QuaisView.titles(value)
-	QuaisView.treeLabel(value, "depart_argent")
-	QuaisView.treeLabel(value, "nope")
+	QuaisView.plate(value, "depart_argent")
+	QuaisView.plate(value, "nope")
 	QuaisView.roulette(value)
 end
 
@@ -297,13 +297,13 @@ return {
 		s.state.arbre.depart_argent = true
 		panel = QuaisView.panel(snap(s))
 		assert(rowById(panel.rows, "depart_argent").state == "maxed")
-		assert(rowById(panel.rows, "plus_argent_2").state == "buy") -- its argent price, held
-		local coffres = rowById(panel.rows, "plus_coffres_1")
-		assert(coffres.state == "poor", coffres.state) -- a jetons price, none held
-		assert(coffres.currency == QuaisText.currencies.jetons)
-		assert(rowById(panel.rows, "chance_contrebande_1").state == "locked")
-		s.jetons = costs.plus_coffres_1
-		assert(rowById(QuaisView.panel(snap(s)).rows, "plus_coffres_1").state == "buy")
+		assert(rowById(panel.rows, "plus_argent_2").state == "locked") -- no owned neighbour yet
+		local first = rowById(panel.rows, "argent_jetons_1")
+		assert(first.state == "poor", first.state) -- a jetons price, none held
+		assert(first.currency == QuaisText.currencies.jetons)
+		assert(rowById(panel.rows, "plus_coffres_1").state == "locked")
+		s.jetons = costs.argent_jetons_1
+		assert(rowById(QuaisView.panel(snap(s)).rows, "argent_jetons_1").state == "buy")
 	end,
 
 	["panel: walking gives an empty panel; the Smugglers' Den and boss give info"] = function()
@@ -707,54 +707,43 @@ return {
 		assert(not QuaisView.boss(snap(sessionIn("registre"))).visible)
 	end,
 
-	["tree: the money and jetons held, every node with its state, position and links"] = function()
-		local s = sessionIn("registre")
-		s.money = BigNum.new(1e6)
-		local view = QuaisView.tree(snap(s))
-		assert(view.title == "Skill Tree" and #view.nodes == #ArbreLayout)
-		local byId = {}
-		for i, node in view.nodes do
-			assert(node.id == ArbreLayout[i].id, "layout order")
-			assert(node.x >= 0 and node.x <= 1 and node.y >= 0 and node.y <= 1)
-			assert(node.name ~= "" and node.description ~= "")
-			byId[node.id] = node
-		end
-		-- from a room that is not the arbre: the window works anywhere
-		assert(byId.depart_argent.state == "buy" and byId.depart_argent.price == "200K")
-		assert(byId.depart_argent.currency == "money")
-		assert(byId.plus_argent_2.state == "locked")
-		assert(byId.plus_coffres_1.state == "locked")
-		assert(byId.depart_argent.affordable, "1M pays the 200K start")
-		assert(not byId.plus_argent_2.affordable, "20M is out of reach")
-		assert(not byId.plus_coffres_1.affordable, "no jetons")
-		s.state.arbre.depart_argent = true
-		view = QuaisView.tree(snap(s))
-		for _, node in view.nodes do
-			byId[node.id] = node
-		end
-		assert(byId.depart_argent.state == "owned" and byId.depart_argent.price == nil)
-		assert(byId.plus_argent_2.state == "poor", "linked but 20M is too much")
-		assert(byId.plus_argent_2.description == "Money x2", byId.plus_argent_2.description)
-		assert(byId.caisses_dorees_1.description == "5 % of crates are golden")
-		assert(view.money == snap(s).money.text and view.jetons == "0")
-		assert(QuaisView.tree(nil).nodes[1].state ~= nil, "a broken snapshot never raises")
-	end,
-
-	-- tree label ---------------------------------------------------------------
-	["treeLabel: buy, owned, locked, not enough"] = function()
+	-- tree plates --------------------------------------------------------------
+	["plate: name, effect line, price line and state of each plate"] = function()
 		local s = sessionIn("arbre")
 		s.money = BigNum.new(1e6)
-		local label = QuaisView.treeLabel(snap(s), "depart_argent")
-		assert(label.text == "Buy · 200K" and label.enabled, label.text)
-		label = QuaisView.treeLabel(snap(s), "plus_argent_2")
-		assert(label.text == "Locked" and not label.enabled, label.text)
+		local plate = assert(QuaisView.plate(snap(s), "depart_argent"))
+		assert(plate.state == "buy" and plate.name == "Start", plate.name)
+		assert(plate.effect == "Money x1.5", plate.effect)
+		assert(plate.price == "200K money", plate.price)
+		plate = assert(QuaisView.plate(snap(s), "argent_jetons_1"))
+		assert(plate.state == "locked" and plate.price == "800 jetons", plate.price)
 		s.state.arbre.depart_argent = true
-		label = QuaisView.treeLabel(snap(s), "depart_argent")
-		assert(label.text == "Owned" and not label.enabled, label.text)
-		label = QuaisView.treeLabel(snap(s), "plus_coffres_1")
-		assert(label.text == "Not enough" and not label.enabled, label.text)
-		label = QuaisView.treeLabel(snap(s), "nope")
-		assert(label.text == "Locked" and not label.enabled)
+		plate = assert(QuaisView.plate(snap(s), "depart_argent"))
+		assert(plate.state == "owned" and plate.price == "Owned", plate.price)
+		plate = assert(QuaisView.plate(snap(s), "argent_jetons_1"))
+		assert(plate.state == "poor", "linked but no jetons held")
+		s.jetons = 1000
+		plate = assert(QuaisView.plate(snap(s), "argent_jetons_1"))
+		assert(plate.state == "buy")
+		assert(QuaisView.plate(snap(s), "nope") == nil)
+		assert(QuaisView.plate(nil, "depart_argent") ~= nil, "a broken snapshot never raises")
+	end,
+
+	["plate: every plate has a name, an effect and a price, in English, one line each"] = function()
+		local s = sessionIn("arbre")
+		for _, node in ArbreLayout do
+			local plate = assert(QuaisView.plate(snap(s), node.id), node.id)
+			assert(plate.name ~= "" and plate.effect ~= "" and plate.price ~= "", node.id)
+			for _, text in { plate.name, plate.effect, plate.price } do
+				assert(not string.find(text, "\n", 1, true), `{node.id}: a line breaks`)
+			end
+			assert(
+				string.find(plate.price, node.currency == "argent" and "money" or "jetons"),
+				node.id
+			)
+		end
+		local plate = assert(QuaisView.plate(snap(s), "caisses_dorees_1"))
+		assert(plate.effect == "5 % of crates are golden", plate.effect)
 	end,
 
 	-- notices ------------------------------------------------------------------
@@ -879,7 +868,7 @@ return {
 		local aview = snap(a)
 		aview.tree.prices.depart_argent = { m = -2, e = 3, text = "-2K", currency = "argent" }
 		assert(rowById(QuaisView.panel(aview).rows, "depart_argent").state == "poor")
-		assert(not QuaisView.treeLabel(aview, "depart_argent").enabled)
+		assert(QuaisView.plate(aview, "depart_argent").state == "poor")
 	end,
 
 	-- roulette -----------------------------------------------------------------

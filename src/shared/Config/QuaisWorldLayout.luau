@@ -280,6 +280,26 @@ local QuaisWorldLayout = {
 		margin = 6, -- least distance from a crate's centre to a room edge
 	},
 
+	tree = {
+		-- the walk-on plates of the arbre room (ArbreLayout.slot gives the cell):
+		-- `rowSpacing` and `columnSpacing` centre to centre, row 0 at
+		-- `firstRowZ` from the room's centre (the entry side, -z), columns
+		-- -1, 0, 1 across x
+		plateSize = 8,
+		plateHeight = 0.4,
+		rimOutset = 0.5, -- the coloured rim shows this far outside the plate
+		rimHeight = 0.25,
+		rowSpacing = 10.5,
+		columnSpacing = 20,
+		firstRowZ = -17,
+		walkWidth = 2, -- the flat strip between two linked plates
+		walkHeight = 0.2,
+		-- studs from the root part to a plate's centre to buy its node: a plate
+		-- is bought by standing on it (its corner is about 6.4 away, a
+		-- neighbouring plate's centre at least 6.5 across the gap)
+		buyRange = 7,
+	},
+
 	boss = {
 		name = "Capitaine Ronce",
 		size = { x = 8, y = 12, z = 8 }, -- the dummy, standing on the room centre
@@ -293,6 +313,12 @@ local QuaisWorldLayout = {
 	look = {
 		floorColor = { 163, 162, 165 },
 		groundColor = { 99, 95, 98 },
+		plateColor = { 30, 34, 42 },
+		walkColor = { 52, 58, 70 },
+		rimOwned = { 70, 200, 110 }, -- the rim of an owned plate
+		rimBuyable = { 255, 200, 60 }, -- buyable now
+		rimLocked = { 110, 116, 128 }, -- locked or too expensive
+		tileColor = { 120, 144, 130 },
 		-- the den's strike square placeholder: a floor marking and its border
 		squareColor = { 60, 120, 200 },
 		squareBorderColor = { 255, 200, 60 },
@@ -304,6 +330,7 @@ local QuaisWorldLayout = {
 		labelWidth = 260,
 		labelTextHeight = 50,
 		labelMaxDistance = 150, -- studs
+		promptDistance = 10, -- studs, tree tiles
 	},
 }
 

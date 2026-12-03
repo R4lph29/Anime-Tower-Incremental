@@ -2,7 +2,9 @@
 -- Les Quais, server: the shared greybox of the zone, built once at start under
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
 -- the four grey room floors with their names (far from the user's map), the
--- ground under them, the boss dummy, an invisible touch part in front of each room's door on its tower
+-- ground under them, the boss dummy, the tree's walk-on plates and walkways
+-- (a Touched plate runs BuyNodeFor; QuaisWorldController writes the text on
+-- its top face and colours its rim), an invisible touch part in front of each room's door on its tower
 -- landing (`Workspace.Quais.Portes.Porte_<room>`, QuaisWorld.doorTouch: walking
 -- into it buys the door, or enters the grey room once it is open), the
 -- "Sortir" prompt inside each grey room (QuaisWorld.doorRooms); and the room
@@ -31,6 +33,8 @@ local Workspace = game:GetService("Workspace")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
+local ArbreLayout = require(ReplicatedStorage.Shared.Config.ArbreLayout)
+local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 
 type Box = QuaisWorld.Box
 type Pos = QuaisWorld.Pos
@@ -302,6 +306,73 @@ local function build(): Folder
 
 	local boss = makePart(folder, "CapitaineRonce", QuaisWorld.bossPart(), Look.bossColor)
 	addLabel(boss, QuaisWorldLayout.boss.name)
+
+	local tree = Instance.new("Folder")
+	tree.Name = "Arbre"
+	tree.Parent = folder
+	local T = QuaisWorldLayout.tree
+	for i, strip in QuaisWorld.treeWalks() do
+		makePart(tree, "Walk" .. i, strip, Look.walkColor)
+	end
+	for _, node in ArbreLayout do
+		local tile = QuaisWorld.treeTile(node.id) :: Box
+		-- the plate turns half a turn so the top face's text reads upright for a
+		-- player walking in from the entry (-z) towards +z
+		local plate = makePart(tree, node.id, tile, Look.plateColor)
+		plate.CFrame = CFrame.new(tile.center.x, tile.center.y, tile.center.z)
+			* CFrame.Angles(0, math.pi, 0)
+		plate:SetAttribute("NodeId", node.id)
+		-- the coloured rim, a slab a little wider under the plate; the client
+		-- colours it by state (owned, buyable now, locked or too poor)
+		local rim = makePart(tree, node.id .. "_Rim", {
+			center = {
+				x = tile.center.x,
+				y = tile.center.y - T.plateHeight / 2 + T.rimHeight / 2,
+				z = tile.center.z,
+			},
+			size = {
+				x = T.plateSize + 2 * T.rimOutset,
+				y = T.rimHeight,
+				z = T.plateSize + 2 * T.rimOutset,
+			},
+		}, Look.rimLocked)
+		rim.Material = Enum.Material.Neon
+		rim.CanCollide = false
+		rim.Name = node.id .. "_Rim"
+		-- the top face's gui: name, effect line, price; the client fills the text
+		local gui = Instance.new("SurfaceGui")
+		gui.Name = "Face"
+		gui.Face = Enum.NormalId.Top
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 40
+		gui.LightInfluence = 0
+		gui.MaxDistance = 80
+		gui.Parent = plate
+		local function line(name: string, y: number, h: number)
+			local label = Instance.new("TextLabel")
+			label.Name = name
+			label.Position = UDim2.fromScale(0.06, y)
+			label.Size = UDim2.fromScale(0.88, h)
+			label.BackgroundTransparency = 1
+			label.TextScaled = true
+			label.FontFace = LABEL_FONT
+			label.TextColor3 = Color3.new(1, 1, 1)
+			label.TextStrokeTransparency = 0.3
+			label.Text = ""
+			label.Parent = gui
+		end
+		line("Name", 0.08, 0.3)
+		line("Effect", 0.42, 0.2)
+		line("Price", 0.68, 0.24)
+		local nodeId = node.id
+		plate.Touched:Connect(function(hit: BasePart)
+			local player = Players:GetPlayerFromCharacter(hit.Parent)
+			if player then
+				-- same path as the BuyNode remote: rate limit, range, session
+				Knit.GetService("QuaisService"):BuyNodeFor(player, nodeId)
+			end
+		end)
+	end
 
 	folder.Parent = Workspace
 	return folder

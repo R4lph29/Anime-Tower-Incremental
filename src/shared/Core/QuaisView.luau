@@ -150,7 +150,15 @@ export type TitlesView = {
 	slots: number,
 }
 
-export type TreeLabel = { text: string, enabled: boolean }
+--- One walk-on plate of the tree: its name, one line of effect, the price line
+--- ("Owned", or "450 jetons"), and its state: owned, buy (buyable and
+--- affordable now), poor (buyable, too expensive), locked (no owned neighbour).
+export type PlateView = {
+	name: string,
+	effect: string,
+	price: string,
+	state: "owned" | "buy" | "poor" | "locked",
+}
 
 --- A room's door on its landing (doorLook): `price` the door's price in the
 --- money ("" once open), `hint` the line under it ("" once open).
@@ -752,7 +760,7 @@ local function nodeRow(s: { [any]: any }, node: ArbreLayout.Node): Row
 		price = if state == "maxed" then nil else textOf(price),
 		currency = if state == "maxed" then nil else (T.currencies :: any)[currency],
 		state = state,
-		-- bought by walking onto its tile (BuyNode); the row only informs
+		-- bought by walking onto its plate (BuyNode); the row only informs
 		canBuy = state == "buy",
 	}
 end
@@ -1001,71 +1009,23 @@ function QuaisView.titles(snap: any): TitlesView
 	return { owned = ownedRows, all = all, equippedCount = equippedCount, slots = SLOTS }
 end
 
--- Tree window ----------------------------------------------------------------------
+-- Tree plates ----------------------------------------------------------------------
 
-export type TreeNode = {
-	id: string,
-	name: string,
-	description: string, -- with the effect's value: "Money x1.5"
-	state: "owned" | "buy" | "poor" | "locked",
-	price: string?, -- "450", nil once owned
-	currency: string?, -- "jetons" / "money", nil once owned
-	affordable: boolean, -- the price is covered by what is held now (false once owned)
-	x: number, -- 0..1 on the window's canvas
-	y: number,
-	links: { string }, -- the neighbours this node declares
-}
-
---- What the tree window shows: the money and jetons held and every node of the
---- layout (in layout order) with its state: owned, buy (buyable and
---- affordable), poor (buyable, too expensive), locked (no owned neighbour).
-export type TreeView = { title: string, money: string, jetons: string, nodes: { TreeNode } }
-
-function QuaisView.tree(snap: any): TreeView
-	local s = tbl(snap)
-	local nodes: { TreeNode } = {}
-	for _, node in ArbreLayout do
-		local row = nodeRow(s, node)
-		local state = if row.state == "maxed" then "owned" else row.state
-		table.insert(nodes, {
-			id = node.id,
-			name = row.label,
-			description = row.detail,
-			state = state :: any,
-			price = row.price,
-			currency = row.currency,
-			affordable = state ~= "owned"
-				and affords(s, node.currency, tbl(tbl(s.tree).prices)[node.id]),
-			x = node.pos.x,
-			y = node.pos.y,
-			links = node.neighbours,
-		})
-	end
-	return {
-		title = T.ui.treeTitle,
-		money = textOf(s.money),
-		jetons = textOf(s.jetons),
-		nodes = nodes,
-	}
-end
-
---- The text of a tree tile's prompt, and whether it is worth triggering.
-function QuaisView.treeLabel(snap: any, nodeId: any): TreeLabel
+--- What the plate of a node shows (the text on its top face and the colour of
+--- its rim): nil for an unknown id.
+function QuaisView.plate(snap: any, nodeId: any): PlateView?
 	local s = tbl(snap)
 	for _, node in ArbreLayout do
 		if node.id == nodeId then
-			local state, price = nodeState(s, node)
-			if state == "maxed" then
-				return { text = T.tree.owned, enabled = false }
-			elseif state == "buy" then
-				return { text = string.format(T.tree.buy, textOf(price)), enabled = true }
-			elseif state == "poor" then
-				return { text = T.tree.poor, enabled = false }
-			end
-			break
+			local row = nodeRow(s, node)
+			local state = if row.state == "maxed" then "owned" else row.state
+			local price = if state == "owned"
+				then T.tree.owned
+				else string.format("%s %s", row.price or "0", row.currency or "")
+			return { name = row.label, effect = row.detail, price = price, state = state :: any }
 		end
 	end
-	return { text = T.tree.locked, enabled = false }
+	return nil
 end
 
 -- Roulette -------------------------------------------------------------------------

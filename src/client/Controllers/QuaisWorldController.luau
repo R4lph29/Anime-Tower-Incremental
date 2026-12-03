@@ -2,7 +2,7 @@
 -- Les Quais, client: what the client draws in the world, locally, under its
 -- own folder `Workspace.QuaisClient` (client-made parts never replicate; the
 -- user's models and the server's `Workspace.Quais` are never touched, except
--- the tree prompts relabelled locally).
+-- the tree plates' texts and rims, written locally).
 --
 -- - crates: one part per `snap.world.crates` entry (QuaisClientLogic.crates),
 --   gold when golden, removed when it leaves the list; touching it with the
@@ -10,13 +10,18 @@
 --   request per crate id, silent on refusal;
 -- - boss attack telegraphs: a red translucent circle or rectangle on the boss
 --   floor (QuaisWorld.room("boss").floorY) per `snap.world.attacks` entry,
---   removed when it leaves the list.
+--   removed when it leaves the list;
+-- - the tree plates under `Workspace.Quais.Arbre` (attribute NodeId): the
+--   texts of their top-face SurfaceGui (Name, Effect, Price) and the colour of
+--   their rim (`<id>_Rim`) from QuaisView.plate(snap, id): green owned, gold
+--   buyable now, grey locked or too expensive; the price is red when too poor.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisClientLogic = require(ReplicatedStorage.Shared.Core.QuaisClientLogic)
+local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
@@ -142,6 +147,62 @@ function QuaisWorldController:KnitStart()
 		-- an attack never moves: drawn once, removed when it leaves the list
 	end
 
+	-- Tree plates ------------------------------------------------------------------
+
+	local Look = QuaisWorldLayout.look
+	local RIMS = {
+		owned = Look.rimOwned,
+		buy = Look.rimBuyable,
+		poor = Look.rimLocked,
+		locked = Look.rimLocked,
+	}
+	local PRICE_COLORS = {
+		owned = Color3.fromRGB(110, 230, 140),
+		buy = Color3.fromRGB(255, 215, 90),
+		poor = Color3.fromRGB(255, 110, 110),
+		locked = Color3.fromRGB(170, 176, 188),
+	}
+
+	local function setText(parent: Instance, name: string, text: string, color: Color3?)
+		local label = parent:FindFirstChild(name)
+		if label and label:IsA("TextLabel") then
+			if label.Text ~= text then
+				label.Text = text
+			end
+			if color and label.TextColor3 ~= color then
+				label.TextColor3 = color
+			end
+		end
+	end
+
+	local function relabelTree(snap: any)
+		local quaisFolder = Workspace:FindFirstChild("Quais")
+		local arbre = if quaisFolder then quaisFolder:FindFirstChild("Arbre") else nil
+		if arbre == nil then
+			return
+		end
+		for _, plate in arbre:GetChildren() do
+			local nodeId = plate:GetAttribute("NodeId")
+			local view = if nodeId then QuaisView.plate(snap, nodeId) else nil
+			if view and plate:IsA("BasePart") then
+				local face = plate:FindFirstChild("Face")
+				if face then
+					setText(face, "Name", view.name)
+					setText(face, "Effect", view.effect)
+					setText(face, "Price", view.price, PRICE_COLORS[view.state])
+				end
+				local rim = arbre:FindFirstChild(plate.Name .. "_Rim")
+				local rgb = RIMS[view.state]
+				if rim and rim:IsA("BasePart") then
+					local rimColor = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+					if rim.Color ~= rimColor then
+						rim.Color = rimColor
+					end
+				end
+			end
+		end
+	end
+
 	-- Render -----------------------------------------------------------------------
 
 	local function render(snap: any)
@@ -154,6 +215,9 @@ function QuaisWorldController:KnitStart()
 			end
 		end
 		Gui.sync(attacks, QuaisClientLogic.attacks(snap), "id", createAttack, updateAttack)
+		if snap ~= nil then
+			relabelTree(snap)
+		end
 	end
 
 	render(quais:GetSnapshot())

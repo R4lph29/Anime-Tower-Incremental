@@ -734,6 +734,103 @@ return {
 		assert(layout.origin.x == 12000 and layout.origin.y == 0 and layout.origin.z == 0)
 	end,
 
+	["tree tiles: one per node, in the arbre, apart"] = function()
+		local arbre = QuaisWorld.rooms()[4]
+		assert(arbre.id == "arbre")
+		local tiles: { Box } = {}
+		for _, node in ArbreLayout do
+			local tile = QuaisWorld.treeTile(node.id)
+			assert(tile, "tile of " .. node.id)
+			assert(inside(arbre, tile.center, { "x", "z" }), node.id .. " outside the arbre")
+			local x1, x2 = minMax(tile, "x")
+			local z1, z2 = minMax(tile, "z")
+			assert(inside(arbre, { x = x1, y = 0, z = z1 }, { "x", "z" }))
+			assert(inside(arbre, { x = x2, y = 0, z = z2 }, { "x", "z" }))
+			-- the tile lies on the floor
+			assert(math.abs(tile.center.y - tile.size.y / 2 - arbre.floorY) < EPS)
+			for _, other in tiles do
+				assert(not overlaps(tile, other), node.id .. " overlaps another tile")
+			end
+			table.insert(tiles, tile)
+		end
+		-- standing on a plate's corner (a root part ~3 studs up) is in reach of the
+		-- server's 3D check, and a neighbouring plate's centre is not
+		local layout = require("../src/shared/Config/QuaisWorldLayout")
+		local T = layout.tree
+		local corner = math.sqrt(2 * (T.plateSize / 2) ^ 2 + 3.5 ^ 2)
+		assert(T.buyRange >= corner, "buyRange below a plate's corner")
+		local neighbour = math.sqrt((T.rowSpacing - T.plateSize / 2) ^ 2 + 3 ^ 2)
+		assert(T.buyRange < neighbour + 1, "buyRange reaches the next plate's centre")
+		-- the rims lie inside the room too, and rims of two plates do not touch
+		for _, tile in tiles do
+			local half = T.plateSize / 2 + T.rimOutset
+			assert(tile.center.x - half >= arbre.center.x - arbre.size.x / 2)
+			assert(tile.center.x + half <= arbre.center.x + arbre.size.x / 2)
+			assert(tile.center.z - half >= arbre.center.z - arbre.size.z / 2)
+			assert(tile.center.z + half <= arbre.center.z + arbre.size.z / 2)
+		end
+		for i, a in tiles do
+			for j, b in tiles do
+				if j > i then
+					local gap = math.max(
+						math.abs(a.center.x - b.center.x),
+						math.abs(a.center.z - b.center.z)
+					) - T.plateSize - 2 * T.rimOutset
+					assert(gap > 0, "two rims touch")
+				end
+			end
+		end
+		assert(QuaisWorld.treeTile("nope") == nil)
+		assert(QuaisWorld.treeTile(1 :: any) == nil)
+	end,
+
+	["tree plates: the start is nearest the entry, the branches go away, a walkway links each pair"] = function()
+		local arbre = QuaisWorld.rooms()[4]
+		local entry = assert(QuaisWorld.roomEntry("arbre"))
+		local nearest, nearestId = math.huge, ""
+		local byId: { [string]: ArbreLayout.Node } = {}
+		for _, node in ArbreLayout do
+			byId[node.id] = node
+			local tile = assert(QuaisWorld.treeTile(node.id))
+			local d = (tile.center.x - entry.x) ^ 2 + (tile.center.z - entry.z) ^ 2
+			if d < nearest then
+				nearest, nearestId = d, node.id
+			end
+		end
+		assert(byId[nearestId].start, `{nearestId} is nearer the entry than the start`)
+		local start = assert(QuaisWorld.treeTile(nearestId))
+		-- the entry spot stands on the start plate
+		assert(math.abs(entry.x - start.center.x) <= start.size.x / 2)
+		assert(math.abs(entry.z - start.center.z) <= start.size.z / 2)
+		-- every other plate lies farther from the entry side (+z) than the start
+		-- row, in three columns
+		local columns: { [number]: boolean } = {}
+		for _, node in ArbreLayout do
+			local tile = assert(QuaisWorld.treeTile(node.id))
+			assert(tile.center.z >= start.center.z, node.id .. " is behind the start")
+			columns[tile.center.x] = true
+		end
+		local count = 0
+		for _ in columns do
+			count += 1
+		end
+		assert(count == 3, `{count} columns`)
+		-- a strip per link, flat, inside the room, between two plates and
+		-- overlapping none
+		local walks = QuaisWorld.treeWalks()
+		assert(#walks == #ArbreLayout - 1, `{#walks} walkways`)
+		for _, walk in walks do
+			assert(inside(arbre, walk.center, { "x", "z" }))
+			assert(walk.size.y < 0.4 and walk.center.y - walk.size.y / 2 - arbre.floorY < EPS)
+			for _, node in ArbreLayout do
+				assert(
+					not overlaps(walk, assert(QuaisWorld.treeTile(node.id))),
+					"walkway on a plate"
+				)
+			end
+		end
+	end,
+
 	["crate positions: in the caisses, away from the edges, deterministic"] = function()
 		local caisses = QuaisWorld.rooms()[3]
 		assert(caisses.id == "caisses")
@@ -770,6 +867,10 @@ return {
 	end,
 
 	["signs: one per room, inside its room, a 20 x 10 board facing level"] = function()
+		local tiles: { Box } = {}
+		for _, node in ArbreLayout do
+			table.insert(tiles, assert(QuaisWorld.treeTile(node.id)))
+		end
 		for _, room in QuaisWorld.rooms() do
 			local sign = assert(QuaisWorld.sign(room.id), `no sign in {room.id}`)
 			assert(table.isfrozen(sign), room.id)
@@ -809,12 +910,15 @@ return {
 			local entry = assert(QuaisWorld.roomEntry(room.id))
 			local toEntry = (entry.x - sign.center.x) * f.x + (entry.z - sign.center.z) * f.z
 			assert(toEntry > 0, `{room.id}: the sign turns its back to the entry`)
-			-- it hides no prompt or boss
+			-- it hides no prompt, tile or boss
 			if not room.real then
 				assert(not overlaps(b, assert(QuaisWorld.exitPart(room.id))), room.id)
 				assert(not overlaps(b, floorSlab(room)), `{room.id}: sign in its floor`)
 			end
 			assert(not overlaps(b, QuaisWorld.bossPart()), room.id)
+			for _, tile in tiles do
+				assert(not overlaps(b, tile), `{room.id}: sign on a tree tile`)
+			end
 		end
 		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
 			assert(QuaisWorld.sign(bad) == nil)

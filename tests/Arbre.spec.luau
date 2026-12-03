@@ -26,13 +26,15 @@ return {
 	end,
 
 	["neighbour rule works in both directions"] = function()
-		-- depart_argent lists plus_argent_2; plus_argent_2 lists depart_argent.
-		assert(Arbre.canBuy({ depart_argent = true }, "plus_argent_2"))
-		-- chance_contrebande_1 only lists plus_coffres_1, and plus_coffres_1
-		-- lists it back: buying from either side works.
-		assert(Arbre.canBuy({ plus_coffres_1 = true }, "chance_contrebande_1"))
-		assert(Arbre.canBuy({ chance_contrebande_1 = true }, "plus_coffres_1"))
-		-- depart_argent lists plus_caisses_1 but not the reverse of a far node.
+		-- depart_argent lists argent_jetons_1: buying from the start works.
+		assert(Arbre.canBuy({ depart_argent = true }, "argent_jetons_1"))
+		-- coffres_argent_1 lists plus_coffres_1 and is listed by nobody: buying
+		-- works from either side.
+		assert(Arbre.canBuy({ coffres_argent_1 = true }, "chance_contrebande_1"))
+		assert(Arbre.canBuy({ chance_contrebande_1 = true }, "coffres_argent_1"))
+		assert(Arbre.canBuy({ plus_coffres_1 = true }, "coffres_argent_1"))
+		-- the start does not unlock a far plate.
+		assert(not Arbre.canBuy({ depart_argent = true }, "plus_argent_2"))
 		assert(not Arbre.canBuy({ depart_argent = true }, "portee_ramassage_1"))
 	end,
 
@@ -143,9 +145,9 @@ return {
 		end
 	end,
 
-	-- the thirty-node tree ---------------------------------------------------------
-	["the tree has about thirty nodes, one start, unique ids, known neighbours"] = function()
-		assert(#ArbreLayout >= 28 and #ArbreLayout <= 34, `{#ArbreLayout} nodes`)
+	-- the walk-on tree: a start plate and three branches ---------------------------
+	["the tree has 10 to 13 plates, one start, unique ids, known neighbours"] = function()
+		assert(#ArbreLayout >= 10 and #ArbreLayout <= 13, `{#ArbreLayout} plates`)
 		local ids: { [string]: boolean } = {}
 		local starts = 0
 		for _, node in ArbreLayout do
@@ -155,7 +157,7 @@ return {
 				starts += 1
 			end
 		end
-		assert(starts == 1, `{starts} start nodes`)
+		assert(starts == 1, `{starts} start plates`)
 		for _, node in ArbreLayout do
 			for _, other in node.neighbours do
 				assert(ids[other], `{node.id} links to unknown {other}`)
@@ -164,7 +166,71 @@ return {
 		end
 	end,
 
-	["every node can be reached from the start, buying one neighbour after another"] = function()
+	["the seven original nodes keep their ids, prices and effects"] = function()
+		local original = {
+			depart_argent = { 200000, "argent", "moneyMult", 1.5 },
+			plus_argent_2 = { 20000000, "argent", "moneyMult", 2 },
+			plus_coffres_1 = { 450, "jetons", "strikeSpeed", 1.25 },
+			chance_contrebande_1 = { 180, "jetons", "strikeLuck", 1.5 },
+			plus_caisses_1 = { 600, "jetons", "maxAliveBonus", 2 },
+			portee_ramassage_1 = { 1200, "jetons", "pickupRange", 1.5 },
+			caisses_dorees_1 = { 1800, "jetons", "goldenShare", 0.05 },
+		}
+		for _, node in ArbreLayout do
+			local o = (original :: any)[node.id]
+			if o then
+				assert(node.cost == o[1] and node.currency == o[2], node.id .. " price")
+				assert(node.effect.key == o[3] and near(node.effect.value, o[4]), node.id)
+				original[node.id] = nil
+			end
+		end
+		assert(next(original) == nil, "an original node is missing")
+	end,
+
+	-- the branches: what hangs off the start, one connected path-or-fork each
+	["three branches leave the start, each a separate group of plates"] = function()
+		local byId: { [string]: ArbreLayout.Node } = {}
+		local start: ArbreLayout.Node? = nil
+		for _, node in ArbreLayout do
+			byId[node.id] = node
+			if node.start then
+				start = node
+			end
+		end
+		local from = assert(start)
+		assert(#from.neighbours == 3, `{#from.neighbours} branches`)
+		-- adjacency without the start
+		local adjacent: { [string]: { string } } = {}
+		for _, node in ArbreLayout do
+			adjacent[node.id] = adjacent[node.id] or {}
+			for _, other in node.neighbours do
+				adjacent[other] = adjacent[other] or {}
+				if node.id ~= from.id and other ~= from.id then
+					table.insert(adjacent[node.id], other)
+					table.insert(adjacent[other], node.id)
+				end
+			end
+		end
+		local owner: { [string]: number } = {}
+		for index, head in from.neighbours do
+			local stack = { head }
+			while #stack > 0 do
+				local id = table.remove(stack) :: string
+				assert(owner[id] == nil or owner[id] == index, `{id} joins two branches`)
+				if owner[id] == nil then
+					owner[id] = index
+					for _, other in adjacent[id] do
+						table.insert(stack, other)
+					end
+				end
+			end
+		end
+		for _, node in ArbreLayout do
+			assert(node.start or owner[node.id], `{node.id} is on no branch`)
+		end
+	end,
+
+	["every plate can be reached from the start, buying one neighbour after another"] = function()
 		local owned: { [string]: boolean } = {}
 		local progress = true
 		while progress do
@@ -181,15 +247,13 @@ return {
 		end
 	end,
 
-	["every effect key is one the game reads, every cost is positive, every position on the canvas"] = function()
-		-- moneyMult, jetonsMult (Income), strikeSpeed, strikeLuck (Income, QuaisSession),
-		-- titleLuck (QuaisSession.titresLuck), maxAliveBonus, pickupRange, goldenShare
+	["every effect key is one the game reads, every cost is positive"] = function()
+		-- moneyMult (Income), strikeSpeed, strikeLuck (Income, QuaisSession),
+		-- maxAliveBonus, pickupRange, goldenShare
 		local known = {
 			moneyMult = true,
-			jetonsMult = true,
 			strikeSpeed = true,
 			strikeLuck = true,
-			titleLuck = true,
 			maxAliveBonus = true,
 			pickupRange = true,
 			goldenShare = true,
@@ -198,65 +262,74 @@ return {
 			assert(known[node.effect.key], `{node.id}: unknown key {node.effect.key}`)
 			assert(node.effect.value > 0 and node.effect.value == node.effect.value, node.id)
 			assert(node.cost > 0 and node.cost < math.huge, node.id)
-			assert(node.pos.x >= 0.05 and node.pos.x <= 0.95, `{node.id} x`)
-			assert(node.pos.y >= 0.05 and node.pos.y <= 0.95, `{node.id} y`)
 		end
 	end,
 
-	["nodes do not overlap on the canvas (1050 x 620, 80 px discs)"] = function()
-		for i, a in ArbreLayout do
-			for j, b in ArbreLayout do
-				if j > i then
-					local dx, dy = (a.pos.x - b.pos.x) * 1050, (a.pos.y - b.pos.y) * 620
-					assert(math.sqrt(dx * dx + dy * dy) >= 84, `{a.id} touches {b.id}`)
-				end
-			end
+	["every plate costs exactly one currency, and both currencies appear"] = function()
+		local seen: { [string]: boolean } = {}
+		for _, node in ArbreLayout do
+			assert(node.currency == "argent" or node.currency == "jetons", node.id)
+			assert(type(node.cost) == "number", `{node.id}: one price`)
+			assert((node :: any).cost2 == nil and (node :: any).costJetons == nil, node.id)
+			seen[node.currency] = true
 		end
+		assert(seen.argent and seen.jetons, "both currencies are needed")
 	end,
 
-	["along a branch the cost does not go down (the two legacy chest nodes aside)"] = function()
+	["along every branch the currency changes from one plate to the next"] = function()
 		local byId: { [string]: ArbreLayout.Node } = {}
 		for _, node in ArbreLayout do
 			byId[node.id] = node
 		end
-		-- breadth first from the start
-		local depth: { [string]: number } = {}
-		local queue: { string } = {}
+		local links = 0
 		for _, node in ArbreLayout do
-			if node.start then
-				depth[node.id] = 0
-				table.insert(queue, node.id)
+			for _, other in node.neighbours do
+				links += 1
+				assert(
+					node.currency ~= byId[other].currency,
+					`{node.id} and {other} cost the same currency`
+				)
 			end
 		end
-		local legacy = { chance_contrebande_1 = true }
-		local head = 1
-		while head <= #queue do
-			local id = queue[head]
-			head += 1
+		assert(links == #ArbreLayout - 1, "a tree has one link fewer than plates")
+	end,
+
+	["along a branch the price rises, plate after plate of the same currency"] = function()
+		local byId: { [string]: ArbreLayout.Node } = {}
+		for _, node in ArbreLayout do
+			byId[node.id] = node
+		end
+		-- walk each branch away from the start; compare a plate with the last
+		-- plate before it that costs the same currency
+		local function walk(id: string, lastOf: { [string]: number }, parent: string?)
 			local node = byId[id]
-			local around = table.clone(node.neighbours)
+			local before = lastOf[node.currency]
+			if before then
+				assert(node.cost > before, `{id} ({node.cost}) is not dearer than the plate before`)
+			end
+			local carried = table.clone(lastOf)
+			carried[node.currency] = node.cost
 			for _, other in ArbreLayout do
-				if table.find(other.neighbours, id) then
-					table.insert(around, other.id)
+				if other.id ~= parent and table.find(other.neighbours, id) then
+					walk(other.id, carried, id)
 				end
 			end
-			for _, next in around do
-				if depth[next] == nil then
-					depth[next] = depth[id] + 1
-					table.insert(queue, next)
-					local child = byId[next]
-					if not legacy[next] and child.currency == node.currency then
-						assert(
-							child.cost >= node.cost,
-							`{next} ({child.cost}) is cheaper than {id}`
-						)
-					end
+			for _, nextId in node.neighbours do
+				if nextId ~= parent then
+					walk(nextId, carried, id)
+				end
+			end
+		end
+		for _, node in ArbreLayout do
+			if node.start then
+				for _, head in node.neighbours do
+					walk(head, { [node.currency] = node.cost }, node.id)
 				end
 			end
 		end
 	end,
 
-	["every node has an English name and description with its effect value"] = function()
+	["every plate has an English name and description with its effect value"] = function()
 		for _, node in ArbreLayout do
 			local text = (QuaisText.nodes :: any)[node.id]
 			assert(text and text.name ~= "" and text.description ~= "", `{node.id}: no text`)
@@ -268,12 +341,25 @@ return {
 				)
 			end
 		end
+		for id in QuaisText.nodes do
+			assert(
+				table.find(
+					(function()
+						local ids = {}
+						for _, node in ArbreLayout do
+							table.insert(ids, node.id)
+						end
+						return ids
+					end)(),
+					id
+				),
+				`text for unknown plate {id}`
+			)
+		end
 	end,
 
-	["the new keys: jetonsMult and titleLuck multiply, and neutral at the start"] = function()
+	["the dropped keys are gone: no plate gives jetonsMult or titleLuck"] = function()
 		local fx = Arbre.effectsOf({})
-		assert(fx.jetonsMult == 1 and fx.titleLuck == 1)
-		fx = Arbre.effectsOf({ jetons_plus_1 = true, jetons_plus_2 = true, titres_chance_1 = true })
-		assert(near(fx.jetonsMult, 1.25 * 1.25) and near(fx.titleLuck, 1.25))
+		assert(fx.jetonsMult == nil and fx.titleLuck == nil)
 	end,
 }

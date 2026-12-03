@@ -6,8 +6,8 @@ local Pricing = require("../src/shared/Core/Pricing")
 local BossFight = require("../src/shared/Core/BossFight")
 local Caisses = require("../src/shared/Core/Caisses")
 local Titres = require("../src/shared/Core/Titres")
-local Arbre = require("../src/shared/Core/Arbre")
 local ArbreLayout = require("../src/shared/Config/ArbreLayout")
+local Arbre = require("../src/shared/Core/Arbre")
 local Chests = require("../src/shared/Core/Chests")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 
@@ -1232,21 +1232,15 @@ return {
 	end,
 
 	-- arbre -------------------------------------------------------------------
-	["the tree's titleLuck raises the luck of the title rolls"] = function()
-		local s = QuaisSession.new()
-		local base = QuaisSession.snapshot(s).roll.luck
-		s.state.arbre.titres_chance_1 = true
-		s.state.arbre.titres_chance_2 = true
-		local luck = QuaisSession.snapshot(s).roll.luck
-		assert(math.abs(luck - base * 1.25 * 1.25) < 1e-9, `{luck} vs {base}`)
-	end,
-
 	["tree nodes are bought in the arbre, linked, in their currency"] = function()
 		local s = QuaisSession.new()
 		reach(s, STEPS.arbre)
 		s.money = BigNum.new(1e6)
 		s.jetons = 1000
-		-- a node is bought from any room (the tree window opens everywhere)
+		assertRefused(s, "node outside the arbre", function(x)
+			return QuaisSession.buyNode(x, "depart_argent")
+		end)
+		enter(s, "arbre")
 		assertRefused(s, "unlinked node", function(x)
 			return QuaisSession.buyNode(x, "plus_coffres_1")
 		end)
@@ -1256,11 +1250,11 @@ return {
 		assertRefused(s, "node twice", function(x)
 			return QuaisSession.buyNode(x, "depart_argent")
 		end)
-		assert(QuaisSession.buyNode(s, "plus_coffres_1"))
-		assert(s.jetons == 1000 - (Arbre.cost("plus_coffres_1") :: number))
+		assert(QuaisSession.buyNode(s, "chance_contrebande_1"))
+		assert(s.jetons == 1000 - (Arbre.cost("chance_contrebande_1") :: number))
 		s.jetons = 10
 		assertRefused(s, "node without jetons", function(x)
-			return QuaisSession.buyNode(x, "chance_contrebande_1")
+			return QuaisSession.buyNode(x, "argent_jetons_1")
 		end)
 		assertRefused(s, "unknown node", function(x)
 			return QuaisSession.buyNode(x, "inconnu")

@@ -583,11 +583,6 @@ function QuaisChestsController:KnitStart()
 	end
 
 	local function stepToasts()
-		-- the tree window covers the same corner: the toasts wait behind it
-		local screen = toastScreen
-		if screen then
-			screen.Enabled = not Knit.GetController("QuaisTreeController"):IsOpen()
-		end
 		if #stack.toasts == 0 then
 			return
 		end

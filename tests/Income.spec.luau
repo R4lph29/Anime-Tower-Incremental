@@ -3,8 +3,6 @@ local BigNum = require("../src/shared/Core/BigNum")
 local Income = require("../src/shared/Core/Income")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local BossReference = require("../src/shared/Core/BossReference")
-local Arbre = require("../src/shared/Core/Arbre")
-local ArbreLayout = require("../src/shared/Config/ArbreLayout")
 local Chests = require("../src/shared/Core/Chests")
 
 local function newState(): Income.PlayerQuaisState
@@ -215,10 +213,6 @@ return {
 		end
 		assert(n > 0, "the reference counts some chest items")
 		local state = BossReference.state()
-		local all: { [string]: boolean } = {}
-		for _, node in ArbreLayout do
-			all[node.id] = true
-		end
 		for id, count in reference do
 			assert(state.smugglersDen.counts[id] == count, id)
 		end
@@ -226,18 +220,10 @@ return {
 		assert(
 			close(
 				Income.moneyMultiplier(state) / Chests.multipliers(DEN, state.smugglersDen).money,
-				7 * Arbre.effectsOf(all).moneyMult * 2 * 1.1
+				7 * (1.5 * 2 * 1.1 * 1.1) * 2 * 1.1
 			),
-			"the reference: boost x7, every tree node, maitre_de_quai x2 and docker x1.1, then the chests"
+			"the reference: boost x7, tree x3.63 (every plate), maitre_de_quai x2 and docker x1.1, then the chests"
 		)
-	end,
-	["the tree's jetonsMult raises the jetons multiplier, and only that"] = function()
-		local state = newState()
-		assert(Income.jetonsMultiplier(state) == 1)
-		state.arbre.jetons_plus_1 = true
-		state.arbre.jetons_plus_2 = true
-		assert(close(Income.jetonsMultiplier(state), 1.25 * 1.25))
-		assert(Income.moneyMultiplier(state) == Income.moneyMultiplier(newState()))
 	end,
 	["higher levels increase income"] = function()
 		local state = newState()

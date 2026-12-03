@@ -99,6 +99,7 @@ export type Context = {
 
 local Boss = QuaisTuning.Boss
 local Server = QuaisTuning.Server
+local TREE_RANGE = QuaisWorldLayout.tree.buyRange
 local MAX_TICK = 1 -- QuaisSession.tick caps one call at 1 s
 local EPS = 1e-9
 
@@ -392,9 +393,16 @@ local HANDLERS: { [string]: Handler } = {
 	},
 	BuyNode = {
 		valid = QuaisRequests.validateNode,
-		run = function(ctx, _pos, nodeId)
-			-- from any room: the tree window opens everywhere
-			return QuaisSession.buyNode(ctx.session, nodeId)
+		run = function(ctx, pos, nodeId)
+			local s = ctx.session
+			local tile = QuaisWorld.treeTile(nodeId)
+			if
+				s.room == "arbre"
+				and (tile == nil or not QuaisWorld.within(pos, tile.center, TREE_RANGE))
+			then
+				return false, "too_far" -- a node is bought standing on its tile
+			end
+			return QuaisSession.buyNode(s, nodeId)
 		end,
 	},
 	CollectCrate = {
