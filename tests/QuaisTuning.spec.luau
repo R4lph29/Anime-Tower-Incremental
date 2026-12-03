@@ -131,6 +131,13 @@ return {
 		end
 	end,
 
+	["rebirth config: multiplier 10, price and growth positive"] = function()
+		local R = QuaisTuning.Rebirth
+		assert(R.moneyMultiplier == 10)
+		assert(type(R.price) == "number" and R.price > 0 and R.price == math.floor(R.price))
+		assert(type(R.priceGrowth) == "number" and R.priceGrowth > 1)
+	end,
+
 	["smugglers den: the old chest tuning is gone"] = function()
 		local income = QuaisTuning.Income :: any
 		assert(income.denChestInterval == nil)

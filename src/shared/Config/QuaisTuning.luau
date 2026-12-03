@@ -89,11 +89,17 @@ local QuaisTuning = {
 		titres = 50000000,
 		boss = 150000000,
 	},
-	-- Rebirth (not in the game yet: its own plan). Each rebirth multiplies
-	-- every money income by moneyMultiplier (Income.moneyMultiplier), so that
-	-- the zone redone to the max after one rebirth pays 10 times as much.
+	-- Rebirth (spec docs/superpowers/specs/2026-12-02-rebirth-design.md). Each
+	-- rebirth multiplies every money income by moneyMultiplier
+	-- (Income.moneyMultiplier), so that the zone redone to the max after one
+	-- rebirth pays 10 times as much. Paid in money: rebirth n (counted from 0)
+	-- costs price x priceGrowth^n, rounded like every price of the zone
+	-- (Pricing.upgradeCost, QuaisSession.rebirthPrice). priceGrowth follows the
+	-- money multiplier, so each rebirth asks for the same time of play.
 	Rebirth = {
 		moneyMultiplier = 10,
+		price = 1000000000, -- provisional, to be set at the simulator
+		priceGrowth = 10,
 	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
 	-- costs baseCost x costGrowth^n (money). Many small levels: the first
