@@ -28,6 +28,8 @@ local ASSET_IDS: { [string]: number } = {
 	vitesse = 82349409688755, -- the winged shoes
 	titresChance = 122269732124682, -- the clover
 	titresVitesse = 71236602727224, -- the dice
+	valeur = 107690710507648, -- the crate spilling coins (Crate Value)
+	apparition = 134647189828183, -- the dropping crate (Spawn)
 }
 
 local Icons: { [string]: Entry } = {
@@ -36,8 +38,8 @@ local Icons: { [string]: Entry } = {
 	frequence = { source = "Teleport", fallback = { 80, 160, 230 } },
 	vitesse = { source = "Spin", fallback = { 240, 190, 60 } },
 	-- caisses
-	valeur = { source = "money", fallback = { 90, 200, 90 }, pending = "crateValue" },
-	apparition = { source = "Teleport", fallback = { 80, 160, 230 }, pending = "crateSpawn" },
+	valeur = { source = "money", fallback = { 90, 200, 90 } },
+	apparition = { source = "Teleport", fallback = { 80, 160, 230 } },
 	boost = { source = "money", fallback = { 90, 200, 90 } },
 	-- titres
 	titresChance = { source = "Inventory", fallback = { 200, 110, 230 } },

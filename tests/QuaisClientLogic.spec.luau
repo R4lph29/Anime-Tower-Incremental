@@ -398,9 +398,9 @@ return {
 		assert(count == 8, tostring(count))
 		assert(Icons.rendement.source == "money" and Icons.boost.source == "money")
 		assert(Icons.vitesse.source == "Spin" and Icons.frequence.source == "Teleport")
-		-- the Caisses buttons wait for their own icons; the titres upgrades have theirs
-		assert(Icons.valeur.pending == "crateValue" and Icons.valeur.assetId == nil)
-		assert(Icons.apparition.pending == "crateSpawn" and Icons.apparition.assetId == nil)
+		-- the Caisses buttons and the titres upgrades have their own icons (rule 39)
+		assert(Icons.valeur.assetId == 107690710507648 and Icons.valeur.pending == nil)
+		assert(Icons.apparition.assetId == 134647189828183 and Icons.apparition.pending == nil)
 		assert(Icons.titresChance.assetId == 122269732124682)
 		assert(Icons.titresVitesse.assetId == 71236602727224)
 	end,

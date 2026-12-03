@@ -26,9 +26,8 @@ Screen.ICONS = {
 	-- generated with Codex from ui/icons/requests.md, uploaded 2026-12-03
 	clover = "rbxassetid://122269732124682", -- the Luck upgrade
 	dice = "rbxassetid://71236602727224", -- the Roll Speed upgrade
-	-- pending (ui/icons/raw/crate_value.png, crate_spawn.png; not uploaded): the
-	-- Caisses buttons' own icons, crateValue and crateSpawn. Add them here when
-	-- the ids exist: crateValue = "rbxassetid://<id>", crateSpawn = ...
+	crateValue = "rbxassetid://107690710507648", -- Crate Value (Codex, uploaded 2026-12-03)
+	crateSpawn = "rbxassetid://134647189828183", -- Spawn (Codex, uploaded 2026-12-03)
 } :: { [string]: string? }
 
 --- The scale of a screen of `size` pixels drawn at `ref`.
