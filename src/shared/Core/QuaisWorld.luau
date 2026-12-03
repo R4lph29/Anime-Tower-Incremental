@@ -1,20 +1,18 @@
 --!strict
 -- The world of Les Quais, as plain geometry: the real rooms of the tower (the
--- registre workshop, the Smugglers' Den, the crates and the skill tree, each
--- behind its door, the den with its strike square, its floating chest and its
--- loot board, the caisses with their crate area, the arbre with its walk-on
--- plates), the grey rooms (far from the user's map) and the boss, the tower of the Studio place
--- with its landings, the door of each room on its landing and the exit prompt
--- spots of the grey rooms. Pure, no Roblox service, no Vector3: a position is
--- a { x, y, z } table of studs. Numbers in QuaisWorldLayout. The staircase is
--- the tower's own (187 steps, drawn by the place's scripts): nothing here
--- describes steps.
+-- registre workshop, the Smugglers' Den, the crates, the skill tree, the
+-- titles and the boss arena, each behind its door; the den with its strike
+-- square, its floating chest and its loot board, the caisses with their crate
+-- area, the arbre with its walk-on plates, the boss with its dummy), the tower
+-- of the Studio place with its landings and the door of each room on its
+-- landing. Pure, no Roblox service, no Vector3: a position is a { x, y, z }
+-- table of studs. Numbers in QuaisWorldLayout. The staircase is the tower's
+-- own (drawn by the place's scripts): nothing here describes steps.
 --
 -- A Box is axis-aligned: `center` and full `size`. A room's box is the volume
--- above its floor where a character counts as being in that room; the floor
--- slab of a grey room is `floorPart`. A real room (`real`) is part of the
--- user's tower: it has no floor slab and no exit prompt, it is entered on
--- foot through its own door. Everything returned is frozen.
+-- above its floor where a character counts as being in that room. Every room
+-- is a real room of the user's tower (`real`), entered on foot through its own
+-- door: nothing is built away from the tower. Everything returned is frozen.
 -- selene: allow(incorrect_standard_library_use)
 local QuaisRequests = require("./QuaisRequests")
 
@@ -32,7 +30,7 @@ export type Room = {
 	center: Pos,
 	size: Pos,
 	floorY: number,
-	real: boolean, -- a real room of the tower, not a grey one
+	real: boolean, -- a real room of the tower: always, since 2026-12-05
 }
 export type Rng = { NextNumber: (self: any) -> number }
 -- The room panel's sign: `size` in its own frame (x across, y up, z its
@@ -78,81 +76,37 @@ end
 
 -- Geometry, built once -------------------------------------------------------------
 
-local SIZE = L.room.size
 local STAND = L.standHeight
-local COLUMN_X = { L.origin.x, L.origin.x + SIZE + L.columnGap }
 
 local rooms: { Room } = {}
 local roomById: { [string]: Room } = {}
-local floors: { [string]: Box } = {}
-local realRooms: { Room } = {}
-local greyRooms: { Room } = {}
 
-for k, id in ROOMS do
+for _, id in ROOMS do
 	local name = (L.names :: any)[id] or id
 	local real = (L.realRooms :: any)[id]
-	local room: Room
-	if real then
-		local c, s = real.center, real.size
-		room = table.freeze({
-			id = id,
-			name = name,
-			center = pos(c.x, c.y, c.z),
-			size = pos(s.x, s.y, s.z),
-			floorY = c.y - s.y / 2,
-			real = true,
-		})
-		table.insert(realRooms, room)
-	else
-		-- a grey room keeps the slot of its rank, so the others never move
-		local x = COLUMN_X[if k % 2 == 1 then 1 else 2]
-		local floorY = L.origin.y + (k - 1) * L.floorSpacing
-		room = table.freeze({
-			id = id,
-			name = name,
-			center = pos(x, floorY + L.room.height / 2, L.origin.z),
-			size = pos(SIZE, L.room.height, SIZE),
-			floorY = floorY,
-			real = false,
-		})
-		table.insert(greyRooms, room)
-		floors[id] = box(
-			pos(x, floorY - L.room.floorThickness / 2, L.origin.z),
-			pos(SIZE, L.room.floorThickness, SIZE)
-		)
-	end
+	assert(real, `QuaisWorldLayout.realRooms has no {id}: every room is a room of the tower`)
+	local c, s = real.center, real.size
+	local room: Room = table.freeze({
+		id = id,
+		name = name,
+		center = pos(c.x, c.y, c.z),
+		size = pos(s.x, s.y, s.z),
+		floorY = c.y - s.y / 2,
+		real = true,
+	})
 	table.insert(rooms, room)
 	roomById[id] = room
 end
 table.freeze(rooms)
-
--- Bounding box of the grey rooms and their floors (the ground lies under it).
-local lo = { x = math.huge, y = math.huge, z = math.huge }
-local hi = { x = -math.huge, y = -math.huge, z = -math.huge }
-local function grow(b: Box)
-	for _, axis in { "x", "y", "z" } do
-		local c, h = (b.center :: any)[axis], (b.size :: any)[axis] / 2
-		lo[axis] = math.min(lo[axis], c - h)
-		hi[axis] = math.max(hi[axis], c + h)
-	end
-end
-for _, room in greyRooms do
-	grow(room)
-	grow(floors[room.id])
-end
-local greyCenter = pos((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, (lo.z + hi.z) / 2)
 
 -- The tower of the Studio place, its landings and the doors.
 local tower = box(
 	pos(L.tower.center.x, L.tower.center.y, L.tower.center.z),
 	pos(L.tower.size.x, L.tower.size.y, L.tower.size.z)
 )
-local PART = L.door.partSize
 local DOORS = L.doors
 local landings: { [string]: Pos } = {}
-local exitParts: { [string]: Box } = {}
 local entries: { [string]: Pos } = {}
-local doorRooms: { string } = {}
 local doors: { [string]: Door } = {}
 local doorTouches: { [string]: Sign } = {}
 for _, room in rooms do
@@ -181,18 +135,11 @@ for _, room in rooms do
 		facing = pos(f.x, f.y, f.z),
 	})
 end
-for _, room in greyRooms do
-	local exitZ = room.center.z - SIZE / 2 + L.door.exitInset
-	local exitAt = pos(room.center.x, room.floorY + STAND, exitZ)
-	exitParts[room.id] = box(exitAt, pos(PART, PART, PART))
-	entries[room.id] = pos(exitAt.x, exitAt.y, exitZ + L.door.entryGap)
-	table.insert(doorRooms, room.id)
-end
-table.freeze(doorRooms)
-for _, room in realRooms do
+for _, room in rooms do
 	-- standing on its floor, just inside its door: on the face of the box its
-	-- `doorFace` names (the den's door is on its +x face, the caisses' on its
-	-- -x face, the arbre's on its +z face), the +z face when it names none
+	-- `doorFace` names (the den's door is on its +x face, the caisses' and the
+	-- boss's on their -x face, the arbre's on its +z face, the titres' on its
+	-- -z face), the +z face when it names none
 	-- (the registre's), across in the box's middle
 	local real = (L.realRooms :: any)[room.id]
 	local inset = real.entryInset
@@ -277,13 +224,6 @@ end
 local bossRoom = roomById.boss
 local bossCenter = pos(bossRoom.center.x, bossRoom.floorY + L.boss.size.y / 2, bossRoom.center.z)
 
--- one floor slab below the bottom slot (the origin), where it always was
-local groundTop = L.origin.y - L.room.floorThickness
-local ground = box(
-	pos(greyCenter.x, groundTop - L.ground.thickness / 2, greyCenter.z),
-	pos(L.ground.size, L.ground.thickness, L.ground.size)
-)
-
 -- The room panel's signs (QuaisWorldLayout.signs), one per room.
 local signs: { [string]: Sign } = {}
 local signBoxes: { [string]: Box } = {}
@@ -334,8 +274,8 @@ end
 
 -- API -----------------------------------------------------------------------------
 
---- The six rooms, in the order of QuaisRequests.ROOMS: the real registre and
---- den of the tower, then the grey rooms bottom to top.
+--- The six rooms, in the order of QuaisRequests.ROOMS, each a room of the
+--- tower, bottom to top.
 function QuaisWorld.rooms(): { Room }
 	return rooms
 end
@@ -346,28 +286,6 @@ function QuaisWorld.room(id: any): Room?
 		return nil
 	end
 	return roomById[id]
-end
-
---- The plate under the grey rooms: its top is one floor slab below the
---- origin (the bottom slot).
-function QuaisWorld.groundPart(): Box
-	return ground
-end
-
---- The ids of the grey rooms, in room order: the rooms that have an "Exit"
---- prompt inside and that an open door moves the player into. Never a real
---- room.
-function QuaisWorld.doorRooms(): { string }
-	return doorRooms
-end
-
---- The floor slab under a grey room (its top is the room's floorY), or nil
---- (a real room has its own floor in the tower).
-function QuaisWorld.floorPart(id: any): Box?
-	if type(id) ~= "string" then
-		return nil
-	end
-	return floors[id]
 end
 
 --- The tower room of the Studio place (`Piece carree`), as measured there.
@@ -388,22 +306,15 @@ function QuaisWorld.door(room: any): Door?
 end
 
 --- The invisible touch part in front of the door of `room`: walking into it
---- buys the door, or once open enters a grey room. `size` in its own frame
+--- buys the door (once open, the player walks in through it). `size` in its own frame
 --- (x across, y up, z from the wall to the landing); the server makes it
 --- CFrame.lookAt(center, center + facing). nil for anything not a room.
 function QuaisWorld.doorTouch(room: any): Sign?
 	return byRoom(doorTouches, room)
 end
 
---- The invisible part carrying the "Exit" prompt inside the grey room, or
---- nil (a real room has none).
-function QuaisWorld.exitPart(room: any): Box?
-	return byRoom(exitParts, room)
-end
-
 --- Where a character entering the room stands, inside it, root part height:
---- in a grey room on its floor next to its exit; in a real room on its floor
---- just inside its door (4 studs behind the doorway, on the face of the box
+--- on its floor just inside its door (4 studs behind the doorway, on the face of the box
 --- that holds it: QuaisWorldLayout.realRooms doorFace, +z by default). Nil for
 --- anything not a room.
 function QuaisWorld.roomEntry(room: any): Pos?
@@ -423,18 +334,13 @@ function QuaisWorld.signBox(room: any): Box?
 	return byRoom(signBoxes, room)
 end
 
---- The room whose volume holds `p`, or nil (on the tower outside a real room,
---- outside, or a broken position). The real rooms are checked first.
+--- The room whose volume holds `p`, or nil (on the tower outside a room,
+--- outside, or a broken position).
 function QuaisWorld.roomAt(p: any): Room?
 	if not isPos(p) then
 		return nil
 	end
-	for _, room in realRooms do
-		if contains(room, p) then
-			return room
-		end
-	end
-	for _, room in greyRooms do
+	for _, room in rooms do
 		if contains(room, p) then
 			return room
 		end
@@ -474,8 +380,8 @@ function QuaisWorld.board(id: any): Sign?
 	return byRoom(boards, id)
 end
 
---- Whether `p` is in the zone: inside the tower's box (the real rooms lie in
---- it) or inside a grey room.
+--- Whether `p` is in the zone: inside the tower's box or inside one of its
+--- rooms (some lie partly outside the box).
 function QuaisWorld.inZone(p: any): boolean
 	return isPos(p) and (contains(tower, p) or QuaisWorld.roomAt(p) ~= nil)
 end

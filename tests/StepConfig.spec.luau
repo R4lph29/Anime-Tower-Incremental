@@ -110,7 +110,7 @@ return {
 	end,
 
 	["every stair costs strictly more than the one before, and the first costs 10"] = function()
-		assert(Stairs.total == 187)
+		assert(Stairs.total == 88)
 		assert(charged(1) == 10 and StepConfig.price(1) == 10, `stair 1: {charged(1)}`)
 		for n = 1, Stairs.total - 1 do
 			local a, b = charged(n), charged(n + 1)

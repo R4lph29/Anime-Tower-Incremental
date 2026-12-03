@@ -12,12 +12,9 @@
 --
 -- Rooms: every room has a door on the tower wall at its landing, bought by
 -- walking into it (QuaisWorldService binds its touch part to TouchDoorFor; the
--- client draws the door). The registre is the real first-floor room of the
--- tower, entered on foot once its door is open. Each other room is a grey room
--- far from the user's map: walking into its open door moves the player into
--- it, its "Sortir" prompt (ExitFor) back to the landing; Teleport takes a
--- player to the landing of a room whose door is open. The server moves the
--- character.
+-- client draws the door). Every room is a real room of the tower, entered on
+-- foot once its door is open; Teleport takes a player to the landing of a
+-- room whose door is open (the server moves the character there).
 --
 -- The tower (Studio place): this service owns the player's money, steps and
 -- door. It writes the attributes Cash, Steps, DoorOpen and leaderstats.Cash
@@ -437,11 +434,6 @@ end
 --- The character of `player` touched the door of `room` on its landing.
 function QuaisService:TouchDoorFor(player: Player, room: string)
 	doorPrompt(player, room, QuaisServerLogic.touchDoor)
-end
-
---- The "Sortir" prompt inside a grey room was triggered.
-function QuaisService:ExitFor(player: Player, room: string)
-	doorPrompt(player, room, QuaisServerLogic.exitRoom)
 end
 
 function QuaisService:KnitStart()

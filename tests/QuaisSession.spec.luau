@@ -862,9 +862,9 @@ return {
 	-- rooms -------------------------------------------------------------------
 	-- every 11th step is a landing (10 steps, then the landing); a door stands
 	-- on the landing of its floor, which must be bought like any step
-	["rooms unlock exactly at their landing, 11, 22, 44, 55, 165, 187, not one step before"] = function()
+	["rooms unlock exactly at their landing, 11, 22, 44, 55, 77, 88, not one step before"] = function()
 		local expected =
-			{ registre = 11, den = 22, caisses = 44, arbre = 55, titres = 165, boss = 187 }
+			{ registre = 11, den = 22, caisses = 44, arbre = 55, titres = 77, boss = 88 }
 		local s = QuaisSession.new()
 		s.money = BigNum.new(1e12)
 		for _, room in ALL_ROOMS do

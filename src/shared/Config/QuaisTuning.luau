@@ -32,15 +32,16 @@ export type ChestsDef = {
 }
 
 local QuaisTuning = {
-	-- The stairs of the zone: the 187 steps of the existing tower, bought one
-	-- by one in money. The tower is cut in flights, one per room, each ending
+	-- The stairs of the zone: the first 88 steps of the existing tower (the
+	-- boss room's landing is the last; the rebirth room lies behind the boss
+	-- room, so no step after it), bought one by one in money. The tower is cut in flights, one per room, each ending
 	-- on its room's landing (`to` = roomSteps of that room): stair n of a
 	-- flight costs start x growth^(n - first of the flight), whole, 3 digits
 	-- (Pricing.stairCost). Each flight starts above the door of the room it
 	-- leaves (so that climbing past a floor before opening it is not the
 	-- cheap path) and above its own last stair.
 	-- Every 11th step is a landing block in a corner of the tower (steps 11,
-	-- 22, ... 187): bought like any step, at the next price of the sequence.
+	-- 22, ... 88): bought like any step, at the next price of the sequence.
 	-- `roomSteps` is the number of steps a player must own to enter each room:
 	-- the landing in front of its door.
 	-- Climbing a flight lasts (its steps) x walkSecondsPerStep at walking speed
@@ -52,17 +53,17 @@ local QuaisTuning = {
 			{ to = 22, start = 125, growth = 1.016 },
 			{ to = 44, start = 3000, growth = 1.25 },
 			{ to = 55, start = 330000, growth = 1.02 },
-			{ to = 165, start = 3600000, growth = 1.008 },
-			{ to = 187, start = 55000000, growth = 1.01 },
+			{ to = 77, start = 12000000, growth = 1.075 },
+			{ to = 88, start = 110000000, growth = 1.02 },
 		},
-		total = 187,
+		total = 88,
 		roomSteps = {
 			registre = 11,
 			den = 22, -- the room E02 of the tower (was 55, E05)
 			caisses = 44, -- the room E04 of the tower (was a grey room at 121)
 			arbre = 55, -- the room E05 of the tower (was a grey room at 132)
-			titres = 165,
-			boss = 187,
+			titres = 77, -- the room E07 of the tower (was a grey room at 165)
+			boss = 88, -- the room E06 of the tower (was a grey room at 187)
 		},
 		walkSecondsPerStep = 0.5,
 		-- A player who falls off the stairs is put back on the step he fell
@@ -292,6 +293,33 @@ local QuaisTuning = {
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-05 (2), TITLES AT STEP 77, BOSS AT STEP 88, IN THE TOWER
+(the user: the titles go to a new tower room E07 behind the door of step 77,
+the boss to E06 moved from step 66 to step 88; the zone ends on the boss's
+landing, the rebirth room lying behind the boss room, so no step after it).
+Target: QuaisSim.spec and RegistreTuning.spec unchanged, the floors opening
+about when they did.
+
+Changed (old -> new):
+- Stairs.total 187 -> 88; roomSteps titres 165 -> 77, boss 187 -> 88.
+- Flight 5 (56..77, 22 steps, was 56..165, 110): start 3.6M -> 12M, growth
+  1.008 -> 1.075 (12.0M .. 54.8M, 625M in all, was 631M): above the arbre
+  door (3.5M) and flight 4's last stair (402K).
+- Flight 6 (78..88, 11 steps, was 166..187, 22): start 55M -> 110M, growth
+  1.01 -> 1.02 (110M .. 134M, 1.33B in all, was 1.35B): above the titres door
+  (50M) and flight 5's last stair (54.8M).
+- Unchanged: flights 1 to 4, every door, every button, the den, the Registre
+  curve. Every stair still costs strictly more than the one before.
+
+Seed 0: boss at 71.6 min, 1 fight, 14 hits (was 71.6). Opens (min): registre
+0.6, den 2.8, caisses 16.2, arbre 33.5, titres 56.8, boss 70.7 (were 0.6, 2.8,
+16.2, 33.5, 57.2, 70.7). Seeds 0..9: median 68.5 min (min 58.6, max 77.7; was
+68.5, 57.5, 78.2), boss hit share median 12.8 %, money per second at the boss
+median 15.8M (lowest 9.11M). Median stays: registre 2.2, den 13.1, caisses
+17.1, arbre 23.6, titres 11.5 min. Registre buys before the boss: median 155,
+longest run of one button 6.
+]]
 
 --[[ Run of 2026-12-05, CRATES AT STEP 44, SKILL TREE AT STEP 55, IN THE TOWER
 (the user: a landing every 11 steps, the zone's rooms at 11, 22, 44, 55, 77,

@@ -38,7 +38,7 @@ WorldConfig.Worlds = {
 				floors = 6,
 				target = "Caisses saisies",
 				resource = "Jetons de quai",
-				boss = "Capitaine Ronce",
+				boss = "Captain Bramble",
 			},
 			{ id = "citernes", name = "Les Citernes rouges", floors = 6, boss = "Intendant Veyr" },
 			{ id = "orage", name = "Les Îles de l'Orage", floors = 6, boss = "Sentinelle Nacre" },

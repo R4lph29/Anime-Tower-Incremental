@@ -431,7 +431,7 @@ return {
 		QuaisServerLogic.step(ctx, 0.1, bossPos)
 		assert(QuaisServerLogic.request(ctx, 1, bossPos, "StartBoss"))
 		for _ = 1, 3 do
-			QuaisServerLogic.step(ctx, QuaisTuning.Boss.attackInterval, standIn("boss", -25, -25))
+			QuaisServerLogic.step(ctx, QuaisTuning.Boss.attackInterval, standIn("boss", -15, -15))
 		end
 		local snap2 = QuaisServerLogic.snapshot(ctx, bossPos)
 		local attacks = L.attacks(snap2)

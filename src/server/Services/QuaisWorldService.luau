@@ -1,21 +1,20 @@
 --!strict
--- Les Quais, server: the shared greybox of the zone, built once at start under
+-- Les Quais, server: the shared parts of the zone, built once at start under
 -- Workspace.Quais from QuaisWorld (geometry) and QuaisWorldLayout (look):
--- the two grey room floors with their names (titres and boss, far from the user's map), the
--- ground under them, the boss dummy, the tree's walk-on plates and walkways
--- (a Touched plate runs BuyNodeFor; QuaisWorldController writes the text on
--- its top face and colours its rim), an invisible touch part in front of each room's door on its tower
--- landing (`Workspace.Quais.Portes.Porte_<room>`, QuaisWorld.doorTouch: walking
--- into it buys the door, or enters the grey room once it is open), the
--- "Exit" prompt inside each grey room (QuaisWorld.doorRooms); and the room
--- panel's signs, `Workspace.Quais.Signs.Sign_<room>` (QuaisWorld.sign), one
--- per room, the client draws the panel on. Glue only. The doors themselves
--- (frame, leaves, name, price) are drawn by each client: QuaisDoorController.
+-- the boss dummy, the tree's walk-on plates and walkways (a Touched plate
+-- runs BuyNodeFor; QuaisWorldController writes the text on its top face and
+-- colours its rim), an invisible touch part in front of each room's door on
+-- its tower landing (`Workspace.Quais.Portes.Porte_<room>`,
+-- QuaisWorld.doorTouch: walking into it buys the door); and the room panel's
+-- signs, `Workspace.Quais.Signs.Sign_<room>` (QuaisWorld.sign), one per room,
+-- the client draws the panel on. Glue only. The doors themselves (frame,
+-- leaves, name, price) are drawn by each client: QuaisDoorController.
 --
--- The registre, the Smugglers' Den, the crates and the skill tree are played
--- in the real rooms of the tower (steps 11, 22, 44, 55): no floor and no exit
--- prompt are made for them, the player walks in
--- through the open door, and nothing teleports. Only their signs stand inside
+-- Every room is played in a real room of the tower (the registre at step 11,
+-- the Smugglers' Den at 22, the crates at 44, the skill tree at 55, the
+-- titles at 77, the boss at 88): nothing is built away from the tower, no
+-- floor, no ground, no exit prompt; the player walks in through the open
+-- door, and nothing teleports into a room. Only their signs stand inside
 -- (parts of Workspace.Quais.Signs, off the walls, not of the tower). The den
 -- also gets, in Workspace.Quais.Den, the placeholders the client dresses: the
 -- strike square (a floor marking and a border; the character standing on it
@@ -23,8 +22,8 @@
 -- anchor of the floating chest and the support of the loot board (an
 -- invisible anchor too, floating beside the chest).
 --
--- No staircase and no SpawnLocation: the stairs are the tower's own (187
--- steps, drawn by the place's scripts) and the place keeps its spawn. Every
+-- No staircase and no SpawnLocation: the stairs are the tower's own (drawn by
+-- the place's scripts) and the place keeps its spawn. Every
 -- instance made here lives under Workspace.Quais, the door touch parts on the
 -- landings included: nothing is edited in, or parented to, the user's models.
 local Players = game:GetService("Players")
@@ -35,7 +34,6 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
 local ArbreLayout = require(ReplicatedStorage.Shared.Config.ArbreLayout)
-local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 
 type Box = QuaisWorld.Box
 type Pos = QuaisWorld.Pos
@@ -235,17 +233,6 @@ local function buildDen(folder: Folder)
 	end
 end
 
-local function addPrompt(part: BasePart, action: string, object: string): ProximityPrompt
-	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = action
-	prompt.ObjectText = object
-	prompt.HoldDuration = 0
-	prompt.RequiresLineOfSight = false
-	prompt.MaxActivationDistance = QuaisWorldLayout.door.promptDistance
-	prompt.Parent = part
-	return prompt
-end
-
 local function build(): Folder
 	local old = Workspace:FindFirstChild("Quais")
 	if old then
@@ -254,22 +241,11 @@ local function build(): Folder
 	local folder = Instance.new("Folder")
 	folder.Name = "Quais"
 
-	makePart(folder, "Ground", QuaisWorld.groundPart(), Look.groundColor)
-
-	for _, room in QuaisWorld.rooms() do
-		-- a real room (the registre) is the tower's own: nothing built for it
-		local slab = QuaisWorld.floorPart(room.id)
-		if slab then
-			local floor = makePart(folder, room.id, slab, Look.floorColor)
-			addLabel(floor, room.name)
-		end
-	end
-
 	local doors = Instance.new("Folder")
 	doors.Name = "Portes"
 	doors.Parent = folder
-	-- each room's door: walking into it buys it, then enters a grey room (the
-	-- registre's is walked through); the door itself is drawn by each client
+	-- each room's door: walking into it buys it, then the player walks
+	-- through; the door itself is drawn by each client
 	for _, room in QuaisWorld.rooms() do
 		local touch = QuaisWorld.doorTouch(room.id)
 		if touch then
@@ -282,13 +258,6 @@ local function build(): Folder
 				end
 			end)
 		end
-	end
-	for _, id in QuaisWorld.doorRooms() do
-		local room = QuaisWorld.room(id) :: QuaisWorld.Room
-		local exit = doorPart(doors, `Sortir_{id}`, QuaisWorld.exitPart(id) :: Box)
-		addPrompt(exit, "Exit", room.name).Triggered:Connect(function(player: Player)
-			Knit.GetService("QuaisService"):ExitFor(player, id)
-		end)
 	end
 
 	-- the room panel's signs, one per room (the registre's in the real room,

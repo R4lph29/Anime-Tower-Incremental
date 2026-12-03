@@ -20,8 +20,8 @@ local LANDING_TOPS: { [string]: { number } } = {
 	den = { 4954.08, 213.08, -123.32 }, -- step 22, in front of E02
 	caisses = { 5021.76, 262.58, -51.10 }, -- step 44, in front of E04
 	arbre = { 5024.03, 287.33, -121.04 }, -- step 55, in front of E05
-	titres = { 4951.81, 534.83, -53.36 },
-	boss = { 5024.04, 584.33, -121.05 },
+	titres = { 4951.82, 336.83, -53.37 }, -- step 77, in front of E07
+	boss = { 5021.76, 361.58, -51.10 }, -- step 88, in front of E06
 }
 
 local function newRng(seed: number)
@@ -71,16 +71,6 @@ local function inside(box: Box, p: Pos, axes: { string }): boolean
 		end
 	end
 	return true
-end
-
-local function topOf(box: Box): number
-	return box.center.y + box.size.y / 2
-end
-
-local function floorSlab(room: QuaisWorld.Room): Box
-	local slab = QuaisWorld.floorPart(room.id)
-	assert(slab, "floor of " .. room.id)
-	return slab
 end
 
 -- the inner faces of the real registre room of the Studio place (the
@@ -138,27 +128,42 @@ local REAL_ARBRE = {
 	ceiling = 305.33,
 }
 
+-- the inner faces of the real titles room of the Studio place (E07 "Salle
+-- des titres", behind the door of step 77, built for it from a copy of E06),
+-- measured there by raycasts from its floor's centre. Its door is on its -z
+-- face.
+local REAL_TITRES = {
+	xMin = 4929.53,
+	xMax = 4967.55,
+	zMin = -45.01, -- the doorway (the middle of its threshold)
+	zMax = -4.236, -- the back wall
+	floor = 336.83,
+	ceiling = 358.83,
+}
+
+-- the inner faces of the real boss room of the Studio place (E06 "Arène de
+-- Ronce", moved from step 66 to behind the door of step 88), measured there by
+-- raycasts from its floor's centre. Its door is on its -x face. The fight's
+-- reference: 42 x 40 outside.
+local REAL_BOSS = {
+	xMin = 5030.12, -- the doorway (the middle of its threshold)
+	xMax = 5070.926, -- the back wall
+	zMin = -68.829,
+	zMax = -28.808,
+	floor = 361.58,
+	ceiling = 383.58,
+}
+
+-- the client's titles page (QuaisTitlesBoardController): mounted on the titres
+-- sign, this far from its centre in world studs, this wide and high
+local PAGE_OFFSET = { x = -15, y = 0, z = -1 }
+local PAGE_STUDS = { x = 9, y = 13 }
+
 -- a room is only a bit bigger than its game: the crates and the plates keep
 -- at least this far from every wall
 local WALL_MARGIN = 3.5
 -- the user's rule for the tree's room: the plates plus about 8 studs
 local TREE_MARGIN = 7.5
-
-local REAL_IDS: { [string]: boolean } =
-	{ registre = true, den = true, caisses = true, arbre = true }
-
--- the grey rooms only: the registre, the den, the crates and the tree are
--- played in the real rooms of the tower
-local function greyRooms(): { QuaisWorld.Room }
-	local out = {}
-	for _, room in QuaisWorld.rooms() do
-		if not REAL_IDS[room.id] then
-			table.insert(out, room)
-		end
-	end
-	assert(#out == 2, `{#out} grey rooms`)
-	return out
-end
 
 -- the way into the arbre (from its door to its back) and across it (column
 -- +1 on the left of a player coming in)
@@ -186,7 +191,7 @@ local function measuredFaces(id: string, faces: any)
 end
 
 return {
-	["six rooms, in the session's order; the grey ones go up"] = function()
+	["six rooms, in the session's order, every one a room of the tower, going up"] = function()
 		local rooms = QuaisWorld.rooms()
 		assert(#rooms == 6)
 		for i, room in rooms do
@@ -194,11 +199,10 @@ return {
 			assert(type(room.name) == "string" and room.name ~= "")
 			-- the volume starts at the floor surface
 			assert(math.abs(room.center.y - room.size.y / 2 - room.floorY) < EPS)
-			assert(room.real == (REAL_IDS[room.id] == true), `{room.id}: real flag`)
-		end
-		local grey = greyRooms()
-		for i = 2, #grey do
-			assert(grey[i].floorY > grey[i - 1].floorY, "grey floors go up")
+			assert(room.real == true, `{room.id}: not a room of the tower`)
+			if i > 1 then
+				assert(room.floorY > rooms[i - 1].floorY, `{room.id}: under the room before`)
+			end
 		end
 		assert(rooms[1].name == "The Ledger" and rooms[4].name == "Skill Tree")
 		assert(rooms[6].name == "The Boss")
@@ -224,9 +228,7 @@ return {
 			math.abs(z1 - REAL_REGISTRE.zMin) < 1e-3 and math.abs(z2 - REAL_REGISTRE.zMax) < 1e-3
 		)
 		assert(math.abs(room.floorY - REAL_REGISTRE.floor) < 1e-3)
-		-- no grey geometry and no exit prompt for it, but a door like the others
-		assert(QuaisWorld.floorPart("registre") == nil, "a grey registre floor is left")
-		assert(QuaisWorld.exitPart("registre") == nil, "a Sortir_registre part is left")
+		-- a door like the others
 		local door = assert(QuaisWorld.door("registre"), "no registre door")
 		assert(not door.solid, "the registre's wall has a real opening")
 		-- the door is the room's +z face, a stud and a bit in front of it
@@ -291,51 +293,45 @@ return {
 		assert(QuaisWorld.inZone(p))
 	end,
 
-	["no grey room meets the real rooms, the user's map or the tower"] = function()
-		local map: Box = {
-			center = { x = 0, y = 0, z = 0 },
-			size = { x = MAP_SIZE, y = MAP_SIZE, z = MAP_SIZE },
+	["no grey world is left: no floor, no ground, no exit prompt, nothing far away"] = function()
+		local api = QuaisWorld :: any
+		for _, gone in { "floorPart", "groundPart", "exitPart", "doorRooms" } do
+			assert(api[gone] == nil, `QuaisWorld.{gone} is still there`)
+		end
+		local layout = QuaisWorldLayout :: any
+		for _, gone in { "origin", "room", "columnGap", "floorSpacing", "ground" } do
+			assert(layout[gone] == nil, `QuaisWorldLayout.{gone} is still there`)
+		end
+		for _, gone in { "partSize", "promptDistance", "exitInset", "entryGap" } do
+			assert(layout.door[gone] == nil, `QuaisWorldLayout.door.{gone} is still there`)
+		end
+		for _, gone in { "floorColor", "groundColor", "tileColor" } do
+			assert(layout.look[gone] == nil, `QuaisWorldLayout.look.{gone} is still there`)
+		end
+		-- every room, sign and the boss by the tower: within 60 studs of its box
+		local tower = QuaisWorld.tower()
+		local near: Box = {
+			center = tower.center,
+			size = { x = tower.size.x + 120, y = tower.size.y + 120, z = tower.size.z + 120 },
 		}
-		for _, realId in { "registre", "den", "caisses", "arbre" } do
-			local real = assert(QuaisWorld.room(realId))
-			for _, room in greyRooms() do
-				assert(not room.real)
-				assert(not overlaps(room, real), `{room.id} overlaps the real {realId}`)
-				assert(
-					not overlaps(floorSlab(room), real),
-					`{room.id} floor overlaps the real {realId}`
-				)
-				assert(not overlaps(room, map), `{room.id} is inside the user's map`)
-			end
-			assert(not overlaps(QuaisWorld.groundPart(), real))
+		for _, room in QuaisWorld.rooms() do
+			assert(overlaps(room, near), `{room.id} is far from the tower`)
+			assert(overlaps(assert(QuaisWorld.signBox(room.id)), near), `{room.id}: sign`)
 		end
-	end,
-
-	["exit prompts: the two grey rooms, none for a real room"] = function()
-		local doors = QuaisWorld.doorRooms()
-		assert(#doors == 2, `{#doors} door rooms`)
-		for id in REAL_IDS do
-			assert(QuaisWorld.exitPart(id) == nil, `a Sortir_{id} part is left`)
-		end
-		local grey = greyRooms()
-		for i, id in doors do
-			assert(not REAL_IDS[id], "a prompt of a real room is left")
-			assert(id == grey[i].id, `door {i} is {id}`)
-			assert(QuaisWorld.exitPart(id), id)
-		end
-		assert(table.isfrozen(doors))
+		assert(overlaps(QuaisWorld.bossPart(), near), "the boss is far from the tower")
+		-- the old grey slots (x 12000 and 12090) are no zone any more
+		assert(not QuaisWorld.inZone({ x = 12000, y = 3, z = 0 }))
+		assert(not QuaisWorld.inZone({ x = 12090, y = 53, z = 0 }))
 	end,
 
 	["doors: one per room, 16 high, on the wall at the corner of its landing"] = function()
 		local D = QuaisWorldLayout.doors
 		assert(D.width == LANDING_BLOCK and D.height == 16, "as wide as a landing, 16 high")
-		-- 14 wide in the real openings; 12.3 against the corner pillar elsewhere
-		local WIDTHS =
-			{ registre = 14, den = 14, caisses = 14, arbre = 14, titres = 12.3, boss = 12.3 }
+		-- every door is a real 14 wide opening into its room
 		for _, id in QuaisRequests.ROOMS do
 			local door = assert(QuaisWorld.door(id), id)
 			assert(table.isfrozen(door), id)
-			assert(door.width == WIDTHS[id] and door.height == 16, id)
+			assert(door.width == 14 and door.height == 16, id)
 			local top = LANDING_TOPS[id]
 			-- standing on the landing: the doorway's middle 8 studs over its top
 			assert(math.abs(door.center.y - (top[2] + 8)) < 0.01, `{id}: {door.center.y}`)
@@ -360,18 +356,9 @@ return {
 			-- the doorway is in the tower, on no room
 			assert(inside(QuaisWorld.tower(), door.center, { "x", "y", "z" }), id)
 		end
-		-- real openings into the four real rooms; walls elsewhere
-		for id, solid in
-			{
-				registre = false,
-				den = false,
-				caisses = false,
-				arbre = false,
-				titres = true,
-				boss = true,
-			}
-		do
-			assert((QuaisWorld.door(id) :: QuaisWorld.Door).solid == solid, id)
+		-- real openings into the six rooms: no drawn door on a solid wall left
+		for _, id in QuaisRequests.ROOMS do
+			assert(not (QuaisWorld.door(id) :: QuaisWorld.Door).solid, id)
 		end
 		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
 			assert(QuaisWorld.door(bad) == nil and QuaisWorld.doorTouch(bad) == nil)
@@ -407,8 +394,8 @@ return {
 				}
 				assert(QuaisWorld.within(leaning, touch.center, reach), id)
 			end
-			-- the landing's own middle is not in the touch part: coming back
-			-- out of a grey room does not walk into the door again
+			-- the landing's own middle is not in the touch part: standing on the
+			-- landing (a teleport lands there) does not walk into the door
 			local away = (landing.x - door.center.x) * f.x + (landing.z - door.center.z) * f.z
 			assert(away > D.touchDepth + 2, `{id}: the landing's middle in the touch part`)
 			-- in no room: walking into it is still on the landing
@@ -416,9 +403,8 @@ return {
 		end
 	end,
 
-	["rooms and floors do not overlap"] = function()
+	["rooms do not overlap"] = function()
 		local rooms = QuaisWorld.rooms()
-		local grey = greyRooms()
 		for i, a in rooms do
 			for j, b in rooms do
 				if i ~= j then
@@ -426,40 +412,10 @@ return {
 				end
 			end
 		end
-		for _, a in rooms do
-			for _, b in grey do
-				if a ~= b then
-					assert(not overlaps(a, floorSlab(b)), `{a.id} overlaps the floor of {b.id}`)
-				end
-			end
-		end
-		for _, a in grey do
-			-- the floor slab sits right under the room
-			local slab = floorSlab(a)
-			assert(math.abs(topOf(slab) - a.floorY) < EPS)
-			assert(inside(slab, a.center, { "x", "z" }))
-		end
 	end,
 
-	["the grey world is far from the user's map and from the tower"] = function()
-		-- the user's map Map_desert-iles: about 2048 studs wide around the origin
-		local map: Box = {
-			center = { x = 0, y = 0, z = 0 },
-			size = { x = MAP_SIZE, y = MAP_SIZE, z = MAP_SIZE },
-		}
+	["the tower box is the measured room of the Studio place, verbatim"] = function()
 		local tower = QuaisWorld.tower()
-		local boxes: { [string]: Box } = { ground = QuaisWorld.groundPart() }
-		for _, room in greyRooms() do
-			boxes[room.id] = room
-			boxes[room.id .. " floor"] = floorSlab(room)
-			boxes[room.id .. " exit"] = assert(QuaisWorld.exitPart(room.id))
-		end
-		boxes.boss = QuaisWorld.bossPart()
-		for name, b in boxes do
-			assert(not overlaps(b, map), `{name} is inside the user's map`)
-			assert(not overlaps(b, tower), `{name} is inside the tower`)
-		end
-		-- the tower box is the measured room of the Studio place, verbatim
 		assert(tower.center.x == 4983.93 and tower.center.y == 394.33 and tower.center.z == -87.33)
 		assert(tower.size.x == 162.40 and tower.size.y == 462.17 and tower.size.z == 154.40)
 	end,
@@ -478,7 +434,6 @@ return {
 		for _, bad in { "grenier", 1, nil, {}, 0 / 0 } :: { any } do
 			assert(QuaisWorld.landing(bad) == nil)
 			assert(QuaisWorld.roomEntry(bad) == nil)
-			assert(QuaisWorld.exitPart(bad) == nil)
 		end
 	end,
 
@@ -495,8 +450,6 @@ return {
 		assert(math.abs(p.z - door.center.z) < 7, `{p.z - door.center.z} studs off the doorway`)
 		-- nothing grey is left of the old den (grey floor, slot x 12090)
 		assert(p.x < 6000, "the entry is not in a grey room far away")
-		assert(QuaisWorld.floorPart("den") == nil, "a grey den floor is left")
-		assert(QuaisWorld.exitPart("den") == nil, "a Sortir_den part is left")
 	end,
 
 	["the den is the real room E02 of the tower (step 22), its measured faces"] = function()
@@ -721,21 +674,6 @@ return {
 		end
 	end,
 
-	["roomEntry: inside its own grey room, next to its exit"] = function()
-		local reach = QuaisWorldLayout.door.reach
-		for _, room in greyRooms() do
-			local p = assert(QuaisWorld.roomEntry(room.id))
-			local found = QuaisWorld.roomAt(p)
-			assert(found and found.id == room.id, `entry of {room.id} not in it`)
-			assert(math.abs(p.y - (room.floorY + STAND)) < EPS, `{room.id}: standing on the floor`)
-			local exit = assert(QuaisWorld.exitPart(room.id))
-			assert(inside(room, exit.center, { "x", "y", "z" }), `exit of {room.id} outside it`)
-			assert(QuaisWorld.within(p, exit.center, reach), `{room.id}: entry far from the exit`)
-			-- an entering player does not stand on the boss dummy
-			assert(not inside(QuaisWorld.bossPart(), p, { "x", "z" }), room.id)
-		end
-	end,
-
 	["roomAt: each room's centre, nil on the tower and far away"] = function()
 		for _, room in QuaisWorld.rooms() do
 			local found = QuaisWorld.roomAt(room.center)
@@ -745,7 +683,7 @@ return {
 			local f2 = QuaisWorld.roomAt(standing)
 			assert(f2 and f2.id == room.id, `standing in {room.id}`)
 		end
-		assert(QuaisWorld.roomAt(QuaisWorld.tower().center) == nil, "the tower is no grey room")
+		assert(QuaisWorld.roomAt(QuaisWorld.tower().center) == nil, "the tower's middle is no room")
 		assert(QuaisWorld.roomAt({ x = 0, y = 0, z = 0 }) == nil)
 		assert(QuaisWorld.roomAt({ x = 0, y = -500, z = 0 }) == nil)
 		assert(QuaisWorld.roomAt({ x = 0 / 0, y = 0 / 0, z = 0 / 0 }) == nil)
@@ -753,7 +691,7 @@ return {
 		assert(QuaisWorld.roomAt({ x = "0", y = 0, z = 0 } :: any) == nil)
 	end,
 
-	["inZone: the tower and every grey room, not the origin"] = function()
+	["inZone: the tower and every room, not the origin"] = function()
 		for _, room in QuaisWorld.rooms() do
 			assert(QuaisWorld.inZone(room.center), room.id)
 			assert(QuaisWorld.inZone(assert(QuaisWorld.roomEntry(room.id))), room.id)
@@ -766,22 +704,6 @@ return {
 		assert(not QuaisWorld.inZone(nil :: any))
 	end,
 
-	["the grey ground stays where it was, under every grey room"] = function()
-		local ground = QuaisWorld.groundPart()
-		local L = QuaisWorldLayout
-		-- one floor slab below the old bottom slot (the origin), as before
-		assert(math.abs(topOf(ground) - (L.origin.y - L.room.floorThickness)) < EPS)
-		assert(math.abs(ground.center.x - (L.origin.x + (L.room.size + L.columnGap) / 2)) < EPS)
-		assert(math.abs(ground.center.z - L.origin.z) < EPS)
-		for _, room in greyRooms() do
-			assert(inside(ground, room.center, { "x", "z" }), room.id)
-			assert(minMax(floorSlab(room), "y") > topOf(ground), `{room.id} floor under the ground`)
-			-- standing on the ground under a room is not being in it
-			local under = { x = room.center.x, y = topOf(ground) + 3, z = room.center.z }
-			assert(QuaisWorld.roomAt(under) == nil, room.id)
-		end
-	end,
-
 	["no grey staircase and no grey spawn are left"] = function()
 		local api = QuaisWorld :: any
 		for _, gone in { "step", "STEP_COUNT", "spawn", "spawnPart" } do
@@ -791,7 +713,6 @@ return {
 		for _, gone in { "stepsPerFlight", "step", "laneOffset", "spawnOffset", "spawnSize" } do
 			assert(layout[gone] == nil, `QuaisWorldLayout.{gone} is still there`)
 		end
-		assert(layout.origin.x == 12000 and layout.origin.y == 0 and layout.origin.z == 0)
 	end,
 
 	["tree tiles: one per node, in the arbre, apart"] = function()
@@ -1006,7 +927,6 @@ return {
 		assert(math.abs(p.z - door.center.z) < 7, "in line with the doorway")
 		-- nothing grey is left of the old caisses (grey floor, slot x 12000)
 		assert(p.x < 6000)
-		assert(QuaisWorld.floorPart("caisses") == nil and QuaisWorld.exitPart("caisses") == nil)
 		assert(QuaisWorld.roomAt(assert(QuaisWorld.landing("caisses"))) == nil)
 	end,
 
@@ -1028,7 +948,6 @@ return {
 		assert(math.abs(p.y - (REAL_ARBRE.floor + STAND)) < 1e-3)
 		assert(math.abs(p.x - (x1 + x2) / 2) < 1e-3)
 		assert(p.x < 6000)
-		assert(QuaisWorld.floorPart("arbre") == nil and QuaisWorld.exitPart("arbre") == nil)
 		assert(QuaisWorld.roomAt(assert(QuaisWorld.landing("arbre"))) == nil)
 		-- every plate and walkway is in the room, the start plate first through
 		-- the doorway
@@ -1038,6 +957,110 @@ return {
 				QuaisWorld.roomAt({ x = tile.center.x, y = room.floorY + 3, z = tile.center.z })
 			assert(found2 and found2.id == "arbre", node.id)
 		end
+	end,
+
+	["the titres is the real room E07 of the tower (step 77), its measured faces"] = function()
+		local room = measuredFaces("titres", REAL_TITRES)
+		local x1, x2 = minMax(room, "x")
+		local z1, z2 = minMax(room, "z")
+		-- about 40 x 40 outside: 38 x 40.8 inside
+		assert(x2 - x1 > 37 and x2 - x1 < 40 and z2 - z1 > 39 and z2 - z1 < 42)
+		-- the doorway is on the -z face, a stud and a bit in front of it,
+		-- facing -z towards the landing
+		local door = assert(QuaisWorld.door("titres"))
+		assert(door.center.z < z1 and z1 - door.center.z < 1.5, tostring(door.center.z))
+		assert(door.facing.z < -0.99, "the door faces the landing")
+		assert(not door.solid and door.width == 14)
+		assert(door.center.x > x1 + 7 and door.center.x < x2 - 7, "the doorway opens into the room")
+		local p = assert(QuaisWorld.roomEntry("titres"))
+		local found = QuaisWorld.roomAt(p)
+		assert(found and found.id == "titres")
+		assert(math.abs(p.z - (REAL_TITRES.zMin + 4)) < 1e-3, "4 studs inside the doorway")
+		assert(math.abs(p.y - (REAL_TITRES.floor + STAND)) < 1e-3)
+		assert(math.abs(p.x - door.center.x) < 7, "in line with the doorway")
+		assert(QuaisWorld.roomAt(assert(QuaisWorld.landing("titres"))) == nil)
+	end,
+
+	["the titres sign and the titles page stand side by side on its back wall"] = function()
+		local room = assert(QuaisWorld.room("titres"))
+		local sign = assert(QuaisWorld.sign("titres"))
+		assert(sign.facing.x == 0 and sign.facing.z == -1, "facing the entry")
+		local b = assert(QuaisWorld.signBox("titres"))
+		local sx1, sx2 = minMax(b, "x")
+		local sy1, sy2 = minMax(b, "y")
+		local _, back = minMax(b, "z")
+		-- against the back wall, a stud and a bit off it
+		local gap = REAL_TITRES.zMax - back
+		assert(gap > 1 and gap < 2, `the sign stands {gap} studs off the back wall`)
+		-- the page the client mounts on it (QuaisTitlesBoardController)
+		local page: Box = {
+			center = {
+				x = sign.center.x + PAGE_OFFSET.x,
+				y = sign.center.y + PAGE_OFFSET.y,
+				z = sign.center.z + PAGE_OFFSET.z,
+			},
+			size = { x = PAGE_STUDS.x, y = PAGE_STUDS.y, z = 0.1 },
+		}
+		local px1, px2 = minMax(page, "x")
+		local py1, py2 = minMax(page, "y")
+		-- side by side: the page on the sign's left (seen from the entry), apart
+		assert(px2 < sx1, `the page (x {px1}..{px2}) overlaps the sign (x {sx1}..{sx2})`)
+		assert(sx1 - px2 < 1, "the page stands right beside the sign")
+		-- both inside the room, clear of the side walls by more than 3 studs
+		assert(px1 > REAL_TITRES.xMin + 3, `the page is {px1 - REAL_TITRES.xMin} from the wall`)
+		assert(sx2 < REAL_TITRES.xMax - 3, `the sign is {REAL_TITRES.xMax - sx2} from the wall`)
+		assert(py1 > REAL_TITRES.floor and py2 < REAL_TITRES.ceiling, "the page leaves the room")
+		assert(sy1 > REAL_TITRES.floor and sy2 < REAL_TITRES.ceiling, "the sign leaves the room")
+		assert(inside(room, page.center, { "x", "y", "z" }), "the page is out of the room")
+		-- the room's middle (where the roll spot is) is clear of both
+		assert(room.center.z < page.center.z - 10 and room.center.z < sign.center.z - 10)
+	end,
+
+	["the boss is the real room E06 of the tower (step 88), its measured faces"] = function()
+		local room = measuredFaces("boss", REAL_BOSS)
+		local x1, x2 = minMax(room, "x")
+		local z1, z2 = minMax(room, "z")
+		-- the doorway is on the -x face, facing -x towards the landing
+		local door = assert(QuaisWorld.door("boss"))
+		assert(door.center.x < x1 and x1 - door.center.x < 1.5, tostring(door.center.x))
+		assert(door.facing.x < -0.99, "the door faces the landing")
+		assert(not door.solid and door.width == 14)
+		assert(door.center.z > z1 + 7 and door.center.z < z2 - 7, "the doorway opens into the room")
+		local p = assert(QuaisWorld.roomEntry("boss"))
+		local found = QuaisWorld.roomAt(p)
+		assert(found and found.id == "boss")
+		assert(math.abs(p.x - (REAL_BOSS.xMin + 4)) < 1e-3, "4 studs inside the doorway")
+		assert(math.abs(p.y - (REAL_BOSS.floor + STAND)) < 1e-3)
+		assert(math.abs(p.z - door.center.z) < 7, "in line with the doorway")
+		assert(QuaisWorld.roomAt(assert(QuaisWorld.landing("boss"))) == nil)
+	end,
+
+	["the boss room fits the fight"] = function()
+		local Boss = require("../src/shared/Config/QuaisTuning").Boss
+		local room = assert(QuaisWorld.room("boss"))
+		-- a rectangle attack spans the room either way; a circle fits in it
+		assert(room.size.x >= Boss.rectSize.x and room.size.z >= Boss.rectSize.x)
+		assert(room.size.x >= 4 * Boss.circleRadius and room.size.z >= 4 * Boss.circleRadius)
+		-- the dummy stands in the middle, inside the room
+		local dummy = QuaisWorld.bossPart()
+		for _, sx in { -1, 1 } do
+			for _, sz in { -1, 1 } do
+				local corner = {
+					x = dummy.center.x + sx * dummy.size.x / 2,
+					y = dummy.center.y,
+					z = dummy.center.z + sz * dummy.size.z / 2,
+				}
+				assert(inside(room, corner, { "x", "y", "z" }), "the dummy leaves the room")
+			end
+		end
+		-- a player can step out of sword reach on every side, with room to dodge
+		for _, axis in { "x", "z" } do
+			local half = (room.size :: any)[axis] / 2
+			assert(half > Boss.hitRange + 6, `{axis}: {half} studs from the boss to the wall`)
+		end
+		-- coming in through the door is out of reach: the fight starts on purpose
+		local entry = assert(QuaisWorld.roomEntry("boss"))
+		assert(not QuaisWorld.within(entry, QuaisWorld.bossCenter(), Boss.hitRange))
 	end,
 
 	["boss centre is in the boss room"] = function()
@@ -1054,10 +1077,6 @@ return {
 			local sign = assert(QuaisWorld.sign(room.id), `no sign in {room.id}`)
 			assert(table.isfrozen(sign), room.id)
 			assert(sign.size.x == 20 and sign.size.y == 10 and sign.size.z == 0.5, room.id)
-			-- a grey room's sign: its middle 10 studs above the floor
-			if not room.real then
-				assert(math.abs(sign.center.y - (room.floorY + 10)) < EPS, room.id)
-			end
 			local f = sign.facing
 			assert(f.y == 0, `{room.id}: the sign leans`)
 			assert(math.abs(f.x * f.x + f.z * f.z - 1) < EPS, `{room.id}: facing not a unit vector`)
@@ -1089,11 +1108,7 @@ return {
 			local entry = assert(QuaisWorld.roomEntry(room.id))
 			local toEntry = (entry.x - sign.center.x) * f.x + (entry.z - sign.center.z) * f.z
 			assert(toEntry > 0, `{room.id}: the sign turns its back to the entry`)
-			-- it hides no prompt, tile or boss
-			if not room.real then
-				assert(not overlaps(b, assert(QuaisWorld.exitPart(room.id))), room.id)
-				assert(not overlaps(b, floorSlab(room)), `{room.id}: sign in its floor`)
-			end
+			-- it hides no tile or boss
 			assert(not overlaps(b, QuaisWorld.bossPart()), room.id)
 			for _, tile in tiles do
 				assert(not overlaps(b, tile), `{room.id}: sign on a tree tile`)

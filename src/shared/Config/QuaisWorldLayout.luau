@@ -1,31 +1,20 @@
 --!strict
--- Les Quais in the world: every number of the grey rooms, of the tower of the
--- Studio place and of the doors between them, in studs. Pure data; QuaisWorld
--- turns it into rooms, tiles, landings, doors and prompt spots.
+-- Les Quais in the world: every number of the tower of the Studio place, of
+-- its rooms and of the doors between them, in studs. Pure data; QuaisWorld
+-- turns it into rooms, tiles, landings and doors.
 --
--- The real staircase is the tower of the Studio place (187 steps, every 11th
--- a landing, drawn and sold by its own scripts). Each room has a door on the
--- tower wall at the corner of its landing (`doors`), bought by walking into
--- it. The registre is played in the real first-floor room of the tower
--- (`realRooms`), the workshop behind its door, the den in its own tower
--- room (E02, step 22), the crates in the tower room of step 44 (E04) and
--- the skill tree in the one of step 55 (E05): once the door is open they are
--- entered on foot. The landing of step 33 has no room. Each other room of the
--- zone (titres, boss) is a grey room built far away from the user's map
--- (Map_desert-iles, about 2048 studs wide around the origin) and from the
--- tower; walking into its open door moves the player into it, and an exit
--- prompt inside it leads back to the landing.
---
--- The grey rooms keep their stacked shape: two columns of square rooms side
--- by side along x, going up in turn left, right, left... (the four bottom
--- slots, once the grey registre, den, caisses and arbre, stay empty; titres
--- left, boss right), floorSpacing apart in height. No stairs join them.
+-- The real staircase is the tower of the Studio place (every 11th step a
+-- landing, drawn and sold by its own scripts); the zone uses its first 88
+-- steps. Each room has a door on the tower wall at the corner of its landing
+-- (`doors`), bought by walking into it, and is played in a real room of the
+-- tower behind it (`realRooms`), entered on foot once the door is open: the
+-- registre (E01, step 11), the den (E02, step 22), the crates (E04, step 44),
+-- the skill tree (E05, step 55), the titles (E07, step 77) and the boss (E06,
+-- step 88). The landings of steps 33 and 66 have no room. Nothing is built
+-- away from the tower any more: no grey room, no exit prompt, no teleport
+-- into a room.
 
 local QuaisWorldLayout = {
-	-- centre of the bottom slot's floor surface (the bottom of the grey rooms),
-	-- far from the user's map and from the tower
-	origin = { x = 12000, y = 0, z = 0 },
-
 	-- rooms played in the real, decorated rooms of the tower: the inner faces
 	-- measured in the Studio place by raycasts from the room's centre. The
 	-- registre: x 5011.0 to 5041.1, z -162.3 (the back wall, "Mur du fond") to
@@ -92,9 +81,47 @@ local QuaisWorldLayout = {
 			center = { x = 5026.745, y = 296.33, z = -163.05 },
 			size = { x = 50.03, y = 18.0, z = 67.3 },
 			-- the entry spot stands on the start plate (row 0, in line with the
-			-- doorway, 8 studs inside the front wall), as in the grey arbre
+			-- doorway, 8 studs inside the front wall)
 			entryInset = 13.45,
 			doorFace = { x = 0, y = 0, z = 1 },
+		},
+		-- The titles: the room "E07 - Salle des titres" behind the door of step
+		-- 77 (the user's room 5, 2026-12-05), built for it from a copy of E06
+		-- (same structure, materials and kit): 40 x 40 outside, 38 x 40.8
+		-- inside, 22 high; its +x side wall stands 2 studs in from E06's so
+		-- that it clears the tower's entrance corridor (Couloir gauche, x
+		-- 4970.8). The tower wall (E08_entree_v2, Enceinte_entree_D) was opened
+		-- 14 x 16 for its doorway, the drawn door "Porte pleine 7" and the
+		-- corner pillar Pilier_12_E08 hidden. Its door is on its -z face (the
+		-- room lies at +z of its landing). Measured by raycasts
+		-- from the floor's centre: x 4929.53 to 4967.55 (the side walls),
+		-- z -45.01 (its doorway: the middle of its threshold) to -4.24 (the
+		-- back wall), floor top y 336.83, ceiling y 358.83. The roll circle
+		-- (Cercle des titres) lies in the middle of the floor; the ship and the
+		-- fresco stand against the side walls; six amber lamps. Entered on foot.
+		titres = {
+			center = { x = 4948.54, y = 347.83, z = -24.623 },
+			size = { x = 38.02, y = 22.0, z = 40.774 },
+			entryInset = 4,
+			doorFace = { x = 0, y = 0, z = -1 },
+		},
+		-- The boss: the room "E06 - Arène de Ronce" moved from step 66 (where
+		-- no room is meant to be: its doorway in the tower wall is closed
+		-- again) to the door of step 88 (the user's room 6, 2026-12-05), turned
+		-- half a turn, laid out like E04 at step 44 (the same corner, 99 studs
+		-- higher): 42 x 40 outside, 40.8 x 40.0 inside, 22 high, the fight's
+		-- reference. The tower wall (E09_gauche_v2, Enceinte_gauche) was opened
+		-- 14 x 16 for its doorway, the drawn door "Porte pleine 8" and the
+		-- corner pillar Pilier_03_E09 hidden. Its door is on its -x face.
+		-- Measured by raycasts from the floor's centre: x 5030.12 (its
+		-- doorway: the middle of its threshold) to 5070.93 (the back wall),
+		-- z -68.83 to -28.81, floor top y 361.58, ceiling y 383.58. Six amber
+		-- lamps. Entered on foot.
+		boss = {
+			center = { x = 5050.523, y = 372.58, z = -48.8185 },
+			size = { x = 40.806, y = 22.0, z = 40.021 },
+			entryInset = 4,
+			doorFace = { x = -1, y = 0, z = 0 },
 		},
 	},
 
@@ -156,14 +183,6 @@ local QuaisWorldLayout = {
 		},
 	},
 
-	room = {
-		size = 60, -- square side of a room platform
-		height = 16, -- height of a room's volume above its floor
-		floorThickness = 2,
-	},
-	columnGap = 30, -- studs between the two columns of rooms
-	floorSpacing = 10, -- height between two consecutive floors
-
 	-- the room of the tower in the Studio place (`Piece carree`), bounding box
 	-- measured there: standing in it is being in the zone
 	tower = {
@@ -180,8 +199,8 @@ local QuaisWorldLayout = {
 		den = { x = 4954.08, y = 213.08, z = -123.32 }, -- step 22 (E02's door)
 		caisses = { x = 5021.76, y = 262.58, z = -51.10 }, -- step 44 (E04's door)
 		arbre = { x = 5024.03, y = 287.33, z = -121.04 }, -- step 55 (E05's door)
-		titres = { x = 4951.81, y = 534.83, z = -53.36 }, -- step 165
-		boss = { x = 5024.04, y = 584.33, z = -121.05 }, -- step 187
+		titres = { x = 4951.82, y = 336.83, z = -53.37 }, -- step 77 (E07's door)
+		boss = { x = 5021.76, y = 361.58, z = -51.10 }, -- step 88 (E06's door)
 	},
 	landingSize = 14, -- a landing block is this wide, square (a step is as wide)
 
@@ -229,16 +248,14 @@ local QuaisWorldLayout = {
 				solid = false,
 			},
 			titres = {
-				center = { x = 4952.446, y = 542.833, z = -46.634 },
+				center = { x = 4951.584, y = 344.833, z = -46.36 },
 				facing = { x = 0.03242, y = 0, z = -0.99947 },
-				solid = true,
-				width = 12.3,
+				solid = false,
 			},
 			boss = {
-				center = { x = 5023.408, y = 592.333, z = -127.776 },
-				facing = { x = -0.03242, y = 0, z = 0.99947 },
-				solid = true,
-				width = 12.3,
+				center = { x = 5028.771, y = 369.583, z = -50.864 },
+				facing = { x = -0.99947, y = 0, z = -0.03242 },
+				solid = false,
 			},
 		},
 		-- the touch part in front of a door: as wide as it, `touchDepth` deep
@@ -252,15 +269,10 @@ local QuaisWorldLayout = {
 		refusalGap = 2,
 	},
 
-	-- the "Exit" prompt inside each grey room (none for a real room)
 	door = {
-		partSize = 2, -- the invisible, non-colliding prompt part, a cube
-		promptDistance = 8, -- studs, ProximityPrompt.MaxActivationDistance
-		-- studs from the root part to a door's touch part or the exit part's
-		-- centre for the server to accept them: a bit more than promptDistance
+		-- studs from the root part to a door's touch part's centre for the
+		-- server to accept a touch
 		reach = 12,
-		exitInset = 6, -- studs from the room's -z edge to the exit part
-		entryGap = 5, -- an entering player stands this far from the exit, inwards
 	},
 
 	-- the room panel's sign standing in each room (a dark board the client
@@ -271,12 +283,7 @@ local QuaisWorldLayout = {
 	-- The registre's stands 1.5 studs off the back wall (z = -162.3, straight
 	-- ahead of the player coming in through the door), centred on the room's
 	-- x, facing +z (the entry), measured in the Studio place; its top at
-	-- y 201.6 stays under the roof beams. Every sign is 20 x 10 studs. The grey rooms have no walls: each sign stands free 4
-	-- studs inside the room's +z edge (the side away from the exit and the
-	-- entry spot, which are near the -z edge), centred on the room's x, its
-	-- middle 10 studs above the floor, facing -z (towards the entry). Grey
-	-- room centres: x 12000 (titres) or 12090 (boss), z 0, floor y 40
-	-- (titres), 50 (boss); see QuaisWorld.
+	-- y 201.6 stays under the roof beams. Every sign is 20 x 10 studs.
 	signs = {
 		registre = {
 			center = { x = 5026.05, y = 196.6, z = -160.55 },
@@ -311,15 +318,25 @@ local QuaisWorldLayout = {
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 1, y = 0, z = 0 },
 		},
+		-- the titres' stands 1.5 studs off its back wall (z -4.1 there), facing
+		-- -z (the entry), its middle 7.3 studs above the floor, 4.2 studs right
+		-- of the room's middle: the titles page (the client's TitlesBoard, 9
+		-- wide, mounted on this sign 15 studs towards -x and a stud towards
+		-- the entry) stands on its left on the same wall, half a stud apart,
+		-- x 4933.2 to 4942.2, the sign x 4942.7 to 4962.7 (the side walls'
+		-- inner faces 4929.5 and 4967.6). The emblem hangs over them.
 		titres = {
-			center = { x = 12000, y = 50, z = 26 },
+			center = { x = 4952.71, y = 344.13, z = -5.85 },
 			size = { x = 20, y = 10, z = 0.5 },
 			facing = { x = 0, y = 0, z = -1 },
 		},
+		-- the boss's stands about 1.5 studs off its -z side wall (on the right
+		-- of a player coming in), facing +z, in the front half of the arena,
+		-- its middle 8.3 studs above the floor, under that wall's lamps
 		boss = {
-			center = { x = 12090, y = 60, z = 26 },
+			center = { x = 5045.01, y = 369.88, z = -67.29 },
 			size = { x = 20, y = 10, z = 0.5 },
-			facing = { x = 0, y = 0, z = -1 },
+			facing = { x = 0, y = 0, z = 1 },
 		},
 	},
 	signColor = { 14, 22, 48 },
@@ -368,20 +385,13 @@ local QuaisWorldLayout = {
 		size = { x = 8, y = 12, z = 8 }, -- the dummy, standing on the room centre
 	},
 
-	-- a plate under the grey rooms, its top one floor slab below the origin
-	-- (the bottom slot): a fall lands there
-	ground = { size = 400, thickness = 2 },
-
 	-- How the server's greybox looks (RGB 0-255; label sizes in pixels).
 	look = {
-		floorColor = { 163, 162, 165 },
-		groundColor = { 99, 95, 98 },
 		plateColor = { 30, 34, 42 },
 		walkColor = { 52, 58, 70 },
 		rimOwned = { 70, 200, 110 }, -- the rim of an owned plate
 		rimBuyable = { 255, 200, 60 }, -- buyable now
 		rimLocked = { 110, 116, 128 }, -- locked or too expensive
-		tileColor = { 120, 144, 130 },
 		-- the den's strike square placeholder: a floor marking and its border
 		squareColor = { 60, 120, 200 },
 		squareBorderColor = { 255, 200, 60 },
@@ -393,7 +403,6 @@ local QuaisWorldLayout = {
 		labelWidth = 260,
 		labelTextHeight = 50,
 		labelMaxDistance = 150, -- studs
-		promptDistance = 10, -- studs, tree tiles
 	},
 }
 
