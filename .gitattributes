@@ -1,0 +1,7 @@
+# Fins de ligne identiques pour tout le monde (Windows compris) : moins de conflits entre agents.
+* text=auto eol=lf
+*.rbxl binary
+*.rbxlx binary
+*.rbxm binary
+*.png binary
+*.jpg binary

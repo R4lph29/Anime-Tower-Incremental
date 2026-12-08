@@ -1,0 +1,24 @@
+# Fichiers de place Roblox : la carte se sauvegarde dans Studio, pas dans Git
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Généré par Rojo pour l'éditeur
+sourcemap.json
+
+# Outils
+roblox.yml
+/.rokit/
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+
+# Réglages personnels de Claude Code
+.claude/settings.local.json
