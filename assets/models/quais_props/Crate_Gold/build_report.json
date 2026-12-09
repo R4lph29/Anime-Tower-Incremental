@@ -1,0 +1,40 @@
+{
+  "name": "Crate_Gold",
+  "tris": 752,
+  "budget": 800,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.12,
+    3.12,
+    3.17
+  ],
+  "target_dims": [
+    3.1,
+    3.1,
+    3.1
+  ],
+  "dims_ok": true,
+  "texture": "Crate_Gold/Crate_Gold_tex.png",
+  "texture_size": 1024,
+  "texel_density_px_per_stud": 55.6,
+  "uv_coverage": 0.329,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 496,
+    "faces": 410,
+    "tris": 752,
+    "ngons": 1,
+    "non_manifold_edges": 204,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Crate_Gold.png",
+  "files": {
+    "fbx": "Crate_Gold/Crate_Gold.fbx",
+    "obj": "Crate_Gold/Crate_Gold.obj",
+    "glb": "Crate_Gold/Crate_Gold.glb"
+  },
+  "notes": "gold planks with sheen, amber frame, cream-gold caps with turquoise bolts, star on top, sparkles",
+  "seconds": 48.1
+}

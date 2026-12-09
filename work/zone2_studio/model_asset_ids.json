@@ -1,0 +1,53 @@
+{
+  "uploaded": "2026-12-09, Model assets from the local GLBs (owner approved the uploads for this task)",
+  "creator": "userId 155821808",
+  "library": "ReplicatedStorage.HelionProps (one Model per prop, attribute AssetId)",
+  "moderation": "all Approved at upload",
+  "helion_play": {
+    "Incubator": 87347322681876,
+    "Incubator_Cover": 90189459095409,
+    "FloorPlate_Red": 98611937028513,
+    "SandTornado": 102323720596957,
+    "UpgradeBoard_Sun": 95611163650992
+  },
+  "helion_decor": {
+    "Column_Papyrus": 88728486120945,
+    "Column_Papyrus_Short": 92381387879394,
+    "Banner_SunDisk": 136067014009092,
+    "WallLantern_Brass": 140068173509722,
+    "HangingLantern_Brass": 139892534872183,
+    "Jar_Clay_A": 97706774181621,
+    "Jar_Clay_B": 107996483372680,
+    "Jar_Clay_C": 139989787940507,
+    "CatStatue": 123681428727580,
+    "ScarabRelief": 114920248182756,
+    "WingedSunDisk": 79673652848704,
+    "WallNiche": 112543647123252,
+    "SandDrift": 111385101260841,
+    "SandTrickle": 76633592234640,
+    "Cactus_Small": 124217994779863
+  },
+  "helion_rooms": {
+    "Chest_Sand": 124418521291218,
+    "Chest_Tomb": 75632909956066,
+    "Sarcophagus": 113190997836141,
+    "Scaffold_Wood": 103549718621201,
+    "GoldPile_S": 131995998830513,
+    "GoldPile_M": 126192979996533,
+    "GoldPile_L": 139067663083216,
+    "MarketStall": 121358156446441,
+    "Astrolabe": 74649264486520,
+    "GoldenDice_CardFan": 139404174339107,
+    "Throne_Sun": 74165865267424,
+    "Torch_Brass": 120447244601984
+  },
+  "other": {
+    "Souverain_des_Dunes_boss": 89903351185835
+  },
+  "DesertMerchant": {
+    "model": "rbxassetid://117767353272694",
+    "source": "work/marchand/Desert_Merchant.glb",
+    "type": "Model",
+    "note": "Hooded merchant, room 132, to be placed on MerchantSpot. Animations (wave) not included."
+  }
+}

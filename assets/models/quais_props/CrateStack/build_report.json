@@ -1,0 +1,40 @@
+{
+  "name": "CrateStack",
+  "tris": 1464,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    6.77,
+    5.972,
+    6.2
+  ],
+  "target_dims": [
+    6.85,
+    6.0,
+    6.2
+  ],
+  "dims_ok": true,
+  "texture": "CrateStack/CrateStack_tex.png",
+  "texture_size": 1024,
+  "texel_density_px_per_stud": 31.5,
+  "uv_coverage": 0.358,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 981,
+    "faces": 764,
+    "tris": 1464,
+    "ngons": 0,
+    "non_manifold_edges": 438,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/CrateStack.png",
+  "files": {
+    "fbx": "CrateStack/CrateStack.fbx",
+    "obj": "CrateStack/CrateStack.obj",
+    "glb": "CrateStack/CrateStack.glb"
+  },
+  "notes": "same crate language as Crate_Wood, cheaper per crate",
+  "seconds": 50.2
+}

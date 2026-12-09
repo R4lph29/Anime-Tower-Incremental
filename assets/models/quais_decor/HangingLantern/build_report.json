@@ -1,0 +1,66 @@
+{
+  "name": "HangingLantern",
+  "pivot": "ceiling",
+  "tris": 738,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.452,
+    1.452,
+    3.919
+  ],
+  "target_dims_blender_xyz": [
+    1.5,
+    1.5,
+    4.0
+  ],
+  "dims_ratio": [
+    0.97,
+    0.97,
+    0.98
+  ],
+  "size_roblox_xyz": [
+    1.452,
+    3.919,
+    1.452
+  ],
+  "bbox_min_blender": [
+    -0.726,
+    -0.726,
+    -3.919
+  ],
+  "bbox_max_blender": [
+    0.726,
+    0.726,
+    0.0
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 53.4,
+  "atlas_texels": 59458,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 426,
+    "faces": 383,
+    "tris": 738,
+    "ngons": 1,
+    "non_manifold_edges": 96,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/HangingLantern.png",
+  "files": {
+    "fbx": "HangingLantern/HangingLantern.fbx",
+    "obj": "HangingLantern/HangingLantern.obj",
+    "glb": "HangingLantern/HangingLantern.glb"
+  },
+  "notes": "iron ceiling rose, 4 iron chain links, big square lantern with warm glass, brass finial",
+  "light_point_blender": [
+    0.0,
+    0.0,
+    -2.764
+  ]
+}

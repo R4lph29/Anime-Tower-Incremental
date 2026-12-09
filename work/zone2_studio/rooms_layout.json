@@ -1,0 +1,1493 @@
+{
+ "about": "Zone 2 Helion Sands rooms built in Studio (not saved by the builder). Frames and spots for Gameloop/HUD wiring. Rooms 99 and 110 follow docs/design/zone2-rooms-99-110-spec.md and src/shared/Config/Zone2WorldLayout.luau; 132-176 were designed here from design section 4 and the concepts.",
+ "studio_parent": "Workspace['Piece carree'].Zone_02_Helion.Salles",
+ "frame_rule": "origin = door centre at floor height; along = into the room (= -landing facing); across = (facing.z, 0, -facing.x); world = origin + along*a + across*c + (0, y, 0)",
+ "rooms": [
+  {
+   "name": "E09 - Coffres des sables",
+   "landing": 99,
+   "floorId": "Helion_99",
+   "shape": "octagon 68 (flats), height 26; sand dig octagon 52 sunk 2.25 with a step ring; strike square 32x8x32 kept empty",
+   "frame": {
+    "note": "local (along a, across c, up y) -> world = origin + along*a + across*c + up*y",
+    "across": [
+     0.999,
+     0,
+     0.032
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "origin_door_centre_floor": [
+     5024.268,
+     386.333,
+     -128.048
+    ],
+    "along_into_room": [
+     0.032,
+     0,
+     -0.999
+    ]
+   },
+   "markers": [
+    {
+     "name": "Entrée",
+     "local": {
+      "a": 1,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5024.3,
+      386.883,
+      -129.047
+     ]
+    },
+    {
+     "name": "Point d'entrée",
+     "local": {
+      "a": 4,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5024.398,
+      386.883,
+      -132.046
+     ]
+    },
+    {
+     "name": "Centre activité",
+     "local": {
+      "a": 34,
+      "c": 0,
+      "y": -1.7
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5025.371,
+      384.633,
+      -162.03
+     ]
+    },
+    {
+     "name": "Carré de frappe",
+     "local": {
+      "a": 34,
+      "c": 0,
+      "y": 1.75
+     },
+     "group": "Repères",
+     "size": [
+      32,
+      8,
+      32
+     ],
+     "world": [
+      5025.371,
+      388.083,
+      -162.03
+     ]
+    },
+    {
+     "name": "Coffre flottant",
+     "local": {
+      "a": 34,
+      "c": 0,
+      "y": 1.75
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5025.371,
+      388.083,
+      -162.03
+     ]
+    },
+    {
+     "name": "Registre",
+     "local": {
+      "a": 6,
+      "c": 12,
+      "y": 4.1
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5036.456,
+      390.433,
+      -133.656
+     ]
+    }
+   ],
+   "game_objects": []
+  },
+  {
+   "name": "E10 - Incubateurs",
+   "landing": 110,
+   "floorId": "Helion_110",
+   "shape": "rectangle 56 x 84, height 26, skylight 10 wide up to 32; columns at across +-24",
+   "frame": {
+    "note": "local (along a, across c, up y) -> world = origin + along*a + across*c + up*y",
+    "across": [
+     0.032,
+     0,
+     -0.999
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "origin_door_centre_floor": [
+     4947.083,
+     411.083,
+     -123.546
+    ],
+    "along_into_room": [
+     -0.999,
+     0,
+     -0.032
+    ]
+   },
+   "markers": [
+    {
+     "name": "Entrée",
+     "local": {
+      "a": 1,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4946.083,
+      411.633,
+      -123.578
+     ]
+    },
+    {
+     "name": "Point d'entrée",
+     "local": {
+      "a": 4,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4943.085,
+      411.633,
+      -123.676
+     ]
+    },
+    {
+     "name": "Centre activité",
+     "local": {
+      "a": 42,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4905.105,
+      411.633,
+      -124.908
+     ]
+    },
+    {
+     "name": "Machine 1",
+     "local": {
+      "a": 22,
+      "c": -17,
+      "y": 0.05
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4924.543,
+      411.133,
+      -107.268
+     ]
+    },
+    {
+     "name": "Machine 2",
+     "local": {
+      "a": 22,
+      "c": 17,
+      "y": 0.05
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4925.646,
+      411.133,
+      -141.25
+     ]
+    },
+    {
+     "name": "Machine 3",
+     "local": {
+      "a": 42,
+      "c": -17,
+      "y": 0.05
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4904.554,
+      411.133,
+      -107.917
+     ]
+    },
+    {
+     "name": "Machine 4",
+     "local": {
+      "a": 42,
+      "c": 17,
+      "y": 0.05
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4905.656,
+      411.133,
+      -141.899
+     ]
+    },
+    {
+     "name": "Machine 5",
+     "local": {
+      "a": 62,
+      "c": -17,
+      "y": 0.05
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4884.564,
+      411.133,
+      -108.565
+     ]
+    },
+    {
+     "name": "Machine 6",
+     "local": {
+      "a": 62,
+      "c": 17,
+      "y": 0.05
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4885.667,
+      411.133,
+      -142.547
+     ]
+    },
+    {
+     "name": "Dalle 1",
+     "local": {
+      "a": 22,
+      "c": -10,
+      "y": 0.2
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4924.771,
+      411.283,
+      -114.265
+     ]
+    },
+    {
+     "name": "Dalle 2",
+     "local": {
+      "a": 22,
+      "c": 10,
+      "y": 0.2
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4925.419,
+      411.283,
+      -134.254
+     ]
+    },
+    {
+     "name": "Dalle 3",
+     "local": {
+      "a": 42,
+      "c": -10,
+      "y": 0.2
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4904.781,
+      411.283,
+      -114.913
+     ]
+    },
+    {
+     "name": "Dalle 4",
+     "local": {
+      "a": 42,
+      "c": 10,
+      "y": 0.2
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4905.429,
+      411.283,
+      -134.902
+     ]
+    },
+    {
+     "name": "Dalle 5",
+     "local": {
+      "a": 62,
+      "c": -10,
+      "y": 0.2
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4884.792,
+      411.283,
+      -115.561
+     ]
+    },
+    {
+     "name": "Dalle 6",
+     "local": {
+      "a": 62,
+      "c": 10,
+      "y": 0.2
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4885.44,
+      411.283,
+      -135.551
+     ]
+    },
+    {
+     "name": "Tableau",
+     "local": {
+      "a": 84,
+      "c": 0,
+      "y": 7.45
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4863.127,
+      418.533,
+      -126.269
+     ]
+    }
+   ],
+   "game_objects": [
+    {
+     "local": {
+      "a": 22,
+      "c": -17,
+      "y": 0
+     },
+     "name": "Incubateur 1",
+     "world_pivot": [
+      4924.543,
+      411.083,
+      -107.268
+     ]
+    },
+    {
+     "local": {
+      "a": 22,
+      "c": -10,
+      "y": 0
+     },
+     "name": "Dalle 1",
+     "world_pivot": [
+      4924.771,
+      411.083,
+      -114.265
+     ]
+    },
+    {
+     "local": {
+      "a": 22,
+      "c": 17,
+      "y": 0
+     },
+     "name": "Incubateur 2",
+     "world_pivot": [
+      4925.646,
+      411.083,
+      -141.25
+     ]
+    },
+    {
+     "local": {
+      "a": 22,
+      "c": 10,
+      "y": 0
+     },
+     "name": "Dalle 2",
+     "world_pivot": [
+      4925.419,
+      411.083,
+      -134.254
+     ]
+    },
+    {
+     "local": {
+      "a": 42,
+      "c": -17,
+      "y": 0
+     },
+     "name": "Incubateur 3",
+     "world_pivot": [
+      4904.554,
+      411.083,
+      -107.917
+     ]
+    },
+    {
+     "local": {
+      "a": 42,
+      "c": -10,
+      "y": 0
+     },
+     "name": "Dalle 3",
+     "world_pivot": [
+      4904.781,
+      411.083,
+      -114.913
+     ]
+    },
+    {
+     "local": {
+      "a": 42,
+      "c": 17,
+      "y": 0
+     },
+     "name": "Incubateur 4",
+     "world_pivot": [
+      4905.656,
+      411.083,
+      -141.899
+     ]
+    },
+    {
+     "local": {
+      "a": 42,
+      "c": 10,
+      "y": 0
+     },
+     "name": "Dalle 4",
+     "world_pivot": [
+      4905.429,
+      411.083,
+      -134.902
+     ]
+    },
+    {
+     "local": {
+      "a": 62,
+      "c": -17,
+      "y": 0
+     },
+     "name": "Incubateur 5",
+     "world_pivot": [
+      4884.564,
+      411.083,
+      -108.565
+     ]
+    },
+    {
+     "local": {
+      "a": 62,
+      "c": -10,
+      "y": 0
+     },
+     "name": "Dalle 5",
+     "world_pivot": [
+      4884.792,
+      411.083,
+      -115.561
+     ]
+    },
+    {
+     "local": {
+      "a": 62,
+      "c": 17,
+      "y": 0
+     },
+     "name": "Incubateur 6",
+     "world_pivot": [
+      4885.667,
+      411.083,
+      -142.547
+     ]
+    },
+    {
+     "local": {
+      "a": 62,
+      "c": 10,
+      "y": 0
+     },
+     "name": "Dalle 6",
+     "world_pivot": [
+      4885.44,
+      411.083,
+      -135.551
+     ]
+    },
+    {
+     "local": {
+      "a": 84,
+      "c": 0,
+      "y": 7.45
+     },
+     "name": "Tableau des améliorations",
+     "world_pivot": [
+      4863.127,
+      418.533,
+      -126.269
+     ]
+    }
+   ]
+  },
+  {
+   "name": "E12 - Bazar",
+   "landing": 132,
+   "floorId": "Helion_132",
+   "shape": "covered bazaar court 52 x 57 (along 3..60) + merchant alcove 24 x 10 (along 60..70); striped cloth sails under a ceiling at 22",
+   "frame": {
+    "note": "local (along a, across c, up y) -> world = origin + along*a + across*c + up*y",
+    "across": [
+     -0.032,
+     0,
+     0.999
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "origin_door_centre_floor": [
+     5028.77,
+     460.583,
+     -50.864
+    ],
+    "along_into_room": [
+     0.999,
+     0,
+     0.032
+    ]
+   },
+   "markers": [
+    {
+     "name": "Entrée",
+     "local": {
+      "a": 1,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5029.77,
+      461.133,
+      -50.832
+     ]
+    },
+    {
+     "name": "Point d'entrée",
+     "local": {
+      "a": 4,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5032.768,
+      461.133,
+      -50.734
+     ]
+    },
+    {
+     "name": "Centre activité",
+     "local": {
+      "a": 30,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5058.754,
+      461.133,
+      -49.891
+     ]
+    },
+    {
+     "name": "Comptoir",
+     "local": {
+      "a": 55.75,
+      "c": 0,
+      "y": 3.7
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5084.491,
+      464.283,
+      -49.056
+     ]
+    },
+    {
+     "name": "MerchantSpot",
+     "local": {
+      "a": 59.5,
+      "c": 0,
+      "y": 0.1
+     },
+     "group": "Jeu",
+     "size": [
+      2,
+      0.2,
+      2
+     ],
+     "world": [
+      5088.239,
+      460.683,
+      -48.935
+     ]
+    },
+    {
+     "name": "CountdownSpot",
+     "local": {
+      "a": 69.2,
+      "c": 0,
+      "y": 15.6
+     },
+     "group": "Jeu",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5097.934,
+      476.183,
+      -48.62
+     ]
+    }
+   ],
+   "game_objects": [
+    {
+     "local": {
+      "a": 55.69,
+      "c": 0,
+      "y": 1.85
+     },
+     "name": "Comptoir du marchand",
+     "world_pivot": [
+      5084.428,
+      462.433,
+      -49.059
+     ]
+    },
+    {
+     "local": {
+      "a": 69.55,
+      "c": 1.35,
+      "y": 10.23
+     },
+     "name": "Tableau du stock",
+     "world_pivot": [
+      5098.24,
+      470.808,
+      -47.26
+     ]
+    },
+    {
+     "local": {
+      "a": 33.08,
+      "c": 0,
+      "y": 3.92
+     },
+     "name": "Etals",
+     "world_pivot": [
+      5061.828,
+      464.498,
+      -49.792
+     ]
+    },
+    {
+     "name": "Etal 1 (Common)",
+     "local": {
+      "a": 16,
+      "c": -20.5,
+      "y": 0
+     },
+     "world_pivot": [
+      5045.41,
+      460.583,
+      -70.832
+     ]
+    },
+    {
+     "name": "Etal 2 (Uncommon)",
+     "local": {
+      "a": 34,
+      "c": -20.5,
+      "y": 0
+     },
+     "world_pivot": [
+      5063.392,
+      460.583,
+      -70.255
+     ]
+    },
+    {
+     "name": "Etal 3 (Rare)",
+     "local": {
+      "a": 16,
+      "c": 20.5,
+      "y": 0
+     },
+     "world_pivot": [
+      5044.098,
+      460.583,
+      -29.872
+     ]
+    },
+    {
+     "name": "Etal 4 (Epic)",
+     "local": {
+      "a": 34,
+      "c": 20.5,
+      "y": 0
+     },
+     "world_pivot": [
+      5062.08,
+      460.583,
+      -29.296
+     ]
+    },
+    {
+     "name": "Présentoir Legendary",
+     "local": {
+      "a": 53.5,
+      "c": -10.5,
+      "y": 3.3
+     },
+     "world_pivot": [
+      5082.553,
+      463.883,
+      -59.641
+     ]
+    },
+    {
+     "name": "Présentoir Mythic",
+     "local": {
+      "a": 53.5,
+      "c": 10.5,
+      "y": 3.3
+     },
+     "world_pivot": [
+      5081.881,
+      463.883,
+      -38.662
+     ]
+    }
+   ]
+  },
+  {
+   "name": "E14 - Tombeau englouti",
+   "landing": 154,
+   "floorId": "Helion_154",
+   "shape": "corridor with 8 steps down (along 9.5..21.5, -1 each) to a narrow vault 40 x 52 at y -8, elliptic barrel vault (apex +18); pit 24 x 24 sunk 1.6 (bottom -9.6)",
+   "frame": {
+    "note": "local (along a, across c, up y) -> world = origin + along*a + across*c + up*y",
+    "across": [
+     0.032,
+     0,
+     -0.999
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "origin_door_centre_floor": [
+     4947.083,
+     510.083,
+     -123.546
+    ],
+    "along_into_room": [
+     -0.999,
+     0,
+     -0.032
+    ]
+   },
+   "markers": [
+    {
+     "name": "Entrée",
+     "local": {
+      "a": 1,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4946.083,
+      510.633,
+      -123.578
+     ]
+    },
+    {
+     "name": "Point d'entrée",
+     "local": {
+      "a": 5,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4942.085,
+      510.633,
+      -123.708
+     ]
+    },
+    {
+     "name": "Pied de l'escalier",
+     "local": {
+      "a": 24,
+      "c": 0,
+      "y": -7.45
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4923.096,
+      502.633,
+      -124.324
+     ]
+    },
+    {
+     "name": "Centre activité",
+     "local": {
+      "a": 48,
+      "c": 0,
+      "y": -9.05
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4899.108,
+      501.033,
+      -125.102
+     ]
+    },
+    {
+     "name": "Carré de frappe",
+     "local": {
+      "a": 48,
+      "c": 0,
+      "y": -5.6
+     },
+     "group": "Repères",
+     "size": [
+      24,
+      8,
+      24
+     ],
+     "world": [
+      4899.108,
+      504.483,
+      -125.102
+     ]
+    },
+    {
+     "name": "Coffre flottant",
+     "local": {
+      "a": 48,
+      "c": 0,
+      "y": -5.6
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4899.108,
+      504.483,
+      -125.102
+     ]
+    },
+    {
+     "name": "Registre",
+     "local": {
+      "a": 26,
+      "c": 14,
+      "y": -3.9
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4921.551,
+      506.183,
+      -138.382
+     ]
+    }
+   ],
+   "game_objects": []
+  },
+  {
+   "name": "E15 - Observatoire",
+   "landing": 165,
+   "floorId": "Helion_165",
+   "shape": "rear strip (along 3..10, across -18..30) + half disk radius 24 centred (a 10, c 6); open colonnade with balustrade 3.6 high and an invisible guard up to 13.2; ceiling 16; across limited to > -18 by the tower corridor blocks",
+   "frame": {
+    "note": "local (along a, across c, up y) -> world = origin + along*a + across*c + up*y",
+    "across": [
+     -0.999,
+     0,
+     -0.032
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "origin_door_centre_floor": [
+     4951.584,
+     534.833,
+     -46.36
+    ],
+    "along_into_room": [
+     -0.032,
+     0,
+     0.999
+    ]
+   },
+   "markers": [
+    {
+     "name": "Entrée",
+     "local": {
+      "a": 1,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4951.552,
+      535.383,
+      -45.361
+     ]
+    },
+    {
+     "name": "Point d'entrée",
+     "local": {
+      "a": 4,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4951.454,
+      535.383,
+      -42.362
+     ]
+    },
+    {
+     "name": "Centre activité",
+     "local": {
+      "a": 14,
+      "c": 6,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4945.133,
+      535.383,
+      -32.562
+     ]
+    },
+    {
+     "name": "Table",
+     "local": {
+      "a": 14,
+      "c": 6,
+      "y": 3.6
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4945.133,
+      538.433,
+      -32.562
+     ]
+    },
+    {
+     "name": "Astrolabe",
+     "local": {
+      "a": 25,
+      "c": 6,
+      "y": 0.9
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      4944.776,
+      535.733,
+      -21.568
+     ]
+    }
+   ],
+   "game_objects": [
+    {
+     "local": {
+      "a": 25,
+      "c": 6,
+      "y": 6.09
+     },
+     "name": "Astrolabe",
+     "world_pivot": [
+      4944.776,
+      540.926,
+      -21.568
+     ]
+    },
+    {
+     "local": {
+      "a": 14,
+      "c": 6,
+      "y": 2.45
+     },
+     "name": "Table des cartes",
+     "world_pivot": [
+      4945.133,
+      537.281,
+      -32.562
+     ]
+    },
+    {
+     "name": "Bouton 1 (Speciale=garderZone1)",
+     "local": {
+      "a": 10.25,
+      "c": 2.6,
+      "y": 2.6
+     },
+     "world_pivot": [
+      4948.659,
+      537.433,
+      -36.203
+     ]
+    },
+    {
+     "name": "Bouton 2 (Speciale=ramassage)",
+     "local": {
+      "a": 10.25,
+      "c": 6,
+      "y": 2.6
+     },
+     "world_pivot": [
+      4945.262,
+      537.433,
+      -36.312
+     ]
+    },
+    {
+     "name": "Bouton 3 (Speciale=grandBoost)",
+     "local": {
+      "a": 10.25,
+      "c": 9.4,
+      "y": 2.6
+     },
+     "world_pivot": [
+      4941.865,
+      537.433,
+      -36.421
+     ]
+    }
+   ]
+  },
+  {
+   "name": "E16 - Palais du soleil",
+   "landing": 176,
+   "floorId": "Helion_176",
+   "shape": "vestibule 18 wide (along 3..10) + round arena (16-gon, radius 32, centre a 40) height 30 + throne apse 28 wide (along 68..86) with a platform at +2.4 up 3 steps",
+   "frame": {
+    "note": "local (along a, across c, up y) -> world = origin + along*a + across*c + up*y",
+    "across": [
+     -0.032,
+     0,
+     0.999
+    ],
+    "up": [
+     0,
+     1,
+     0
+    ],
+    "origin_door_centre_floor": [
+     5028.77,
+     559.583,
+     -50.864
+    ],
+    "along_into_room": [
+     0.999,
+     0,
+     0.032
+    ]
+   },
+   "markers": [
+    {
+     "name": "Entrée",
+     "local": {
+      "a": 1,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5029.77,
+      560.133,
+      -50.832
+     ]
+    },
+    {
+     "name": "Point d'entrée",
+     "local": {
+      "a": 4,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5032.768,
+      560.133,
+      -50.734
+     ]
+    },
+    {
+     "name": "Centre arène",
+     "local": {
+      "a": 40,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5068.749,
+      560.133,
+      -49.567
+     ]
+    },
+    {
+     "name": "Arène",
+     "local": {
+      "a": 40,
+      "c": 0,
+      "y": 0.55
+     },
+     "group": "Repères",
+     "size": [
+      56,
+      1,
+      56
+     ],
+     "world": [
+      5068.749,
+      560.133,
+      -49.567
+     ]
+    },
+    {
+     "name": "Trône",
+     "local": {
+      "a": 75.5,
+      "c": 0,
+      "y": 2.4
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5104.23,
+      561.983,
+      -48.416
+     ]
+    },
+    {
+     "name": "RebirthSpot",
+     "local": {
+      "a": 82,
+      "c": 0,
+      "y": 2.95
+     },
+     "group": "Repères",
+     "size": [
+      0.2,
+      0.1,
+      0.2
+     ],
+     "world": [
+      5110.727,
+      562.533,
+      -48.205
+     ]
+    },
+    {
+     "name": "BossSpot_Souverain",
+     "local": {
+      "a": 52,
+      "c": 0,
+      "y": 0.1
+     },
+     "group": "Jeu",
+     "size": [
+      4,
+      0.2,
+      4
+     ],
+     "world": [
+      5080.743,
+      559.683,
+      -49.178
+     ]
+    }
+   ],
+   "game_objects": [
+    {
+     "local": {
+      "a": 79.43,
+      "c": 0,
+      "y": 11.3
+     },
+     "name": "Trône et portail",
+     "world_pivot": [
+      5108.156,
+      570.883,
+      -48.289
+     ]
+    },
+    {
+     "name": "Trône (SeatPoint on the model)",
+     "local": {
+      "a": 75.5,
+      "c": 0,
+      "y": 2.4
+     },
+     "world_pivot": [
+      5104.195,
+      561.983,
+      -48.448
+     ]
+    },
+    {
+     "name": "Portail de lumière (centre)",
+     "local": {
+      "a": 85.2,
+      "c": 0,
+      "y": 11.4
+     },
+     "world_pivot": [
+      5113.885,
+      570.983,
+      -48.138
+     ]
+    }
+   ]
+  }
+ ],
+ "window_143": {
+  "landing": 143,
+  "corner": "A",
+  "hole_local": "across -5..5, y 3.5..11.5 in the tower wall",
+  "bench": "model 'Banc de la fenêtre' inside Zone2_Stairs_Helion.Marche_143 (along -2.1..-0.45, across -3.7..4.7, seat top 1.95)",
+  "backdrop": "Zone_02_Helion['Désert lointain'] (no collision, no shadows)"
+ }
+}

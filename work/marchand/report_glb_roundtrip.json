@@ -1,0 +1,142 @@
+{
+ "file_bytes": 615900,
+ "meshes": 84,
+ "empties": 7,
+ "non_character_objects": [],
+ "tris": 7658,
+ "min": [
+  -1.1556,
+  -1.1192,
+  0.0
+ ],
+ "max": [
+  1.1556,
+  0.7652,
+  5.5
+ ],
+ "height": 5.5,
+ "width_x": 2.3112,
+ "hood_width": 1.37,
+ "hood_tip_z": 5.5,
+ "hood_bottom_z": 3.95,
+ "shoulder_width": 2.0356,
+ "sole_L_min_z": 0.0,
+ "sole_R_min_z": 0.0,
+ "robe_min_z": 0.16,
+ "parts_per_group": {
+  "Hood": 9,
+  "Face": 2,
+  "Eye": 4,
+  "Torso": 10,
+  "Robe": 6,
+  "Arm_L": 5,
+  "Arm_R": 5,
+  "Hand_L": 8,
+  "Hand_R": 8,
+  "Belt": 10,
+  "Emblem": 8,
+  "Boot": 10
+ },
+ "materials": [
+  "Merchant_emb_robe",
+  "Merchant_emb_secondary",
+  "Merchant_eye",
+  "Merchant_eye_edge",
+  "Merchant_face",
+  "Merchant_glove",
+  "Merchant_gold",
+  "Merchant_gold_dark",
+  "Merchant_gold_pale",
+  "Merchant_leather",
+  "Merchant_leather_dark",
+  "Merchant_robe",
+  "Merchant_secondary",
+  "Merchant_shadow",
+  "Merchant_turquoise"
+ ],
+ "textured_materials": [
+  "Merchant_emb_robe",
+  "Merchant_emb_secondary",
+  "Merchant_glove",
+  "Merchant_leather",
+  "Merchant_robe",
+  "Merchant_secondary",
+  "Merchant_shadow"
+ ],
+ "emissive_materials": {
+  "Merchant_eye": 9.0,
+  "Merchant_eye_edge": 3.108,
+  "Merchant_turquoise": 0.073
+ },
+ "images": [
+  {
+   "name": "Merchant_embroidery_robe",
+   "size": [
+    128,
+    128
+   ],
+   "packed": true
+  },
+  {
+   "name": "Merchant_embroidery_secondary",
+   "size": [
+    128,
+    128
+   ],
+   "packed": true
+  },
+  {
+   "name": "Merchant_glove_weave",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Merchant_leather_grain",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Merchant_robe_weave",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Merchant_secondary_weave",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Merchant_shadow_weave",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  }
+ ],
+ "meshes_without_uv": [],
+ "meshes_without_material": [],
+ "checks": {
+  "only_merchant_exported": true,
+  "tris_5k_10k": true,
+  "height_5.5": true,
+  "width_slim_2.0_to_2.6": true,
+  "hood_1.2_to_1.6_and_narrower_than_shoulders": true,
+  "soles_on_z0": true,
+  "eyes_emissive": true,
+  "all_meshes_uv_and_material": true,
+  "every_group_present": true
+ }
+}

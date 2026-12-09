@@ -1,0 +1,40 @@
+{
+  "name": "RopeCoil",
+  "tris": 872,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.521,
+    2.524,
+    0.939
+  ],
+  "target_dims": [
+    3.6,
+    2.5,
+    0.96
+  ],
+  "dims_ok": true,
+  "texture": "RopeCoil/RopeCoil_tex.png",
+  "texture_size": 512,
+  "texel_density_px_per_stud": 84.8,
+  "uv_coverage": 0.647,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 438,
+    "faces": 434,
+    "tris": 872,
+    "ngons": 2,
+    "non_manifold_edges": 0,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/RopeCoil.png",
+  "files": {
+    "fbx": "RopeCoil/RopeCoil.fbx",
+    "obj": "RopeCoil/RopeCoil.obj",
+    "glb": "RopeCoil/RopeCoil.glb"
+  },
+  "notes": "warm hemp, twisted strands, turquoise whipping on the loose end",
+  "seconds": 30.3
+}

@@ -1,0 +1,61 @@
+{
+  "name": "BarnacleCluster_A",
+  "pivot": "wall",
+  "tris": 287,
+  "budget": 300,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.208,
+    0.309,
+    0.994
+  ],
+  "target_dims_blender_xyz": [
+    1.2,
+    0.33,
+    1.0
+  ],
+  "dims_ratio": [
+    1.01,
+    0.94,
+    0.99
+  ],
+  "size_roblox_xyz": [
+    1.208,
+    0.994,
+    0.309
+  ],
+  "bbox_min_blender": [
+    -0.6038,
+    0.0,
+    -0.497
+  ],
+  "bbox_max_blender": [
+    0.6038,
+    0.3089,
+    0.497
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 56.6,
+  "atlas_texels": 4897,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 183,
+    "faces": 137,
+    "tris": 287,
+    "ngons": 11,
+    "non_manifold_edges": 57,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/BarnacleCluster_A.png",
+  "files": {
+    "fbx": "BarnacleCluster_A/BarnacleCluster_A.fbx",
+    "obj": "BarnacleCluster_A/BarnacleCluster_A.obj",
+    "glb": "BarnacleCluster_A/BarnacleCluster_A.glb"
+  },
+  "notes": "low wide sand-grey barnacle volcanoes (2x wider than tall) in a few big plates, beige and teal-green mottling, a small teal-grey slit lid (no dark round crater), green-teal algae at the foot; a few large and many small, touching as one crusty patch"
+}

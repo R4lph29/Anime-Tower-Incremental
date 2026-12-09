@@ -1,0 +1,193 @@
+{
+  "Banner_Wall": {
+    "tris": 756,
+    "coverage": 0.0603,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.994,
+      0.9812
+    ]
+  },
+  "WallLantern": {
+    "tris": 544,
+    "coverage": 0.0438,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.994,
+      0.9799
+    ]
+  },
+  "HangingLantern": {
+    "tris": 738,
+    "coverage": 0.055,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9583,
+      0.9805
+    ]
+  },
+  "CeilingBeam": {
+    "tris": 78,
+    "coverage": 0.0593,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.8294,
+      0.9284
+    ]
+  },
+  "BeamBracket": {
+    "tris": 118,
+    "coverage": 0.0225,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9783,
+      0.8979
+    ]
+  },
+  "FishingNet_Wall": {
+    "tris": 936,
+    "coverage": 0.0356,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9777,
+      0.9808
+    ]
+  },
+  "ShipWheel_Wall": {
+    "tris": 1028,
+    "coverage": 0.0288,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.0597
+    ],
+    "uv_max": [
+      0.9794,
+      0.9784
+    ]
+  },
+  "OarsCrossed": {
+    "tris": 468,
+    "coverage": 0.0217,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0226,
+      0.006
+    ],
+    "uv_max": [
+      0.9314,
+      0.9809
+    ]
+  },
+  "BarnacleCluster_A": {
+    "tris": 287,
+    "coverage": 0.0046,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.0609
+    ],
+    "uv_max": [
+      0.9802,
+      0.9784
+    ]
+  },
+  "BarnacleCluster_B": {
+    "tris": 287,
+    "coverage": 0.0043,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.2816,
+      0.0282
+    ],
+    "uv_max": [
+      0.9801,
+      0.9783
+    ]
+  },
+  "BarnacleCluster_C": {
+    "tris": 297,
+    "coverage": 0.0064,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.1047,
+      0.006
+    ],
+    "uv_max": [
+      0.9793,
+      0.9783
+    ]
+  },
+  "SeaweedTuft": {
+    "tris": 220,
+    "coverage": 0.0061,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.2391,
+      0.006
+    ],
+    "uv_max": [
+      0.9805,
+      0.9788
+    ]
+  },
+  "CoralClump": {
+    "tris": 562,
+    "coverage": 0.0301,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.3123
+    ],
+    "uv_max": [
+      0.9314,
+      0.9377
+    ]
+  },
+  "ShellCluster": {
+    "tris": 225,
+    "coverage": 0.002,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.1921,
+      0.2722
+    ],
+    "uv_max": [
+      0.979,
+      0.935
+    ]
+  },
+  "_set": {
+    "coverage": 0.3804,
+    "cross_prop_overlap_px": 0,
+    "atlas": "QuaisDecor_atlas_studio.png",
+    "size": [
+      1024,
+      1024
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "uploaded": "2026-12-04, with the user's OK in chat",
+  "QuaisDecor_atlas_studio": "rbxassetid://116821480464568",
+  "LimestoneBlockQuai_color_v2": "rbxassetid://94727742708918",
+  "WoodPlanksQuaiDeck_color_v2": "rbxassetid://124894880816958",
+  "PavementQuaiSand_color_v2": "rbxassetid://124772641059883",
+  "SlateTileQuaiIndigo_color_v2": "rbxassetid://87620274540466",
+  "meshes": {
+    "Banner_Wall": "rbxassetid://103553025404482",
+    "WallLantern": "rbxassetid://80490302387544",
+    "HangingLantern": "rbxassetid://113280757115396",
+    "CeilingBeam": "rbxassetid://137564069093222",
+    "BeamBracket": "rbxassetid://98903737570565",
+    "FishingNet_Wall": "rbxassetid://92653722664841",
+    "ShipWheel_Wall": "rbxassetid://98964034487502",
+    "OarsCrossed": "rbxassetid://81352130543781",
+    "BarnacleCluster_A": "rbxassetid://74451319265193",
+    "BarnacleCluster_B": "rbxassetid://125282506231245",
+    "BarnacleCluster_C": "rbxassetid://137794377850707",
+    "SeaweedTuft": "rbxassetid://107233145615751",
+    "CoralClump": "rbxassetid://106943939423129",
+    "ShellCluster": "rbxassetid://76980475661729"
+  }
+}

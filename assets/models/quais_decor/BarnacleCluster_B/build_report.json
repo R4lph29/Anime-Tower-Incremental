@@ -1,0 +1,61 @@
+{
+  "name": "BarnacleCluster_B",
+  "pivot": "wall",
+  "tris": 287,
+  "budget": 300,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.926,
+    0.274,
+    0.98
+  ],
+  "target_dims_blender_xyz": [
+    2.0,
+    0.34,
+    1.0
+  ],
+  "dims_ratio": [
+    0.96,
+    0.81,
+    0.98
+  ],
+  "size_roblox_xyz": [
+    1.926,
+    0.98,
+    0.274
+  ],
+  "bbox_min_blender": [
+    -0.9628,
+    0.0,
+    -0.4901
+  ],
+  "bbox_max_blender": [
+    0.9628,
+    0.2738,
+    0.4901
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 55.8,
+  "atlas_texels": 4543,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 183,
+    "faces": 137,
+    "tris": 287,
+    "ngons": 11,
+    "non_manifold_edges": 57,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/BarnacleCluster_B.png",
+  "files": {
+    "fbx": "BarnacleCluster_B/BarnacleCluster_B.fbx",
+    "obj": "BarnacleCluster_B/BarnacleCluster_B.obj",
+    "glb": "BarnacleCluster_B/BarnacleCluster_B.glb"
+  },
+  "notes": "as BarnacleCluster_A"
+}

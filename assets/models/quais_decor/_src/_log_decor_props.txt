@@ -1,0 +1,265 @@
+00:46.218  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:46.593  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:47.062  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:47.406  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:47.875  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:48.265  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:48.703  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:49.047  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:49.468  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:49.843  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:50.312  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:50.656  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:51.140  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:51.468  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:51.890  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:52.250  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:52.687  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:53.031  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:53.468  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:53.797  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:54.234  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:54.515  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:54.968  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:55.297  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:55.734  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:56.047  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:56.500  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+00:56.843  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_tmp_31792.png'
+Failed to remove: (<built-in function unlink>, 'C:\\Users\\ralph\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions\\.local\\lib\\python3.13\\site-packages\\cryptography\\hazmat\\bindings\\_rust.pyd', PermissionError(13, 'Accès refusé'))
+Failed to remove: (<built-in function rmdir>, 'C:\\Users\\ralph\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions\\.local\\lib\\python3.13\\site-packages\\cryptography\\hazmat\\bindings', OSError(41, 'Le répertoire n’est pas vide'))
+Failed to remove: (<built-in function rmdir>, 'C:\\Users\\ralph\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions\\.local\\lib\\python3.13\\site-packages\\cryptography\\hazmat', OSError(41, 'Le répertoire n’est pas vide'))
+Failed to remove: (<built-in function rmdir>, 'C:\\Users\\ralph\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions\\.local\\lib\\python3.13\\site-packages\\cryptography', OSError(41, 'Le répertoire n’est pas vide'))
+BUILT Banner_Wall {'verts': 424, 'faces': 404, 'tris': 756, 'ngons': 2, 'non_manifold_edges': 66, 'loose_verts': 0}
+BUILT WallLantern {'verts': 342, 'faces': 300, 'tris': 544, 'ngons': 0, 'non_manifold_edges': 116, 'loose_verts': 0}
+BUILT HangingLantern {'verts': 426, 'faces': 383, 'tris': 738, 'ngons': 1, 'non_manifold_edges': 96, 'loose_verts': 0}
+BUILT CeilingBeam {'verts': 60, 'faces': 21, 'tris': 78, 'ngons': 6, 'non_manifold_edges': 36, 'loose_verts': 0}
+BUILT BeamBracket {'verts': 84, 'faces': 66, 'tris': 118, 'ngons': 0, 'non_manifold_edges': 42, 'loose_verts': 0}
+BUILT FishingNet_Wall {'verts': 743, 'faces': 472, 'tris': 936, 'ngons': 8, 'non_manifold_edges': 472, 'loose_verts': 0}
+BUILT ShipWheel_Wall {'verts': 621, 'faces': 542, 'tris': 1028, 'ngons': 1, 'non_manifold_edges': 192, 'loose_verts': 0}
+BUILT OarsCrossed {'verts': 283, 'faces': 230, 'tris': 468, 'ngons': 4, 'non_manifold_edges': 84, 'loose_verts': 0}
+BUILT BarnacleCluster_A {'verts': 183, 'faces': 137, 'tris': 287, 'ngons': 11, 'non_manifold_edges': 57, 'loose_verts': 0}
+BUILT BarnacleCluster_B {'verts': 183, 'faces': 137, 'tris': 287, 'ngons': 11, 'non_manifold_edges': 57, 'loose_verts': 0}
+BUILT BarnacleCluster_C {'verts': 188, 'faces': 142, 'tris': 297, 'ngons': 11, 'non_manifold_edges': 57, 'loose_verts': 0}
+BUILT SeaweedTuft {'verts': 130, 'faces': 124, 'tris': 220, 'ngons': 0, 'non_manifold_edges': 28, 'loose_verts': 0}
+BUILT CoralClump {'verts': 337, 'faces': 324, 'tris': 562, 'ngons': 0, 'non_manifold_edges': 86, 'loose_verts': 0}
+BUILT ShellCluster {'verts': 149, 'faces': 137, 'tris': 225, 'ngons': 0, 'non_manifold_edges': 57, 'loose_verts': 0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Banner_Wall {'texels': 64247, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 41.5}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED WallLantern {'texels': 48562, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 51.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED HangingLantern {'texels': 59458, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 53.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED CeilingBeam {'texels': 64483, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 43.5}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED BeamBracket {'texels': 24562, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 51.9}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED FishingNet_Wall {'texels': 38590, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 51.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED ShipWheel_Wall {'texels': 31404, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 48.3}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED OarsCrossed {'texels': 23306, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 46.7}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED BarnacleCluster_A {'texels': 4897, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 56.6}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED BarnacleCluster_B {'texels': 4543, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 55.8}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED BarnacleCluster_C {'texels': 6820, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 56.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED SeaweedTuft {'texels': 6770, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 39.8}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED CoralClump {'texels': 32228, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 51.3}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED ShellCluster {'texels': 2128, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 47.0}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\Banner_Wall\\Banner_Wall.fbx'
+export finished in 0.0055 sec.
+Info: File exported successfully
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: Banner_Wall
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.06349468231201172 s
+
+QUAIS_DECOR_REPORT {"name": "Banner_Wall", "tris": 756, "budget": 1200, "dims": [3.44, 0.554, 6.743], "target": [3.0, 0.5, 7.0], "density": 41.5}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\WallLantern\\WallLantern.fbx'
+export finished in 0.0056 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: WallLantern
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.006689786911010742 s
+
+QUAIS_DECOR_REPORT {"name": "WallLantern", "tris": 544, "budget": 1200, "dims": [1.32, 1.61, 2.67], "target": [1.5, 1.6, 2.5], "density": 51.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\HangingLantern\\HangingLantern.fbx'
+export finished in 0.0051 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: HangingLantern
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.0064544677734375 s
+
+QUAIS_DECOR_REPORT {"name": "HangingLantern", "tris": 738, "budget": 1200, "dims": [1.452, 1.452, 3.919], "target": [1.5, 1.5, 4.0], "density": 53.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\CeilingBeam\\CeilingBeam.fbx'
+export finished in 0.0049 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: CeilingBeam
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.005148649215698242 s
+
+QUAIS_DECOR_REPORT {"name": "CeilingBeam", "tris": 78, "budget": 1200, "dims": [8.0, 1.29, 1.245], "target": [8.0, 1.2, 1.2], "density": 43.5}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\BeamBracket\\BeamBracket.fbx'
+export finished in 0.0052 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: BeamBracket
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.005549430847167969 s
+
+QUAIS_DECOR_REPORT {"name": "BeamBracket", "tris": 118, "budget": 300, "dims": [1.4, 1.5, 1.72], "target": [1.5, 1.5, 1.5], "density": 51.9}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\FishingNet_Wall\\FishingNet_Wall.fbx'
+export finished in 0.0058 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: FishingNet_Wall
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.00670313835144043 s
+
+QUAIS_DECOR_REPORT {"name": "FishingNet_Wall", "tris": 936, "budget": 1200, "dims": [5.777, 0.666, 3.769], "target": [6.0, 0.7, 4.0], "density": 51.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\ShipWheel_Wall\\ShipWheel_Wall.fbx'
+export finished in 0.0057 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: ShipWheel_Wall
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.0081787109375 s
+
+QUAIS_DECOR_REPORT {"name": "ShipWheel_Wall", "tris": 1028, "budget": 1200, "dims": [3.26, 0.735, 3.26], "target": [3.0, 0.73, 3.0], "density": 48.3}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\OarsCrossed\\OarsCrossed.fbx'
+export finished in 0.0070 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: OarsCrossed
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.006364345550537109 s
+
+QUAIS_DECOR_REPORT {"name": "OarsCrossed", "tris": 468, "budget": 1200, "dims": [4.009, 0.69, 3.957], "target": [4.0, 0.66, 4.0], "density": 46.7}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\BarnacleCluster_A\\BarnacleCluster_A.fbx'
+export finished in 0.0050 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: BarnacleCluster_A
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.0057833194732666016 s
+
+QUAIS_DECOR_REPORT {"name": "BarnacleCluster_A", "tris": 287, "budget": 300, "dims": [1.208, 0.309, 0.994], "target": [1.2, 0.33, 1.0], "density": 56.6}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\BarnacleCluster_B\\BarnacleCluster_B.fbx'
+export finished in 0.0051 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: BarnacleCluster_B
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.006966590881347656 s
+
+QUAIS_DECOR_REPORT {"name": "BarnacleCluster_B", "tris": 287, "budget": 300, "dims": [1.926, 0.274, 0.98], "target": [2.0, 0.34, 1.0], "density": 55.8}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\BarnacleCluster_C\\BarnacleCluster_C.fbx'
+export finished in 0.0057 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: BarnacleCluster_C
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.005418062210083008 s
+
+QUAIS_DECOR_REPORT {"name": "BarnacleCluster_C", "tris": 297, "budget": 300, "dims": [1.61, 0.39, 1.329], "target": [1.6, 0.4, 1.4], "density": 56.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\SeaweedTuft\\SeaweedTuft.fbx'
+export finished in 0.0052 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: SeaweedTuft
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.0064241886138916016 s
+
+QUAIS_DECOR_REPORT {"name": "SeaweedTuft", "tris": 220, "budget": 300, "dims": [1.216, 0.426, 2.146], "target": [1.0, 0.5, 2.0], "density": 39.8}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\CoralClump\\CoralClump.fbx'
+export finished in 0.0050 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: CoralClump
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.005618095397949219 s
+
+QUAIS_DECOR_REPORT {"name": "CoralClump", "tris": 562, "budget": 1200, "dims": [2.472, 1.754, 2.08], "target": [2.5, 1.7, 2.1], "density": 51.3}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\ShellCluster\\ShellCluster.fbx'
+export finished in 0.0056 sec.
+Info: File exported successfully
+09:25:48 | INFO: Starting glTF 2.0 export
+09:25:48 | INFO: Extracting primitive: ShellCluster
+09:25:48 | INFO: Primitives created: 1
+09:25:48 | INFO: Finished glTF 2.0 export in 0.005667924880981445 s
+
+QUAIS_DECOR_REPORT {"name": "ShellCluster", "tris": 225, "budget": 300, "dims": [1.352, 0.845, 0.355], "target": [1.0, 0.8, 0.4], "density": 47.0}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\quais_decor\\BarnacleCluster_ABC\\BarnacleCluster_ABC.fbx'
+export finished in 0.0085 sec.
+SET_DONE 54.9s coverage 0.393
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\Banner_Wall\Banner_Wall.obj
+OBJ export of 'Banner_Wall.obj' took 4.46 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\WallLantern\WallLantern.obj
+OBJ export of 'WallLantern.obj' took 1.55 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\HangingLantern\HangingLantern.obj
+OBJ export of 'HangingLantern.obj' took 1.46 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\CeilingBeam\CeilingBeam.obj
+OBJ export of 'CeilingBeam.obj' took 0.80 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\BeamBracket\BeamBracket.obj
+OBJ export of 'BeamBracket.obj' took 0.96 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\FishingNet_Wall\FishingNet_Wall.obj
+OBJ export of 'FishingNet_Wall.obj' took 1.78 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\ShipWheel_Wall\ShipWheel_Wall.obj
+OBJ export of 'ShipWheel_Wall.obj' took 1.77 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\OarsCrossed\OarsCrossed.obj
+OBJ export of 'OarsCrossed.obj' took 1.20 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\BarnacleCluster_A\BarnacleCluster_A.obj
+OBJ export of 'BarnacleCluster_A.obj' took 1.03 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\BarnacleCluster_B\BarnacleCluster_B.obj
+OBJ export of 'BarnacleCluster_B.obj' took 1.00 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\BarnacleCluster_C\BarnacleCluster_C.obj
+OBJ export of 'BarnacleCluster_C.obj' took 1.46 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\SeaweedTuft\SeaweedTuft.obj
+OBJ export of 'SeaweedTuft.obj' took 1.22 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\CoralClump\CoralClump.obj
+OBJ export of 'CoralClump.obj' took 1.91 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\ShellCluster\ShellCluster.obj
+OBJ export of 'ShellCluster.obj' took 1.23 ms
+
+Blender quit

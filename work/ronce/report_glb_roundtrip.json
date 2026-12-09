@@ -1,0 +1,90 @@
+{
+ "file_bytes": 1019572,
+ "objects": 184,
+ "meshes": 173,
+ "empties": 11,
+ "non_character_objects": [],
+ "tris": 12636,
+ "min": [
+  -5.0237,
+  -5.799,
+  0.0
+ ],
+ "max": [
+  4.5923,
+  3.5213,
+  12.0
+ ],
+ "height": 12.0,
+ "nose_tip_y": -5.7873,
+ "hair_back_y": 2.0329,
+ "sole_L_min_z": 0.0,
+ "sole_R_min_z": 0.0,
+ "arm_L_fist_x": 4.2506,
+ "arm_R_fist_x": -4.914,
+ "materials": [
+  "Ronce_boot",
+  "Ronce_boot_cuff",
+  "Ronce_brass",
+  "Ronce_coat",
+  "Ronce_eye",
+  "Ronce_hair",
+  "Ronce_lining",
+  "Ronce_mouth",
+  "Ronce_pupil",
+  "Ronce_sash",
+  "Ronce_sash_dark",
+  "Ronce_skin",
+  "Ronce_skin_pat",
+  "Ronce_skin_shadow",
+  "Ronce_sole",
+  "Ronce_teeth",
+  "Ronce_trousers"
+ ],
+ "textured_materials": [
+  "Ronce_boot",
+  "Ronce_coat",
+  "Ronce_skin_pat",
+  "Ronce_trousers"
+ ],
+ "images": [
+  {
+   "name": "Ronce_boot_pattern",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true,
+   "bytes": 2705
+  },
+  {
+   "name": "Ronce_coat_pattern",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true,
+   "bytes": 2695
+  },
+  {
+   "name": "Ronce_skin_pat_pattern",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true,
+   "bytes": 2708
+  },
+  {
+   "name": "Ronce_trousers_pattern",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true,
+   "bytes": 2678
+  }
+ ],
+ "meshes_without_uv": [],
+ "meshes_without_material": []
+}

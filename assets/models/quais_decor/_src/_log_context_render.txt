@@ -1,0 +1,33 @@
+00:03.984  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_context_wall.png'
+00:04.719  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_context_close.png'
+00:05.406  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\quais_decor\renders\_context_ceiling.png'
+FBX version: 7400
+LOADED CeilingBeam bbox [-4.0, -0.645, -1.245] [4.0, 0.645, 0.0]
+FBX version: 7400
+LOADED BeamBracket bbox [-0.7, 0.0, -0.86] [0.7, 1.5, 0.86]
+FBX version: 7400
+LOADED HangingLantern bbox [-0.726, -0.726, -3.919] [0.726, 0.726, 0.0]
+FBX version: 7400
+LOADED FishingNet_Wall bbox [-2.889, 0.0, -1.884] [2.889, 0.666, 1.884]
+FBX version: 7400
+LOADED Banner_Wall bbox [-1.72, 0.0, -3.371] [1.72, 0.554, 3.371]
+FBX version: 7400
+LOADED WallLantern bbox [-0.66, 0.0, -1.335] [0.66, 1.61, 1.335]
+FBX version: 7400
+LOADED BarnacleCluster_C bbox [-0.805, 0.0, -0.665] [0.805, 0.39, 0.665]
+FBX version: 7400
+LOADED BarnacleCluster_A bbox [-0.604, 0.0, -0.497] [0.604, 0.309, 0.497]
+FBX version: 7400
+LOADED BarnacleCluster_B bbox [-0.963, 0.0, -0.49] [0.963, 0.274, 0.49]
+FBX version: 7400
+LOADED SeaweedTuft bbox [-0.608, 0.0, -1.073] [0.608, 0.426, 1.073]
+FBX version: 7400
+LOADED ShellCluster bbox [-0.676, -0.423, 0.0] [0.676, 0.423, 0.355]
+FBX version: 7400
+LOADED CoralClump bbox [-1.236, -0.877, 0.0] [1.236, 0.877, 2.08]
+LIGHTPOINT WallLantern [-5.6, 0.95, 8.11]
+LIGHTPOINT HangingLantern [4.5, 6.0, 11.24]
+CONTEXT_DONE
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

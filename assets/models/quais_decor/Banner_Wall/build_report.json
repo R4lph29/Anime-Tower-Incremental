@@ -1,0 +1,61 @@
+{
+  "name": "Banner_Wall",
+  "pivot": "wall",
+  "tris": 756,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.44,
+    0.554,
+    6.743
+  ],
+  "target_dims_blender_xyz": [
+    3.0,
+    0.5,
+    7.0
+  ],
+  "dims_ratio": [
+    1.15,
+    1.11,
+    0.96
+  ],
+  "size_roblox_xyz": [
+    3.44,
+    6.743,
+    0.554
+  ],
+  "bbox_min_blender": [
+    -1.72,
+    0.0,
+    -3.3713
+  ],
+  "bbox_max_blender": [
+    1.72,
+    0.5538,
+    3.3713
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 41.5,
+  "atlas_texels": 64247,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 424,
+    "faces": 404,
+    "tris": 756,
+    "ngons": 2,
+    "non_manifold_edges": 66,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Banner_Wall.png",
+  "files": {
+    "fbx": "Banner_Wall/Banner_Wall.fbx",
+    "obj": "Banner_Wall/Banner_Wall.obj",
+    "glb": "Banner_Wall/Banner_Wall.glb"
+  },
+  "notes": "indigo #3D3880 cloth with a slight wave, turquoise #2ED6C8 border and our own anchor emblem, wood rod with brass finials on two iron hooks, turquoise tassel at the point"
+}

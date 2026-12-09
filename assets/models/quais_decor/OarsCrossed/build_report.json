@@ -1,0 +1,61 @@
+{
+  "name": "OarsCrossed",
+  "pivot": "wall",
+  "tris": 468,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    4.009,
+    0.69,
+    3.957
+  ],
+  "target_dims_blender_xyz": [
+    4.0,
+    0.66,
+    4.0
+  ],
+  "dims_ratio": [
+    1.0,
+    1.05,
+    0.99
+  ],
+  "size_roblox_xyz": [
+    4.009,
+    3.957,
+    0.69
+  ],
+  "bbox_min_blender": [
+    -2.0044,
+    0.0,
+    -1.9784
+  ],
+  "bbox_max_blender": [
+    2.0044,
+    0.69,
+    1.9784
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 46.7,
+  "atlas_texels": 23306,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 283,
+    "faces": 230,
+    "tris": 468,
+    "ngons": 4,
+    "non_manifold_edges": 84,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/OarsCrossed.png",
+  "files": {
+    "fbx": "OarsCrossed/OarsCrossed.fbx",
+    "obj": "OarsCrossed/OarsCrossed.obj",
+    "glb": "OarsCrossed/OarsCrossed.glb"
+  },
+  "notes": "warm wood oars, rope grip collars, turquoise painted blade tips, brass peg knob"
+}

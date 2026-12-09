@@ -1,0 +1,111 @@
+{
+ "fps": 24,
+ "units": "studs, Ronce at origin facing -Y (toward the player)",
+ "pattern_cycle": [
+  "marteau_abordage",
+  "charge_scie",
+  "saut_abyssal"
+ ],
+ "between_attacks": "marche toward the player, arret when in range or recovering",
+ "clips": {
+  "marteau_abordage": {
+   "frames": [
+    1,
+    72
+   ],
+   "duration_s": 3.0,
+   "loop": false,
+   "zone": {
+    "kind": "cercle",
+    "center": [
+     0,
+     -4.6
+    ],
+    "r": 4.8
+   },
+   "zone_appears_frame": 1,
+   "hit_frames": [
+    40,
+    44
+   ],
+   "warning_s": 1.62
+  },
+  "charge_scie": {
+   "frames": [
+    1,
+    76
+   ],
+   "duration_s": 3.17,
+   "loop": false,
+   "zone": {
+    "kind": "couloir",
+    "near_y": -1.0,
+    "length": 17.0,
+    "half_w": 3.2
+   },
+   "zone_appears_frame": 1,
+   "hit_frames": [
+    33,
+    44
+   ],
+   "warning_s": 1.33,
+   "root_motion": {
+    "dash_studs": 15.0,
+    "dash_frames": [
+     33,
+     46
+    ]
+   },
+   "aim": "lane points at the player's position when the windup starts"
+  },
+  "saut_abyssal": {
+   "frames": [
+    1,
+    90
+   ],
+   "duration_s": 3.75,
+   "loop": false,
+   "zone": {
+    "kind": "cercle",
+    "center": [
+     3.0,
+     -9.0
+    ],
+    "r": 6.0
+   },
+   "zone_appears_frame": 22,
+   "hit_frames": [
+    58,
+    63
+   ],
+   "warning_s": 1.5,
+   "root_motion": {
+    "gone_frames": [
+     22,
+     52
+    ],
+    "demo_landing_xy": [
+     3.0,
+     -9.0
+    ]
+   },
+   "aim": "circle centred on the player's position when Ronce leaves the screen"
+  },
+  "arret": {
+   "frames": [
+    1,
+    48
+   ],
+   "duration_s": 2.0,
+   "loop": true
+  },
+  "marche": {
+   "frames": [
+    1,
+    32
+   ],
+   "duration_s": 1.33,
+   "loop": true
+  }
+ }
+}

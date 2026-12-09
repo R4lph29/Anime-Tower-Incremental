@@ -1,0 +1,983 @@
+{
+  "Crate_Wood": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 698,
+      "dims_xyz_blender": [
+        3.12,
+        3.12,
+        3.1
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Crate_Wood"
+      ],
+      "images": [
+        {
+          "name": "Crate_Wood_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        },
+        {
+          "name": "Crate_Wood_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9608,
+        0.995
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 698,
+      "dims_xyz_blender": [
+        3.12,
+        3.12,
+        3.1
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Crate_Wood"
+      ],
+      "images": [
+        {
+          "name": "Crate_Wood_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9608,
+        0.995
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 698,
+      "dims_xyz_blender": [
+        3.12,
+        3.12,
+        3.1
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Crate_Wood"
+      ],
+      "images": [
+        {
+          "name": "Crate_Wood_tex",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9608,
+        0.995
+      ]
+    }
+  },
+  "Crate_Gold": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 752,
+      "dims_xyz_blender": [
+        3.12,
+        3.12,
+        3.17
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Crate_Gold"
+      ],
+      "images": [
+        {
+          "name": "Crate_Gold_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        },
+        {
+          "name": "Crate_Gold_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9908,
+        0.9938
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 752,
+      "dims_xyz_blender": [
+        3.12,
+        3.12,
+        3.17
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Crate_Gold"
+      ],
+      "images": [
+        {
+          "name": "Crate_Gold_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9908,
+        0.9938
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 752,
+      "dims_xyz_blender": [
+        3.12,
+        3.12,
+        3.17
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Crate_Gold"
+      ],
+      "images": [
+        {
+          "name": "Crate_Gold_tex",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9908,
+        0.9938
+      ]
+    }
+  },
+  "CrateStack": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1464,
+      "dims_xyz_blender": [
+        6.77,
+        5.972,
+        6.2
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_CrateStack"
+      ],
+      "images": [
+        {
+          "name": "CrateStack_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        },
+        {
+          "name": "CrateStack_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9939,
+        0.9821
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1464,
+      "dims_xyz_blender": [
+        6.77,
+        5.972,
+        6.2
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_CrateStack"
+      ],
+      "images": [
+        {
+          "name": "CrateStack_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9939,
+        0.9821
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1464,
+      "dims_xyz_blender": [
+        6.77,
+        5.972,
+        6.2
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_CrateStack"
+      ],
+      "images": [
+        {
+          "name": "CrateStack_tex",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9939,
+        0.9821
+      ]
+    }
+  },
+  "Bollard": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 832,
+      "dims_xyz_blender": [
+        2.637,
+        1.863,
+        2.42
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Bollard"
+      ],
+      "images": [
+        {
+          "name": "Bollard_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        },
+        {
+          "name": "Bollard_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0056,
+        0.0056,
+        0.995,
+        0.9004
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 832,
+      "dims_xyz_blender": [
+        2.637,
+        1.863,
+        2.42
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Bollard"
+      ],
+      "images": [
+        {
+          "name": "Bollard_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0056,
+        0.0056,
+        0.995,
+        0.9004
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 832,
+      "dims_xyz_blender": [
+        2.637,
+        1.863,
+        2.42
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Bollard"
+      ],
+      "images": [
+        {
+          "name": "Bollard_tex",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0056,
+        0.0056,
+        0.995,
+        0.9004
+      ]
+    }
+  },
+  "RopeCoil": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 872,
+      "dims_xyz_blender": [
+        3.521,
+        2.524,
+        0.939
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_RopeCoil"
+      ],
+      "images": [
+        {
+          "name": "RopeCoil_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        },
+        {
+          "name": "RopeCoil_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0051,
+        0.005,
+        0.9786,
+        0.9799
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 872,
+      "dims_xyz_blender": [
+        3.521,
+        2.524,
+        0.939
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_RopeCoil"
+      ],
+      "images": [
+        {
+          "name": "RopeCoil_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0051,
+        0.005,
+        0.9786,
+        0.9799
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 872,
+      "dims_xyz_blender": [
+        3.521,
+        2.524,
+        0.939
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_RopeCoil"
+      ],
+      "images": [
+        {
+          "name": "RopeCoil_tex",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0051,
+        0.005,
+        0.9786,
+        0.9799
+      ]
+    }
+  },
+  "Barrel": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 784,
+      "dims_xyz_blender": [
+        2.066,
+        2.066,
+        2.8
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Barrel"
+      ],
+      "images": [
+        {
+          "name": "Barrel_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        },
+        {
+          "name": "Barrel_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.974,
+        0.995
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 784,
+      "dims_xyz_blender": [
+        2.066,
+        2.066,
+        2.8
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Barrel"
+      ],
+      "images": [
+        {
+          "name": "Barrel_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.974,
+        0.995
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 784,
+      "dims_xyz_blender": [
+        2.066,
+        2.066,
+        2.8
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_Barrel"
+      ],
+      "images": [
+        {
+          "name": "Barrel_tex",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.974,
+        0.995
+      ]
+    }
+  },
+  "PierBorderPost": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 558,
+      "dims_xyz_blender": [
+        8.237,
+        1.384,
+        3.9
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_PierBorderPost"
+      ],
+      "images": [
+        {
+          "name": "PierBorderPost_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        },
+        {
+          "name": "PierBorderPost_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0051,
+        0.005,
+        0.8578,
+        0.9843
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 558,
+      "dims_xyz_blender": [
+        8.237,
+        1.384,
+        3.9
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_PierBorderPost"
+      ],
+      "images": [
+        {
+          "name": "PierBorderPost_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0051,
+        0.005,
+        0.8578,
+        0.9843
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 558,
+      "dims_xyz_blender": [
+        8.237,
+        1.384,
+        3.9
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_PierBorderPost"
+      ],
+      "images": [
+        {
+          "name": "PierBorderPost_tex",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0051,
+        0.005,
+        0.8578,
+        0.9843
+      ]
+    }
+  },
+  "PierBorderPost_End": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 386,
+      "dims_xyz_blender": [
+        1.384,
+        1.384,
+        3.9
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_PierBorderPost_End"
+      ],
+      "images": [
+        {
+          "name": "PierBorderPost_End_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        },
+        {
+          "name": "PierBorderPost_End_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9929,
+        0.9626
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 386,
+      "dims_xyz_blender": [
+        1.384,
+        1.384,
+        3.9
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_PierBorderPost_End"
+      ],
+      "images": [
+        {
+          "name": "PierBorderPost_End_tex.png",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9929,
+        0.9626
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 386,
+      "dims_xyz_blender": [
+        1.384,
+        1.384,
+        3.9
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_PierBorderPost_End"
+      ],
+      "images": [
+        {
+          "name": "PierBorderPost_End_tex",
+          "size": [
+            512,
+            512
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9929,
+        0.9626
+      ]
+    }
+  },
+  "LampPost": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 662,
+      "dims_xyz_blender": [
+        1.7,
+        1.7,
+        10.0
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_LampPost"
+      ],
+      "images": [
+        {
+          "name": "LampPost_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        },
+        {
+          "name": "LampPost_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9648,
+        0.995
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 662,
+      "dims_xyz_blender": [
+        1.7,
+        1.7,
+        10.0
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_LampPost"
+      ],
+      "images": [
+        {
+          "name": "LampPost_tex.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9648,
+        0.995
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 662,
+      "dims_xyz_blender": [
+        1.7,
+        1.7,
+        10.0
+      ],
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_LampPost"
+      ],
+      "images": [
+        {
+          "name": "LampPost_tex",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.005,
+        0.005,
+        0.9648,
+        0.995
+      ]
+    }
+  }
+}

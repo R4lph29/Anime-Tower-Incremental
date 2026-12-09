@@ -1,0 +1,45 @@
+{
+  "name": "LampPost",
+  "tris": 662,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.7,
+    1.7,
+    10.0
+  ],
+  "target_dims": [
+    1.7,
+    1.7,
+    10.0
+  ],
+  "dims_ok": true,
+  "texture": "LampPost/LampPost_tex.png",
+  "texture_size": 1024,
+  "texel_density_px_per_stud": 119.1,
+  "uv_coverage": 0.696,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 425,
+    "faces": 347,
+    "tris": 662,
+    "ngons": 0,
+    "non_manifold_edges": 172,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/LampPost.png",
+  "files": {
+    "fbx": "LampPost/LampPost.fbx",
+    "obj": "LampPost/LampPost.obj",
+    "glb": "LampPost/LampPost.glb"
+  },
+  "notes": "limestone plinth, indigo iron pole, turquoise collar, lantern with warm amber glass",
+  "seconds": 53.7,
+  "light_spot_blender": [
+    0,
+    0,
+    8.53
+  ]
+}

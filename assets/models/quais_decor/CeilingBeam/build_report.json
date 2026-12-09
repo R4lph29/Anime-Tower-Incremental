@@ -1,0 +1,61 @@
+{
+  "name": "CeilingBeam",
+  "pivot": "ceiling",
+  "tris": 78,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    8.0,
+    1.29,
+    1.245
+  ],
+  "target_dims_blender_xyz": [
+    8.0,
+    1.2,
+    1.2
+  ],
+  "dims_ratio": [
+    1.0,
+    1.08,
+    1.04
+  ],
+  "size_roblox_xyz": [
+    8.0,
+    1.245,
+    1.29
+  ],
+  "bbox_min_blender": [
+    -4.0,
+    -0.645,
+    -1.245
+  ],
+  "bbox_max_blender": [
+    4.0,
+    0.645,
+    0.0
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 43.5,
+  "atlas_texels": 64483,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 60,
+    "faces": 21,
+    "tris": 78,
+    "ngons": 6,
+    "non_manifold_edges": 36,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/CeilingBeam.png",
+  "files": {
+    "fbx": "CeilingBeam/CeilingBeam.fbx",
+    "obj": "CeilingBeam/CeilingBeam.obj",
+    "glb": "CeilingBeam/CeilingBeam.glb"
+  },
+  "notes": "dark warm wood, chamfered bottom edges, two indigo iron straps with bolts; flush square ends"
+}

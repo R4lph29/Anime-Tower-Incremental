@@ -1,0 +1,40 @@
+{
+  "name": "PierBorderPost",
+  "tris": 558,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    8.237,
+    1.384,
+    3.9
+  ],
+  "target_dims": [
+    8.1,
+    1.32,
+    3.9
+  ],
+  "dims_ok": true,
+  "texture": "PierBorderPost/PierBorderPost_tex.png",
+  "texture_size": 512,
+  "texel_density_px_per_stud": 67.5,
+  "uv_coverage": 0.537,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 297,
+    "faces": 288,
+    "tris": 558,
+    "ngons": 1,
+    "non_manifold_edges": 22,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/PierBorderPost.png",
+  "files": {
+    "fbx": "PierBorderPost/PierBorderPost.fbx",
+    "obj": "PierBorderPost/PierBorderPost.obj",
+    "glb": "PierBorderPost/PierBorderPost.glb"
+  },
+  "notes": "warm wood post on a limestone footing, turquoise cap, indigo band, hemp rope",
+  "seconds": 31.9
+}
