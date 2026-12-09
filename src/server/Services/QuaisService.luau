@@ -31,9 +31,12 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
+local Friends = require(ReplicatedStorage.Shared.Core.Friends)
 local QuaisFall = require(ReplicatedStorage.Shared.Core.QuaisFall)
+local QuaisSession = require(ReplicatedStorage.Shared.Core.QuaisSession)
 local QuaisServerLogic = require(ReplicatedStorage.Shared.Core.QuaisServerLogic)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
+local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local QuaisTuning = require(ReplicatedStorage.Shared.Config.QuaisTuning)
 
 type Context = QuaisServerLogic.Context
@@ -53,6 +56,7 @@ local QuaisService = Knit.CreateService({
 
 local contexts: { [Player]: Context } = {}
 local worldService: any = nil
+local boostService: any = nil -- ServerBoostService: the server boost (rule 107)
 
 local function positionOf(player: Player)
 	return worldService:CharacterPosition(player)
@@ -120,10 +124,25 @@ local function syncTower(player: Player, ctx: Context)
 	syncLeaderstats(player, wanted.Cash)
 end
 
+-- The worn title (rule 84) in the Player attribute every client reads to draw
+-- it over the head (QuaisHeadTitleController): written only when it changed,
+-- removed (nil) when nothing is worn. The server decides it; clients only draw.
+local WORN_ATTRIBUTE = QuaisTuning.Titres.wornAttribute
+local function syncWornTitle(player: Player, ctx: Context)
+	local worn = QuaisServerLogic.wornTitle(ctx.session)
+	if player:GetAttribute(WORN_ATTRIBUTE) ~= worn then
+		player:SetAttribute(WORN_ATTRIBUTE, worn)
+	end
+end
+
 local function trySyncTower(player: Player, ctx: Context)
 	local ok, err = pcall(syncTower, player, ctx)
 	if not ok then
 		warn(`[Quais] tower attributes of {player.Name} failed: {err}`)
+	end
+	local wornOk, wornErr = pcall(syncWornTitle, player, ctx)
+	if not wornOk then
+		warn(`[Quais] worn title of {player.Name} failed: {wornErr}`)
 	end
 end
 
@@ -254,12 +273,218 @@ local function addPlayer(player: Player)
 	end
 end
 
+-- The friends bonus (rules 95, 95b) -----------------------------------------
+-- The server counts, for each player, his friends present in this server
+-- (Player:IsFriendsWith, a web call: one lookup per pair for the life of the
+-- server, cached by Friends.pairKey) and gives the count to his session,
+-- which caps it and puts the bonus on every luck. Recounted on every join
+-- and leave, and once more when a lookup answers. The client never sends it.
+
+local friendPairs: { [string]: boolean } = {} -- pair key -> friends
+local friendLookups: { [string]: boolean } = {} -- pair key -> lookup running
+
+local refreshFriends: (leaving: Player?) -> ()
+
+local function lookUpPair(a: Player, b: Player)
+	local key = Friends.pairKey(a.UserId, b.UserId)
+	if friendPairs[key] ~= nil or friendLookups[key] then
+		return
+	end
+	friendLookups[key] = true
+	task.spawn(function()
+		local ok, result = pcall(a.IsFriendsWith, a, b.UserId)
+		friendLookups[key] = nil
+		if ok then
+			friendPairs[key] = result == true
+			refreshFriends(nil)
+		else
+			-- not cached: the next join or leave tries again
+			warn(`[Quais] IsFriendsWith failed for {key}: {result}`)
+		end
+	end)
+end
+
+refreshFriends = function(leaving: Player?)
+	local present: { Player } = {}
+	local ids: { number } = {}
+	for _, player in Players:GetPlayers() do
+		if player ~= leaving then
+			table.insert(present, player)
+			table.insert(ids, player.UserId)
+		end
+	end
+	for i, a in present do
+		for j = i + 1, #present do
+			lookUpPair(a, present[j])
+		end
+	end
+	for _, player in present do
+		local ctx = contexts[player]
+		if ctx then
+			QuaisSession.setFriends(ctx.session, Friends.countFor(player.UserId, ids, friendPairs))
+		end
+	end
+end
+
 local fallStates: { [Player]: QuaisFall.State } = {}
 
 -- players whose step already failed once: warned once, not every frame
 local stepWarned: { [Player]: boolean } = {}
 
+-- The sword (rule 76) ---------------------------------------------------------
+-- A Tool built from parts, given (and equipped) while the player is in the
+-- boss room and taken away anywhere else. Its clicks are only requests: the
+-- tool's Activated / Deactivated (fired on the server by the player's own
+-- tool) feed QuaisServerLogic.swordInput, which swings at most once per
+-- Boss.hitInterval, checks the reach and deals the damage. Each swing plays
+-- the character's tool slash: a StringValue "toolanim" = "Slash" on the
+-- tool, read by the default Animate script (its "toolslash" animation), and
+-- the built-in sword slash sound.
+
+local SWORD_STEEL = Color3.fromRGB(214, 222, 232)
+local SWORD_GOLD = Color3.fromRGB(240, 186, 58)
+local SWORD_GRIP = Color3.fromRGB(78, 44, 26)
+local SLASH_SOUND = "rbxasset://sounds/swordslash.wav"
+
+local swords: { [Player]: Tool } = {}
+
+local function swordPart(
+	parent: Instance,
+	name: string,
+	size: Vector3,
+	color: Color3,
+	material: Enum.Material
+): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Color = color
+	part.Material = material
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Massless = true
+	part.CastShadow = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Parent = parent
+	return part
+end
+
+-- The sword, along the handle's +z from the hand: grip, gold guard, a steel
+-- blade with its tip, a gold pommel; held like the classic sword (its grip
+-- axes), the blade up from the fist.
+local function makeSword(ctx: Context): Tool
+	local tool = Instance.new("Tool")
+	tool.Name = QuaisText.boss.sword
+	tool.CanBeDropped = false
+	tool.RequiresHandle = true
+	tool.ToolTip = QuaisText.boss.sword
+	tool.GripForward = Vector3.new(-1, 0, 0)
+	tool.GripRight = Vector3.new(0, 1, 0)
+	tool.GripUp = Vector3.new(0, 0, 1)
+	tool.GripPos = Vector3.new(0, 0, 0)
+	local handle =
+		swordPart(tool, "Handle", Vector3.new(0.32, 0.32, 1.1), SWORD_GRIP, Enum.Material.Fabric)
+	local function attach(part: Part, z: number)
+		part.CFrame = handle.CFrame * CFrame.new(0, 0, z)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = handle
+		weld.Part1 = part
+		weld.Parent = part
+	end
+	attach(
+		swordPart(tool, "Guard", Vector3.new(0.36, 1.6, 0.3), SWORD_GOLD, Enum.Material.Metal),
+		0.7
+	)
+	attach(
+		swordPart(tool, "Blade", Vector3.new(0.14, 0.56, 3.8), SWORD_STEEL, Enum.Material.Metal),
+		2.75
+	)
+	attach(
+		swordPart(tool, "Tip", Vector3.new(0.14, 0.32, 0.4), SWORD_STEEL, Enum.Material.Metal),
+		4.85
+	)
+	attach(
+		swordPart(tool, "Pommel", Vector3.new(0.44, 0.44, 0.3), SWORD_GOLD, Enum.Material.Metal),
+		-0.7
+	)
+	local sound = Instance.new("Sound")
+	sound.Name = "Slash"
+	sound.SoundId = SLASH_SOUND
+	sound.Volume = 0.6
+	sound.Parent = handle
+	tool.Activated:Connect(function()
+		QuaisServerLogic.swordInput(ctx, true)
+	end)
+	tool.Deactivated:Connect(function()
+		QuaisServerLogic.swordInput(ctx, false)
+	end)
+	tool.Unequipped:Connect(function()
+		QuaisServerLogic.swordInput(ctx, false)
+	end)
+	return tool
+end
+
+local function dropSword(player: Player)
+	local tool = swords[player]
+	swords[player] = nil
+	if tool then
+		tool:Destroy()
+	end
+end
+
+-- Gives the sword in the boss room (equipped at once; a new one after a
+-- respawn emptied the backpack), takes it away anywhere else.
+local function syncSword(player: Player, ctx: Context)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local wanted = ctx.session.room == "boss" and humanoid ~= nil and humanoid.Health > 0
+	local tool = swords[player]
+	if not wanted then
+		if tool then
+			dropSword(player)
+		end
+		return
+	end
+	if tool and (tool:IsDescendantOf(player) or (character and tool:IsDescendantOf(character))) then
+		return
+	end
+	dropSword(player)
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	if backpack == nil or humanoid == nil then
+		return
+	end
+	tool = makeSword(ctx)
+	tool.Parent = backpack
+	swords[player] = tool
+	humanoid:EquipTool(tool)
+end
+
+-- One slash per swing the logic made: the Animate script's tool slash and
+-- the sound, on the sword in hand.
+local function playSwings(player: Player, count: number)
+	local tool = swords[player]
+	if count <= 0 or tool == nil or tool.Parent ~= player.Character then
+		return
+	end
+	local anim = Instance.new("StringValue")
+	anim.Name = "toolanim"
+	anim.Value = "Slash"
+	anim.Parent = tool
+	-- the Animate script takes it on the client; the server's copy goes too
+	task.delay(1, function()
+		anim:Destroy()
+	end)
+	local handle = tool:FindFirstChild("Handle")
+	local sound = handle and handle:FindFirstChild("Slash")
+	if sound and sound:IsA("Sound") then
+		sound:Play()
+	end
+end
+
 local function removePlayer(player: Player)
+	dropSword(player)
 	contexts[player] = nil
 	stepWarned[player] = nil
 	fallStates[player] = nil
@@ -273,10 +498,23 @@ end
 -- the fall rule (QuaisFall), set below once moveCharacter exists
 local fallCheck: (player: Player, ctx: Context, pos: Pos?) -> () = function() end
 
+-- the move of a character, set below once moveCharacter exists
+local placeCharacter: (player: Player, target: Pos) -> () = function() end
+
 local function stepPlayer(player: Player, ctx: Context, dt: number)
 	local pos = positionOf(player)
+	-- the server boost, the same for every player (x2 or x1): every income and
+	-- luck of the session reads it (Income.boostFactor)
+	QuaisSession.setBoost(ctx.session, if boostService then boostService:Multiplier() else 1)
 	fallCheck(player, ctx, pos)
 	local due = QuaisServerLogic.step(ctx, dt, pos)
+	syncSword(player, ctx)
+	playSwings(player, QuaisServerLogic.takeSwings(ctx))
+	-- the boss arena keeps the character in during a fight, out after a loss
+	local moveTo = QuaisServerLogic.takeMove(ctx)
+	if moveTo then
+		placeCharacter(player, moveTo)
+	end
 	fireNotices(player, ctx)
 	applyWalkSpeed(player, ctx)
 	-- only to a client that called Ready
@@ -326,6 +564,14 @@ local function moveCharacter(player: Player, target: Pos)
 	local flat = Vector3.new(facing.X, 0, facing.Z)
 	local look = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.new(0, 0, -1)
 	character:PivotTo(CFrame.lookAt(at, at + look))
+end
+
+placeCharacter = function(player: Player, target: Pos)
+	moveCharacter(player, target)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		root.AssemblyLinearVelocity = Vector3.zero
+	end
 end
 
 -- The tower's steps and palier blocks as plain boxes (QuaisFall.Support), read
@@ -441,6 +687,7 @@ end
 
 function QuaisService:KnitStart()
 	worldService = Knit.GetService("QuaisWorldService")
+	boostService = Knit.GetService("ServerBoostService")
 	ownsTower = not uiPackServerRunning()
 	if ownsTower then
 		bindTower()
@@ -454,11 +701,18 @@ function QuaisService:KnitStart()
 		PhysicsService:RegisterCollisionGroup(COLLISION_GROUP)
 	end
 	PhysicsService:CollisionGroupSetCollidable(COLLISION_GROUP, COLLISION_GROUP, false)
-	Players.PlayerAdded:Connect(addPlayer)
-	Players.PlayerRemoving:Connect(removePlayer)
+	Players.PlayerAdded:Connect(function(player: Player)
+		addPlayer(player)
+		refreshFriends(nil)
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		removePlayer(player)
+		refreshFriends(player)
+	end)
 	for _, player in Players:GetPlayers() do
 		addPlayer(player)
 	end
+	refreshFriends(nil)
 	RunService.Heartbeat:Connect(onHeartbeat)
 end
 
@@ -508,12 +762,14 @@ function QuaisService.Client:UnequipTitle(player: Player, ...: any)
 	return handle(player, "UnequipTitle", ...)
 end
 
-function QuaisService.Client:StartBoss(player: Player, ...: any)
-	return handle(player, "StartBoss", ...)
+-- The daily reward (rule 95): no argument, the server's clock decides
+-- (QuaisServerLogic "ClaimDaily"); answers (ok, reason?, day?).
+function QuaisService.Client:ClaimDaily(player: Player, ...: any)
+	return handle(player, "ClaimDaily", ...)
 end
 
-function QuaisService.Client:BossHit(player: Player, ...: any)
-	return handle(player, "BossHit", ...)
+function QuaisService.Client:StartBoss(player: Player, ...: any)
+	return handle(player, "StartBoss", ...)
 end
 
 function QuaisService.Client:BuyDoor(player: Player, ...: any)

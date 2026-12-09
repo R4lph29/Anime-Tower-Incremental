@@ -40,10 +40,8 @@ function BossReference.state(): Income.PlayerQuaisState
 		all[node.id] = true
 	end
 	local reference = QuaisTuning.Boss.reference
-	local equipped: { string } = {}
-	for _, id in reference.titles do
-		equipped = Titres.equip(equipped, id, reference.titles)
-	end
+	-- one title worn (rule 84): the first of the reference list
+	local equipped = Titres.worn(reference.titles)
 	return {
 		registre = {
 			rendement = math.min(reference.registre.rendement, Registre.maxLevel("rendement")),

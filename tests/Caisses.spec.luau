@@ -1,4 +1,5 @@
 --!strict
+local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local Caisses = require("../src/shared/Core/Caisses")
 
 return {
@@ -22,7 +23,22 @@ return {
 
 	["jetons per crate grows with level"] = function()
 		assert(Caisses.jetonsPerCrate(5) > Caisses.jetonsPerCrate(0))
-		assert(Caisses.jetonsPerCrate(0) == 1)
+		assert(Caisses.jetonsPerCrate(0) == 3)
+	end,
+
+	["rule 89: every Crate Value level shows a bigger whole number, ~10 at 5, thousands at 30"] = function()
+		for level = 1, Caisses.maxLevel("valeur") do
+			local now, before = Caisses.jetonsPerCrate(level), Caisses.jetonsPerCrate(level - 1)
+			assert(now == math.floor(now), `{level}: {now}`)
+			assert(now > before, `{level}: {before} -> {now}`)
+		end
+		local five = Caisses.jetonsPerCrate(5)
+		assert(five >= 8 and five <= 15, tostring(five))
+		local max = Caisses.jetonsPerCrate(30)
+		assert(max >= 1000 and max < 100000, tostring(max))
+		-- the prices climb harder than the value: each level dearer in jetons
+		local c = QuaisTuning.Caisses.valeur
+		assert(c.costGrowth > c.growth * 1.1)
 	end,
 
 	["negative, NaN and fractional levels clamp safely"] = function()
@@ -70,34 +86,13 @@ return {
 		assert(Caisses.groundCapacity() == 80)
 	end,
 
-	["rebirth: crowd puts count x more crates down, the rest into their value"] = function()
-		-- before any rebirth: nothing changes
-		local count, value = Caisses.crowd(5, 0)
-		assert(count == 1 and value == 1)
-		-- one rebirth: x3 on the ground at every tree level (8 x 3 = 24 fit)
-		for _, alive in { 5, 6, 7, 8 } do
-			count, value = Caisses.crowd(alive, 1)
-			assert(count == 3 and value == 1, `{alive}: {count} {value}`)
-		end
-		-- two: x9 (8 x 9 = 72 fit in 80)
-		count, value = Caisses.crowd(8, 2)
-		assert(count == 9 and value == 1, `{count} {value}`)
-		-- three: 8 x 27 does not fit; the area is full (10 x 8 = 80) and each
-		-- crate is worth 2.7 of them
-		count, value = Caisses.crowd(8, 3)
-		assert(count == 10 and math.abs(value - 2.7) < 1e-12, `{count} {value}`)
-		count, value = Caisses.crowd(5, 3)
-		assert(count == 16 and math.abs(value - 27 / 16) < 1e-12, `{count} {value}`)
-		-- always: count x value is the rebirth multiplier, never more on the
-		-- ground than the area holds, never less than one crate's worth
-		for rebirths = 0, 12 do
-			for alive = 1, 12 do
-				count, value = Caisses.crowd(alive, rebirths)
-				local factor = Caisses.rebirthMultiplier(rebirths)
-				assert(math.abs(count * value / factor - 1) < 1e-12)
-				assert(count >= 1 and value >= 1)
-				assert(count == 1 or alive * count <= Caisses.groundCapacity())
-			end
+	["rule 88: a rebirth's crate bonus is all on the value, x3 then x9"] = function()
+		assert(Caisses.crateWorth(0) == 1)
+		assert(Caisses.crateWorth(nil) == 1)
+		assert(Caisses.crateWorth(1) == 3)
+		assert(Caisses.crateWorth(2) == 9)
+		for _, bad in { -1, 0 / 0, math.huge } do
+			assert(Caisses.crateWorth(bad) == 1, tostring(bad))
 		end
 	end,
 }

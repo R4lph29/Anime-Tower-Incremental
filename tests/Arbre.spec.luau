@@ -167,14 +167,16 @@ return {
 	end,
 
 	["the seven original nodes keep their ids, prices and effects"] = function()
+		-- the jetons prices x about 20 to 30 since rule 89 (bigger crate values)
 		local original = {
 			depart_argent = { 200000, "argent", "moneyMult", 1.5 },
 			plus_argent_2 = { 20000000, "argent", "moneyMult", 2 },
-			plus_coffres_1 = { 450, "jetons", "strikeSpeed", 1.25 },
-			chance_contrebande_1 = { 180, "jetons", "strikeLuck", 1.5 },
-			plus_caisses_1 = { 600, "jetons", "maxAliveBonus", 2 },
-			portee_ramassage_1 = { 1200, "jetons", "pickupRange", 1.5 },
-			caisses_dorees_1 = { 1800, "jetons", "goldenShare", 0.05 },
+			plus_coffres_1 = { 12000, "jetons", "strikeSpeed", 1.25 },
+			chance_contrebande_1 = { 4000, "jetons", "strikeLuck", 1.5 },
+			plus_caisses_1 = { 15000, "jetons", "maxAliveBonus", 2 },
+			portee_ramassage_1 = { 40000, "jetons", "pickupRange", 1.5 },
+			-- rule 64: moved to the left branch, so bought with money (was 1800 jetons)
+			caisses_dorees_1 = { 1250000, "argent", "goldenShare", 0.05 },
 		}
 		for _, node in ArbreLayout do
 			local o = (original :: any)[node.id]

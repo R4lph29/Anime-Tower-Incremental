@@ -45,7 +45,7 @@ return {
 	end,
 
 	["max levels come from the tuning"] = function()
-		assert(Registre.maxLevel("rendement") == 109)
+		assert(Registre.maxLevel("rendement") == 55)
 		assert(Registre.maxLevel("frequence") == 40)
 		assert(Registre.maxLevel("vitesse") == 10)
 	end,

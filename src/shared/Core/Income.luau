@@ -26,6 +26,15 @@ local Arbre = require("./Arbre")
 local Titres = require("./Titres")
 
 -- selene: allow(incorrect_standard_library_use)
+local DenUpgrades = require("./DenUpgrades")
+
+-- selene: allow(incorrect_standard_library_use)
+local Friends = require("./Friends")
+
+-- selene: allow(incorrect_standard_library_use)
+local ServerBoost = require("./ServerBoost")
+
+-- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../Config/QuaisTuning")
 
 export type PlayerQuaisState = {
@@ -36,6 +45,13 @@ export type PlayerQuaisState = {
 	titres: { equipped: { string }, chanceLevel: number, vitesseLevel: number },
 	-- rebirths done (none yet in the game: absent counts as 0)
 	rebirths: number?,
+	-- the chest room's 3 upgrades (rule 87, Core/DenUpgrades); absent (an old
+	-- save) reads as level 0
+	denUpgrades: DenUpgrades.Levels?,
+	-- the server boost (rule 107, Core/ServerBoost) the server sets on every
+	-- player while it runs (QuaisSession.setBoost): x2 on every currency gain
+	-- and every luck; absent (the sim, no boost) is x1
+	serverBoost: number?,
 }
 
 export type Room = "registre" | "den" | "caisses" | "arbre" | "titres" | "boss"
@@ -76,8 +92,17 @@ function Income.rebirthMultiplier(rebirths: number?): number
 	return QuaisTuning.Rebirth.moneyMultiplier ^ math.floor(n)
 end
 
+--- The server boost's factor (rule 107): x2 while a boost runs on the server,
+--- else 1, never more than x2 (ServerBoost.factor). EVERY currency gain and
+--- every luck reads it here: money (moneyMultiplier), jetons
+--- (jetonsMultiplier), the chest luck (strikeLuck) and the title luck
+--- (QuaisSession). A new currency multiplies its gain by it too.
+function Income.boostFactor(state: PlayerQuaisState): number
+	return ServerBoost.factor(state.serverBoost)
+end
+
 --- Multiplier applied to every money income: Caisses boost x tree x titles x
---- the Smugglers' Den's money multiplier x rebirths.
+--- the Smugglers' Den's money multiplier x rebirths x the server boost.
 function Income.moneyMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
 		Caisses.moneyBoost(state.caisses.boost),
@@ -85,36 +110,68 @@ function Income.moneyMultiplier(state: PlayerQuaisState): number
 		Titres.effectsOf(state.titres.equipped).moneyMult,
 		Chests.multipliers(SmugglersDen, state.smugglersDen).money,
 		Income.rebirthMultiplier(state.rebirths),
+		Income.boostFactor(state),
 	})
 end
 
 --- Multiplier applied to every jetons income (a crate picked up, the jetons
---- per second): titles x the Smugglers' Den's jetons multiplier.
+--- per second): titles x the Smugglers' Den's jetons multiplier x the server
+--- boost.
 function Income.jetonsMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
 		Titres.effectsOf(state.titres.equipped).jetonsMult,
 		Chests.multipliers(SmugglersDen, state.smugglersDen).jetons,
+		Income.boostFactor(state),
 	})
 end
 
 --- Seconds between two strikes in the Smugglers' Den: its strikeInterval divided by the
---- tree's strikeSpeed (Chests.strikeInterval).
+--- tree's strikeSpeed (Chests.strikeInterval), then by the Faster Hits upgrade
+--- (rule 87), never under DenUpgrades.minStrikeInterval.
 function Income.strikeInterval(state: PlayerQuaisState): number
-	return Chests.strikeInterval(SmugglersDen, Arbre.effectsOf(state.arbre).strikeSpeed or 1)
+	local tree = Chests.strikeInterval(SmugglersDen, Arbre.effectsOf(state.arbre).strikeSpeed or 1)
+	local level = DenUpgrades.levelOf(state.denUpgrades, "speed")
+	return DenUpgrades.interval(tree, DenUpgrades.speedFactor(level))
 end
 
---- Money of one strike: the Smugglers' Den's fixed moneyPerStrike, raised only by
---- the tree's money plates, the items' money bonus and the rebirths (rule 34: not
---- by the Registre, the Caisses boost or the titles).
-function Income.moneyPerStrike(state: PlayerQuaisState): BigNum
-	return BigNum.mulN(
-		BigNum.new(SmugglersDen.moneyPerStrike),
-		Income.multiplier({
-			Arbre.effectsOf(state.arbre).moneyMult or 1,
-			Chests.multipliers(SmugglersDen, state.smugglersDen).money,
-			Income.rebirthMultiplier(state.rebirths),
-		})
-	)
+--- Rolls of the chest at one strike (the More Loot upgrade, rule 87): each
+--- finds at most one item (Chests.rollStrike).
+function Income.rollsPerHit(state: PlayerQuaisState): number
+	return DenUpgrades.rollsPerHit(DenUpgrades.levelOf(state.denUpgrades, "loot"))
+end
+
+--- Money of one strike: exactly the chest room's fixed moneyPerStrike, whatever
+--- the state (rule 83): not the tree, the rebirths, the items, the titles, the
+--- Registre nor the Caisses boost. The items' money bonus, the tree's money
+--- plates and the rebirths raise the money per second of the Registre only
+--- (Income.moneyMultiplier); the rebirths raise the chest loot instead
+--- (Income.rebirthLuck). The server boost (rule 107) does not touch it either:
+--- the boost multiplies the main multipliers only (money, currencies, luck).
+function Income.moneyPerStrike(_state: PlayerQuaisState): BigNum
+	return BigNum.new(SmugglersDen.moneyPerStrike)
+end
+
+--- Luck factor the rebirths add to the chest room's strikes (rule 83):
+--- min(1 + luckPerRebirth x rebirths, luckCap). A count that is not a finite
+--- number above 0 gives 1; huge counts stop at the cap.
+function Income.rebirthLuck(rebirths: number?): number
+	local n = rebirths
+	if type(n) ~= "number" or n ~= n or n <= 0 then
+		return 1
+	end
+	local R = QuaisTuning.Rebirth
+	return math.min(1 + R.luckPerRebirth * math.floor(n), R.luckCap)
+end
+
+--- Luck of one strike: the tree's strikeLuck x the rebirths' luck x the
+--- Chest Luck upgrade (rule 87) x the friends bonus of `friends` friends in
+--- the server (rule 95b, Core/Friends; nil: none) x the server boost (rule 107).
+function Income.strikeLuck(state: PlayerQuaisState, friends: number?): number
+	return (Arbre.effectsOf(state.arbre).strikeLuck or 1)
+		* Income.rebirthLuck(state.rebirths)
+		* DenUpgrades.luckFactor(DenUpgrades.levelOf(state.denUpgrades, "luck"))
+		* Friends.luck(friends)
+		* Income.boostFactor(state)
 end
 
 --- Money per second. The Registre pays in every room (nil = on the stairs);
@@ -140,9 +197,9 @@ function Income.jetonsPerSecond(state: PlayerQuaisState, room: Room?): BigNum
 	if room ~= "caisses" then
 		return BigNum.new(0)
 	end
-	-- a rebirth's crates: Caisses.crowd's count x value is always this factor
+	-- a rebirth's crates: the same count, each worth Caisses.crateWorth x (rule 88)
 	local perCrate = Caisses.jetonsPerCrate(state.caisses.valeur)
-		* Caisses.rebirthMultiplier(state.rebirths)
+		* Caisses.crateWorth(state.rebirths)
 	local rate = perCrate / Caisses.spawnInterval(state.caisses.apparition)
 	return BigNum.new(rate * Income.jetonsMultiplier(state))
 end

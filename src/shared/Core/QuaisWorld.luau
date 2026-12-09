@@ -1,6 +1,6 @@
 --!strict
 -- The world of Les Quais, as plain geometry: the real rooms of the tower (the
--- registre workshop, the Smugglers' Den, the crates, the skill tree, the
+-- registre workshop, the Smugglers' Den, the crates, the upgrade tree, the
 -- titles and the boss arena, each behind its door; the den with its strike
 -- square, its floating chest and its loot board, the caisses with their crate
 -- area, the arbre with its walk-on plates, the boss with its dummy), the tower
@@ -284,7 +284,37 @@ local bossRoom = roomById.boss
 -- .boss.spot), its middle half its height over the floor; the attacks are
 -- drawn around the arena's middle, at the same height
 local bossCenter = pos(L.boss.spot.x, bossRoom.floorY + L.boss.size.y / 2, L.boss.spot.z)
-local arenaCenter = pos(bossRoom.center.x, bossCenter.y, bossRoom.center.z)
+local arenaCenter = pos(L.arena.center.x, bossCenter.y, L.arena.center.z)
+
+-- The round arena (QuaisWorldLayout.arena): its gates on the circle, each
+-- facing into it, and the exit spot (standing height).
+export type ArenaGate = { center: Pos, facing: Pos, width: number }
+export type Arena = {
+	center: Pos, -- on the floor
+	radius: number,
+	gates: { [string]: ArenaGate },
+	exit: Pos,
+}
+local arena: Arena
+do
+	local A = L.arena
+	local gates: { [string]: ArenaGate } = {}
+	for id, degrees in A.gates :: { [string]: number } do
+		local a = math.rad(degrees)
+		local cx, cz = math.cos(a), math.sin(a)
+		gates[id] = table.freeze({
+			center = pos(A.center.x + cx * A.radius, bossRoom.floorY, A.center.z + cz * A.radius),
+			facing = pos(-cx, 0, -cz),
+			width = A.gateWidth,
+		})
+	end
+	arena = table.freeze({
+		center = pos(A.center.x, bossRoom.floorY, A.center.z),
+		radius = A.radius,
+		gates = table.freeze(gates),
+		exit = pos(A.exit.x, bossRoom.floorY + STAND, A.exit.z),
+	})
+end
 
 -- The GUIDE sign of each room (QuaisWorldLayout.guides), shaped like a sign.
 local guides: { [string]: Sign } = {}
@@ -332,14 +362,32 @@ for _, room in rooms do
 end
 
 -- The strike squares (QuaisWorldLayout.strikeSquares): a floor zone, `center`
--- the middle of its volume; the floor marking lies at its bottom face. The
--- chests floating over them and the loot boards on a wall.
+-- the middle of its volume; the floor marking lies at its bottom face. Its
+-- `size` is in its own frame: x along `along` (a horizontal unit vector, the
+-- room's floor tiles: the tower is turned 1.86 degrees), z across it, y up.
+-- The chests floating over them and the loot boards on a wall.
 local strikeSquares: { [string]: Box } = {}
+local strikeAlong: { [string]: Pos } = {}
 local chests: { [string]: Pos } = {}
 local boards: { [string]: Sign } = {}
 for id, sq in L.strikeSquares :: any do
 	strikeSquares[id] =
 		box(pos(sq.center.x, sq.center.y, sq.center.z), pos(sq.size.x, sq.size.y, sq.size.z))
+	local a = sq.along or { x = 1, y = 0, z = 0 }
+	local length = math.sqrt(a.x * a.x + a.z * a.z)
+	strikeAlong[id] = pos(a.x / length, 0, a.z / length)
+end
+
+-- Whether `p` is inside the strike square `id` (its own frame: turned with
+-- the floor tiles; y straight up).
+local function onSquare(id: string, p: Pos): boolean
+	local square, a = strikeSquares[id], strikeAlong[id]
+	local dx, dz = p.x - square.center.x, p.z - square.center.z
+	local along = dx * a.x + dz * a.z
+	local across = -dx * a.z + dz * a.x
+	return math.abs(along) <= square.size.x / 2
+		and math.abs(across) <= square.size.z / 2
+		and math.abs(p.y - square.center.y) <= square.size.y / 2
 end
 for id, c in L.chests :: any do
 	chests[id] = pos(c.center.x, c.center.y, c.center.z)
@@ -437,10 +485,19 @@ function QuaisWorld.roomAt(p: any): Room?
 end
 
 --- The strike square of room `id` (the den's): the volume above its floor
---- marking where the hammer loop runs; its bottom face is the floor. nil for a
---- room without one.
+--- marking where the hammer loop runs; its bottom face is the floor. `size`
+--- is in the square's own frame (x along QuaisWorld.strikeSquareAlong(id), z
+--- across it). nil for a room without one.
 function QuaisWorld.strikeSquare(id: any): Box?
 	return byRoom(strikeSquares, id)
+end
+
+--- The horizontal unit vector the strike square of room `id` runs along (its
+--- size.x side), square with the room's floor tiles: the server turns its
+--- marking with it (CFrame.lookAt(center, center + along)). nil for a room
+--- without one.
+function QuaisWorld.strikeSquareAlong(id: any): Pos?
+	return byRoom(strikeAlong, id)
 end
 
 --- The room whose strike square holds `p` (a character standing on it, a jump
@@ -449,8 +506,8 @@ function QuaisWorld.strikeSquareAt(p: any): string?
 	if not isPos(p) then
 		return nil
 	end
-	for id, square in strikeSquares do
-		if contains(square, p) then
+	for id in strikeSquares do
+		if onSquare(id, p) then
 			return id
 		end
 	end
@@ -597,6 +654,47 @@ end
 --- the arena around it (BossAttacks.next).
 function QuaisWorld.arenaCenter(): Pos
 	return arenaCenter
+end
+
+--- The round arena of the boss room: its middle on the floor, the radius of
+--- its wall's inner face, its gates and the exit spot.
+function QuaisWorld.arena(): Arena
+	return arena
+end
+
+-- the horizontal distance from the arena's middle, nil for a broken position
+local function arenaDistance(p: any): number?
+	if not isPos(p) then
+		return nil
+	end
+	local dx, dz = p.x - arena.center.x, p.z - arena.center.z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+--- Whether `p` stands in the boss room at least `inset` studs (default 0)
+--- inside the arena's wall. False for a broken position.
+function QuaisWorld.inArena(p: any, inset: number?): boolean
+	local d = arenaDistance(p)
+	local room = QuaisWorld.roomAt(p)
+	return d ~= nil and room ~= nil and room.id == "boss" and d <= arena.radius - (inset or 0)
+end
+
+--- Where to put a character at `p` back into the arena during a fight: nil
+--- while it stands at least QuaisWorldLayout.arena.playerMargin inside the
+--- wall (or for a broken position), else the point that far inside, on the
+--- same line from the middle and at the same height.
+function QuaisWorld.confineToArena(p: any): Pos?
+	local d = arenaDistance(p)
+	local limit = arena.radius - L.arena.playerMargin
+	if d == nil or d <= limit then
+		return nil
+	end
+	local k = (limit - 0.5) / d
+	return pos(
+		arena.center.x + (p.x - arena.center.x) * k,
+		p.y,
+		arena.center.z + (p.z - arena.center.z) * k
+	)
 end
 
 --- The boss dummy part.

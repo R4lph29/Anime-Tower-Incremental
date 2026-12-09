@@ -56,10 +56,10 @@ return {
 	["sign layout: the canvas has the board's ratio, every sign 20 x 10"] = function()
 		assert(S.canvas.x == 1100 and S.canvas.y == 550)
 		for _, room in QuaisWorld.rooms() do
-			-- the boss room has no sign (rule 22)
+			-- the boss room has no sign (rule 22), nor the tree room (rule 72)
 			local sign = QuaisWorld.sign(room.id)
 			if sign == nil then
-				assert(room.id == "boss")
+				assert(room.id == "boss" or room.id == "arbre", room.id)
 				continue
 			end
 			local perStudX = S.canvas.x / sign.size.x

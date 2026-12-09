@@ -2,10 +2,15 @@
 local QuaisText = require("../src/shared/Config/QuaisText")
 
 return {
-	["every room has a guide: a title and three numbered lines"] = function()
+	["every room but the upgrade tree has a guide: a title and three numbered lines"] = function()
 		local count = 0
 		for room in QuaisText.rooms do
 			local guide = (QuaisText.guides :: any)[room]
+			if room == "arbre" then
+				-- rule 64: no guide panel in the tree room
+				assert(guide == nil, "the tree room has no guide")
+				continue
+			end
 			assert(guide ~= nil, `{room} has no guide`)
 			assert(type(guide.title) == "string" and guide.title ~= "", room)
 			assert(#guide.lines == 3, `{room} needs three lines`)
@@ -14,7 +19,7 @@ return {
 			end
 			count += 1
 		end
-		assert(count == 6, "six rooms")
+		assert(count == 5, "five rooms with a guide")
 	end,
 
 	["no guide for a room that does not exist"] = function()

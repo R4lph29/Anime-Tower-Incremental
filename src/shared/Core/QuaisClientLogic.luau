@@ -48,6 +48,18 @@ export type Attack = {
 	yaw: number,
 }
 
+export type BossPose = {
+	x: number,
+	z: number,
+	toX: number, -- the end of the saw's dash, the jump's landing spot (else x, z)
+	toZ: number,
+	dirX: number,
+	dirZ: number,
+	clip: string,
+	clipTime: number,
+	hidden: boolean,
+}
+
 local RETRY_FIRST = 2 -- seconds before the first retry of Ready()
 local RETRY_MAX = 10 -- seconds, the longest wait between two tries
 
@@ -302,6 +314,35 @@ function QuaisClientLogic.crates(snap: any): { Crate }
 		end
 	end
 	return out
+end
+
+--- Ronce as `snap.world.boss` gives him, nil out of a fight or when broken:
+--- where he stands on the boss floor, the unit vector he faces, the clip of
+--- his model ("marche", "arret" or a pattern) and the seconds into it, and
+--- whether he is up in the air (not to be drawn).
+function QuaisClientLogic.boss(snap: any): BossPose?
+	local world = if type(snap) == "table" then snap.world else nil
+	local b = if type(world) == "table" then world.boss else nil
+	if type(b) ~= "table" or not isFinite(b.x) or not isFinite(b.z) then
+		return nil
+	end
+	local dx = if isFinite(b.dirX) then b.dirX else 1
+	local dz = if isFinite(b.dirZ) then b.dirZ else 0
+	local len = math.sqrt(dx * dx + dz * dz)
+	if len < 1e-6 then
+		dx, dz, len = 1, 0, 1
+	end
+	return {
+		x = b.x,
+		z = b.z,
+		toX = if isFinite(b.toX) then b.toX else b.x,
+		toZ = if isFinite(b.toZ) then b.toZ else b.z,
+		dirX = dx / len,
+		dirZ = dz / len,
+		clip = if type(b.clip) == "string" then b.clip else "arret",
+		clipTime = if isFinite(b.clipTime) then math.max(0, b.clipTime) else 0,
+		hidden = b.hidden == true,
+	}
 end
 
 --- The boss attacks of `snap.world.attacks` that can be drawn: a circle with

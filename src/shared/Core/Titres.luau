@@ -17,6 +17,12 @@ export type Rng = { NextNumber: (self: any) -> number }
 
 export type Effects = { moneyMult: number, jetonsMult: number, pickupSpeedMult: number }
 
+-- One bonus line of a title: the money first, then the zone's resources in
+-- small (titles rebalance, section 8; references titles-world1). A title in
+-- QuaisTuning carries `lines`; an older entry with a single `effect` reads as
+-- one line.
+export type Line = { key: "moneyMult" | "jetonsMult" | "pickupSpeedMult", value: number }
+
 local Titres = {}
 
 local function clamp(value: number, low: number, high: number): number
@@ -53,35 +59,93 @@ function Titres.roll(rng: Rng, luck: number): string
 	return Entries[1].id
 end
 
---- New equipped list. Refuses (returns an unchanged copy) a title that is not
---- owned, already equipped, unknown, or when two titles are already equipped.
---- Never mutates the inputs.
-function Titres.equip(equipped: { string }, titleId: string, owned: { string }): { string }
-	local out = table.clone(equipped)
-	if #out >= MAX_EQUIPPED or find(titleId) == nil then
+--- The titles that are really worn (rule 84: one): the first maxEquipped
+--- known ids of `equipped`, in order, no repeat. An older list holding two
+--- titles keeps only its first. A new list; never mutates the input.
+function Titres.worn(equipped: { string }): { string }
+	local out: { string } = {}
+	if type(equipped) ~= "table" then
 		return out
 	end
-	if table.find(owned, titleId) == nil or table.find(out, titleId) ~= nil then
-		return out
+	for _, id in equipped do
+		if #out >= MAX_EQUIPPED then
+			break
+		end
+		if type(id) == "string" and find(id) ~= nil and table.find(out, id) == nil then
+			table.insert(out, id)
+		end
 	end
-	table.insert(out, titleId)
 	return out
 end
 
---- Product of the effect values of the equipped titles, per key (1 when
---- none). Unknown ids are ignored.
+--- New worn list after equipping `titleId` (rule 84): an owned title REPLACES
+--- the worn one (it goes first, the list is cut to maxEquipped). A title that
+--- is not owned, unknown or already worn changes nothing (the worn list, as
+--- Titres.worn). Never mutates the inputs.
+function Titres.equip(equipped: { string }, titleId: string, owned: { string }): { string }
+	local out = Titres.worn(equipped)
+	if find(titleId) == nil or table.find(owned, titleId) == nil then
+		return out
+	end
+	if table.find(out, titleId) ~= nil then
+		return out
+	end
+	table.insert(out, 1, titleId)
+	while #out > MAX_EQUIPPED do
+		table.remove(out)
+	end
+	return out
+end
+
+--- Worn list after a NEW title is drawn: it is worn only when a slot is free
+--- (nothing worn yet), never over the worn title. Never mutates the inputs.
+function Titres.fill(equipped: { string }, titleId: string, owned: { string }): { string }
+	local out = Titres.worn(equipped)
+	if #out >= MAX_EQUIPPED then
+		return out
+	end
+	return Titres.equip(out, titleId, owned)
+end
+
+--- The bonus lines of a title, money first (the order of its `lines`, or its
+--- single `effect`): a fresh list of { key, value }. An unknown id, or a line
+--- with a key or a value that is not usable, gives nothing for that line.
+function Titres.lines(titleId: string): { Line }
+	local out: { Line } = {}
+	local entry: any = find(titleId)
+	if entry == nil then
+		return out
+	end
+	local source: { any } = entry.lines or { entry.effect }
+	for _, line in source do
+		local key = line.key
+		local value = line.value
+		if
+			(key == "moneyMult" or key == "jetonsMult" or key == "pickupSpeedMult")
+			and type(value) == "number"
+			and value == value
+			and value > 0
+			and value < math.huge
+		then
+			table.insert(out, { key = key, value = value })
+		end
+	end
+	return out
+end
+
+--- Product of the line values of the worn titles (Titres.worn: only the
+--- first of an older list of two counts), per key (1 when none). Unknown ids
+--- are ignored.
 function Titres.effectsOf(equipped: { string }): Effects
 	local fx: Effects = { moneyMult = 1, jetonsMult = 1, pickupSpeedMult = 1 }
-	for _, id in equipped do
-		local entry = find(id)
-		if entry then
-			local key = entry.effect.key
-			if key == "moneyMult" then
-				fx.moneyMult *= entry.effect.value
-			elseif key == "jetonsMult" then
-				fx.jetonsMult *= entry.effect.value
-			elseif key == "pickupSpeedMult" then
-				fx.pickupSpeedMult *= entry.effect.value
+	for _, id in Titres.worn(equipped) do
+		for _, line in Titres.lines(id) do
+			if line.key == "moneyMult" then
+				fx.moneyMult *= line.value
+			elseif line.key == "jetonsMult" then
+				fx.jetonsMult *= line.value
+			else
+				fx.pickupSpeedMult *= line.value
 			end
 		end
 	end

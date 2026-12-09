@@ -98,8 +98,10 @@ Gui.colors = {
 }
 
 Gui.GLASS = 0.04 -- BackgroundTransparency of the dark body of windows: readable over the world
---- The game's money note (uploaded from the user's icon pack).
-Gui.MONEY_ASSET = 94650007796151 :: number?
+--- The game's money note: the banknote with the user's logo (rule 69,
+--- ui/icons/raw/billet.png, uploaded 2026-12-04; was 94650007796151, the
+--- note of the user's icon pack).
+Gui.MONEY_ASSET = 102342598217268 :: number?
 Gui.TEXT_STROKE = 2.4 -- thickness of the outline of every text
 Gui.LIP = 4 -- pixels, the lip at a button's foot
 

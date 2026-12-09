@@ -78,6 +78,13 @@ return {
 		assert(stack.toasts[1].id == "i2" and stack.toasts[max].id == `i{max + 1}`)
 	end,
 
+	["only the first find of an item is new"] = function()
+		assert(QuaisFinds.isNew({ id = "a", n = 1, count = 1, shiny = false }))
+		assert(QuaisFinds.isNew({ id = "a", n = 3, count = 3, shiny = false }))
+		assert(not QuaisFinds.isNew({ id = "a", n = 1, count = 2, shiny = false }))
+		assert(not QuaisFinds.isNew({ id = "a", n = 0, count = 5, shiny = true }))
+	end,
+
 	["a toast lives, fades, then goes"] = function()
 		local stack = QuaisFinds.newStack()
 		local toast = QuaisFinds.push(stack, { id = "a", n = 1, count = 1, shiny = false }, 10)

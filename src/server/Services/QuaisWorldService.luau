@@ -11,7 +11,7 @@
 -- leaves, name, price) are drawn by each client: QuaisDoorController.
 --
 -- Every room is played in a real room of the tower (the registre at step 11,
--- the Smugglers' Den at 22, the crates at 44, the skill tree at 55, the
+-- the Smugglers' Den at 22, the crates at 44, the upgrade tree at 55, the
 -- titles at 77, the boss at 88): nothing is built away from the tower, no
 -- floor, no ground, no exit prompt; the player walks in through the open
 -- door, and nothing teleports into a room. Only their signs stand inside
@@ -23,6 +23,10 @@
 -- strikes, QuaisServerLogic.step reads the position, no touch part), the
 -- anchor of the floating chest and the support of the loot board (an
 -- invisible anchor too, floating beside the chest).
+--
+-- Every lantern of the zone is lit at start (rule 116, lightLanterns): the
+-- place's lantern lights are switched on and set alike, and a Neon glow over
+-- each wall or hanging lantern's glass lives in Workspace.Quais.Lanterns.
 --
 -- No staircase and no SpawnLocation: the stairs are the tower's own (drawn by
 -- the place's scripts) and the place keeps its spawn. Every
@@ -177,39 +181,46 @@ local function buildDen(folder: Folder)
 	den.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 	den.Parent = folder
 	local square = QuaisWorld.strikeSquare("den")
-	if square then
+	local along = QuaisWorld.strikeSquareAlong("den")
+	if square and along then
 		local size = Look.squareBorder
 		local floorY = square.center.y - square.size.y / 2
 		local sx, sz = square.size.x, square.size.z
+		-- the square's own frame, square with the floor tiles (rule 86): its
+		-- local -z runs along `along` (size.x), its local x across (size.z)
+		local c = square.center
+		local origin = Vector3.new(c.x, floorY + Look.squareThickness / 2, c.z)
+		local frame = CFrame.lookAt(origin, origin + Vector3.new(along.x, 0, along.z))
+		-- `u` along, `v` across, `w` x `d` the part's extent along and across
 		local function flat(
 			name: string,
-			x: number,
-			z: number,
+			u: number,
+			v: number,
 			w: number,
 			d: number,
 			rgb: { number }
 		)
-			markingPart(den, name, {
-				center = { x = x, y = floorY + Look.squareThickness / 2, z = z },
-				size = { x = w, y = Look.squareThickness, z = d },
+			local part = markingPart(den, name, {
+				center = { x = 0, y = 0, z = 0 },
+				size = { x = d, y = Look.squareThickness, z = w },
 			}, rgb)
+			part.CFrame = frame * CFrame.new(v, 0, -u)
 		end
-		local c = square.center
-		flat("StrikeSquare", c.x, c.z, sx - 2 * size, sz - 2 * size, Look.squareColor)
-		flat("StrikeSquareBorder_N", c.x, c.z - (sz - size) / 2, sx, size, Look.squareBorderColor)
-		flat("StrikeSquareBorder_S", c.x, c.z + (sz - size) / 2, sx, size, Look.squareBorderColor)
+		flat("StrikeSquare", 0, 0, sx - 2 * size, sz - 2 * size, Look.squareColor)
+		flat("StrikeSquareBorder_N", 0, -(sz - size) / 2, sx, size, Look.squareBorderColor)
+		flat("StrikeSquareBorder_S", 0, (sz - size) / 2, sx, size, Look.squareBorderColor)
 		flat(
 			"StrikeSquareBorder_W",
-			c.x - (sx - size) / 2,
-			c.z,
+			-(sx - size) / 2,
+			0,
 			size,
 			sz - 2 * size,
 			Look.squareBorderColor
 		)
 		flat(
 			"StrikeSquareBorder_E",
-			c.x + (sx - size) / 2,
-			c.z,
+			(sx - size) / 2,
+			0,
 			size,
 			sz - 2 * size,
 			Look.squareBorderColor
@@ -303,13 +314,122 @@ local function buildGuides(folder: Folder)
 	end
 end
 
+-- The titres' roll circle is the place's own floor disc (`rollCircle.part`,
+-- a flat cylinder, 16 across in the place file): the server tests a circle
+-- 24 across since rule 74, so while the place still has the OLD disc (16
+-- across) it is widened to the layout's radius at run time (never saved).
+-- A disc already rebuilt (rule 81: a carved floor piece made in Studio) is
+-- left as it is; a warning says when its size and the layout disagree.
+local OLD_DISC = 16 -- studs across, the place's first disc
+local function fitRollCircle()
+	local circle = QuaisWorld.rollCircle()
+	local name = QuaisWorldLayout.rollCircle.part
+	local disc = Workspace:FindFirstChild(name, true)
+	if disc == nil or not disc:IsA("Part") or disc.Shape ~= Enum.PartType.Cylinder then
+		warn(`[Quais] the roll circle's disc {name} is missing: its size is not fitted`)
+		return
+	end
+	local c = circle.center
+	local flat = Vector3.new(disc.Position.X - c.x, 0, disc.Position.Z - c.z)
+	if flat.Magnitude > 0.5 then
+		warn(`[Quais] the disc {name} is {flat.Magnitude} studs off the roll circle: left alone`)
+		return
+	end
+	local across = math.max(disc.Size.Y, disc.Size.Z)
+	if math.abs(across - OLD_DISC) < 0.1 then
+		disc.Size = Vector3.new(disc.Size.X, circle.radius * 2, circle.radius * 2)
+	elseif math.abs(across - circle.radius * 2) > 0.5 then
+		warn(`[Quais] the disc {name} is {across} across, the roll circle {circle.radius * 2}`)
+	end
+end
+
+-- Every lantern of the zone lit (rule 116, QuaisWorldLayout.lanterns): the
+-- place's decor pass left every other wall lantern's light switched off (a
+-- phone light budget), so half the lanterns read as dead. Each lantern part
+-- of Workspace["Piece carree"] whose name is a known kind gets its own
+-- PointLight switched on, without shadow, at the kind's brightness and range
+-- (a lantern with no light of its own gets one on a small invisible part in
+-- `parent`), and the wall and hanging ones a translucent Neon glow over their
+-- glass, also in `parent`. Only the lights' own properties are changed in the
+-- place: nothing is parented to its models. Returns the lanterns lit.
+local function lightLanterns(parent: Instance): number
+	local map = Workspace:FindFirstChild("Piece carree")
+	if map == nil then
+		warn("[Quais] Workspace.Piece carree is missing: no lantern lit")
+		return 0
+	end
+	local L = QuaisWorldLayout.lanterns
+	local folder = Instance.new("Folder")
+	folder.Name = "Lanterns"
+	folder.Parent = parent
+	local function loosePart(name: string, cf: CFrame, size: Vector3): Part
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanQuery = false
+		part.CanTouch = false
+		part.CastShadow = false
+		part.Size = size
+		part.CFrame = cf
+		part.Parent = folder
+		return part
+	end
+	local count = 0
+	for _, d in map:GetDescendants() do
+		local kind = if d:IsA("BasePart") then (L.kinds :: any)[d.Name] else nil
+		if kind == nil then
+			continue
+		end
+		local part = d :: BasePart
+		local attachment = if kind.at then part:FindFirstChild(kind.at) else nil
+		local spot = if attachment and attachment:IsA("Attachment")
+			then part.CFrame * attachment.CFrame
+			else part.CFrame
+		local light = part:FindFirstChildWhichIsA("PointLight", true)
+		if light == nil and kind.brightness then
+			local holder = loosePart(`{part.Name}_Light`, spot, Vector3.one * 0.2)
+			holder.Transparency = 1
+			local made = Instance.new("PointLight")
+			made.Parent = holder
+			light = made
+		end
+		if light == nil then
+			continue
+		end
+		local lamp = light :: PointLight
+		lamp.Enabled = true
+		lamp.Shadows = false
+		if kind.brightness then
+			lamp.Brightness = kind.brightness
+			lamp.Range = kind.range
+			lamp.Color = color(L.color)
+		end
+		if kind.glow then
+			local g = kind.glow
+			local glow = loosePart(
+				`{part.Name}_Glow`,
+				spot,
+				Vector3.new(part.Size.X * g.x, part.Size.Y * g.y, part.Size.Z * g.z)
+			)
+			glow.Material = Enum.Material.Neon
+			glow.Color = color(L.glowColor)
+			glow.Transparency = L.glowTransparency
+		end
+		count += 1
+	end
+	return count
+end
+
 local function build(): Folder
+	fitRollCircle()
 	local old = Workspace:FindFirstChild("Quais")
 	if old then
 		old:Destroy()
 	end
 	local folder = Instance.new("Folder")
 	folder.Name = "Quais"
+	lightLanterns(folder)
 
 	local doors = Instance.new("Folder")
 	doors.Name = "Portes"

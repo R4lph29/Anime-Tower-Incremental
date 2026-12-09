@@ -39,6 +39,9 @@ local BossFight = require("./BossFight")
 local Income = require("./Income")
 
 -- selene: allow(incorrect_standard_library_use)
+local DenUpgrades = require("./DenUpgrades")
+
+-- selene: allow(incorrect_standard_library_use)
 local Pricing = require("./Pricing")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -46,6 +49,15 @@ local BossReference = require("./BossReference")
 
 -- selene: allow(incorrect_standard_library_use)
 local QuaisRequests = require("./QuaisRequests")
+
+-- selene: allow(incorrect_standard_library_use)
+local Friends = require("./Friends")
+
+-- selene: allow(incorrect_standard_library_use)
+local ServerBoost = require("./ServerBoost")
+
+-- selene: allow(incorrect_standard_library_use)
+local Daily = require("./Daily")
 
 -- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../Config/QuaisTuning")
@@ -69,12 +81,11 @@ export type Reason =
 	| "stale_level" -- the level asked for is not the next one (repeat request)
 	| "not_enough_money"
 	| "not_enough_jetons"
-	| "cooldown" -- roll, hit or fight restart not ready yet
+	| "cooldown" -- roll or sword hit not ready yet
 	| "already_owned" -- tree node
 	| "not_owned" -- title
 	| "already_equipped"
 	| "not_equipped"
-	| "full" -- two titles equipped already
 	| "no_crate" -- no alive crate has this id (picked already, or cleared)
 	| "fighting" -- a fight is already on
 	| "not_fighting"
@@ -103,6 +114,8 @@ export type Session = {
 	titleLuck: number?, -- the luck chosen on the roll HUD (SetTitleLuck); nil: all of it
 	titleRolls: { [string]: number }, -- title id -> times rolled, every roll
 	lastTitle: string?, -- the last title rolled (manual or automatic)
+	autoRolls: number, -- automatic rolls made so far (the client plays a reel when it moves)
+	lastAuto: { string }, -- the titles of the last automatic roll
 	inRollCircle: boolean, -- standing in the titres' roll circle (the server sets it)
 	merchant: { [string]: boolean }, -- merchant upgrade id -> bought (kept for good)
 	crates: { Crate },
@@ -115,8 +128,12 @@ export type Session = {
 	spawnClock: number, -- seconds towards the next crate
 	rollCooldown: number, -- seconds before the next roll
 	fight: Fight?,
-	restartIn: number, -- seconds before a lost fight can start again
 	bossDefeated: boolean, -- the boss of this run is beaten (a rebirth starts a new run)
+	-- friends of the player in the same server, counted by the server
+	-- (setFriends): +5 % on every luck each, at most 5 (Core/Friends)
+	friends: number,
+	-- the daily reward's calendar (Core/Daily); session only, lost on rejoin
+	daily: Daily.State,
 }
 
 local Stairs = QuaisTuning.Stairs
@@ -150,6 +167,7 @@ function QuaisSession.new(): Session
 			registre = { rendement = 0, frequence = 0, vitesse = 0 },
 			caisses = { valeur = 0, apparition = 0, boost = 0 },
 			smugglersDen = { counts = {}, shiny = {} },
+			denUpgrades = DenUpgrades.new(),
 			arbre = {},
 			titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
 		},
@@ -163,6 +181,8 @@ function QuaisSession.new(): Session
 		titleLuck = nil,
 		titleRolls = {},
 		lastTitle = nil,
+		autoRolls = 0,
+		lastAuto = {},
 		inRollCircle = false,
 		merchant = {},
 		crates = {},
@@ -175,8 +195,9 @@ function QuaisSession.new(): Session
 		spawnClock = 0,
 		rollCooldown = 0,
 		fight = nil,
-		restartIn = 0,
 		bossDefeated = false,
+		friends = 0,
+		daily = Daily.new(),
 	}
 end
 
@@ -223,7 +244,19 @@ local function registrePayout(s: Session): BigNum
 	)
 end
 
+-- the chest room's buttons and their DenUpgrades id (rule 87)
+local DEN_BUTTONS: { [string]: DenUpgrades.Upgrade } = {
+	denLoot = "loot",
+	denSpeed = "speed",
+	denLuck = "luck",
+}
+
 local function levelOf(s: Session, button: QuaisRequests.ButtonId): number
+	local den = DEN_BUTTONS[button]
+	if den then
+		-- an old save without the table reads as 0
+		return DenUpgrades.levelOf(s.state.denUpgrades, den)
+	end
 	if button == "titresChance" then
 		return s.state.titres.chanceLevel
 	elseif button == "titresVitesse" then
@@ -235,6 +268,16 @@ local function levelOf(s: Session, button: QuaisRequests.ButtonId): number
 end
 
 local function setLevel(s: Session, button: QuaisRequests.ButtonId, level: number)
+	local den = DEN_BUTTONS[button]
+	if den then
+		local levels = s.state.denUpgrades
+		if type(levels) ~= "table" then
+			levels = DenUpgrades.new()
+			s.state.denUpgrades = levels
+		end
+		(levels :: any)[den] = level
+		return
+	end
 	if button == "titresChance" then
 		s.state.titres.chanceLevel = level
 	elseif button == "titresVitesse" then
@@ -265,17 +308,21 @@ local function recordFind(s: Session, id: string, shiny: boolean)
 	s.lastFind = { seq = seq, id = id, shiny = shiny }
 end
 
--- One strike of the Smugglers' Den: its money (Income.moneyPerStrike, with the multipliers
--- before this strike's find), then at most one item (the tree's strikeLuck only),
--- then the shiny versions of the items found. Every rule is Core/Chests's.
+-- One strike of the Smugglers' Den: its money (Income.moneyPerStrike: fixed, rule 83), then
+-- Income.rollsPerHit rolls (More Loot, rule 87), each finding at most one item
+-- (luck = Income.strikeLuck: the tree's strikeLuck x the rebirths' luck x
+-- Chest Luck), then the shiny versions of the items found. Every rule is
+-- Core/Chests's.
 local function strike(s: Session, rng: Rng)
 	s.money = BigNum.add(s.money, Income.moneyPerStrike(s.state))
 	s.strikes += 1
-	local luck = Arbre.effectsOf(s.state.arbre).strikeLuck or 1
-	local id = Chests.rollStrike(SmugglersDen, rng, luck, s.state.smugglersDen)
-	if id then
-		s.state.smugglersDen = Chests.applyFind(SmugglersDen, s.state.smugglersDen, id, false)
-		recordFind(s, id, false)
+	local luck = Income.strikeLuck(s.state, s.friends)
+	for _ = 1, Income.rollsPerHit(s.state) do
+		local id = Chests.rollStrike(SmugglersDen, rng, luck, s.state.smugglersDen)
+		if id then
+			s.state.smugglersDen = Chests.applyFind(SmugglersDen, s.state.smugglersDen, id, false)
+			recordFind(s, id, false)
+		end
 	end
 	for _, shinyId in Chests.rollShiny(SmugglersDen, rng, s.state.smugglersDen) do
 		s.state.smugglersDen = Chests.applyFind(SmugglersDen, s.state.smugglersDen, shinyId, true)
@@ -284,13 +331,15 @@ local function strike(s: Session, rng: Rng)
 end
 
 -- Luck of a title roll: the Chance button (at most x4) times the chests' luck
--- times the luck of the titles owned (rule 25). The most the player can use.
+-- times the luck of the titles owned (rule 25) times the friends bonus (rule
+-- 95b) times the server boost (rule 107, Income.boostFactor). The most the
+-- player can use.
 local function titresLuck(s: Session): number
 	return Titres.rollLuck(
 		s.state.titres.chanceLevel,
 		Chests.multipliers(SmugglersDen, s.state.smugglersDen).luck,
 		#s.ownedTitles
-	)
+	) * Friends.luck(s.friends) * Income.boostFactor(s.state)
 end
 
 -- The luck a roll uses: the one chosen on the HUD (SetTitleLuck), at most all
@@ -306,7 +355,7 @@ end
 
 -- Titles one roll gives: 1, or the merchant's triple roll once bought (rule 32).
 local function titlesPerRoll(s: Session): number
-	if s.merchant and s.merchant.tripleRoll then
+	if QuaisTuning.Merchant.tripleRoll.enabled and s.merchant and s.merchant.tripleRoll then
 		return QuaisTuning.Merchant.tripleRoll.titlesPerRoll
 	end
 	return TitresTuning.titlesPerRoll
@@ -314,16 +363,15 @@ end
 
 local function spawnCrates(s: Session, rng: Rng, step: number)
 	local fx = Arbre.effectsOf(s.state.arbre)
-	-- a rebirth puts count x more crates on the ground, count x as often
-	-- (Caisses.crowd: as many as the crate area holds)
-	local count = Caisses.crowd(Caisses.maxAlive(fx.maxAliveBonus or 0), s.state.rebirths)
-	local maxAlive = Caisses.maxAlive(fx.maxAliveBonus or 0) * count
+	-- a rebirth never adds crates (rule 88): its bonus is on each crate's
+	-- value (Caisses.crateWorth), so the ground holds a fresh run's count
+	local maxAlive = Caisses.maxAlive(fx.maxAliveBonus or 0)
 	if #s.crates >= maxAlive then
 		-- the spawn clock waits while the ground is full
 		s.spawnClock = 0
 		return
 	end
-	local interval = Caisses.spawnInterval(s.state.caisses.apparition) / count
+	local interval = Caisses.spawnInterval(s.state.caisses.apparition)
 	local goldenShare = fx.goldenShare or 0
 	s.spawnClock += step
 	while #s.crates < maxAlive and s.spawnClock + EPS >= interval do
@@ -339,8 +387,9 @@ end
 
 -- Pays one roll, starts the cooldown and keeps the titles: titlesPerRoll of
 -- them, each drawn at the chosen luck, counted in titleRolls; the last one is
--- lastTitle. Checks are done by the caller. A new title goes into a free
--- slot, never over an equipped one. Returns the ids drawn, in order.
+-- lastTitle. Checks are done by the caller. A new title is worn only when
+-- nothing is worn yet (Titres.fill), never over the worn one. Returns the ids
+-- drawn, in order.
 local function doRoll(s: Session, rng: Rng): { string }
 	s.money = BigNum.sub(s.money, rollPrice())
 	s.rollCooldown += Titres.rollInterval(s.state.titres.vitesseLevel)
@@ -354,7 +403,7 @@ local function doRoll(s: Session, rng: Rng): { string }
 		s.lastTitle = id
 		if table.find(s.ownedTitles, id) == nil then
 			table.insert(s.ownedTitles, id)
-			s.state.titres.equipped = Titres.equip(s.state.titres.equipped, id, s.ownedTitles)
+			s.state.titres.equipped = Titres.fill(s.state.titres.equipped, id, s.ownedTitles)
 		end
 	end
 	return drawn
@@ -395,14 +444,12 @@ function QuaisSession.tick(s: Session, dt: number, rng: Rng)
 	s.rollCooldown -= step
 	if s.autoRoll and s.room == "titres" then
 		while s.rollCooldown <= EPS and BigNum.gte(s.money, rollPrice()) do
-			doRoll(s, rng)
+			s.lastAuto = doRoll(s, rng)
+			s.autoRolls += 1
 		end
 	end
 	s.rollCooldown = math.max(0, s.rollCooldown)
 
-	if s.restartIn > 0 then
-		s.restartIn = math.max(0, s.restartIn - step)
-	end
 	local fight = s.fight
 	if fight then
 		fight.hitCooldown = math.max(0, fight.hitCooldown - step)
@@ -450,7 +497,7 @@ end
 --- its steps owned and its door open (buyDoor).
 --- Any change of room clears the crates and stops the strike (a teleport or a
 --- death lands out of the Smugglers' Den). Leaving during a boss fight loses it: the
---- fight ends (no reward) and the restart delay starts.
+--- fight ends (no reward); a new one can start at once (rule 76).
 function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 	if room ~= nil then
 		if not QuaisRequests.validateRoom(room) then
@@ -463,10 +510,7 @@ function QuaisSession.setRoom(s: Session, room: Room?): (boolean, Reason?)
 		return true
 	end
 	s.room = room
-	if s.fight ~= nil then
-		s.fight = nil
-		s.restartIn = BossTuning.restartDelay
-	end
+	s.fight = nil
 	s.crates = {}
 	s.spawnClock = 0
 	s.striking = false
@@ -599,9 +643,8 @@ function QuaisSession.collectCrate(s: Session, crateId: any): (boolean, Reason?)
 		return false, "no_crate"
 	end
 	local crate = table.remove(s.crates, index) :: Crate
-	local fx = Arbre.effectsOf(s.state.arbre)
-	-- what the crate area cannot hold of a rebirth's crates, each one is worth
-	local _, worth = Caisses.crowd(Caisses.maxAlive(fx.maxAliveBonus or 0), s.state.rebirths)
+	-- the rebirths' crate bonus, all of it on the value (rule 88)
+	local worth = Caisses.crateWorth(s.state.rebirths)
 	local value = Caisses.jetonsPerCrate(s.state.caisses.valeur)
 		* Income.jetonsMultiplier(s.state)
 		* worth
@@ -643,7 +686,7 @@ end
 --- good: "unknown" for an id it does not sell, "owned" when bought already.
 function QuaisSession.buyMerchant(s: Session, id: any): (boolean, Reason?)
 	local item = if type(id) == "string" then (QuaisTuning.Merchant :: any)[id] else nil
-	if item == nil then
+	if item == nil or not item.enabled then
 		return false, "unknown"
 	elseif s.merchant[id] then
 		return false, "owned"
@@ -666,34 +709,35 @@ function QuaisSession.setAutoRoll(s: Session, on: any): (boolean, Reason?)
 	return true
 end
 
---- Equips an owned title; at most two at once.
+--- Wears an owned title (rule 84: one worn at a time): it REPLACES the worn
+--- one, there is no "full" refusal. An older list of two keeps only its first
+--- (Titres.worn), so the second of such a list counts as not worn.
 function QuaisSession.equipTitle(s: Session, titleId: any): (boolean, Reason?)
 	if not QuaisRequests.validateTitle(titleId) then
 		return false, "unknown"
 	elseif table.find(s.ownedTitles, titleId) == nil then
 		return false, "not_owned"
-	elseif table.find(s.state.titres.equipped, titleId) ~= nil then
+	end
+	local worn = Titres.worn(s.state.titres.equipped)
+	if table.find(worn, titleId) ~= nil then
 		return false, "already_equipped"
 	end
-	local after = Titres.equip(s.state.titres.equipped, titleId, s.ownedTitles)
-	if #after == #s.state.titres.equipped then
-		return false, "full"
-	end
-	s.state.titres.equipped = after
+	s.state.titres.equipped = Titres.equip(worn, titleId, s.ownedTitles)
 	return true
 end
 
+--- Takes the worn title off (nothing worn after it).
 function QuaisSession.unequipTitle(s: Session, titleId: any): (boolean, Reason?)
 	if not QuaisRequests.validateTitle(titleId) then
 		return false, "unknown"
 	end
-	local index = table.find(s.state.titres.equipped, titleId)
+	local worn = Titres.worn(s.state.titres.equipped)
+	local index = table.find(worn, titleId)
 	if index == nil then
 		return false, "not_equipped"
 	end
-	local after = table.clone(s.state.titres.equipped)
-	table.remove(after, index)
-	s.state.titres.equipped = after
+	table.remove(worn, index)
+	s.state.titres.equipped = worn
 	return true
 end
 
@@ -705,15 +749,15 @@ local function settle(s: Session, fight: Fight, result: BossFight.Result)
 		s.fight = nil
 	elseif result.outcome == "lost" then
 		s.fight = nil
-		s.restartIn = BossTuning.restartDelay
 	else
 		fight.lives = result.lives
 		fight.hp = result.hp
 	end
 end
 
---- Starts a fight: in the boss room, not fighting, boss not beaten, and the
---- restart delay of a lost fight over.
+--- Starts a fight, when the player asks for it (the Fight button, rule 76):
+--- in the boss room, not fighting, boss not beaten. No countdown: after a loss
+--- a new fight can start at once, as often as the player wants.
 function QuaisSession.startBoss(s: Session): (boolean, Reason?)
 	if s.room ~= "boss" then
 		return false, "wrong_room"
@@ -721,28 +765,27 @@ function QuaisSession.startBoss(s: Session): (boolean, Reason?)
 		return false, "defeated"
 	elseif s.fight ~= nil then
 		return false, "fighting"
-	elseif s.restartIn > 0 then
-		return false, "cooldown"
 	end
 	local fresh = BossFight.newFight(BossReference.maxHp())
 	s.fight = { lives = fresh.lives, hp = fresh.hp, hitCooldown = 0 }
 	return true
 end
 
---- A sword hit, at most one per Boss.hitInterval: damage from the income per
---- second in the boss room.
-function QuaisSession.bossHit(s: Session): (boolean, Reason?)
+--- A sword hit, at most one per Boss.hitInterval: exactly the money per
+--- second in the boss room (BossFight.damage, rule 76). The third value is
+--- the damage dealt (a fresh BigNum), for the damage number.
+function QuaisSession.bossHit(s: Session): (boolean, Reason?, BigNum?)
 	local fight = s.fight
 	if fight == nil then
 		return false, "not_fighting"
 	elseif fight.hitCooldown > EPS then
 		return false, "cooldown"
 	end
-	local dmg = BossFight.damage(Income.perSecond(s.state, "boss"), BossReference.maxHp())
+	local dmg = BossFight.damage(Income.perSecond(s.state, "boss"))
 	local result = BossFight.hit({ lives = fight.lives, hp = fight.hp }, dmg, false)
 	fight.hitCooldown = BossTuning.hitInterval
 	settle(s, fight, result)
-	return true
+	return true, nil, dmg
 end
 
 --- The boss touched the player: one life lost; the last one loses the fight.
@@ -759,9 +802,11 @@ end
 -- Rebirth ---------------------------------------------------------------------------
 -- Spec docs/superpowers/specs/2026-12-02-rebirth-design.md. A rebirth starts a
 -- new run of the zone: the climb, the money, the jetons, every purchase and
--- level (buttons, tree, titres buttons), the doors and the boss of the run
--- start again; the titles (owned and equipped), the chest finds and the count
--- of rebirths (state.rebirths, Income.rebirthMultiplier) stay.
+-- level (buttons, tree, titres buttons, the chest room's upgrades), the chest
+-- room's finds (counts and shinies, rule 85), the doors and the boss of the run
+-- start again (the titles' Chance and Roll speed are bought again, owner 2026-12-08);
+-- the titles (owned and equipped) and the count of rebirths
+-- (state.rebirths, Income.rebirthMultiplier) stay.
 
 local function rebirthsOf(s: Session): number
 	local n = s.state.rebirths
@@ -804,18 +849,26 @@ function QuaisSession.rebirth(s: Session): (boolean, Reason?)
 	end
 	local fresh = QuaisSession.new()
 	local state = s.state
-	fresh.state.titres.equipped = table.clone(state.titres.equipped)
-	fresh.state.smugglersDen = state.smugglersDen
+	fresh.state.titres.equipped = Titres.worn(state.titres.equipped)
+	-- the chest room's finds and its upgrades start again from zero (rule 85):
+	-- fresh's smugglersDen and denUpgrades are empty
 	fresh.state.rebirths = done + 1
 	fresh.ownedTitles = s.ownedTitles
 	fresh.autoRoll = s.autoRoll
 	fresh.titleLuck = s.titleLuck
 	fresh.titleRolls = s.titleRolls
 	fresh.lastTitle = s.lastTitle
+	fresh.autoRolls = s.autoRolls
+	fresh.lastAuto = s.lastAuto
 	fresh.inRollCircle = s.inRollCircle
 	fresh.merchant = s.merchant
 	fresh.strikes = s.strikes
 	fresh.lastFind = s.lastFind
+	-- not part of the run: the friends in the server, the daily calendar and
+	-- the server boost
+	fresh.friends = s.friends
+	fresh.daily = s.daily
+	fresh.state.serverBoost = s.state.serverBoost
 	for key in s :: any do
 		(s :: any)[key] = nil
 	end
@@ -823,6 +876,48 @@ function QuaisSession.rebirth(s: Session): (boolean, Reason?)
 		(s :: any)[key] = value
 	end
 	return true
+end
+
+-- Friends and the daily reward ---------------------------------------------------
+
+--- The friends of the player in the same server, counted by the server (rule
+--- 95): kept whole within 0..Friends.MAX; anything else counts as 0.
+function QuaisSession.setFriends(s: Session, n: any)
+	s.friends = Friends.count(n)
+end
+
+--- The server boost's multiplier now (rule 107), set by the server on every
+--- player each frame (ServerBoostService): kept as Income.boostFactor reads
+--- it, x1 to x2, never more; 1 (no boost) is stored as nil.
+function QuaisSession.setBoost(s: Session, m: any)
+	local factor = ServerBoost.factor(m)
+	s.state.serverBoost = if factor > 1 then factor else nil
+end
+
+-- What day `d` of the daily calendar pays this player now: the Registre's
+-- money per second (wherever he stands) and the crates pier's jetons per
+-- second, at his current levels (Core/Daily).
+local function dailyReward(s: Session, d: number): Daily.Reward
+	return Daily.reward(
+		d,
+		Income.perSecond(s.state, nil, false),
+		BigNum.toNumber(Income.jetonsPerSecond(s.state, "caisses"))
+	)
+end
+
+--- Claims the daily reward at server time `now` (os.time() of the server):
+--- refused with "cooldown" while the 24 h run (Core/Daily). Adds the day's
+--- money and jetons; returns the day claimed as the third value.
+function QuaisSession.claimDaily(s: Session, now: number): (boolean, Reason?, number?)
+	local ok, day, nextState = Daily.claim(s.daily, now)
+	if not ok or day == nil or nextState == nil then
+		return false, "cooldown"
+	end
+	local reward = dailyReward(s, day)
+	s.money = BigNum.add(s.money, reward.money)
+	s.jetons += reward.jetons
+	s.daily = nextState
+	return true, nil, day
 end
 
 -- Upgrades within reach -------------------------------------------------------------
@@ -896,14 +991,27 @@ end
 
 --- Everything the client shows, as plain data safe for a RemoteEvent: strings,
 --- finite numbers, booleans, arrays and string-keyed tables, no function.
---- `room` is absent while walking (`walking` is then true).
-function QuaisSession.snapshot(s: Session): { [string]: any }
+--- `room` is absent while walking (`walking` is then true). `now` is the
+--- server time (os.time()) the daily calendar is read at; without it the
+--- calendar reads as never claimed.
+function QuaisSession.snapshot(s: Session, now: number?): { [string]: any }
 	local state = s.state
+
+	-- the daily calendar (rule 95) and what each of its days pays now
+	local dailyStatus = Daily.status(s.daily, now or 0)
+	local dailyRewards: { any } = {}
+	for d = 1, Daily.DAYS do
+		local reward = dailyReward(s, d)
+		dailyRewards[d] = { money = parts(reward.money), jetons = jetonsParts(reward.jetons) }
+	end
+	local friendCount = Friends.count(s.friends)
 
 	-- the merchant's upgrades: bought or not, and the money price
 	local merchant: { [string]: any } = {}
 	for id, item in QuaisTuning.Merchant :: any do
-		merchant[id] = { owned = s.merchant[id] == true, price = parts(BigNum.new(item.price)) }
+		if item.enabled then
+			merchant[id] = { owned = s.merchant[id] == true, price = parts(BigNum.new(item.price)) }
+		end
 	end
 
 	local buttons: { [string]: any } = {}
@@ -970,6 +1078,10 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		striking = s.striking and s.room == "den",
 		strikes = finite(s.strikes),
 		moneyPerStrike = finite(BigNum.toNumber(Income.moneyPerStrike(state))),
+		-- with every stack (tree, rebirths, the room's upgrades: rule 87)
+		rollsPerHit = finite(Income.rollsPerHit(state)),
+		strikeInterval = finite(Income.strikeInterval(state)),
+		strikeLuck = finite(Income.strikeLuck(state, s.friends)),
 		items = chestItems,
 		-- absent until a strike finds something
 		lastFinds = if lastFind
@@ -1047,9 +1159,11 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 		tree = { owned = owned, buyable = buyable, prices = nodePrices },
 		titles = {
 			owned = table.clone(s.ownedTitles),
-			equipped = table.clone(state.titres.equipped),
+			equipped = Titres.worn(state.titres.equipped), -- one at most (rule 84)
 			rolls = table.clone(s.titleRolls), -- title id -> times rolled
 			last = s.lastTitle, -- the last title rolled, nil before the first
+			autoRolls = s.autoRolls, -- automatic rolls so far: a new one when it moves
+			lastAuto = table.clone(s.lastAuto), -- the titles of the last automatic roll
 		},
 		crates = crates,
 		boss = {
@@ -1057,9 +1171,11 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			hpFraction = if fight
 				then math.clamp(finite(BigNum.ratio(fight.hp, maxHp)), 0, 1)
 				else if s.bossDefeated then 0 else 1,
+			-- the health bar's numbers (rule 66): hp left and max hp
+			hp = parts(if fight then fight.hp elseif s.bossDefeated then BigNum.ZERO else maxHp),
+			maxHp = parts(maxHp),
 			lives = if fight then fight.lives else BossTuning.lives,
 			defeated = s.bossDefeated,
-			restartIn = finite(s.restartIn),
 			hitCooldown = if fight then finite(fight.hitCooldown) else 0,
 		},
 		rebirth = {
@@ -1072,6 +1188,23 @@ function QuaisSession.snapshot(s: Session): { [string]: any }
 			nextMultiplier = finite(Income.rebirthMultiplier(rebirthsOf(s) + 1)),
 			cratesMultiplier = finite(Caisses.rebirthMultiplier(rebirthsOf(s))),
 			nextCratesMultiplier = finite(Caisses.rebirthMultiplier(rebirthsOf(s) + 1)),
+		},
+		-- the friends bonus (rule 95): friends counted, the most that count,
+		-- the luck bonus in whole percent
+		friends = {
+			count = friendCount,
+			max = Friends.MAX,
+			percent = Friends.percent(friendCount),
+		},
+		-- the daily reward (rule 95): the day the next claim gives, whether it
+		-- can be claimed now, seconds before it can, days claimed, and what
+		-- each day pays now
+		daily = {
+			day = dailyStatus.day,
+			ready = dailyStatus.ready,
+			readyIn = finite(dailyStatus.readyIn),
+			claimed = dailyStatus.claimed,
+			rewards = dailyRewards,
 		},
 	}
 end

@@ -215,9 +215,12 @@ return {
 		assert(r.bossAttempts >= 1)
 	end,
 
-	["the free player hits the boss above the damage floor"] = function()
+	-- shares per second of fight: one sword hit per Boss.hitInterval, the
+	-- button held (rule 76; 0.03 per hit of 4 s before 2026-12-04)
+	["the free player hits the boss hard enough to win in a few attempts"] = function()
 		local r = reference()
-		assert(r.bossHitShare > 0.03, "hit share at boss start: " .. tostring(r.bossHitShare))
+		local perSecond = r.bossHitShare / QuaisTuning.Boss.hitInterval
+		assert(perSecond > 0.0075, "hp share a second at boss start: " .. tostring(perSecond))
 		assert(r.bossAttempts <= 3, "attempts: " .. tostring(r.bossAttempts))
 	end,
 
@@ -232,11 +235,13 @@ return {
 					stair = math.max(stair, index)
 				end
 			end
-			local hitsThen = math.ceil(1 / r.stairHitShares[stair])
-			local hitsNow = math.ceil(1 / r.bossHitShare)
+			-- in seconds of fight (5 hits of 4 s before the auto-attack of rule 66)
+			local every = QuaisTuning.Boss.hitInterval
+			local secondsThen = math.ceil(1 / r.stairHitShares[stair]) * every
+			local secondsNow = math.ceil(1 / r.bossHitShare) * every
 			assert(
-				hitsThen >= hitsNow + 5,
-				`seed {i - 1}: {hitsThen} hits at stair {stair} vs {hitsNow} at boss start`
+				secondsThen >= secondsNow + 20,
+				`seed {i - 1}: {secondsThen} s of hits at stair {stair} vs {secondsNow} s at boss start`
 			)
 		end
 	end,
@@ -257,13 +262,19 @@ return {
 		end
 	end,
 
-	["over 10 seeds no boss fight is stuck on the damage floor"] = function()
+	-- rule 76: a hit is exactly the money per second, no floor any more. The
+	-- simulator's player still reaches the boss with hits big enough: under
+	-- 200 hits a fight on every seed (the old floor's worst case), under 100
+	-- on the median. A player far under the reference income would need many
+	-- more, on purpose.
+	["over 10 seeds no boss fight needs more than 200 hits"] = function()
+		local share = 1 / 200
 		local shares = {}
 		for i, r in runsWithout("") do
-			assert(r.bossHitShare > 0.02, `seed {i - 1}: hit share {r.bossHitShare}`)
+			assert(r.bossHitShare > share, `seed {i - 1}: hit share {r.bossHitShare}`)
 			table.insert(shares, r.bossHitShare)
 		end
-		assert(median(shares) > 0.04, "median hit share: " .. tostring(median(shares)))
+		assert(median(shares) > 2 * share, "median hit share: " .. tostring(median(shares)))
 	end,
 
 	["over 10 seeds rendement is useful"] = function()
@@ -300,7 +311,8 @@ return {
 
 	["the boss reference titles exist and are reachable"] = function()
 		local reference = QuaisTuning.Boss.reference
-		assert(#reference.titles == 2)
+		-- one title worn (rule 84): the reference wears one
+		assert(#reference.titles == QuaisTuning.Titres.maxEquipped)
 		for _, id in reference.titles do
 			local found = nil
 			for _, entry in QuaisTuning.Titres.list do
@@ -314,35 +326,35 @@ return {
 	end,
 
 	-- the rebirth (spec docs/superpowers/specs/2026-12-02-rebirth-design.md):
-	-- the first one is possible at the boss, on every seed: the money held
-	-- when the boss falls plus at most a minute of den income pays it; and it
-	-- is not given away: most seeds still save for it after the boss
-	["the first rebirth is paid at the boss, within a minute of the den, on every seed"] = function()
+	-- it is not meant to cost much (owner, 2026-12-08: about the next step's
+	-- price, no saving up): on every seed the money held when the boss falls
+	-- plus less than 10 seconds of den income pays the first one
+	["the first rebirth is paid at the boss, within 10 s of the den, on every seed"] = function()
 		local price = BigNum.toNumber(QuaisSession.rebirthPrice(0))
-		local saving = 0
 		for seed, r in runsWithout("") do
 			assert(r.bossWon, `seed {seed - 1}: no win`)
 			local wait = math.max(0, (price - r.moneyAtEnd) / r.bossIncomeDen)
-			assert(wait <= 60, `seed {seed - 1}: {wait} s of den income after the boss`)
-			if r.moneyAtEnd < price then
-				saving += 1
-			end
+			assert(wait <= 10, `seed {seed - 1}: {wait} s of den income after the boss`)
 		end
-		assert(saving >= 8, `{saving} seeds of 10 still save for the first rebirth`)
 	end,
 
 	-- the second life: after one rebirth (income x10, the boss's hp unchanged:
-	-- it is the zone's), starting from what the rebirth keeps, every seed
-	-- beats the boss faster than in its first life, each hit taking at least
-	-- as big a share of it
-	["the second life beats the same boss on every seed, faster, hits no smaller"] = function()
+	-- it is the zone's), starting from what the rebirth keeps (the titles; the
+	-- chest room's finds and upgrades start again, rule 85), every seed beats
+	-- the boss much faster than in its first life. It reaches the boss with
+	-- far fewer chest finds, so its hits may be a little smaller than the
+	-- first life's, never under 80 % of them
+	["the second life beats the same boss on every seed, much faster, hits about as big"] = function()
 		local first = runsWithout("")
 		for i, r in first do
 			local again = QuaisSim.run(POLICY, { seed = i - 1, rebirths = 1, carry = r.carry })
 			assert(again.bossWon, `seed {i - 1}: the second life never beats the boss`)
-			assert(again.minutes < r.minutes, `seed {i - 1}: the second life is slower`)
 			assert(
-				again.bossHitShare + 1e-9 >= r.bossHitShare,
+				again.minutes < r.minutes / 2,
+				`seed {i - 1}: the second life is not much faster`
+			)
+			assert(
+				again.bossHitShare + 1e-9 >= 0.8 * r.bossHitShare,
 				`seed {i - 1}: a hit takes {again.bossHitShare} of the boss (first life {r.bossHitShare})`
 			)
 		end

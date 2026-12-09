@@ -2,7 +2,7 @@
 -- What a client of Les Quais may send, checked before anything else: pure
 -- validation, no Roblox service. Every validator takes `any` (a remote can
 -- carry anything) and returns false for wrong types, NaN, infinities, tables
--- and nil. Also the catalogue of the eight upgrade buttons (room, currency,
+-- and nil. Also the catalogue of the eleven upgrade buttons (room, currency,
 -- price numbers, max level), read from QuaisTuning.
 -- selene: allow(incorrect_standard_library_use)
 local Arbre = require("./Arbre")
@@ -19,12 +19,15 @@ export type ButtonId =
 	| "boost"
 	| "titresChance"
 	| "titresVitesse"
+	| "denLoot"
+	| "denSpeed"
+	| "denLuck"
 
 export type Currency = "argent" | "jetons"
 
 export type ButtonInfo = {
 	id: ButtonId,
-	room: "registre" | "caisses" | "titres",
+	room: "registre" | "den" | "caisses" | "titres",
 	currency: Currency,
 	baseCost: number,
 	costGrowth: number,
@@ -45,14 +48,18 @@ end
 local Registre = QuaisTuning.Registre
 local Caisses = QuaisTuning.Caisses
 local Titres = QuaisTuning.Titres
+local DenUpgrades = QuaisTuning.DenUpgrades
 
 local QuaisRequests = {}
 
---- The eight buttons, in panel order.
+--- The eleven buttons, in panel order (the chest room's three: rule 87).
 QuaisRequests.BUTTONS = table.freeze({
 	info("rendement", "registre", "argent", Registre.rendement),
 	info("frequence", "registre", "argent", Registre.frequence),
 	info("vitesse", "registre", "argent", Registre.vitesse),
+	info("denLoot", "den", "argent", DenUpgrades.loot),
+	info("denSpeed", "den", "argent", DenUpgrades.speed),
+	info("denLuck", "den", "argent", DenUpgrades.luck),
 	info("valeur", "caisses", "jetons", Caisses.valeur),
 	info("apparition", "caisses", "jetons", Caisses.apparition),
 	info("boost", "caisses", "jetons", Caisses.boost),

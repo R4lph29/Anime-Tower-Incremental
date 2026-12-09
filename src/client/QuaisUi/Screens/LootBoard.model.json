@@ -128,9 +128,9 @@
                 "ZIndex": 0,
                 "BackgroundColor3": {
                   "Color3": [
-                    0.0275,
-                    0.0392,
-                    0.0667
+                    0.0235,
+                    0.0314,
+                    0.0627
                   ]
                 }
               },
@@ -141,7 +141,7 @@
                   "properties": {
                     "CornerRadius": {
                       "UDim": [
-                        0.06,
+                        0.05,
                         0
                       ]
                     }
@@ -155,9 +155,9 @@
                     "ApplyStrokeMode": "Border",
                     "Color": {
                       "Color3": [
-                        0.051,
-                        0.1686,
-                        0.0706
+                        0.0392,
+                        0.0627,
+                        0.1098
                       ]
                     }
                   }
@@ -199,7 +199,8 @@
                     1.0,
                     1.0
                   ]
-                }
+                },
+                "BackgroundTransparency": 0.08
               },
               "children": [
                 {
@@ -208,7 +209,7 @@
                   "properties": {
                     "CornerRadius": {
                       "UDim": [
-                        0.06,
+                        0.05,
                         0
                       ]
                     }
@@ -225,17 +226,17 @@
                           {
                             "time": 0,
                             "color": [
-                              0.0471,
-                              0.0784,
-                              0.102
+                              0.0431,
+                              0.0667,
+                              0.098
                             ]
                           },
                           {
                             "time": 1,
                             "color": [
-                              0.1059,
-                              0.149,
-                              0.1922
+                              0.0941,
+                              0.1294,
+                              0.1765
                             ]
                           }
                         ]
@@ -251,9 +252,9 @@
                     "ApplyStrokeMode": "Border",
                     "Color": {
                       "Color3": [
-                        0.051,
-                        0.1686,
-                        0.0706
+                        0.0392,
+                        0.0627,
+                        0.1098
                       ]
                     }
                   }
@@ -266,11 +267,11 @@
                       "UDim2": [
                         [
                           1,
-                          -24
+                          -36
                         ],
                         [
                           0,
-                          84
+                          92
                         ]
                       ]
                     },
@@ -282,7 +283,7 @@
                         ],
                         [
                           0,
-                          18
+                          12
                         ]
                       ]
                     },
@@ -298,8 +299,8 @@
                     "TextScaled": true,
                     "FontFace": {
                       "Font": {
-                        "family": "rbxasset://fonts/families/Montserrat.json",
-                        "weight": "Bold",
+                        "family": "rbxasset://fonts/families/FredokaOne.json",
+                        "weight": "Regular",
                         "style": "Normal"
                       }
                     },
@@ -317,13 +318,13 @@
                       "className": "UIStroke",
                       "name": "Stroke",
                       "properties": {
-                        "Thickness": 4,
-                        "ApplyStrokeMode": "Border",
+                        "Thickness": 3,
+                        "ApplyStrokeMode": "Contextual",
                         "Color": {
                           "Color3": [
-                            0.051,
-                            0.1686,
-                            0.0706
+                            0.0392,
+                            0.0627,
+                            0.1098
                           ]
                         },
                         "LineJoinMode": "Bevel"
@@ -333,7 +334,7 @@
                       "className": "UITextSizeConstraint",
                       "name": "SizeCap",
                       "properties": {
-                        "MaxTextSize": 67
+                        "MaxTextSize": 79
                       }
                     }
                   ]
@@ -346,11 +347,11 @@
                       "UDim2": [
                         [
                           1,
-                          -24
+                          -36
                         ],
                         [
                           0,
-                          48
+                          52
                         ]
                       ]
                     },
@@ -362,7 +363,7 @@
                         ],
                         [
                           0,
-                          104
+                          108
                         ]
                       ]
                     },
@@ -416,8 +417,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -435,13 +436,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -451,10 +452,98 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 33
+                            "MaxTextSize": 41
                           }
                         }
                       ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Rule",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          -96
+                        ],
+                        [
+                          0,
+                          3
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0,
+                          168
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0.5,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.55
+                  },
+                  "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.5,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  1.0,
+                                  0.8235,
+                                  0.2471
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  1.0,
+                                  0.8471,
+                                  0.3451
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
                     }
                   ]
                 },
@@ -466,11 +555,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -478,11 +567,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          164
+                          182
                         ]
                       ]
                     },
@@ -493,9 +582,57 @@
                       ]
                     },
                     "ZIndex": 0,
-                    "BackgroundTransparency": 1
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
                   },
                   "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
                     {
                       "className": "TextLabel",
                       "name": "Name1",
@@ -504,11 +641,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -516,7 +653,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -536,8 +673,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -555,13 +692,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -571,7 +708,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -584,11 +721,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -596,7 +733,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -616,19 +753,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -636,12 +773,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -651,7 +788,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -664,11 +801,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -676,7 +813,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -696,16 +833,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -715,13 +852,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -731,7 +868,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -746,11 +883,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -758,11 +895,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          222
+                          242
                         ]
                       ]
                     },
@@ -784,11 +921,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -796,7 +933,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -816,8 +953,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -835,13 +972,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -851,7 +988,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -864,11 +1001,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -876,7 +1013,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -896,19 +1033,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -916,12 +1053,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -931,7 +1068,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -944,11 +1081,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -956,7 +1093,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -976,16 +1113,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -995,13 +1132,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1011,7 +1148,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1026,11 +1163,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -1038,11 +1175,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          280
+                          302
                         ]
                       ]
                     },
@@ -1053,9 +1190,57 @@
                       ]
                     },
                     "ZIndex": 0,
-                    "BackgroundTransparency": 1
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
                   },
                   "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
                     {
                       "className": "TextLabel",
                       "name": "Name3",
@@ -1064,11 +1249,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -1076,7 +1261,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -1096,8 +1281,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -1115,13 +1300,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1131,7 +1316,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1144,11 +1329,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -1156,7 +1341,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -1176,19 +1361,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -1196,12 +1381,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1211,7 +1396,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -1224,11 +1409,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -1236,7 +1421,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -1256,16 +1441,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -1275,13 +1460,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1291,7 +1476,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1306,11 +1491,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -1318,11 +1503,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          338
+                          362
                         ]
                       ]
                     },
@@ -1344,11 +1529,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -1356,7 +1541,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -1376,8 +1561,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -1395,13 +1580,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1411,7 +1596,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1424,11 +1609,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -1436,7 +1621,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -1456,19 +1641,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -1476,12 +1661,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1491,7 +1676,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -1504,11 +1689,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -1516,7 +1701,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -1536,16 +1721,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -1555,13 +1740,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1571,7 +1756,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1586,11 +1771,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -1598,11 +1783,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          396
+                          422
                         ]
                       ]
                     },
@@ -1613,9 +1798,57 @@
                       ]
                     },
                     "ZIndex": 0,
-                    "BackgroundTransparency": 1
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
                   },
                   "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
                     {
                       "className": "TextLabel",
                       "name": "Name5",
@@ -1624,11 +1857,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -1636,7 +1869,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -1656,8 +1889,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -1675,13 +1908,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1691,7 +1924,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1704,11 +1937,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -1716,7 +1949,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -1736,19 +1969,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -1756,12 +1989,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1771,7 +2004,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -1784,11 +2017,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -1796,7 +2029,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -1816,16 +2049,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -1835,13 +2068,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1851,7 +2084,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1866,11 +2099,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -1878,11 +2111,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          454
+                          482
                         ]
                       ]
                     },
@@ -1904,11 +2137,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -1916,7 +2149,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -1936,8 +2169,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -1955,13 +2188,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -1971,7 +2204,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -1984,11 +2217,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -1996,7 +2229,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -2016,19 +2249,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -2036,12 +2269,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2051,7 +2284,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -2064,11 +2297,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -2076,7 +2309,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -2096,16 +2329,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -2115,13 +2348,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2131,7 +2364,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -2146,11 +2379,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -2158,11 +2391,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          512
+                          542
                         ]
                       ]
                     },
@@ -2173,9 +2406,57 @@
                       ]
                     },
                     "ZIndex": 0,
-                    "BackgroundTransparency": 1
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
                   },
                   "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
                     {
                       "className": "TextLabel",
                       "name": "Name7",
@@ -2184,11 +2465,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -2196,7 +2477,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -2216,8 +2497,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -2235,13 +2516,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2251,7 +2532,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -2264,11 +2545,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -2276,7 +2557,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -2296,19 +2577,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -2316,12 +2597,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2331,7 +2612,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -2344,11 +2625,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -2356,7 +2637,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -2376,16 +2657,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -2395,13 +2676,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2411,7 +2692,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -2426,11 +2707,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -2438,11 +2719,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          570
+                          602
                         ]
                       ]
                     },
@@ -2464,11 +2745,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -2476,7 +2757,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -2496,8 +2777,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -2515,13 +2796,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2531,7 +2812,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -2544,11 +2825,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -2556,7 +2837,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -2576,19 +2857,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -2596,12 +2877,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2611,7 +2892,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -2624,11 +2905,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -2636,7 +2917,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -2656,16 +2937,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -2675,13 +2956,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2691,7 +2972,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -2706,11 +2987,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -2718,11 +2999,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          628
+                          662
                         ]
                       ]
                     },
@@ -2733,9 +3014,57 @@
                       ]
                     },
                     "ZIndex": 0,
-                    "BackgroundTransparency": 1
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
                   },
                   "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
                     {
                       "className": "TextLabel",
                       "name": "Name9",
@@ -2744,11 +3073,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -2756,7 +3085,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -2776,8 +3105,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -2795,13 +3124,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2811,7 +3140,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -2824,11 +3153,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -2836,7 +3165,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -2856,19 +3185,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -2876,12 +3205,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2891,7 +3220,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -2904,11 +3233,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -2916,7 +3245,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -2936,16 +3265,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -2955,13 +3284,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -2971,7 +3300,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -2986,11 +3315,11 @@
                       "UDim2": [
                         [
                           0,
-                          582
+                          594
                         ],
                         [
                           0,
-                          54
+                          52
                         ]
                       ]
                     },
@@ -2998,11 +3327,11 @@
                       "UDim2": [
                         [
                           0,
-                          24
+                          18
                         ],
                         [
                           0,
-                          686
+                          722
                         ]
                       ]
                     },
@@ -3024,11 +3353,11 @@
                           "UDim2": [
                             [
                               0,
-                              330
+                              304
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -3036,7 +3365,7 @@
                           "UDim2": [
                             [
                               0,
-                              0
+                              14
                             ],
                             [
                               0.5,
@@ -3056,8 +3385,8 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
@@ -3075,13 +3404,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -3091,7 +3420,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -3104,11 +3433,11 @@
                           "UDim2": [
                             [
                               0,
-                              110
+                              132
                             ],
                             [
                               0,
-                              36
+                              44
                             ]
                           ]
                         },
@@ -3116,7 +3445,7 @@
                           "UDim2": [
                             [
                               0,
-                              332
+                              326
                             ],
                             [
                               0.5,
@@ -3136,19 +3465,19 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.7882,
+                            0.8235,
+                            0.8706
                           ]
                         },
-                        "TextXAlignment": "Right"
+                        "TextXAlignment": "Center"
                       },
                       "children": [
                         {
@@ -3156,12 +3485,12 @@
                           "name": "Stroke",
                           "properties": {
                             "Thickness": 2,
-                            "ApplyStrokeMode": "Border",
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -3171,7 +3500,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 19
+                            "MaxTextSize": 34
                           }
                         }
                       ]
@@ -3184,11 +3513,11 @@
                           "UDim2": [
                             [
                               0,
-                              130
+                              114
                             ],
                             [
                               0,
-                              48
+                              50
                             ]
                           ]
                         },
@@ -3196,7 +3525,7 @@
                           "UDim2": [
                             [
                               1,
-                              0
+                              -14
                             ],
                             [
                               0.5,
@@ -3216,16 +3545,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            0.8235,
-                            0.2471
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Right"
@@ -3235,13 +3564,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 3,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -3251,7 +3580,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 29
+                            "MaxTextSize": 42
                           }
                         }
                       ]
@@ -3266,11 +3595,11 @@
                       "UDim2": [
                         [
                           1,
-                          -24
+                          -36
                         ],
                         [
                           0,
-                          110
+                          96
                         ]
                       ]
                     },
@@ -3282,7 +3611,7 @@
                         ],
                         [
                           0,
-                          758
+                          796
                         ]
                       ]
                     },
@@ -3336,16 +3665,16 @@
                         "TextScaled": true,
                         "FontFace": {
                           "Font": {
-                            "family": "rbxasset://fonts/families/Montserrat.json",
-                            "weight": "Bold",
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
                             "style": "Normal"
                           }
                         },
                         "TextColor3": {
                           "Color3": [
-                            1.0,
-                            1.0,
-                            1.0
+                            0.4824,
+                            0.9176,
+                            0.298
                           ]
                         },
                         "TextXAlignment": "Center"
@@ -3355,13 +3684,13 @@
                           "className": "UIStroke",
                           "name": "Stroke",
                           "properties": {
-                            "Thickness": 4,
-                            "ApplyStrokeMode": "Border",
+                            "Thickness": 3,
+                            "ApplyStrokeMode": "Contextual",
                             "Color": {
                               "Color3": [
-                                0.051,
-                                0.1686,
-                                0.0706
+                                0.0392,
+                                0.0627,
+                                0.1098
                               ]
                             },
                             "LineJoinMode": "Bevel"
@@ -3371,7 +3700,7 @@
                           "className": "UITextSizeConstraint",
                           "name": "SizeCap",
                           "properties": {
-                            "MaxTextSize": 55
+                            "MaxTextSize": 69
                           }
                         }
                       ]

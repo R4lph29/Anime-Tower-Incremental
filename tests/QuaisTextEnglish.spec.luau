@@ -82,6 +82,19 @@ return {
 		assert(checked > 150, `only {checked} texts scanned`)
 	end,
 
+	-- rule 72: the tree is the Upgrade Tree, never the "Skill Tree", in every
+	-- text the player reads (QuaisText and the names on the floors)
+	["the tree is the Upgrade Tree, never the Skill Tree"] = function()
+		local QuaisWorldLayout = require("../src/shared/Config/QuaisWorldLayout")
+		local function check(text: string, path: string)
+			assert(not string.find(string.lower(text), "skill", 1, true), `{path}: "{text}"`)
+		end
+		walk(QuaisText, "QuaisText", check)
+		walk(QuaisWorldLayout.names, "QuaisWorldLayout.names", check)
+		assert(QuaisText.rooms.arbre == "Upgrade Tree")
+		assert(QuaisText.ui.treeTitle == "Upgrade Tree")
+	end,
+
 	["numbers read with a dot and no space between thousands"] = function()
 		walk(QuaisText, "QuaisText", function(text: string, path: string)
 			assert(not string.find(text, "%d,%d"), `{path}: a comma in a number: "{text}"`)

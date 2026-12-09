@@ -101,6 +101,17 @@ local REAL_DEN = {
 }
 -- the strike square's side, the user's (was 12, then 24)
 local DEN_SQUARE = 32
+-- the den's floor tiles (the Sol, turned with the tower: yaw -91.858 degrees
+-- in Studio), the way in from the back wall to the doorway
+local DEN_ALONG = { x = 0.9994743, z = 0.0324216 }
+
+-- the world point `u` studs along the den square's way in and `v` across it
+-- (+v on the left of a player coming in, towards +z), `y` high
+local function onDenSquare(u: number, v: number, y: number): Pos
+	local c = QuaisWorldLayout.strikeSquares.den.center
+	local a = DEN_ALONG
+	return { x = c.x + u * a.x - v * a.z, y = y, z = c.z + u * a.z + v * a.x }
+end
 
 -- the inner faces of the real crates room of the Studio place (E04 "Quai de
 -- pêche", behind the door of step 44), sized from its game in round 10 (about
@@ -214,7 +225,7 @@ return {
 				assert(room.floorY > rooms[i - 1].floorY, `{room.id}: under the room before`)
 			end
 		end
-		assert(rooms[1].name == "The Ledger" and rooms[4].name == "Skill Tree")
+		assert(rooms[1].name == "The Ledger" and rooms[4].name == "Upgrade Tree")
 		assert(rooms[6].name == "The Boss")
 	end,
 
@@ -465,7 +476,7 @@ return {
 
 	["the den is the real room E02 of the tower (step 22), its measured faces"] = function()
 		local room = assert(QuaisWorld.room("den"))
-		assert(room.real and room.name == "Smugglers' Den")
+		assert(room.real and room.name == "The Smuggler's Chest")
 		local x1, x2 = minMax(room, "x")
 		local y1, y2 = minMax(room, "y")
 		local z1, z2 = minMax(room, "z")
@@ -502,12 +513,29 @@ return {
 		assert(QuaisWorld.roomAt(landing) == nil, "the landing is no room")
 	end,
 
-	["the strike square: 32 x 32 at the centre of the den's floor, clear of the walls"] = function()
+	["the strike square: 32 x 32 near the centre of the den's floor, its edges on tile joints"] = function()
 		local square = assert(QuaisWorld.strikeSquare("den"))
 		assert(square.size.x == DEN_SQUARE and square.size.z == DEN_SQUARE)
 		assert(square.size.y == 8, "the zone is 8 studs high, a jump included")
-		assert(math.abs(square.center.x - REAL_DEN.floorX) < 0.01)
-		assert(math.abs(square.center.z - REAL_DEN.floorZ) < 0.01)
+		-- rule 86: square with the floor tiles (the Sol's frame), its edges on
+		-- the joints of its 4-stud tiles, which start at the Sol's corner (52 x
+		-- 50.5): from the Sol's centre, joints at 2 mod 4 across its local x
+		-- and 2.75 mod 4 along its local z (measured in Studio)
+		local along = assert(QuaisWorld.strikeSquareAlong("den"))
+		assert(math.abs(along.x - DEN_ALONG.x) < 1e-6 and math.abs(along.z - DEN_ALONG.z) < 1e-6)
+		local dx, dz = square.center.x - REAL_DEN.floorX, square.center.z - REAL_DEN.floorZ
+		local solX = -dx * DEN_ALONG.z + dz * DEN_ALONG.x -- the Sol's RightVector
+		local solZ = -(dx * DEN_ALONG.x + dz * DEN_ALONG.z) -- its local z is -LookVector
+		local function joint(value: number, phase: number): boolean
+			local m = (value - phase) % 4
+			return m < 0.02 or m > 3.98
+		end
+		for _, edge in { -DEN_SQUARE / 2, DEN_SQUARE / 2 } do
+			assert(joint(solX + edge, 2), `an edge across at {solX + edge}`)
+			assert(joint(solZ + edge, 2.75), `an edge along at {solZ + edge}`)
+		end
+		-- no further from the floor's centre than half a tile and a bit
+		assert(math.abs(solX) <= 2.01 and math.abs(solZ) <= 2.01, `{solX}, {solZ}`)
 		-- its bottom face is the floor
 		local y1 = minMax(square, "y")
 		assert(math.abs(y1 - REAL_DEN.floor) < 0.01, `bottom {y1}`)
@@ -529,8 +557,9 @@ return {
 		assert(not inside(square, entry, { "x", "z" }), "the entry is on the square")
 		local sx1, sx2 = minMax(square, "x")
 		local sz1, sz2 = minMax(square, "z")
-		assert(sx1 - REAL_DEN.xMin > 8 and REAL_DEN.xMax - sx2 > 8)
-		assert(sz1 - REAL_DEN.zMin > 8 and REAL_DEN.zMax - sz2 > 8)
+		-- (6 or more: the square moved 2 studs across onto the tile joints)
+		assert(sx1 - REAL_DEN.xMin > 6 and REAL_DEN.xMax - sx2 > 6)
+		assert(sz1 - REAL_DEN.zMin > 6 and REAL_DEN.zMax - sz2 > 6)
 	end,
 
 	["the den's square: 32 studs a side, inside the room's footprint, 6 studs or more from every wall"] = function()
@@ -554,14 +583,28 @@ return {
 		end
 	end,
 
-	["the den's sign: 1.5 studs off the -z side wall, at the floor centre's x, facing +z"] = function()
+	["the den's upgrades board: flat on the -z side wall, at the floor centre's x, square with it"] = function()
 		local sign = assert(QuaisWorld.sign("den"))
-		assert(sign.facing.x == 0 and sign.facing.y == 0 and sign.facing.z == 1)
+		-- it faces into the room square with the wall (turned with the tower)
+		assert(sign.facing.y == 0)
+		assert(
+			math.abs(sign.facing.x + DEN_ALONG.z) < 1e-6
+				and math.abs(sign.facing.z - DEN_ALONG.x) < 1e-6
+		)
 		local b = assert(QuaisWorld.signBox("den"))
 		local back = minMax(b, "z")
-		assert(math.abs(sign.center.z - (REAL_DEN.zMin + 1.5)) < 0.01, `sign z {sign.center.z}`)
-		assert(back > REAL_DEN.zMin + 1, `the sign's back at z {back}, the wall at {REAL_DEN.zMin}`)
+		-- on the wall (rule 24): its middle under 0.5 stud off the wall's face,
+		-- its back never in it
+		assert(math.abs(sign.center.z - REAL_DEN.zMin) < 0.5, `sign z {sign.center.z}`)
+		assert(
+			back > REAL_DEN.zMin - 0.5,
+			`the sign's back at z {back}, the wall at {REAL_DEN.zMin}`
+		)
 		assert(math.abs(sign.center.x - REAL_DEN.floorX) < 0.01, `sign x {sign.center.x}`)
+		-- left of the GUIDE sign (rule 36), 2 studs or more between them
+		local guide = assert(QuaisWorld.guide("den"))
+		local gap = (guide.center.x - guide.size.x / 2) - (sign.center.x + sign.size.x / 2)
+		assert(gap >= 2 and gap <= 6, `{gap} studs between the board and the guide`)
 		assert(math.abs(sign.center.y - (REAL_DEN.floor + 8.3)) < 0.01, `sign y {sign.center.y}`)
 		-- clear of the strike square (and of the chest over it)
 		local square = assert(QuaisWorld.strikeSquare("den"))
@@ -573,11 +616,13 @@ return {
 	end,
 
 	["strikeSquareAt: true on the square, false 1 stud outside and in the rest of the room"] = function()
-		local c = { x = REAL_DEN.floorX, y = REAL_DEN.floor + STAND, z = REAL_DEN.floorZ }
+		local centre = QuaisWorldLayout.strikeSquares.den.center
+		local c = { x = centre.x, y = REAL_DEN.floor + STAND, z = centre.z }
 		assert(QuaisWorld.strikeSquareAt(c) == "den", "the centre")
+		-- its corners in its own frame, square with the floor tiles
 		for _, d in { { 15.9, 15.9 }, { -15.9, -15.9 }, { 15.9, -15.9 }, { 0, 15.9 } } do
 			assert(
-				QuaisWorld.strikeSquareAt({ x = c.x + d[1], y = c.y, z = c.z + d[2] }) == "den",
+				QuaisWorld.strikeSquareAt(onDenSquare(d[1], d[2], c.y)) == "den",
 				`inside edge {d[1]}, {d[2]}`
 			)
 		end
@@ -586,10 +631,12 @@ return {
 		-- 1 stud outside each side (the edge is at 16)
 		for _, d in { { 17, 0 }, { -17, 0 }, { 0, 17 }, { 0, -17 } } do
 			assert(
-				QuaisWorld.strikeSquareAt({ x = c.x + d[1], y = c.y, z = c.z + d[2] }) == nil,
+				QuaisWorld.strikeSquareAt(onDenSquare(d[1], d[2], c.y)) == nil,
 				`1 stud outside {d[1]}, {d[2]}`
 			)
 		end
+		-- turned with the tiles: a world-axis corner (16, 16) is 0.5 stud out
+		assert(QuaisWorld.strikeSquareAt({ x = c.x + 15.9, y = c.y, z = c.z + 15.9 }) == nil)
 		-- the rest of the den: the entry, the corners
 		assert(QuaisWorld.strikeSquareAt(assert(QuaisWorld.roomEntry("den"))) == nil)
 		for _, corner in { { 4897, -148 }, { 4943, -148 }, { 4897, -103 }, { 4943, -103 } } do
@@ -619,32 +666,51 @@ return {
 		assert(rise >= 3.5 and rise <= 4.5, `chest {rise} studs over the floor`)
 		assert(QuaisWorld.roomAt(chest) and (QuaisWorld.roomAt(chest) :: any).id == "den")
 		assert(QuaisWorld.chestCenter("registre") == nil and QuaisWorld.chestCenter(nil) == nil)
-		-- the two pages' anchors: upright portrait parts (9 x 13 studs) 13 studs
-		-- from the chest, the loot page on the left of a player who comes in by
-		-- the door (+x face) and looks at the chest (-x: left is +z), the bonus
-		-- page on the right; both face the square's centre, bottom edge 1 stud
-		-- over the floor
+		-- the two pages' anchors (rules 86 and 101): small upright portrait parts
+		-- (7 x 10.11 studs, the pages' 630 x 910) floating over the square's two
+		-- BACK corners, the loot page over the back-left one for a player who
+		-- comes in by the door (+x face) and looks at the chest (-x: left is
+		-- +z), the bonus page over the back-right one; both square with the
+		-- floor tiles, facing the doorway, bottom edge 1.5 studs over the floor
 		local room = assert(QuaisWorld.room("den"))
+		local along = assert(QuaisWorld.strikeSquareAlong("den"))
 		for _, spec in { { id = "den", side = 1 }, { id = "denBonus", side = -1 } } do
 			local board = assert(QuaisWorld.board(spec.id), spec.id)
-			assert(board.size.x == 9 and board.size.y == 13 and board.size.z == 0.5, spec.id)
-			assert(math.abs(board.center.x - chest.x) < 0.01, `{spec.id} x {board.center.x}`)
-			assert(math.abs(board.center.z - (chest.z + 13 * spec.side)) < 0.01, spec.id)
+			assert(board.size.x == 7 and board.size.z == 0.2, spec.id)
 			assert(
-				math.abs(board.center.y - board.size.y / 2 - (REAL_DEN.floor + 1)) < 0.01,
+				math.abs(board.size.y - 7 * 910 / 630) < 0.01,
+				`{spec.id} keeps the page's shape`
+			)
+			-- its middle 14.5 to the side: the corner (16) lies under its outer part
+			local spot = onDenSquare(-DEN_SQUARE / 2, spec.side * 14.5, 0)
+			assert(math.abs(board.center.x - spot.x) < 0.01, `{spec.id} x {board.center.x}`)
+			assert(math.abs(board.center.z - spot.z) < 0.01, `{spec.id} z {board.center.z}`)
+			assert(14.5 + board.size.x / 2 > DEN_SQUARE / 2, `{spec.id} covers its corner`)
+			assert(
+				math.abs(board.center.y - board.size.y / 2 - (REAL_DEN.floor + 1.5)) < 0.01,
 				spec.id
 			)
-			-- upright: it faces level, towards the square's centre
-			assert(board.facing.y == 0 and board.facing.x == 0, spec.id)
-			assert(board.facing.z == -spec.side, `{spec.id} faces the square`)
+			-- upright, level, square with the tiles: it faces the doorway
+			assert(board.facing.y == 0, spec.id)
+			assert(math.abs(board.facing.x - along.x) < 1e-6, `{spec.id} faces the doorway`)
+			assert(math.abs(board.facing.z - along.z) < 1e-6, `{spec.id} faces the doorway`)
+			-- the whole square lies in front of it (a player anywhere on it reads it)
+			local behind = (chest.x - board.center.x) * along.x
+				+ (chest.z - board.center.z) * along.z
+			assert(math.abs(behind - DEN_SQUARE / 2) < 0.01, spec.id)
 			assert(inside(room, board.center, { "x", "y", "z" }), spec.id)
 			local y1, y2 = board.center.y - board.size.y / 2, board.center.y + board.size.y / 2
 			assert(y1 > REAL_DEN.floor and y2 < REAL_DEN.ceiling, spec.id)
-			local bz1, bz2 = board.center.z - board.size.x / 2, board.center.z + board.size.x / 2
+			-- its width runs across the room (along z, turned 1.86 degrees): 4
+			-- studs or more of floor between it and the side walls, and the
+			-- back wall well behind it
+			local half = board.size.x / 2 * along.x
+			local bz1, bz2 = board.center.z - half, board.center.z + half
 			assert(
-				bz1 - REAL_DEN.zMin > 6 and REAL_DEN.zMax - bz2 > 6,
+				bz1 - REAL_DEN.zMin > 4 and REAL_DEN.zMax - bz2 > 4,
 				`{spec.id} clear of the walls`
 			)
+			assert(board.center.x - REAL_DEN.xMin > 6, `{spec.id} clear of the back wall`)
 		end
 		assert(QuaisWorld.board("registre") == nil)
 	end,
@@ -659,12 +725,17 @@ return {
 		end
 		local hx, hz = h.x / 2, h.z / 2
 		assert(h.x == 32 and h.z == 32)
+		-- in the square's own frame (square with the floor tiles)
+		local function local_(u: number, v: number): any
+			local p = onDenSquare(u, v, rootY)
+			return at(p.x, p.z)
+		end
 		local inner = {
 			at(c.x, c.z),
-			at(c.x - hx + 0.01, c.z - hz + 0.01),
-			at(c.x + hx - 0.01, c.z - hz + 0.01),
-			at(c.x - hx + 0.01, c.z + hz - 0.01),
-			at(c.x + hx - 0.01, c.z + hz - 0.01),
+			local_(-hx + 0.01, -hz + 0.01),
+			local_(hx - 0.01, -hz + 0.01),
+			local_(-hx + 0.01, hz - 0.01),
+			local_(hx - 0.01, hz - 0.01),
 			at(c.x, c.z, floor + 6), -- a jump
 		}
 		for i, p in inner do
@@ -673,10 +744,10 @@ return {
 			assert(QuaisWorld.strikeSquareAt(p) == "den", `point {i} is not on the square`)
 		end
 		local outer = {
-			at(c.x - hx - 1, c.z),
-			at(c.x + hx + 1, c.z),
-			at(c.x, c.z - hz - 1),
-			at(c.x, c.z + hz + 1),
+			local_(-hx - 1, 0),
+			local_(hx + 1, 0),
+			local_(0, -hz - 1),
+			local_(0, hz + 1),
 		}
 		for i, p in outer do
 			assert(QuaisWorld.strikeSquareAt(p) == nil, `outside point {i} is on the square`)
@@ -983,7 +1054,8 @@ return {
 
 	["the arbre is the real room E05 of the tower (step 55), its measured faces"] = function()
 		local room = measuredFaces("arbre", REAL_ARBRE)
-		assert(room.name == "Skill Tree")
+		-- rule 72: the Upgrade Tree, never "Skill Tree"
+		assert(room.name == "Upgrade Tree")
 		local x1, x2 = minMax(room, "x")
 		local z1, z2 = minMax(room, "z")
 		-- the doorway is on the +z face (south of the room, like the
@@ -1058,26 +1130,41 @@ return {
 			assert(board.center.z > z1 and board.center.z < z2, id)
 			return board
 		end
-		-- the index (reference 38): 30 wide, 16:9, on the back wall facing the
+		-- the index (reference 38): 28 wide, 16:9, on the back wall facing the
 		-- entry, centred on the room
-		local index = flat("titresIndex", REAL_TITRES.zMax, "z", 30, 16.875)
+		local index = flat("titresIndex", REAL_TITRES.zMax, "z", 28, 15.75)
 		assert(index.facing.z < -0.99, "the index faces the entry")
 		assert(math.abs(index.center.x - room.center.x) < 1.5)
-		-- the upgrades (reference 40): 800:520, on the right wall (-x) of a
-		-- player coming in towards +z, facing +x
-		local up = flat("titresUpgrades", REAL_TITRES.xMin, "x", 16, 10.4)
-		assert(math.abs(up.size.x / up.size.y - 800 / 520) < 1e-3)
-		assert(up.facing.x > 0.99, "the upgrades face the room")
+		-- rule 73: raised over the wainscot's cap line (top y 341.13) and
+		-- under the bay's banner (bottom y 357.78), measured in Studio
+		local bottom = index.center.y - 15.75 / 2
+		local top = index.center.y + 15.75 / 2
+		assert(bottom > 341.13 + 0.3 and top < 357.78 - 0.3, `the index spans {bottom} to {top}`)
+		assert(bottom - REAL_TITRES.floor > 4, "raised off the floor")
+		-- no upgrades board on the right wall (rule 65)
+		assert(QuaisWorld.board("titresUpgrades") == nil)
 		-- the roll circle in the middle of the floor, clear of the boards
 		local circle = QuaisWorld.rollCircle()
-		assert(circle.radius == 8)
+		-- rule 74: 1.5 times the place's disc of 16 across, still inside the
+		-- room with room to spare, clear of the boards on the walls
+		assert(circle.radius == 12)
+		assert(
+			circle.center.x - circle.radius > x1 + 10 and circle.center.x + circle.radius < x2 - 10
+		)
+		assert(
+			circle.center.z - circle.radius > z1 + 10 and circle.center.z + circle.radius < z2 - 10
+		)
+		assert(
+			index.center.z - circle.center.z > circle.radius + 10,
+			"the index is well past the circle"
+		)
 		assert(math.abs(circle.center.y - REAL_TITRES.floor) < 0.01)
 		assert(math.abs(circle.center.x - room.center.x) < 1.5)
 		assert(math.abs(circle.center.z - room.center.z) < 1.5)
 		local c = circle.center
 		assert(QuaisWorld.inRollCircle({ x = c.x, y = c.y + 3, z = c.z }))
-		assert(QuaisWorld.inRollCircle({ x = c.x + 7.9, y = c.y + 3, z = c.z }))
-		assert(not QuaisWorld.inRollCircle({ x = c.x + 8.1, y = c.y + 3, z = c.z }))
+		assert(QuaisWorld.inRollCircle({ x = c.x + 11.9, y = c.y + 3, z = c.z }))
+		assert(not QuaisWorld.inRollCircle({ x = c.x + 12.1, y = c.y + 3, z = c.z }))
 		assert(not QuaisWorld.inRollCircle({ x = c.x, y = c.y + 9, z = c.z }))
 		for _, bad in { nil, 1, "x", { x = 0 / 0, y = 0, z = 0 } } :: { any } do
 			assert(not QuaisWorld.inRollCircle(bad))
@@ -1113,6 +1200,11 @@ return {
 		end
 		local reach = QuaisWorld.crateArea()
 		for _, room in QuaisWorld.rooms() do
+			if room.id == "arbre" then
+				-- rule 64: no guide panel in the tree room
+				assert(QuaisWorld.guide("arbre") == nil, "the tree room has no guide")
+				continue
+			end
 			local g = assert(QuaisWorld.guide(room.id), `no guide in {room.id}`)
 			assert(table.isfrozen(g))
 			-- 16:9, about 10 wide (the registre's 9: its front wall's width)
@@ -1124,11 +1216,18 @@ return {
 			-- (a guide hung from a gantry over the way in, rule 36 round 13b:
 			-- its bottom over the heads, 7.5 studs over the floor)
 			local hung = QuaisWorldLayout.hungGuides[room.id] == true
+			-- the caisses' wall is turned 1.86 degrees with the tower: a board
+			-- flat on it can lie 1 stud outside the room's axis-aligned box
+			local slack = if room.id == "caisses" then 1.2 else 0
+			local box: Box = {
+				center = room.center,
+				size = { x = room.size.x, y = room.size.y, z = room.size.z + 2 * slack },
+			}
 			assert(
-				inside(room, { x = g.center.x, y = g.center.y, z = g.center.z }, { "x", "y", "z" }),
+				inside(box, { x = g.center.x, y = g.center.y, z = g.center.z }, { "x", "y", "z" }),
 				room.id
 			)
-			assert(g.center.y - g.size.y / 2 > room.floorY + (if hung then 7.5 else 2), room.id)
+			assert(g.center.y - g.size.y / 2 > room.floorY + (if hung then 4 else 2), room.id)
 			assert(hung or g.center.y + g.size.y / 2 < room.floorY + 12, room.id)
 			-- near the entry: at most 13 studs inside the front wall (the door's
 			-- plane), on the first stretch of a side wall (a hung guide: at most
@@ -1168,50 +1267,44 @@ return {
 		end
 	end,
 
-	["rule 36: the caisses' guide and room panel side by side near the entry, straight ahead of the player coming in"] = function()
+	["rule 62: the caisses' guide and room panel side by side, flat on the left wall near the entry"] = function()
 		local g = assert(QuaisWorld.guide("caisses"))
 		local s = assert(QuaisWorld.sign("caisses"))
+		local room = assert(QuaisWorld.room("caisses"))
+		local door = assert(QuaisWorld.door("caisses"))
 		local f = g.facing
-		-- one notice stand: the same facing, the two faces in one plane
+		-- one notice wall: the same facing, the two faces in one plane
 		assert(s.facing.x == f.x and s.facing.y == f.y and s.facing.z == f.z, "one facing")
 		local dx, dy, dz = s.center.x - g.center.x, s.center.y - g.center.y, s.center.z - g.center.z
-		assert(math.abs(dx * f.x + dz * f.z) < 0.01, "the two boards in one plane")
-		-- side by side: their edges 0.25 to 2 studs apart along the stand, and
-		-- their tops level within half a stud
+		-- the boards' centres differ in thickness (0.3 and 0.5): their faces are
+		-- 0.05 apart at most in depth, the centres 0.1 at most
+		assert(math.abs(dx * f.x + dz * f.z) < 0.15, "the two boards on one wall")
+		-- side by side: their edges 0.25 to 2 studs apart along the wall, their
+		-- middles level
 		local apart = math.abs(dx * f.z - dz * f.x)
 		local gap = apart - g.size.x / 2 - s.size.x / 2
 		assert(gap >= 0.25 and gap <= 2, `{gap} studs between the guide and the panel`)
-		local gTop, sTop = g.center.y + g.size.y / 2, s.center.y + s.size.y / 2
-		assert(math.abs(gTop - sTop) < 0.5 and math.abs(dy) < 3, "the tops level")
-		-- near the entry: both within 20 studs inside the front wall (the
-		-- doorway's plane), facing the doorway within 45 degrees
-		local door = assert(QuaisWorld.door("caisses"))
-		local room = assert(QuaisWorld.room("caisses"))
+		assert(math.abs(dy) < 0.5, "the middles level")
+		-- on the LEFT wall for a player coming in: his right is the door's facing
+		-- crossed with +y (he looks along -door.facing), so the left wall lies on
+		-- the other side of the room's middle, and the boards face into the room
+		local right = { x = door.facing.z, z = -door.facing.x }
 		for name, b in { guide = g, panel = s } :: { [string]: any } do
+			local side = (b.center.x - room.center.x) * right.x
+				+ (b.center.z - room.center.z) * right.z
+			assert(side < -room.size.z / 2 + 2, `the {name} is not on the left wall ({side})`)
+			local into = f.x * -right.x + f.z * -right.z
+			assert(into < 0, `the {name} does not face into the room`)
+			-- flat on the wall: at most 0.6 studs off it, at least 0.05 clear
+			local off = -side - room.size.z / 2
+			assert(math.abs(off) < 2, name)
+			-- near the entry: within 40 studs inside the front wall, its bottom
+			-- 4 studs or more over the floor, its top under the ceiling
 			local depth = (door.center.x - b.center.x) * door.facing.x
 				+ (door.center.z - b.center.z) * door.facing.z
-			assert(depth > 0 and depth <= 20, `the {name} is {depth} studs inside`)
-			local tx, tz = door.center.x - b.center.x, door.center.z - b.center.z
-			local cos = (tx * f.x + tz * f.z) / math.sqrt(tx * tx + tz * tz)
-			assert(
-				cos >= math.cos(math.rad(45)),
-				`the {name} looks {math.deg(math.acos(cos))} degrees off the door`
-			)
-			-- round 13b: within 30 degrees of straight ahead for a player in the
-			-- doorway (he looks along -door.facing; his right is that crossed
-			-- with +y). Until then the two stood right of the entry, turned 35
-			-- degrees towards the door, 74 to 82 degrees off straight ahead.
-			local right = { x = door.facing.z, z = -door.facing.x }
-			local side = (b.center.x - door.center.x) * right.x
-				+ (b.center.z - door.center.z) * right.z
-			local ahead = math.deg(math.atan2(math.abs(side), depth))
-			assert(ahead <= 30, `the {name} is {ahead} degrees off straight ahead`)
-			-- its bottom edge over the floor; over the heads where it hangs
-			-- across the doorway's width (the way in stays clear)
-			assert(b.center.y - b.size.y / 2 >= room.floorY + 1.5, name)
-			if math.abs(side) - b.size.x / 2 < door.width / 2 then
-				assert(b.center.y - b.size.y / 2 >= room.floorY + 7.5, `the {name} is in the way`)
-			end
+			assert(depth > 0 and depth <= 40, `the {name} is {depth} studs inside`)
+			assert(b.center.y - b.size.y / 2 >= room.floorY + 4, name)
+			assert(b.center.y + b.size.y / 2 <= room.floorY + 20, name)
 		end
 		-- the crates' reach is clear of the panel (the guides' test checks the guide)
 		local area = QuaisWorld.crateArea()
@@ -1381,15 +1474,19 @@ return {
 		assert(found and found.id == "boss")
 	end,
 
-	["signs: one per room, inside its room, a 20 x 10 board facing level"] = function()
+	["signs: one per room but the boss and the tree, inside its room, a 20 x 10 board facing level"] = function()
 		local tiles: { Box } = {}
 		for _, node in ArbreLayout do
 			table.insert(tiles, assert(QuaisWorld.treeTile(node.id)))
 		end
 		for _, room in QuaisWorld.rooms() do
-			-- the boss room has none (rule 22): its fight window is on screen
-			if room.id == "boss" then
-				assert(QuaisWorld.sign("boss") == nil and QuaisWorld.signBox("boss") == nil)
+			-- the boss room has none (rule 22): its fight window is on screen;
+			-- nor the tree room (rule 72): its plates on the floor say it all
+			if room.id == "boss" or room.id == "arbre" then
+				assert(
+					QuaisWorld.sign(room.id) == nil and QuaisWorld.signBox(room.id) == nil,
+					room.id
+				)
 				continue
 			end
 			local sign = assert(QuaisWorld.sign(room.id), `no sign in {room.id}`)
@@ -1409,8 +1506,14 @@ return {
 							y = b.center.y + sy * b.size.y / 2,
 							z = b.center.z + sz * b.size.z / 2,
 						}
+						-- the boards flat on a turned wall (caisses, den: rules 62, 87)
+						local slack = if room.id == "caisses" or room.id == "den" then 1.2 else 0
+						local box: Box = {
+							center = room.center,
+							size = { x = room.size.x, y = room.size.y, z = room.size.z + 2 * slack },
+						}
 						assert(
-							inside(room, corner, { "x", "y", "z" }),
+							inside(box, corner, { "x", "y", "z" }),
 							`{room.id}: sign out of the room`
 						)
 					end

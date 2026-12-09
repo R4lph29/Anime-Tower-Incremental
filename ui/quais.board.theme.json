@@ -1,0 +1,27 @@
+{
+  "_comment": "The theme of the chest room's two pages (ui/chest_pages.py -> LootBoard, BonusBoard). Fredoka One like the fossil pages they follow (jungle-sim 04 to 12): round heavy letters that stay readable from across the room, a thin dark navy outline instead of the green one, a near-black translucent page.",
+  "font": "FredokaOne",
+  "stroke": 3,
+  "textStroke": 2,
+  "corner": 0.3,
+  "shadowOffset": 4,
+  "outline": "#0A101C",
+  "backdrop": [
+    "#3A6F8F",
+    "#C9A56B"
+  ],
+  "palette": {
+    "board": [
+      "#18212D",
+      "#0B1119"
+    ],
+    "stripe": "#34485F",
+    "gold": "#FFD23F",
+    "green": "#7BEA4C",
+    "odds": "#C9D2DE",
+    "onDark": "#FFFFFF",
+    "ink": "#1B2410",
+    "inkSoft": "#4C5A36"
+  },
+  "highlight": false
+}

@@ -16,10 +16,6 @@ export type Result = { lives: number, hp: BigNum, outcome: Outcome }
 
 local Tuning = QuaisTuning.Boss
 
--- Hits are floats: 50 floor hits of 2 % could leave a crumb of hp. Rounding the
--- floor up by a hair keeps "50 hits at worst" true.
-local ROUNDING_MARGIN = 1 + 1e-9
-
 local BossFight = {}
 
 --- Boss hp: `incomeSeconds` seconds of the maximum income per second.
@@ -27,21 +23,13 @@ function BossFight.maxHp(maxIncomePerSecond: BigNum): BigNum
 	return BigNum.mulN(maxIncomePerSecond, Tuning.incomeSeconds)
 end
 
---- Damage of one hit. The income is compared with the maximum income implied
---- by `maxHp`: full income (or more) hits for `fullHitFraction` of the hp,
---- less income hits proportionally, never under `damageFloorFraction`.
-function BossFight.damage(currentIncome: BigNum, maxHp: BigNum): BigNum
-	local floorHit = BigNum.mulN(maxHp, Tuning.damageFloorFraction * ROUNDING_MARGIN)
-	local maxIncome = BigNum.mulN(maxHp, 1 / Tuning.incomeSeconds)
-	local ratio = BigNum.ratio(currentIncome, maxIncome)
-	if ratio ~= ratio or ratio <= 0 then
-		return floorHit
-	end
-	local hit = BigNum.mulN(maxHp, Tuning.fullHitFraction * math.min(1, ratio))
-	if BigNum.cmp(hit, floorHit) < 0 then
-		return floorHit
-	end
-	return hit
+--- Damage of one sword hit (at most one per Boss.hitInterval): exactly the
+--- player's money per second, 300/s hits for 300 (rule 76). No floor: a
+--- player far under the zone's income needs many hits, on purpose. No cap: a
+--- rebirth's x10 money hits ten times harder (rule 18b). A bad income (zero,
+--- negative, NaN, infinite) hits for 0. Returns a fresh BigNum.
+function BossFight.damage(currentIncome: BigNum): BigNum
+	return BigNum.mulN(currentIncome, 1)
 end
 
 --- A brand new fight: full hp, full lives.

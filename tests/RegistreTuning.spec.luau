@@ -60,26 +60,30 @@ return {
 		end
 	end,
 
-	["the first levels go in a burst: dozens of them for a minute of the starting income"] = function()
+	["rules 91 and 91b: the first level of each costs 25, then each level clearly dearer"] = function()
+		for _, button in BUTTONS do
+			assert(price(button, 0) == 25, `{button} first level {price(button, 0)}`)
+			for level = 1, Tuning[button].maxLevel - 1 do
+				-- wide steps: never +1, +2 or +20 % at a time
+				local ratio = price(button, level) / price(button, level - 1)
+				assert(ratio >= 1.35, `{button} level {level}: x{ratio}`)
+			end
+		end
+		-- the first levels take a little while: five of each Yield and
+		-- Frequency take more than 20 s of the starting income
 		local spent = 0
-		for level = 0, 19 do
-			spent += price("rendement", level)
+		for level = 0, 4 do
+			spent += price("rendement", level) + price("frequence", level)
 		end
-		for level = 0, 7 do
-			spent += price("frequence", level)
-		end
-		for level = 0, 1 do
-			spent += price("vitesse", level)
-		end
-		assert(spent <= 60 * QuaisTuning.Income.baseTickMoney, `30 levels cost {spent}`)
+		assert(spent > 20 * QuaisTuning.Income.baseTickMoney, `10 levels cost {spent}`)
 	end,
 
-	["levels enough for 120 purchases before the boss and some left after"] = function()
+	["levels enough for about 100 purchases before the boss and some left after"] = function()
 		local total = 0
 		for _, button in BUTTONS do
 			total += Tuning[button].maxLevel
 		end
-		assert(total >= 140, `{total} levels in all`)
+		assert(total >= 100, `{total} levels in all`)
 		assert(Registre.interval(Tuning.frequence.maxLevel) == Tuning.frequence.minInterval)
 		assert(Registre.speedMultiplier(Tuning.vitesse.maxLevel) == Tuning.vitesse.cap)
 	end,

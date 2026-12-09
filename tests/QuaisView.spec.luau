@@ -193,13 +193,13 @@ return {
 		s.doors.registre = true
 		hud = QuaisView.hud(snap(s))
 		local missing = steps.den - steps.registre - 1
-		assert(hud.nextRoom == `Smugglers' Den: {missing} more steps`, hud.nextRoom)
+		assert(hud.nextRoom == `The Smuggler's Chest: {missing} more steps`, hud.nextRoom)
 		s.stairs = steps.den - 1
-		assert(QuaisView.hud(snap(s)).nextRoom == "Smugglers' Den: 1 more step")
+		assert(QuaisView.hud(snap(s)).nextRoom == "The Smuggler's Chest: 1 more step")
 		local open = sessionIn("den")
 		hud = QuaisView.hud(snap(open))
 		assert(hud.nextRoom == nil, "all open")
-		assert(hud.room == "Smugglers' Den")
+		assert(hud.room == "The Smuggler's Chest")
 	end,
 
 	-- panel --------------------------------------------------------------------
@@ -312,9 +312,12 @@ return {
 		assert(walking.title == QuaisText.panel.walking)
 		assert(#walking.rows == 0)
 		local den = QuaisView.panel(snap(sessionIn("den")))
-		assert(den.title == "Smugglers' Den" and #den.rows > 0)
+		assert(den.title == "The Smuggler's Chest" and #den.rows > 0)
 		for _, row in den.rows do
-			assert(row.state == "info" and not row.canBuy)
+			-- its 3 upgrade buttons (rule 87), the rest info
+			if row.kind ~= "button" then
+				assert(row.state == "info" and not row.canBuy)
+			end
 		end
 		local boss = QuaisView.panel(snap(sessionIn("boss")))
 		assert(boss.title == "The Boss" and #boss.rows == 1)
@@ -432,38 +435,30 @@ return {
 	end,
 
 	-- bonus page -----------------------------------------------------------------
-	["denBonuses: x1 everywhere at the start, the finds and the tree add up"] = function()
+	["denBonuses: only the finds' three totals, Money/s, Luck, Jetons (rule 117)"] = function()
 		local fresh = assert(QuaisView.denBonuses(snap(QuaisSession.new())))
-		assert(fresh.title == "Bonuses" and #fresh.finds == 3 and #fresh.tree == 3)
+		assert(fresh.title == "Chest Bonuses" and #fresh.finds == 3 and #fresh.tree == 0)
+		assert(fresh.treeTitle == "", "no tree heading")
+		assert(fresh.finds[1].name == "Money/s" and fresh.finds[2].name == "Luck")
+		assert(fresh.finds[3].name == "Jetons")
 		for _, row in fresh.finds do
 			assert(row.value == "x1" and not row.active, row.name)
 		end
-		for _, row in fresh.tree do
-			assert(row.value == "x1" and not row.active, row.name)
-		end
+		-- the tree's plates no longer show here: owning some changes nothing
 		local s = QuaisSession.new()
 		s.state.arbre.plus_coffres_1 = true
 		s.state.arbre.chance_contrebande_1 = true
 		s.state.arbre.depart_argent = true
 		local view = assert(QuaisView.denBonuses(snap(s)))
-		local byName = {}
-		for _, row in view.tree do
-			byName[row.name] = row
+		assert(#view.finds == 3 and #view.tree == 0)
+		for _, row in view.finds do
+			assert(row.value == "x1", row.name)
 		end
-		assert(byName["Strike speed"].value == "x1.25" and byName["Strike speed"].active)
-		assert(byName["Luck"].value == "x1.5")
-		assert(byName["Money"].value == "x1.5")
-		-- no plate gives jetons any more: the page has no such row
-		assert(byName["Jetons"] == nil and #view.tree == 3, #view.tree)
 		local snapshot = snap(QuaisSession.new())
 		snapshot.smugglersDen.mult = { money = 1.3, jetons = 2, luck = 1.25 }
 		local found = assert(QuaisView.denBonuses(snapshot))
-		assert(found.finds[1].name == "Luck" and found.finds[1].value == "x1.25")
-		assert(
-			found.finds[2].value == "x2"
-				and found.finds[3].value == "x1.3"
-				and found.finds[3].active
-		)
+		assert(found.finds[1].value == "x1.3" and found.finds[1].active)
+		assert(found.finds[2].value == "x1.25" and found.finds[3].value == "x2")
 	end,
 
 	["denBonuses: no den, nothing; a broken snapshot never raises"] = function()
@@ -477,7 +472,7 @@ return {
 	-- loot board ---------------------------------------------------------------
 	["lootBoard: the title, ten rows in the order of the definition"] = function()
 		local board = assert(QuaisView.lootBoard(snap(QuaisSession.new())))
-		assert(board.title == "Smuggler's Loot", board.title)
+		assert(board.title == "Smuggler's Chest", board.title)
 		assert(#board.rows == #QuaisTuning.SmugglersDen.items)
 		for i, item in QuaisTuning.SmugglersDen.items do
 			assert(board.rows[i].id == item.id, item.id)
@@ -569,7 +564,7 @@ return {
 		s.state.smugglersDen.counts = { nail = 3, rope = 1 }
 		local rows = QuaisView.panel(snap(s)).rows
 		assert(
-			deepEqual(rowIds(rows), { "chest", "hit", "index" }),
+			deepEqual(rowIds(rows), { "denLoot", "denSpeed", "denLuck", "chest", "hit", "index" }),
 			table.concat(rowIds(rows), ",")
 		)
 		local chest = rowById(rows, "chest")
@@ -651,35 +646,81 @@ return {
 	end,
 
 	-- titles -------------------------------------------------------------------
-	["titles: calfat has no effect text; canEquip false with two equipped"] = function()
+	["headTitle: the worn title's name, rarity and the roll cards' odds (rule 84)"] = function()
+		local head = QuaisView.headTitle("maitre_de_quai")
+		assert(head and head.name == QuaisText.titles.maitre_de_quai and head.rarity == "Rare")
+		assert(head.odds == "1 in 500", head.odds)
+		-- the very text of the roll cards
+		for _, card in QuaisView.reel({}).cards do
+			local h = QuaisView.headTitle(card.id)
+			assert(
+				h and h.odds == card.odds and h.name == card.name and h.rarity == card.rarity,
+				card.id
+			)
+		end
+		assert(QuaisView.headTitle("leviathan_etoile").odds == "1 in 10,000,000")
+		assert(QuaisView.headTitle("docker").odds == "Common")
+		assert(QuaisView.headTitle(nil) == nil and QuaisView.headTitle("nope") == nil)
+		assert(QuaisView.headTitle(12) == nil)
+	end,
+
+	["headTitle: one line, the name then the odds to its right (rule 92)"] = function()
+		local head = QuaisView.headTitle("maitre_de_quai")
+		assert(
+			head and head.line == `{QuaisText.titles.maitre_de_quai}  1 in 500`,
+			head and head.line
+		)
+		for _, card in QuaisView.reel({}).cards do
+			local h = QuaisView.headTitle(card.id)
+			assert(h, card.id)
+			-- no second line, the name first, the odds last
+			assert(not string.find(h.line, "\n", 1, true), h.line)
+			assert(string.sub(h.line, 1, #h.name) == h.name, h.line)
+			assert(string.sub(h.line, -#h.odds) == h.odds and #h.line > #h.name + #h.odds, h.line)
+		end
+		assert(QuaisView.headTitle("docker").line == `{QuaisText.titles.docker}  Common`)
+	end,
+
+	["titles: one worn, every other owned title can replace it (rule 84)"] = function()
 		local s = QuaisSession.new()
 		s.ownedTitles = { "docker", "calfat", "arrimeur" }
-		s.state.titres.equipped = { "docker", "calfat" }
+		s.state.titres.equipped = { "calfat" }
 		local view = QuaisView.titles(snap(s))
-		assert(view.slots == 2 and view.equippedCount == 2)
+		assert(view.slots == 1 and view.equippedCount == 1)
+		assert(
+			view.header == string.format(QuaisText.ui.worn, QuaisText.titles.calfat),
+			view.header
+		)
 		assert(#view.owned == 3)
 		local calfat = rowById(view.owned, "calfat")
-		assert(calfat.effect == nil and calfat.equipped and calfat.canUnequip)
+		assert(calfat.effect == "Money x4.2  Jetons x2.2", calfat.effect)
+		assert(calfat.equipped and calfat.canUnequip)
+		assert(not calfat.canEquip)
 		local docker = rowById(view.owned, "docker")
-		assert(docker.effect == "Money x1.1", docker.effect)
+		assert(docker.effect == "Money x1.7", docker.effect)
 		assert(docker.odds == "1 in 1")
+		assert(docker.canEquip and not docker.equipped, "replaces the worn one")
 		local arrimeur = rowById(view.owned, "arrimeur")
-		assert(arrimeur.owned and not arrimeur.equipped)
-		assert(arrimeur.canEquip == false, "two equipped already")
-		assert(arrimeur.effect == "Jetons x1.25", arrimeur.effect)
+		assert(arrimeur.owned and not arrimeur.equipped and arrimeur.canEquip)
+		assert(arrimeur.effect == "Money x3.3  Jetons x1.8", arrimeur.effect)
 		assert(arrimeur.name == QuaisText.titles.arrimeur)
 
-		s.state.titres.equipped = { "docker" }
+		-- an older list of two: only its first is worn
+		s.state.titres.equipped = { "docker", "calfat" }
 		view = QuaisView.titles(snap(s))
-		assert(rowById(view.owned, "arrimeur").canEquip)
+		assert(view.equippedCount == 1)
+		assert(rowById(view.owned, "docker").equipped)
+		assert(
+			not rowById(view.owned, "calfat").equipped and rowById(view.owned, "calfat").canEquip
+		)
 		-- every title of the roulette, owned or not
 		assert(#view.all == #QuaisTuning.Titres.list)
 		local amiral = rowById(view.all, "amiral_des_marees")
-		assert(not amiral.owned and not amiral.canEquip and amiral.odds == "1 in 100,000")
+		assert(not amiral.owned and not amiral.canEquip and amiral.odds == "1 in 250,000")
 	end,
 
 	-- boss ---------------------------------------------------------------------
-	["boss: the four statuses and canHit"] = function()
+	["boss: the three statuses and canHit, no countdown after a loss"] = function()
 		local s = sessionIn("boss")
 		local view = QuaisView.boss(snap(s))
 		assert(view.visible and view.canStart and not view.canHit)
@@ -695,13 +736,12 @@ return {
 		assert(not view.canHit, "hit cooldown")
 		assert(view.hpFraction < 1)
 
+		-- a lost fight: the Fight button is back at once (rule 76)
 		s.fight = nil
-		s.restartIn = 12.3
 		view = QuaisView.boss(snap(s))
-		assert(view.status == "Try again in 13 s", view.status)
-		assert(not view.canStart and not view.canHit)
+		assert(view.status == QuaisText.boss.ready, view.status)
+		assert(view.canStart and not view.canHit)
 
-		s.restartIn = 0
 		s.bossDefeated = true
 		view = QuaisView.boss(snap(s))
 		assert(view.status == QuaisText.boss.defeated and not view.canStart)
@@ -718,13 +758,13 @@ return {
 		assert(plate.effect == "Money x1.5", plate.effect)
 		assert(plate.price == "200K money", plate.price)
 		plate = assert(QuaisView.plate(snap(s), "argent_jetons_1"))
-		assert(plate.state == "locked" and plate.price == "800 jetons", plate.price)
+		assert(plate.state == "locked" and plate.price == "20.0K jetons", plate.price)
 		s.state.arbre.depart_argent = true
 		plate = assert(QuaisView.plate(snap(s), "depart_argent"))
 		assert(plate.state == "owned" and plate.price == "Owned", plate.price)
 		plate = assert(QuaisView.plate(snap(s), "argent_jetons_1"))
 		assert(plate.state == "poor", "linked but no jetons held")
-		s.jetons = 1000
+		s.jetons = 100000
 		plate = assert(QuaisView.plate(snap(s), "argent_jetons_1"))
 		assert(plate.state == "buy")
 		assert(QuaisView.plate(snap(s), "nope") == nil)
@@ -793,7 +833,7 @@ return {
 				and string.find(confirm.lines[1], "pay", 1, true)
 		)
 		assert(confirm.lines[2] == "Money x1 -> x10 for good.", confirm.lines[2])
-		for _, word in { "Stairs", "jetons", "upgrades", "skill tree", "doors" } do
+		for _, word in { "Stairs", "jetons", "upgrades", "upgrade tree", "doors" } do
 			assert(string.find(confirm.lines[3], word, 1, true), word)
 		end
 		assert(
@@ -807,7 +847,11 @@ return {
 		local s = sessionIn(nil)
 		local look = QuaisView.rebirthDoorLook(snap(s))
 		assert(look.state == "locked" and look.hint == QuaisText.reasons.boss, look.hint)
-		assert(string.find(look.price, "money", 1, true))
+		-- free: the boss's key opens it, the plate asks for the key (rule 67)
+		assert(
+			look.price == QuaisText.rebirth.doorKey
+				and not string.find(look.price, "money", 1, true)
+		)
 		s.bossDefeated = true
 		look = QuaisView.rebirthDoorLook(snap(s))
 		assert(look.state == "open" and look.hint == "")
@@ -838,8 +882,9 @@ return {
 		local index = QuaisView.titlesIndex(withoutRolls(snap(s)))
 		assert(index.title == "Titles Index" and #index.cells == #QuaisTuning.Titres.list)
 		assert(index.found == `0/{#index.cells} found`, index.found)
-		assert(index.cells[1].odds == "Common" and index.cells[2].odds == "1/50")
-		assert(index.cells[#index.cells].odds == "1/100K", index.cells[#index.cells].odds)
+		assert(index.cells[1].odds == "Common" and index.cells[2].odds == "1/4")
+		assert(index.cells[1].rarity == "Common" and index.cells[#index.cells].rarity == "Cosmic")
+		assert(index.cells[#index.cells].odds == "1/10M", index.cells[#index.cells].odds)
 		for _, cell in index.cells do
 			assert(cell.count == "x0" and not cell.found and cell.name ~= "")
 		end
@@ -848,17 +893,53 @@ return {
 		assert(index.found == `2/{#index.cells} found`)
 		assert(index.cells[1].count == "x0" and index.cells[1].found)
 		assert(
-			index.cells[1].color.r ~= index.cells[2].color.r
-				or index.cells[1].color.g ~= index.cells[2].color.g
+			index.cells[1].color.r ~= index.cells[#index.cells].color.r
+				or index.cells[1].color.g ~= index.cells[#index.cells].color.g
 		)
 		assert(#QuaisView.titlesIndex(nil).cells > 0, "a broken snapshot never raises")
+	end,
+
+	["rule 90b: the titles index is sorted by rarity and fills column by column"] = function()
+		local Rarities = require("../src/shared/Config/TitleRarities")
+		local index = QuaisView.titlesIndex(snap(sessionIn("titres")))
+		local n = #index.cells
+		-- sorted: the rarity never goes down
+		for i = 2, n do
+			local a = Rarities.byName[index.cells[i - 1].rarity].order
+			local b = Rarities.byName[index.cells[i].rarity].order
+			assert(a <= b, `{i}: {index.cells[i - 1].rarity} then {index.cells[i].rarity}`)
+		end
+		-- three columns of six: slot 1 (top left) is the first cell, slot 2
+		-- (top middle) the 7th, slot 4 (second row, left) the 2nd, the
+		-- bottom right slot the last (the best)
+		assert(index.columns == 3 and index.rows == math.ceil(n / 3), tostring(index.rows))
+		assert(#index.slots == index.rows * 3)
+		assert(index.slots[1] == 1 and index.slots[2] == index.rows + 1)
+		assert(index.slots[4] == 2)
+		assert(index.slots[#index.slots] == n, "the best ends bottom right")
+		local seen = {}
+		for _, k in index.slots do
+			if k > 0 then
+				assert(not seen[k], "a cell twice")
+				seen[k] = true
+			end
+		end
+		for k = 1, n do
+			assert(seen[k], `cell {k} missing`)
+		end
+		-- a ragged last column leaves its bottom slots empty
+		local slots, rows = QuaisView.columnSlots(7, 3)
+		assert(
+			rows == 3 and table.concat(slots, ",") == "1,4,7,2,5,0,3,6,0",
+			table.concat(slots, ",")
+		)
 	end,
 
 	["titlesIndex: the times rolled come from titles.rolls when the snapshot has it"] = function()
 		local plain = snap(sessionIn("titres"))
 		local withRolls: any = table.clone(plain)
 		withRolls.titles =
-			{ owned = { "docker" }, equipped = {}, rolls = { docker = 41, arrimeur = 1500 } }
+			{ owned = { "docker" }, equipped = {}, rolls = { docker = 41, cordier = 1500 } }
 		local index = QuaisView.titlesIndex(withRolls)
 		assert(index.cells[1].count == "x41", index.cells[1].count)
 		assert(index.cells[2].count == "x1500", index.cells[2].count)
@@ -890,11 +971,15 @@ return {
 			)
 		end
 		assert(
-			view.cards[1].odds == "Common" and view.cards[1].effect == "Money x1.1",
+			view.cards[1].odds == "Common" and view.cards[1].effect == "Money x1.7",
 			view.cards[1].effect
 		)
-		assert(view.cards[2].odds == "1 in 50", view.cards[2].odds)
-		assert(view.cards[3].effect == "No effect yet")
+		assert(view.cards[2].odds == "1 in 4", view.cards[2].odds)
+		for _, card in view.cards do
+			if card.id == "calfat" then
+				assert(card.effect == "Money x4.2  Jetons x2.2", card.effect)
+			end
+		end
 		assert(view.inTitres and not view.canRoll, "no money for a roll")
 		assert(view.auto == "Auto roll: off" and string.find(view.price, "money", 1, true))
 		assert(not QuaisView.reel(snap(sessionIn("registre"))).inTitres)
@@ -944,7 +1029,8 @@ return {
 		end
 		assert(#QuaisView.chestIndex({}) == #QuaisTuning.SmugglersDen.items)
 		local titles = QuaisView.titles({})
-		assert(#titles.owned == 0 and titles.equippedCount == 0 and titles.slots == 2)
+		assert(#titles.owned == 0 and titles.equippedCount == 0 and titles.slots == 1)
+		assert(titles.header == QuaisText.ui.noneWorn)
 		local boss = QuaisView.boss({})
 		assert(not boss.visible and not boss.canStart and not boss.canHit)
 		assert(type(boss.status) == "string")
@@ -1086,7 +1172,6 @@ return {
 			"cooldown",
 			"not_owned",
 			"already_equipped",
-			"full",
 			"not_equipped",
 			"defeated",
 			"fighting",
@@ -1117,5 +1202,63 @@ return {
 			QuaisView.notice({ kind = "title", id = "docker" })
 			assert(deepEqual(before, view), room)
 		end
+	end,
+
+	["rebirthRecap: what is lost and gained, the numbers from QuaisTuning (rule 67)"] = function()
+		local recap = QuaisView.rebirthRecap()
+		local R = QuaisTuning.Rebirth
+		assert(recap.title == QuaisText.recap.title)
+		assert(#recap.lost == 4, "money and steps, buttons, rooms, chest room")
+		local function has(list: { string }, word: string): boolean
+			for _, line in list do
+				if string.find(string.lower(line), word, 1, true) then
+					return true
+				end
+			end
+			return false
+		end
+		assert(has(recap.lost, "money") and has(recap.lost, "step") and has(recap.lost, "button"))
+		assert(has(recap.lost, "room"))
+		-- rule 85: the chest room's finds and upgrades, still four lines (the
+		-- board holds four rows 62 px apart)
+		assert(has(recap.lost, "chest"), "the chest finds (rule 85)")
+		assert(has(recap.lost, "upgrade"), "the chest upgrades (rule 85)")
+		assert(has(recap.gained, "value"), "the crates' value (rule 88)")
+		assert(
+			recap.gained[1] == string.format(QuaisText.recap.money, tostring(R.moneyMultiplier)),
+			recap.gained[1]
+		)
+		assert(
+			recap.gained[2] == string.format(QuaisText.recap.crates, tostring(R.cratesMultiplier)),
+			recap.gained[2]
+		)
+		assert(has(recap.gained, "luck"), "the chest loot (rule 83)")
+		assert(has(recap.gained, "title"))
+		-- a copy: the board cannot change the texts
+		table.insert(recap.lost, "x")
+		assert(#QuaisText.recap.lost == 4)
+	end,
+
+	["nextZone: the next zone's first step costs zone 1's last one x10 (rule 67)"] = function()
+		local view = QuaisView.nextZone()
+		local stairs = QuaisTuning.Stairs
+		local last = Pricing.stairCost(stairs.total, stairs.flights)
+		local first = BigNum.mulN(last, QuaisTuning.NextZone.priceMultiplier)
+		assert(view.name == QuaisTuning.NextZone.name and view.name == "Zone 2")
+		assert(QuaisTuning.NextZone.priceMultiplier == 10)
+		assert(
+			view.price == string.format(QuaisText.nextZone.price, BigNum.format(first)),
+			view.price
+		)
+		assert(view.status == QuaisText.nextZone.soon)
+	end,
+
+	["bossDamage: a hit's number over him, nothing for other notices (rule 66)"] = function()
+		assert(QuaisView.bossDamage({ kind = "boss_hit", text = "1.20M" }) == "-1.20M")
+		assert(QuaisView.bossDamage({ kind = "boss_won" }) == nil)
+		assert(QuaisView.bossDamage({ kind = "boss_hit" }) == nil)
+		assert(QuaisView.bossDamage(nil) == nil)
+		-- no toast for a hit: one a second would bury the others
+		assert(QuaisView.notice({ kind = "boss_hit", text = "1" }) == nil)
 	end,
 }

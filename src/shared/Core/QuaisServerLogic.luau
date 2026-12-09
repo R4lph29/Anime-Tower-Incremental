@@ -22,6 +22,9 @@ local QuaisWorld = require("./QuaisWorld")
 local BossAttacks = require("./BossAttacks")
 
 -- selene: allow(incorrect_standard_library_use)
+local BossPattern = require("./BossPattern")
+
+-- selene: allow(incorrect_standard_library_use)
 local RateLimiter = require("./RateLimiter")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -32,6 +35,9 @@ local Arbre = require("./Arbre")
 
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("./BigNum")
+
+-- selene: allow(incorrect_standard_library_use)
+local Titres = require("./Titres")
 
 -- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../Config/QuaisTuning")
@@ -52,24 +58,32 @@ export type ServerReason =
 	| "repeat" -- the same door touched again within touchCooldown: ignored
 	| "error" -- a bug: logged on the server
 
-export type Pending = { attack: BossAttacks.Attack, landsIn: number }
+export type Pending = { attack: BossAttacks.Attack, landsIn: number, tracksJump: boolean? }
 
 export type BossState = {
-	attacks: { Pending },
-	clock: number, -- seconds before the next attack
+	attacks: { Pending }, -- telegraphing, not landed yet
 	nextId: number,
+	ronce: BossPattern.State, -- where he is and what he is doing
 }
 
 --- `refused`: a door was refused (it has no answer of its own); `id` is the
---- room, `reason` the stable reason, `text` it in English.
+--- room, `reason` the stable reason, `text` it in English. `boss_hit`: a
+--- sword hit landed, `text` its damage (BigNum.format), for the damage number
+--- over Ronce (no toast).
 export type Notice = {
-	kind: "title" | "boss_won" | "boss_lost" | "refused",
+	kind: "title" | "boss_won" | "boss_lost" | "boss_hit" | "refused",
 	id: string?,
 	reason: string?,
 	text: string?,
 }
 
 type Seen = { titles: { [string]: boolean }, fighting: boolean, defeated: boolean }
+
+--- The sword of the boss room (rule 76): `held` while the player keeps its
+--- button down, `queued` a click not swung yet, `cooldown` seconds before the
+--- next swing (Boss.hitInterval), `swings` the swings the service has not
+--- played yet (takeSwings: the slash animation).
+export type Sword = { held: boolean, queued: boolean, cooldown: number, swings: number }
 
 export type Context = {
 	session: Session,
@@ -94,6 +108,13 @@ export type Context = {
 	doorTouches: { [string]: number },
 	-- server clock of the last door refusal told (one per refusalGap)
 	doorRefusedAt: number?,
+	-- where the service must put the character (takeMove): back into the
+	-- arena during a fight, or out of it after a lost one
+	moveTo: Pos?,
+	sword: Sword,
+	-- the server's wall clock in seconds (os.time): the daily reward's 24 h
+	-- are counted on it, never on a time sent by the client
+	wallClock: () -> number,
 }
 
 local Boss = QuaisTuning.Boss
@@ -112,10 +133,6 @@ local function isFinite(n: any): boolean
 	return type(n) == "number" and n == n and n ~= math.huge and n ~= -math.huge
 end
 
-local function bossRoom(): QuaisWorld.Room
-	return QuaisWorld.room("boss") :: QuaisWorld.Room
-end
-
 local function seenOf(s: Session): Seen
 	local titles = {}
 	for _, id in s.ownedTitles do
@@ -124,8 +141,19 @@ local function seenOf(s: Session): Seen
 	return { titles = titles, fighting = s.fight ~= nil, defeated = s.bossDefeated }
 end
 
+local function bossArena(): BossPattern.Arena
+	local c = QuaisWorld.arenaCenter()
+	return { x = c.x, y = c.y, z = c.z, radius = QuaisWorld.arena().radius }
+end
+
+-- Ronce on his spot, facing the middle of the arena.
+local function newRonce(): BossPattern.State
+	local spot, c = QuaisWorld.bossCenter(), QuaisWorld.arenaCenter()
+	return BossPattern.new(spot, c.x - spot.x, c.z - spot.z)
+end
+
 function QuaisServerLogic.newBoss(): BossState
-	return { attacks = {}, clock = Boss.attackInterval, nextId = 1 }
+	return { attacks = {}, nextId = 1, ronce = newRonce() }
 end
 
 --- A fresh context for a player who just joined. No saving (out of scope of
@@ -151,6 +179,9 @@ function QuaisServerLogic.contextFor(session: any, rng: Rng, worldRng: Rng): Con
 		sendNow = false,
 		doorTouches = {},
 		doorRefusedAt = nil,
+		moveTo = nil,
+		sword = { held = false, queued = false, cooldown = 0, swings = 0 },
+		wallClock = os.time,
 	}
 end
 
@@ -224,7 +255,7 @@ function QuaisServerLogic.syncCrates(
 		end
 	end
 	-- a new crate takes a free slot drawn at random (no two overlap); past
-	-- the last free slot, a point of the area (never with Caisses.crowd)
+	-- the last free slot, a point of the area (never in play: a rebirth adds no crate)
 	local slots = QuaisWorld.crateSlots()
 	local taken: { [Pos]: boolean } = {}
 	for _, p in positions do
@@ -252,28 +283,48 @@ function QuaisServerLogic.syncCrates(
 	end
 end
 
---- Moves the boss attacks by `dt`. Out of a fight: no attack, and the first
---- one comes attackInterval after the fight starts. In a fight: attacks whose
---- telegraph is over land and are tested against `pos` (the character now);
---- new attacks are aimed at `pos` and land at the earliest on the next call,
---- so a telegraph is always shown. Returns how many landed attacks touched.
+--- Moves the boss and his attacks by `dt`. Out of a fight: no attack, and
+--- Ronce is back on his spot. In a fight: attacks whose telegraph is over
+--- land and are tested against `pos` (the character now); then Ronce moves
+--- (BossPattern.step: he walks at `pos`, then plays the next pattern of his
+--- cycle) and what he telegraphs lands at the earliest on the next call, so a
+--- telegraph is always shown. Returns how many landed attacks touched.
 function QuaisServerLogic.updateBoss(
 	boss: BossState,
 	dt: any,
 	active: boolean,
-	rng: Rng,
+	_rng: Rng,
 	pos: Pos?
 ): number
 	if not active then
 		boss.attacks = {}
-		boss.clock = Boss.attackInterval
+		boss.ronce = newRonce()
 		return 0
 	end
 	local step = cleanDt(dt)
 	local touches = 0
 	local kept: { Pending } = {}
+	local arena = bossArena()
+	local ronce = boss.ronce
+	local jump = Boss.ronce.saut_abyssal
 	for _, pending in boss.attacks do
 		pending.landsIn -= step
+		if
+			pending.tracksJump
+			and ronce.hidden
+			and ronce.clip == "saut_abyssal"
+			and pending.landsIn > jump.lockTime
+			and pos ~= nil
+			and isFinite(pos.x)
+			and isFinite(pos.z)
+		then
+			local dx, dz = pos.x - arena.x, pos.z - arena.z
+			local distance = math.sqrt(dx * dx + dz * dz)
+			local limit = math.max(0, arena.radius - Boss.ronce.wallMargin)
+			local scale = if distance > limit then limit / distance else 1
+			ronce.toX, ronce.toZ = arena.x + dx * scale, arena.z + dz * scale
+			pending.attack.center = { x = ronce.toX, y = arena.y, z = ronce.toZ }
+		end
 		if pending.landsIn <= EPS then
 			if pos ~= nil and BossAttacks.hits(pending.attack, pos) then
 				touches += 1
@@ -283,13 +334,16 @@ function QuaisServerLogic.updateBoss(
 		end
 	end
 	boss.attacks = kept
-	boss.clock -= step
-	local room = bossRoom()
-	while boss.clock <= EPS do
-		boss.clock += Boss.attackInterval
-		local attack = BossAttacks.next(rng, QuaisWorld.arenaCenter(), room.size, pos, boss.nextId)
+	for _, attack in BossPattern.step(ronce, step, arena, pos) do
+		attack.id = boss.nextId
 		boss.nextId += 1
-		table.insert(boss.attacks, { attack = attack, landsIn = attack.telegraph })
+		local tracksJump = ronce.clip == "saut_abyssal"
+			and ronce.hidden
+			and attack.shape == "circle"
+		local landsIn = if tracksJump
+			then jump.leaveAt + jump.telegraph - ronce.clipTime
+			else attack.telegraph
+		table.insert(boss.attacks, { attack = attack, landsIn = landsIn, tracksJump = tracksJump })
 	end
 	return touches
 end
@@ -309,6 +363,10 @@ function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 	QuaisServerLogic.advance(s, step, ctx.rng)
 	QuaisServerLogic.syncCrates(ctx.crates, s.crates, ctx.worldRng)
 
+	-- the fight starts only on the player's Fight button (the StartBoss
+	-- request, rule 76), never on its own
+	local fighting = s.fight ~= nil
+
 	local touches = QuaisServerLogic.updateBoss(ctx.boss, step, s.fight ~= nil, ctx.worldRng, pos)
 	for _ = 1, touches do
 		if s.fight == nil then
@@ -316,8 +374,37 @@ function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 		end
 		QuaisSession.bossTouched(s)
 	end
+	-- the sword (rule 76): a click swings once, the button held swings once
+	-- per Boss.hitInterval; a swing hits while Ronce is in reach, never while
+	-- he is in the air (the session's cooldown is the same as the sword's)
+	local sword = ctx.sword
+	sword.cooldown = math.max(0, sword.cooldown - step)
+	if s.room ~= "boss" then
+		sword.held = false
+		sword.queued = false
+	elseif (sword.held or sword.queued) and sword.cooldown <= EPS then
+		sword.queued = false
+		sword.cooldown = Boss.hitInterval
+		sword.swings += 1
+		if s.fight ~= nil and BossPattern.reachable(ctx.boss.ronce, pos, Boss.hitRange) then
+			local ok, _, dmg = QuaisSession.bossHit(s)
+			if ok and dmg then
+				queueNotice(ctx, { kind = "boss_hit", text = BigNum.format(dmg) })
+			end
+		end
+	end
 	if s.fight == nil then
 		QuaisServerLogic.updateBoss(ctx.boss, 0, false, ctx.worldRng, pos)
+	end
+	-- no way out of a fight but a win or a loss: a character outside the
+	-- circle is put back in; a lost fight puts it out by the front gate
+	if s.fight ~= nil then
+		local back = QuaisWorld.confineToArena(pos)
+		if back then
+			ctx.moveTo = back
+		end
+	elseif fighting and not s.bossDefeated and s.room == "boss" then
+		ctx.moveTo = QuaisWorld.arena().exit
 	end
 
 	ctx.snapshotClock += step
@@ -329,6 +416,35 @@ function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 		return true
 	end
 	return false
+end
+
+--- Where the service must put the character now (back into the arena during
+--- a fight, by the front gate after a lost one), taken once; nil: nothing.
+function QuaisServerLogic.takeMove(ctx: Context): Pos?
+	local at = ctx.moveTo
+	ctx.moveTo = nil
+	return at
+end
+
+--- The sword's button (the Tool's Activated / Deactivated, rule 76): down
+--- queues one swing (a click always swings, at its turn) and holds the button
+--- until up. Anything but a boolean is ignored. The swings happen in step.
+function QuaisServerLogic.swordInput(ctx: Context, down: any)
+	if type(down) ~= "boolean" then
+		return
+	end
+	if down then
+		ctx.sword.queued = true
+	end
+	ctx.sword.held = down
+end
+
+--- The swings done since the last call (the service plays one slash each),
+--- taken once.
+function QuaisServerLogic.takeSwings(ctx: Context): number
+	local n = ctx.sword.swings
+	ctx.sword.swings = 0
+	return n
 end
 
 --- What happened since the last call: door prompts refused, titles found (by
@@ -486,23 +602,22 @@ local HANDLERS: { [string]: Handler } = {
 			return QuaisSession.unequipTitle(ctx.session, titleId)
 		end,
 	},
+	-- the Fight button (rule 76): the player standing in the round arena,
+	-- startInset inside its wall; then the session's rules (boss room, not
+	-- beaten, no fight on). No countdown after a loss.
 	StartBoss = {
-		valid = noArgs,
-		run = function(ctx)
-			return QuaisSession.startBoss(ctx.session)
-		end,
-	},
-	BossHit = {
 		valid = noArgs,
 		run = function(ctx, pos)
 			local s = ctx.session
 			if
-				s.fight ~= nil
-				and not QuaisWorld.within(pos, QuaisWorld.bossCenter(), Boss.hitRange)
+				s.room == "boss"
+				and s.fight == nil
+				and not s.bossDefeated
+				and not QuaisWorld.inArena(pos, QuaisWorldLayout.arena.startInset)
 			then
 				return false, "too_far"
 			end
-			return QuaisSession.bossHit(s)
+			return QuaisSession.startBoss(s)
 		end,
 	},
 	BuyDoor = {
@@ -552,6 +667,17 @@ local HANDLERS: { [string]: Handler } = {
 			return ok, reason
 		end,
 	},
+	-- the daily reward (rule 95): no argument; the day due at the server's
+	-- wall clock (Core/Daily), refused "cooldown" before its 24 h. The third
+	-- value is the day claimed. Rate limited like every method.
+	ClaimDaily = {
+		valid = function(...)
+			return select("#", ...) == 0
+		end,
+		run = function(ctx)
+			return QuaisSession.claimDaily(ctx.session, ctx.wallClock())
+		end,
+	},
 	-- the client listens now: snapshots and notices go out from here, and one
 	-- snapshot at once (snapshotDue); calling it again only sends one more
 	Ready = {
@@ -576,13 +702,13 @@ QuaisServerLogic.METHODS = table.freeze({
 	"EquipTitle",
 	"UnequipTitle",
 	"StartBoss",
-	"BossHit",
 	"BuyDoor",
 	"Teleport",
 	"Ready",
 	"Rebirth",
 	"SetTitleLuck",
 	"BuyMerchant",
+	"ClaimDaily",
 })
 
 --- The rebirth request of the player standing at `pos` (the "Rebirth"
@@ -621,12 +747,11 @@ function QuaisServerLogic.devGiveMoney(s: Session)
 end
 
 --- For tests in Studio only (the service refuses it anywhere else): this
---- run's boss is beaten, as if the last hit had landed (a fight on ends, the
---- restart delay of a lost one is cleared), so the rebirth door opens and the
---- rebirth can be tried. Nothing else changes (no money, no reward).
+--- run's boss is beaten, as if the last hit had landed (a fight on ends), so
+--- the rebirth door opens and the rebirth can be tried. Nothing else changes
+--- (no money, no reward).
 function QuaisServerLogic.devBeatBoss(s: Session)
 	s.fight = nil
-	s.restartIn = 0
 	s.bossDefeated = true
 end
 
@@ -837,6 +962,13 @@ function QuaisServerLogic.cashOf(money: BigNum.BigNum): number
 	return x
 end
 
+--- The id of the title the player wears (rule 84: one; the first of an older
+--- list of two), nil when none: the server writes it in the Player attribute
+--- QuaisTuning.Titres.wornAttribute and every client draws it over the head.
+function QuaisServerLogic.wornTitle(s: Session): string?
+	return Titres.worn(s.state.titres.equipped)[1]
+end
+
 --- The attributes the tower scripts read: Cash (the session's money as a plain
 --- number, cashOf), Steps (stairs owned), DoorOpen (the registre door).
 function QuaisServerLogic.towerAttributes(s: Session): TowerAttributes
@@ -866,9 +998,10 @@ end
 
 --- QuaisSession.snapshot plus `world`: whether the character is in the zone,
 --- the alive crates with their server positions, and the boss attacks still
---- telegraphing (x, z on the boss floor; landsIn in seconds). Plain data.
+--- telegraphing (x, z on the boss floor; landsIn in seconds), and `boss` while
+--- a fight is on. Plain data.
 function QuaisServerLogic.snapshot(ctx: Context, pos: Pos?): { [string]: any }
-	local snap = QuaisSession.snapshot(ctx.session)
+	local snap = QuaisSession.snapshot(ctx.session, ctx.wallClock())
 	local crates = {}
 	for _, crate in ctx.session.crates do
 		local at = ctx.crates[crate.id]
@@ -904,6 +1037,23 @@ function QuaisServerLogic.snapshot(ctx: Context, pos: Pos?): { [string]: any }
 		crates = crates,
 		attacks = attacks,
 	}
+	-- Ronce in a fight: where he is, where he faces, the clip of his model to
+	-- show and how far into it, whether he is up in the air (not drawn)
+	if ctx.session.fight ~= nil then
+		local r = ctx.boss.ronce
+		snap.world.boss = {
+			x = r.x,
+			z = r.z,
+			dirX = r.dirX,
+			dirZ = r.dirZ,
+			clip = r.clip,
+			clipTime = r.clipTime,
+			hidden = r.hidden,
+			-- where the pattern ends (the jump's landing, the dash's end)
+			toX = r.toX,
+			toZ = r.toZ,
+		}
+	end
 	return snap
 end
 

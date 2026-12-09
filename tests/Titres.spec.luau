@@ -23,8 +23,10 @@ local function tally(seed: number, luck: number, rolls: number): { [string]: num
 	return counts
 end
 
-local ALL =
-	{ "docker", "arrimeur", "calfat", "maitre_de_quai", "capitaine_de_port", "amiral_des_marees" }
+local ALL: { string } = {}
+for _, entry in QuaisTuning.Titres.list do
+	table.insert(ALL, entry.id)
+end
 
 local function sameList(a: { string }, b: { string }): boolean
 	if #a ~= #b then
@@ -44,15 +46,35 @@ return {
 		assert(#out == 0)
 	end,
 
-	["equip keeps at most two"] = function()
-		local out = Titres.equip({ "docker", "arrimeur" }, "calfat", ALL)
-		assert(#out == 2)
-		assert(sameList(out, { "docker", "arrimeur" }))
+	["one title is worn at a time (rule 84)"] = function()
+		assert(QuaisTuning.Titres.maxEquipped == 1)
 	end,
 
-	["equip appends an owned title"] = function()
-		local out = Titres.equip({ "docker" }, "arrimeur", ALL)
-		assert(sameList(out, { "docker", "arrimeur" }))
+	["equip replaces the worn title, no full refusal (rule 84)"] = function()
+		assert(sameList(Titres.equip({}, "docker", ALL), { "docker" }))
+		assert(sameList(Titres.equip({ "docker" }, "arrimeur", ALL), { "arrimeur" }))
+		assert(sameList(Titres.equip({ "arrimeur" }, "calfat", ALL), { "calfat" }))
+	end,
+
+	["an older list of two keeps only its first (rule 84)"] = function()
+		assert(sameList(Titres.worn({ "docker", "arrimeur" }), { "docker" }))
+		-- unknown ids and repeats are not worn
+		assert(sameList(Titres.worn({ "nope", "docker", "docker" }), { "docker" }))
+		assert(#Titres.worn({}) == 0)
+		-- equipping over an old pair leaves the new title alone
+		assert(sameList(Titres.equip({ "docker", "arrimeur" }, "calfat", ALL), { "calfat" }))
+		-- refusing over an old pair still trims it to its first
+		assert(sameList(Titres.equip({ "docker", "arrimeur" }, "nope", ALL), { "docker" }))
+		-- only the first of an old pair counts in the effects
+		local first = Titres.effectsOf({ "docker" })
+		local pair = Titres.effectsOf({ "docker", "amiral_des_marees" })
+		assert(pair.moneyMult == first.moneyMult and pair.jetonsMult == first.jetonsMult)
+	end,
+
+	["fill wears a new title only when nothing is worn"] = function()
+		assert(sameList(Titres.fill({}, "docker", ALL), { "docker" }))
+		assert(sameList(Titres.fill({ "docker" }, "arrimeur", ALL), { "docker" }))
+		assert(#Titres.fill({}, "docker", {}) == 0, "not owned")
 	end,
 
 	["equip refuses already equipped and unknown ids"] = function()
@@ -81,6 +103,26 @@ return {
 			local id = Titres.roll(rng, 1)
 			assert(id ~= nil and known[id] == true)
 		end
+	end,
+
+	["eighteen titles for zone 1, odds rising with the Common to Cosmic rarity (rule 65)"] = function()
+		local TitleRarities = require("../src/shared/Config/TitleRarities")
+		local list = QuaisTuning.Titres.list
+		assert(#list >= 18, `{#list} titles`)
+		assert(#TitleRarities.ladder == 8 and TitleRarities.ladder[1].name == "Common")
+		assert(TitleRarities.ladder[8].name == "Cosmic")
+		local ids: { [string]: boolean } = {}
+		local lastOrder, lastOdds = 0, 0
+		for _, entry in list do
+			assert(not ids[entry.id], `{entry.id} twice`)
+			ids[entry.id] = true
+			local rarity = assert(TitleRarities.byName[entry.rarity], `{entry.id}: unknown rarity`)
+			-- never a rarer tier before a more common one, and the odds only fall
+			assert(rarity.order >= lastOrder, `{entry.id}: the ladder goes back`)
+			assert(entry.oneIn > lastOdds or entry.oneIn == 1, `{entry.id}: odds do not fall`)
+			lastOrder, lastOdds = rarity.order, entry.oneIn
+		end
+		assert(list[1].rarity == "Common" and list[#list].rarity == "Cosmic")
 	end,
 
 	["rare titles are rarer than common ones"] = function()
@@ -116,7 +158,7 @@ return {
 		-- a huge luck still draws a known title: the rarest
 		local rng = newRng(2)
 		for _, luck in { math.huge, 1e300 } do
-			assert(Titres.roll(rng, luck) == "amiral_des_marees")
+			assert(Titres.roll(rng, luck) == ALL[#ALL], "the rarest title")
 		end
 	end,
 
@@ -136,17 +178,83 @@ return {
 		assert(fx.moneyMult == 1 and fx.jetonsMult == 1 and fx.pickupSpeedMult == 1)
 	end,
 
-	["effectsOf multiplies equipped effects and ignores unknown"] = function()
-		local one = Titres.effectsOf({ "docker" })
-		local two = Titres.effectsOf({ "docker", "amiral_des_marees", "nope" })
-		local product = 1
-		for _, id in { "docker", "amiral_des_marees" } do
-			local fx = Titres.effectsOf({ id })
-			product *= fx.moneyMult * fx.jetonsMult * fx.pickupSpeedMult
+	["effectsOf gives the worn title's lines and ignores unknown"] = function()
+		-- the product of a title's own lines, read from the table
+		local function product(id: string, key: string): number
+			local value = 1
+			for _, line in Titres.lines(id) do
+				if line.key == key then
+					value *= line.value
+				end
+			end
+			return value
 		end
-		assert(one.moneyMult * one.jetonsMult * one.pickupSpeedMult > 1)
-		local total = two.moneyMult * two.jetonsMult * two.pickupSpeedMult
-		assert(math.abs(total - product) < 1e-9)
+		local one = Titres.effectsOf({ "docker" })
+		assert(one.moneyMult == product("docker", "moneyMult") and one.moneyMult > 1)
+		assert(one.jetonsMult == product("docker", "jetonsMult") and one.pickupSpeedMult == 1)
+		-- an unknown id is skipped: the first known one is worn
+		local skip = Titres.effectsOf({ "nope", "arrimeur" })
+		assert(skip.moneyMult == product("arrimeur", "moneyMult"))
+		assert(skip.jetonsMult == product("arrimeur", "jetonsMult"))
+		-- the money line comes first on every title that has lines
+		for _, title in QuaisTuning.Titres.list do
+			local lines = Titres.lines(title.id)
+			assert(#lines >= 1 and lines[1].key == "moneyMult", title.id)
+		end
+	end,
+
+	["lines: money first, then the small jetons line; effectsOf multiplies every line"] = function()
+		local entry: any = nil
+		for _, title in QuaisTuning.Titres.list do
+			if title.id == "docker" then
+				entry = title
+			end
+		end
+		local saved = entry.lines
+		entry.lines = {
+			{ key = "moneyMult", value = 2 },
+			{ key = "jetonsMult", value = 1.5 },
+		}
+		local ok, err = pcall(function()
+			local lines = Titres.lines("docker")
+			assert(#lines == 2 and lines[1].key == "moneyMult" and lines[2].key == "jetonsMult")
+			assert(lines[1].value == 2 and lines[2].value == 1.5)
+			local fx = Titres.effectsOf({ "docker" })
+			assert(fx.moneyMult == 2 and fx.jetonsMult == 1.5 and fx.pickupSpeedMult == 1)
+		end)
+		entry.lines = saved
+		assert(ok, err)
+	end,
+
+	["lines: an entry with only an effect reads as one line; unknown or broken give none"] = function()
+		local one = Titres.lines("docker")
+		assert(#one == 1 and one[1].key == "moneyMult")
+		assert(#Titres.lines("nope") == 0)
+		local entry: any = nil
+		for _, title in QuaisTuning.Titres.list do
+			if title.id == "docker" then
+				entry = title
+			end
+		end
+		local saved = entry.lines
+		entry.lines = {
+			{ key = "moneyMult", value = 2 },
+			{ key = "bogus", value = 3 },
+			{ key = "jetonsMult", value = 0 / 0 },
+			{ key = "jetonsMult", value = -1 },
+		}
+		local ok, err = pcall(function()
+			local lines = Titres.lines("docker")
+			assert(#lines == 1 and lines[1].value == 2)
+		end)
+		entry.lines = saved
+		assert(ok, err)
+	end,
+
+	["lines returns a fresh list: changing it never changes the table"] = function()
+		local a = Titres.lines("docker")
+		a[1].value = 999
+		assert(Titres.lines("docker")[1].value ~= 999)
 	end,
 
 	["rollInterval exact values"] = function()

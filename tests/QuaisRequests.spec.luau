@@ -12,6 +12,9 @@ local BUTTONS = {
 	boost = QuaisTuning.Caisses.boost.maxLevel,
 	titresChance = QuaisTuning.Titres.chance.maxLevel,
 	titresVitesse = QuaisTuning.Titres.vitesse.maxLevel,
+	denLoot = QuaisTuning.DenUpgrades.loot.maxLevel,
+	denSpeed = QuaisTuning.DenUpgrades.speed.maxLevel,
+	denLuck = QuaisTuning.DenUpgrades.luck.maxLevel,
 }
 
 -- Values no validator may ever accept.
@@ -53,14 +56,14 @@ return {
 		end
 	end,
 
-	["exactly the eight buttons are known"] = function()
+	["exactly the eleven buttons are known"] = function()
 		local count = 0
 		for _, info in QuaisRequests.BUTTONS do
 			count += 1
 			assert(BUTTONS[info.id] ~= nil, info.id)
 			assert(info.maxLevel == BUTTONS[info.id], info.id)
 		end
-		assert(count == 8)
+		assert(count == 11)
 	end,
 
 	["a huge, fractional or hostile expected level is refused"] = function()

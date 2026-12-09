@@ -2,7 +2,7 @@
 -- Les Quais, client: the dev panel, for testing in Studio ONLY. A small "DEV"
 -- button at the top left, under the Roblox menu, opens a stack of buttons:
 -- "+1T" (QuaisService:DevGiveMoney), "Unlock all" (DevUnlockAll), "Beat boss"
--- (DevBeatBoss) and the "Speed x3" toggle (the local Humanoid's WalkSpeed, 48
+-- (DevBeatBoss), "Boost x2" (ServerBoostService:DevBoost) and the "Speed x3" toggle (the local Humanoid's WalkSpeed, 48
 -- instead of 16, set again after a respawn). Nothing is created unless
 -- RunService:IsStudio(); the server refuses these requests outside Studio
 -- anyway.
@@ -69,6 +69,15 @@ function QuaisDevController:KnitStart()
 	button(stack, 3, T.boss, function()
 		quais:Request("DevBeatBoss", nil, "DevBeatBoss")
 	end, "red")
+	-- one server boost, as a purchase gives it (ServerBoostService:DevBoost)
+	button(stack, 5, T.boost, function()
+		local ok, err = pcall(function()
+			Knit.GetService("ServerBoostService"):DevBoost():catch(warn)
+		end)
+		if not ok then
+			warn(`[Quais] DevBoost failed: {err}`)
+		end
+	end, "gold")
 
 	-- the speed toggle: reapplied after a respawn (the new Humanoid is at 16)
 	local fast = false

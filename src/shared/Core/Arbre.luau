@@ -1,5 +1,5 @@
 --!strict
--- Stage 4 of Les Quais, l'Arbre: skill tree rules. Pure, no Roblox service;
+-- Stage 4 of Les Quais, l'Arbre: upgrade tree rules. Pure, no Roblox service;
 -- the nodes live in ArbreLayout. Links are undirected: a node is reachable when
 -- a neighbour it lists, or a node that lists it, is owned. Never mutates input.
 -- selene: allow(incorrect_standard_library_use)

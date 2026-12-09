@@ -37,3 +37,9 @@ The roll HUD, the index board and the guide signs use no icon. The old kit sprit
 still drawn for the Luck and Roll Speed buttons on the room sign (`Icons.luau`:
 `titresChance` = Inventory sprite, `titresVitesse` = Teleport sprite) do not fit:
 they are replaced by `clover` and `dice` once those exist.
+
+## billet  (the money icon everywhere, rule 69)
+
+Made 2026-12-04 with `codex-image:generate`, references `assets/ui/currency/user_logo.png`
+(the user's logo) and `ui/icons/raw/jeton.png` (style). Uploaded at 512 x 512 with the
+user's OK: `rbxassetid://102342598217268`, set as `Gui.MONEY_ASSET`.

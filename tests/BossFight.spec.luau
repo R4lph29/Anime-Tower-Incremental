@@ -15,11 +15,10 @@ local function killedBy(maxHp: BigNum.BigNum, dmg: BigNum.BigNum, hits: number):
 end
 
 return {
-	["damage never drops below 2 percent of max hp"] = function()
-		local hp = BigNum.new(1000)
-		local d = BossFight.damage(BigNum.new(0), hp)
-		assert(BigNum.gte(d, BigNum.new(20)))
-		assert(near(BigNum.toNumber(d), 20))
+	-- rule 76: no floor, a player far under the zone's income hits for little
+	["a small income hits for exactly that little"] = function()
+		local d = BossFight.damage(BigNum.new(2))
+		assert(near(BigNum.toNumber(d), 2))
 	end,
 
 	["three touches lose the fight"] = function()
@@ -37,48 +36,59 @@ return {
 		assert(near(BigNum.toNumber(hp), 15000))
 	end,
 
-	["full income gives 15 percent of max hp"] = function()
-		local d = BossFight.damage(BigNum.new(1000 / 30), BigNum.new(1000))
-		assert(near(BigNum.toNumber(d), 150))
+	-- rule 76: each sword hit deals exactly the money per second (300/s: 300)
+	["a hit deals the money per second"] = function()
+		local d = BossFight.damage(BigNum.new(300))
+		assert(near(BigNum.toNumber(d), 300))
+		d = BossFight.damage(BigNum.new(33))
+		assert(near(BigNum.toNumber(d), 33))
 	end,
 
-	["income above the maximum is capped at the full hit"] = function()
-		local d = BossFight.damage(BigNum.new(1e9), BigNum.new(1000))
-		assert(near(BigNum.toNumber(d), 150))
+	-- rule 18b: a rebirth's x10 money hits ten times harder, no cap
+	["income above the maximum is not capped"] = function()
+		local d = BossFight.damage(BigNum.new(1e9))
+		assert(near(BigNum.toNumber(d), 1e9))
 	end,
 
-	["half income gives half a full hit"] = function()
-		local d = BossFight.damage(BigNum.new(1000 / 60), BigNum.new(1000))
-		assert(near(BigNum.toNumber(d), 75))
+	["the damage is a copy of the income"] = function()
+		local income = BigNum.new(500)
+		local d = BossFight.damage(income)
+		assert(d ~= income)
+		d.m = 9
+		assert(near(BigNum.toNumber(income), 500))
 	end,
 
-	["zero, negative or NaN income gives the floor"] = function()
-		local hp = BigNum.new(1000)
-		assert(near(BigNum.toNumber(BossFight.damage(BigNum.new(0), hp)), 20))
-		assert(near(BigNum.toNumber(BossFight.damage(BigNum.new(-50), hp)), 20))
-		assert(near(BigNum.toNumber(BossFight.damage(BigNum.fromParts(0 / 0, 0), hp)), 20))
+	["zero, negative, NaN or infinite income hits for 0"] = function()
+		assert(BigNum.isZero(BossFight.damage(BigNum.new(0))))
+		assert(BigNum.isZero(BossFight.damage(BigNum.new(-50))))
+		assert(BigNum.isZero(BossFight.damage(BigNum.fromParts(0 / 0, 0))))
+		assert(BigNum.isZero(BossFight.damage({ m = 0 / 0, e = 3 })))
+		assert(BigNum.isZero(BossFight.damage({ m = math.huge, e = 0 })))
+		assert(BigNum.isZero(BossFight.damage({ m = -2, e = 5 })))
 	end,
 
-	["damage is never negative and never above max hp"] = function()
-		local hp = BigNum.new(1000)
-		for _, income in { 0, -1, 1, 33, 1e6, 1e300 } do
-			local d = BigNum.toNumber(BossFight.damage(BigNum.new(income), hp))
-			assert(d >= 0 and d <= 1000)
+	["damage equals the income at every size"] = function()
+		for _, income in { 1, 4.9, 33, 1e6, 1e300 } do
+			local d = BigNum.toNumber(BossFight.damage(BigNum.new(income)))
+			assert(near(d, income), tostring(d))
 		end
 	end,
 
-	["7 full hits win and 6 do not"] = function()
+	-- max hp is 30 s of the full income: 30 hits, one a second, at full income
+	["30 hits of the full income win and 29 do not"] = function()
 		local hp = BigNum.new(1000)
-		local d = BossFight.damage(BigNum.new(1000 / 30), hp)
-		assert(killedBy(hp, d, 6) == "ongoing")
-		assert(killedBy(hp, d, 7) == "won")
+		-- a hair over 1000 / 30, so float rounding leaves no crumb of hp
+		local d = BossFight.damage(BigNum.new(1000 / 30 * (1 + 1e-9)))
+		assert(killedBy(hp, d, 29) == "ongoing")
+		assert(killedBy(hp, d, 30) == "won")
 	end,
 
-	["50 floor hits win and 49 do not"] = function()
+	-- rule 76, no floor: a tenth of the full income needs ten times the hits
+	["a tenth of the full income needs 300 hits"] = function()
 		local hp = BigNum.new(1000)
-		local d = BossFight.damage(BigNum.new(0), hp)
-		assert(killedBy(hp, d, 49) == "ongoing")
-		assert(killedBy(hp, d, 50) == "won")
+		local d = BossFight.damage(BigNum.new(1000 / 300 * (1 + 1e-9)))
+		assert(killedBy(hp, d, 299) == "ongoing")
+		assert(killedBy(hp, d, 300) == "won")
 	end,
 
 	["a killing blow on the same call as a touch is won"] = function()
@@ -147,12 +157,10 @@ return {
 
 	["huge values do not break"] = function()
 		local maxHp = BigNum.fromParts(1, 300)
-		local full = BossFight.damage(BigNum.fromParts(1, 300 - 2), maxHp)
-		assert(full.e == 299 or full.e == 298)
-		local floor = BossFight.damage(BigNum.new(0), maxHp)
-		assert(BigNum.cmp(floor, maxHp) < 0)
-		assert(not BigNum.isZero(floor))
-		assert(killedBy(maxHp, floor, 50) == "won")
+		local hundredth = BossFight.damage(BigNum.fromParts(1 + 1e-9, 300 - 2))
+		assert(hundredth.e == 298)
+		assert(killedBy(maxHp, hundredth, 99) == "ongoing")
+		assert(killedBy(maxHp, hundredth, 100) == "won")
 		local hp = BossFight.maxHp(BigNum.fromParts(1, 299))
 		assert(hp.e == 300)
 		assert(near(hp.m, 3))

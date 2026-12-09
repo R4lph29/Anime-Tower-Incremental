@@ -9,11 +9,40 @@ local QuaisText = {
 	-- the same names as on the floors and prompts (QuaisWorldLayout.names)
 	rooms = {
 		registre = "The Ledger",
-		den = "Smugglers' Den",
+		den = "The Smuggler's Chest",
 		caisses = "The Crates",
-		arbre = "Skill Tree",
+		arbre = "Upgrade Tree",
 		titres = "Titles",
 		boss = "The Boss",
+	},
+
+	-- the zones' names in English, by WorldConfig zone id: the left tabs of
+	-- the Titles and Teleport windows (rules 110, 111)
+	zones = {
+		quais = "The Docks",
+	},
+
+	-- the worlds' names in English, by WorldConfig world id: the left tabs of
+	-- the Teleport window (rule 119)
+	worlds = {
+		world1 = "World 1",
+	},
+
+	-- the Titles, Index and Teleport windows (rules 110, 111, QuaisWindows)
+	windows = {
+		oneIn = "1 in %s", -- the odds on a card
+		common = "Common", -- the odds of what every roll / hit gives
+		unknown = "???", -- a title not rolled yet, a place not reached yet
+		unfound = "?", -- a chest item never found
+		titleBonus = "x%s %s", -- "x1.1 Money"
+		itemBonus = "x%s %s", -- "x1.08 Money/s"
+		itemCurrencies = { money = "Money/s", jetons = "Tokens", luck = "Luck" },
+		count = "%s/%s", -- "3/30": held over the cap
+		found = "%d/%d found", -- the Index's found box
+		metres = "%s m", -- a place's height
+		reach = "Reach %s m", -- a place not reached yet
+		placeInfo = "%s · %s", -- "8 m · 40 % done": a place card with its picture
+		go = "Go",
 	},
 
 	-- the guide sign of each room (QuaisGuideController): a title and three
@@ -40,15 +69,7 @@ local QuaisText = {
 			lines = {
 				"Crates show up on the pier: run over them to pick them up.",
 				"Each crate gives jetons, and golden crates give more.",
-				"Spend jetons on Crate Value, Spawn and the skill tree.",
-			},
-		},
-		arbre = {
-			title = "Skill Tree",
-			lines = {
-				"Walk onto a plate next to one you own to buy it.",
-				"Each plate costs money or jetons, one currency per plate.",
-				"The branches boost your chests, your money and your crates.",
+				"Spend jetons on Crate Value, Spawn and the upgrade tree.",
 			},
 		},
 		titres = {
@@ -62,9 +83,9 @@ local QuaisText = {
 		boss = {
 			title = "Boss Arena",
 			lines = {
-				"Captain Bramble guards the way up: start the fight when you are ready.",
-				"Hit him as often as you can. He hits back and you have three lives.",
-				"Beat him to open the rebirth door.",
+				"Step into the round arena and press Fight: the gates shut.",
+				"Click to swing your sword, or hold. Each hit deals your money/s.",
+				"Dodge the red zones (3 lives). Win the key of the rebirth door.",
 			},
 		},
 	},
@@ -84,6 +105,10 @@ local QuaisText = {
 			name = "Roll Speed",
 			description = "The roulette spins faster",
 		},
+		-- the chest room's 3 upgrades (rule 87)
+		denLoot = { name = "More Loot", description = "More finds at each hit" },
+		denSpeed = { name = "Faster Hits", description = "You hit the chest faster" },
+		denLuck = { name = "Chest Luck", description = "Rare chest items come up more often" },
 	},
 
 	-- tree nodes of ArbreLayout; %s in a description is the node's effect value
@@ -131,11 +156,23 @@ local QuaisText = {
 	-- titles of the roulette (QuaisTuning.Titres.list)
 	titles = {
 		docker = "Docker",
+		cordier = "Rope Hand",
+		mousse = "Cabin Boy",
+		pecheur = "Net Caster",
 		arrimeur = "Stevedore",
+		sondeur = "Lead Line",
 		calfat = "Caulker",
 		maitre_de_quai = "Quay Master",
+		pilote = "Harbor Pilot",
 		capitaine_de_port = "Harbor Captain",
+		gardien_du_phare = "Lamp Keeper",
+		maitre_contrebandier = "Smuggler King",
+		chasseur_de_kraken = "Kraken Hunter",
 		amiral_des_marees = "Tide Admiral",
+		souverain_des_mers = "Sea Sovereign",
+		capitaine_fantome = "Ghost Captain",
+		oracle_de_la_perle = "Pearl Oracle",
+		leviathan_etoile = "Starlit Leviathan",
 	},
 
 	-- effect labels: "Money x1.1"
@@ -186,10 +223,13 @@ local QuaisText = {
 	},
 
 	boss = {
-		ready = "Ready to fight",
+		ready = "Press Fight in the arena",
 		fighting = "Fighting: %d lives",
-		restart = "Try again in %d s",
+		sword = "Sword", -- the sword given in the boss room (rule 76)
 		defeated = "Captain Bramble is defeated",
+		hp = "%s / %s", -- the health bar: hp left / max hp
+		key = "Rebirth key", -- the key icon of the HUD (rule 67)
+		damage = "-%s", -- a hit's number over him (rule 66)
 	},
 
 	tree = {
@@ -214,6 +254,19 @@ local QuaisText = {
 		boss = "Beat boss",
 		speedOff = "Speed x3",
 		speedOn = "Speed x3: on",
+		boost = "Boost x2", -- ServerBoostService:DevBoost, one boost in Studio
+	},
+
+	-- the server boost (rules 107 and 108, QuaisBoostController, ServerBoostService)
+	boost = {
+		soon = "Coming soon", -- the button while the product has no id yet
+		timer = "x%s BOOST %s", -- "x2 BOOST 14:59"
+		banner = "%s just boosted the whole server x%s!",
+		boardTitle = "Top Boosters",
+		boardMonth = "This month (%s)", -- "This month (2026-12)"
+		boardEmpty = "No boosts yet this month. Be the first!",
+		boardOne = "1 boost",
+		boardMany = "%s boosts",
 	},
 
 	-- the rebirth: the door behind the boss, the panel on its sign, the confirmation
@@ -228,12 +281,39 @@ local QuaisText = {
 		button = "Rebirth",
 		cancel = "Cancel",
 		doorPrice = "%s money",
+		doorKey = "Boss key", -- the shut rebirth door's plate: the key opens it, free (rule 67)
 		hud = "Rebirth %s · Money x%s",
 		confirmTitle = "Rebirth?",
 		confirmPrice = "You pay %s money.",
 		confirmGain = "Money x%s -> x%s for good.",
-		confirmResets = "Stairs, money, jetons, upgrades, the skill tree and doors reset.",
+		confirmResets = "Stairs, money, jetons, upgrades, the upgrade tree and doors reset.",
 		confirmStays = "Titles and chest finds stay.",
+	},
+
+	-- the recap board on the rebirth room's wall (rule 67, QuaisView.rebirthRecap):
+	-- what a rebirth takes and what it gives; the numbers come from QuaisTuning
+	recap = {
+		title = "What a rebirth does",
+		lostTitle = "You lose",
+		-- four lines at most: the board has room for four (rule 85 merged
+		-- money and steps to make room for the chest room)
+		lost = {
+			"Your money and stair steps",
+			"Buttons and their levels",
+			"Rooms, jetons and the tree",
+			"Chest finds and chest upgrades",
+		},
+		gainedTitle = "You gain",
+		money = "Money x%s for good",
+		crates = "Crate value x%s", -- rule 88: on the value, never the count
+		chestLuck = "Chest luck +%s%% each, up to x%s", -- the chest room's loot (rule 83)
+		titles = "Your titles stay",
+	},
+
+	-- the sign on the shut doorway to the next zone's stairs (rule 67)
+	nextZone = {
+		soon = "Coming soon",
+		price = "First step: %s money",
 	},
 
 	-- the titles index on the titres room's wall (QuaisView.titlesIndex), English
@@ -247,6 +327,7 @@ local QuaisText = {
 
 	-- the roll HUD of the titres room (QuaisReelController), English
 	rollHud = {
+		scale = 0.7502, -- uniform scale for the Roll a Title HUD
 		roll = "Roll",
 		rolling = "Rolling...",
 		auto = "Auto: %s",
@@ -256,6 +337,9 @@ local QuaisText = {
 		footerMany = "%s per roll  -  %d titles a roll",
 		none = "None yet",
 		autoLine = "Title: %s", -- the feed line of an auto-roll win
+		-- the sign over the middle of the roll circle (rule 81)
+		lastTitle = "Last title",
+		lastRarity = "%s  -  %s", -- "Rare  -  1 in 600"
 	},
 
 	-- the title reel cards (QuaisView.reel), English
@@ -272,6 +356,7 @@ local QuaisText = {
 		won = "You won",
 		autoLine = "Title: %s", -- the feed line of an auto-roll win
 		odds = "1 in %s",
+		common = "Common", -- the odds of the title found at every roll
 		noEffect = "No effect yet",
 		effect = "%s x%s",
 		effects = {
@@ -309,7 +394,6 @@ local QuaisText = {
 		cooldown = "Not ready yet",
 		not_owned = "Title not rolled yet",
 		already_equipped = "Already equipped",
-		full = "Two titles are already equipped",
 		not_equipped = "This title is not equipped",
 		defeated = "Captain Bramble is already defeated",
 		boss = "Defeat Captain Bramble first", -- a rebirth before the boss of this run
@@ -324,7 +408,7 @@ local QuaisText = {
 		titles = "Titles",
 		index = "Index",
 		treeButton = "Tree", -- the label of the left menu button
-		treeTitle = "Skill Tree", -- the title of the tree window
+		treeTitle = "Upgrade Tree", -- the title of the tree window (rule 72)
 		treeOpen = "Open", -- the prompt in the arbre room
 		treeStates = {
 			owned = "Owned",
@@ -344,6 +428,9 @@ local QuaisText = {
 		effectChange = "%s » %s", -- a button's effect now » after the next level
 		seconds = "%s s",
 		jetonsEach = "%s jetons",
+		rollsPerHit = "%s per hit", -- More Loot: rolls of the chest per hit
+		-- the title of the chest room's upgrades board (rule 87, reference 99)
+		chestUpgradesTitle = "Chest Upgrades",
 		multiplier = "x%s",
 		alert = "!",
 		close = "X",
@@ -357,7 +444,9 @@ local QuaisText = {
 		equip = "Equip",
 		unequip = "Remove",
 		notOwned = "Not rolled yet",
-		slots = "%s slots · %s equipped",
+		-- the titles window's header: one title worn at a time (rule 84)
+		worn = "Worn: %s",
+		noneWorn = "No title worn",
 		noTitle = "No title rolled yet",
 		start = "Fight",
 		hit = "Hit",
@@ -367,10 +456,10 @@ local QuaisText = {
 		-- the Chests floors: the board on the wall of one and its index (left menu)
 		chests = {
 			-- the title of each Chests floor, "[floor] Chests", by ChestsDef id
-			names = { quais = "Smuggler Chests" },
+			names = { quais = "The Smuggler's Chest" },
 			subtitle = "Chests", -- the mechanic, under the name of the floor
 			chest = "Smuggler's Chest", -- the floating chest the hammer hits
-			title = "Smuggler's Loot", -- the title of the loot board
+			title = "Smuggler's Chest", -- the title of the loot page (rules 117, 118; owner, 2026-12-08)
 			strikes = "%s chests broken", -- "5.2K chests broken"
 			moneyPerStrike = "%s money per hit", -- "1.2K money per hit"
 			odds = "1/%s", -- "1/20", "1/1K", "1/1M"
@@ -380,17 +469,17 @@ local QuaisText = {
 			maxedProgress = "MAX %s/%s", -- the bar of an index card at its cap
 			shiny = "Shiny %s/%s",
 			shinyFind = "Shiny %s", -- the name of a shiny find, in its toast
-			-- the bonus page of the den (QuaisView.denBonuses)
+			-- the bonus page of the chest room (QuaisView.denBonuses, rule 117)
 			bonuses = {
-				title = "Bonuses",
-				finds = "Chest finds",
-				tree = "Skill tree",
+				title = "Chest Bonuses",
+				finds = "From your chest finds",
+				tree = "Upgrade tree",
 				luck = "Luck",
 				jetons = "Jetons",
-				money = "Money",
+				money = "Money/s",
 				speed = "Strike speed",
 				value = "x%s", -- "x1.5"
-				footer = "From chest finds and the skill tree",
+				footer = "Every item found raises these totals",
 			},
 			findCount = "+%d", -- the number received, in a find toast
 			findTotal = "x%s", -- the total now owned, in a find toast
@@ -400,6 +489,40 @@ local QuaisText = {
 			index = "Chest Index",
 			found = "%s / %s items found",
 			currencies = { money = "Money", jetons = "Tokens", luck = "Luck" },
+		},
+		-- the left menu's Shop and Daily buttons and their windows (rule 95)
+		shop = {
+			button = "Shop", -- the left menu's button; it opens the place's MainHUD.ShopMenu (rule 99)
+		},
+		-- the zone 2 merchant's window (rule 96), not shown in zone 1
+		merchant = {
+			title = "Merchant",
+			pill = "Robux items: coming soon",
+			stock = "Coming soon",
+			soon = "Coming soon!", -- the float and toast of an inert Robux button
+		},
+		daily = {
+			button = "Daily",
+			title = "Daily Rewards",
+			day = "DAY %d",
+			claim = "CLAIM",
+			claimed = "CLAIMED",
+			locked = "LOCKED",
+			money = "$%s", -- the money a day pays
+			jetons = "+%s jetons", -- and its jetons
+			nextIn = 'Next reward in <font color="#FFD23F">%s</font>',
+			ready = 'Day <font color="#FFD23F">%d</font> is ready!',
+			claimedToast = "Day %d claimed!",
+		},
+		-- the friends badge at the bottom left (rule 95)
+		friends = "Friends %d/%d  +%d%% luck",
+		-- the titles window built from the kit (rule 94)
+		titlesWindow = {
+			roll = "Roll",
+			pick = "Pick a title",
+			wornTag = "WORN",
+			lockedName = "Not rolled yet",
+			all = "All",
 		},
 	},
 }

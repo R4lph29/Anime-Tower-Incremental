@@ -40,7 +40,7 @@ WorldConfig.Worlds = {
 				resource = "Jetons de quai",
 				boss = "Captain Bramble",
 			},
-			{ id = "citernes", name = "Les Citernes rouges", floors = 6, boss = "Intendant Veyr" },
+			{ id = "citernes", name = "Helion Sands", floors = 6, boss = "Intendant Veyr" },
 			{ id = "orage", name = "Les Îles de l'Orage", floors = 6, boss = "Sentinelle Nacre" },
 			{
 				id = "chantiers",

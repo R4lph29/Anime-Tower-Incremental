@@ -19,10 +19,19 @@ local BigNum = require("./BigNum")
 local QuaisRequests = require("./QuaisRequests")
 
 -- selene: allow(incorrect_standard_library_use)
+local Pricing = require("./Pricing")
+
+-- selene: allow(incorrect_standard_library_use)
 local QuaisText = require("../Config/QuaisText")
 
 -- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../Config/QuaisTuning")
+
+-- selene: allow(incorrect_standard_library_use)
+local TitleRarities = require("../Config/TitleRarities")
+
+-- selene: allow(incorrect_standard_library_use)
+local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
 
 -- selene: allow(incorrect_standard_library_use)
 local ArbreLayout = require("../Config/ArbreLayout")
@@ -40,7 +49,10 @@ local Titres = require("./Titres")
 local Chests = require("./Chests")
 
 -- selene: allow(incorrect_standard_library_use)
-local Arbre = require("./Arbre")
+local DenUpgrades = require("./DenUpgrades")
+
+-- selene: allow(incorrect_standard_library_use)
+local ChestBoard = require("./ChestBoard")
 
 type BigNum = BigNum.BigNum
 
@@ -125,18 +137,25 @@ export type ChestIndexRow = {
 }
 
 export type BossView = {
-	visible: boolean,
+	visible: boolean, -- in the boss room
+	active: boolean, -- a fight is on: the boss HUD shows (rule 66)
+	name: string, -- the boss's name over the health bar
 	hpFraction: number,
+	hpText: string, -- "1.20M / 3.00M": hp left / max hp, abbreviated
 	lives: number,
+	maxLives: number, -- the hearts drawn
 	status: string,
-	canStart: boolean,
+	canStart: boolean, -- the Fight button shows (rule 76): no fight on, boss not beaten
 	canHit: boolean,
+	defeated: boolean, -- beaten in this run: the player holds the key (rule 67)
 }
 
 export type TitleRow = {
 	id: string,
 	name: string,
 	odds: string,
+	rarity: string, -- "Rare": the Common to Cosmic ladder
+	color: Color, -- the colour of its rarity
 	effect: string?,
 	owned: boolean,
 	equipped: boolean,
@@ -147,8 +166,20 @@ export type TitleRow = {
 export type TitlesView = {
 	owned: { TitleRow }, -- the titles drawn, in roulette order
 	all: { TitleRow }, -- every title of the roulette, owned or not
-	equippedCount: number,
-	slots: number,
+	equippedCount: number, -- 0 or 1: the worn title (rule 84)
+	slots: number, -- 1: one title worn at a time
+	header: string, -- "Worn: Dock Master", or "No title worn"
+}
+
+--- The worn title over a player's head (rule 84): its name, its rarity and
+--- its drop chance in the very text of the roll cards ("1 in 1,500"), and the
+--- one line it shows as (rule 92): the name, then the odds to its right.
+export type HeadTitle = {
+	id: string,
+	name: string,
+	rarity: string, -- "Epic": the Common to Cosmic ladder
+	odds: string,
+	line: string, -- "Quay Master  1 in 500"
 }
 
 --- One walk-on plate of the tree: its name, one line of effect, the price line
@@ -296,6 +327,37 @@ local function decimal(n: number): string
 	return text
 end
 
+--- The shown bonus lines of a title, money first (Titres.lines): { label, value }
+--- for each line that has a label. A pickup speed line shows nothing.
+--- `labels` is the table of names by key (T.effects, or the reel's).
+local function bonusParts(titleId: string, labels: any): { { label: string, value: string } }
+	local out: { { label: string, value: string } } = {}
+	for _, line in Titres.lines(titleId) do
+		local label = labels[line.key]
+		if line.key ~= "pickupSpeedMult" and label ~= nil then
+			table.insert(out, { label = label, value = decimal(line.value) })
+		end
+	end
+	return out
+end
+
+--- The bonus lines of a title as texts, "<label> x<value>" each (the reel's format).
+local function joinedBonus(titleId: string, labels: any, format: string): string?
+	local texts: { string } = {}
+	for _, part in bonusParts(titleId, labels) do
+		table.insert(texts, string.format(format, part.label, part.value))
+	end
+	if #texts == 0 then
+		return nil
+	end
+	return table.concat(texts, "  ")
+end
+
+--- For the windows: the lines of a title as { label, value }.
+function QuaisView.titleBonusParts(titleId: string): { { label: string, value: string } }
+	return bonusParts(titleId, T.effects)
+end
+
 -- Thousands apart: 100000 -> "100,000".
 local function grouped(n: number): string
 	local digits = whole(n)
@@ -344,6 +406,13 @@ local function rebirthLine(s: { [any]: any }): string?
 		whole(count),
 		QuaisView.shortCount(math.max(1, num(r.multiplier, 1)))
 	)
+end
+
+--- The money and the jetons held, as numbers (the gain pop follows them);
+--- zero for a broken snapshot.
+function QuaisView.amounts(snap: any): { money: BigNum.BigNum, jetons: BigNum.BigNum }
+	local s = tbl(snap)
+	return { money = bigOf(s.money) or BigNum.ZERO, jetons = bigOf(s.jetons) or BigNum.ZERO }
 end
 
 function QuaisView.hud(snap: any): Hud
@@ -417,6 +486,33 @@ local function rarityColor(oneIn: number): Color
 	return { r = color.r, g = color.g, b = color.b }
 end
 
+--- The colour of a chest item of odds 1 in `oneIn`, as on the loot board
+--- (the Index window's cards use it too).
+function QuaisView.itemColor(oneIn: number): Color
+	return rarityColor(num(oneIn, 1))
+end
+
+-- The kit rarity of a title (Common to Cosmic, Config/TitleRarities) and its
+-- colour: the saturated end of the kit's text gradient. A title with an
+-- unknown rarity counts as Common.
+local function titleRarity(entry: { rarity: string }): TitleRarities.Rarity
+	return TitleRarities.byName[entry.rarity] or TitleRarities.ladder[1]
+end
+
+local function titleColor(entry: { rarity: string }): Color
+	local c = titleRarity(entry).to
+	return { r = c.r, g = c.g, b = c.b }
+end
+
+-- The drop chance of a title as the roll cards say it (and the head title,
+-- rule 84): "Common" for the one found at every roll, else "1 in 1,500".
+local function titleOdds(entry: { oneIn: number }): string
+	if entry.oneIn <= 1 then
+		return T.reel.common
+	end
+	return string.format(T.reel.odds, grouped(entry.oneIn))
+end
+
 -- "Common" for the item found at every hit, else "1/20", "1/1K", "1/1M".
 local function itemOdds(oneIn: number): string
 	if oneIn <= 1 then
@@ -488,22 +584,22 @@ function QuaisView.lootBoard(snap: any): LootBoard?
 	local rows: { LootBoardRow } = {}
 	for _, held in heldItems(snap) do
 		local item = held.item
-		local maxed = held.cap > 0 and held.count >= held.cap
+		local state = ChestBoard.lootState(held.count, held.cap)
 		table.insert(rows, {
 			id = item.id,
 			name = (T.chestItems :: any)[item.id] or item.id,
 			odds = itemOdds(item.oneIn),
-			state = if maxed
+			state = if state.maxed
 				then T.ui.chests.maxed
-				else string.format(T.ui.chests.progress, whole(held.count), whole(held.cap)),
-			maxed = maxed,
+				else string.format(T.ui.chests.progress, whole(state.count), whole(state.cap)),
+			maxed = state.maxed,
 			color = rarityColor(item.oneIn),
 		})
 	end
 	return {
 		title = T.ui.chests.title,
 		strikes = string.format(T.ui.chests.strikes, short(math.floor(num(den.strikes, 0) + EPS))),
-		rows = rows,
+		rows = ChestBoard.lootRows(rows),
 		moneyPerStrike = string.format(
 			T.ui.chests.moneyPerStrike,
 			short(num(den.moneyPerStrike, 0))
@@ -513,10 +609,11 @@ end
 
 export type BonusRow = { name: string, value: string, active: boolean }
 
---- The bonus page of the Smugglers' Den: `finds` the multipliers the items found
---- give (luck, jetons, money), `tree` what the owned skill-tree nodes give the
---- den (strike speed, luck, jetons, money). `value` is "x1.5"; `active` is
---- whether it is above x1. nil when the snapshot has no `smugglersDen`.
+--- The bonus page of the chest room (rule 117: only what matters): `finds`
+--- the three totals the items found give, Money/s, Luck, Jetons, in that
+--- order (ChestBoard.bonusLines). `value` is "x1.5"; `active` is whether it
+--- is above x1. `tree` stays empty and `treeTitle` blank: the tree's plates
+--- say what they give. nil when the snapshot has no `smugglersDen`.
 export type DenBonuses = {
 	title: string,
 	findsTitle: string,
@@ -526,53 +623,27 @@ export type DenBonuses = {
 	footer: string,
 }
 
--- 1.5 -> "1.5", 2 -> "2", 1.25 -> "1.25": at most two decimals, no trailing zero
-local function multText(value: number): string
-	local text = string.format("%.2f", value)
-	text = string.gsub(text, "0+$", "")
-	text = string.gsub(text, "%.$", "")
-	return string.format(T.ui.chests.bonuses.value, text)
-end
-
-local function bonusRow(name: string, value: any): BonusRow
-	local v = num(value, 1)
-	if v < 1 then
-		v = 1
-	end
-	return { name = name, value = multText(v), active = v > 1 + EPS }
-end
-
 function QuaisView.denBonuses(snap: any): DenBonuses?
 	local den = tbl(snap).smugglersDen
 	if type(den) ~= "table" then
 		return nil
 	end
 	local B = T.ui.chests.bonuses
-	local mult = tbl(den.mult)
-	local owned: { [string]: boolean } = {}
-	for key, value in tbl(tbl(tbl(snap).tree).owned) do
-		if type(value) == "string" then
-			owned[value] = true
-		elseif type(key) == "string" and value == true then
-			owned[key] = true
-		end
+	local finds: { BonusRow } = {}
+	for _, line in ChestBoard.bonusLines(den.mult) do
+		table.insert(finds, {
+			name = (B :: any)[line.key],
+			value = string.format(B.value, line.text),
+			active = line.active,
+		})
 	end
-	local effects = Arbre.effectsOf(owned)
 	return {
 		title = B.title,
 		findsTitle = B.finds,
-		treeTitle = B.tree,
+		treeTitle = "",
 		footer = B.footer,
-		finds = {
-			bonusRow(B.luck, mult.luck),
-			bonusRow(B.jetons, mult.jetons),
-			bonusRow(B.money, mult.money),
-		},
-		tree = {
-			bonusRow(B.speed, effects.strikeSpeed),
-			bonusRow(B.luck, effects.strikeLuck),
-			bonusRow(B.money, effects.moneyMult),
-		},
+		finds = finds,
+		tree = {},
 	}
 end
 
@@ -653,6 +724,18 @@ local EFFECTS: { [string]: (level: number) -> string } = {
 	end,
 	titresVitesse = function(level)
 		return secondsText(Titres.rollInterval(level))
+	end,
+	-- the chest room's upgrades (rule 87), each on its own (the tree and the
+	-- rebirths stack on top)
+	denLoot = function(level)
+		return string.format(T.ui.rollsPerHit, plain(DenUpgrades.rollsPerHit(level)))
+	end,
+	denSpeed = function(level)
+		local base = QuaisTuning.SmugglersDen.strikeInterval
+		return secondsText(DenUpgrades.interval(base, DenUpgrades.speedFactor(level)))
+	end,
+	denLuck = function(level)
+		return multiplierText(DenUpgrades.luckFactor(level))
 	end,
 }
 
@@ -821,7 +904,11 @@ function QuaisView.panel(snap: any): Panel
 			table.insert(rows, nodeRow(s, node))
 		end
 	elseif room == "den" then
-		rows = chestsRows(s)
+		-- its 3 upgrades (rule 87), then the chest's lines
+		rows = buttonRows(s, room)
+		for _, row in chestsRows(s) do
+			table.insert(rows, row)
+		end
 	else
 		local boss = QuaisView.boss(s)
 		local row = infoRow("boss", T.panel.boss, boss.status)
@@ -951,14 +1038,14 @@ end
 
 -- Boss -----------------------------------------------------------------------------
 
---- The boss bar and its buttons (shown in the boss room).
+--- The boss bar and its Fight button (shown in the boss room). No countdown
+--- after a loss: the Fight button is back at once (rule 76).
 function QuaisView.boss(snap: any): BossView
 	local s = tbl(snap)
 	local b = tbl(s.boss)
 	local visible = s.room == "boss"
 	local active = b.active == true
 	local defeated = b.defeated == true
-	local restartIn = math.max(0, num(b.restartIn, 0))
 	local hitCooldown = math.max(0, num(b.hitCooldown, 0))
 	local lives = math.max(0, math.floor(num(b.lives, QuaisTuning.Boss.lives) + EPS))
 	local status
@@ -966,53 +1053,56 @@ function QuaisView.boss(snap: any): BossView
 		status = T.boss.defeated
 	elseif active then
 		status = string.format(T.boss.fighting, lives)
-	elseif restartIn > EPS then
-		status = string.format(T.boss.restart, math.ceil(restartIn - EPS))
 	else
 		status = T.boss.ready
 	end
 	return {
 		visible = visible,
+		active = active,
+		name = QuaisWorldLayout.boss.name,
 		hpFraction = math.clamp(num(b.hpFraction, if defeated then 0 else 1), 0, 1),
+		hpText = string.format(T.boss.hp, textOf(b.hp), textOf(b.maxHp)),
 		lives = lives,
+		maxLives = QuaisTuning.Boss.lives,
 		status = status,
-		canStart = visible and not active and not defeated and restartIn <= EPS,
+		canStart = visible and not active and not defeated,
 		canHit = active and hitCooldown <= EPS,
+		defeated = defeated,
 	}
 end
 
 -- Titles ---------------------------------------------------------------------------
 
---- The titles inventory: two slots; a title is equipped from those drawn.
+--- The titles inventory: ONE title worn (rule 84), chosen from those drawn;
+--- equipping another owned one replaces it, so every owned title that is not
+--- worn can be equipped. An older list of two counts its first only.
 --- `calfat` (pickupSpeedMult) shows no effect: it has none in this lot.
 function QuaisView.titles(snap: any): TitlesView
 	local titles = tbl(tbl(snap).titles)
 	local owned = stringSet(titles.owned)
-	local equipped = stringSet(titles.equipped)
-	local equippedCount = 0
-	for _, entry in QuaisTuning.Titres.list do
-		if equipped[entry.id] then
-			equippedCount += 1
-		end
-	end
+	local wornList = Titres.worn(if type(titles.equipped) == "table" then titles.equipped else {})
+	local equipped = stringSet(wornList)
+	local equippedCount = #wornList
+	local wornId = wornList[1]
+	local header = if wornId
+		then string.format(T.ui.worn, (T.titles :: any)[wornId] or wornId)
+		else T.ui.noneWorn
 	local ownedRows: { TitleRow } = {}
 	local all: { TitleRow } = {}
 	for _, entry in QuaisTuning.Titres.list do
-		local key = entry.effect.key
-		local label = (T.effects :: any)[key]
-		local effect = if key == "pickupSpeedMult" or label == nil
-			then nil
-			else string.format(T.titlesView.effect, label, decimal(entry.effect.value))
+		local effect = joinedBonus(entry.id, T.effects, T.titlesView.effect)
 		local isOwned = owned[entry.id] == true
 		local isEquipped = isOwned and equipped[entry.id] == true
 		local row: TitleRow = {
 			id = entry.id,
 			name = (T.titles :: any)[entry.id] or entry.id,
 			odds = string.format(T.titlesView.odds, grouped(entry.oneIn)),
+			rarity = entry.rarity,
+			color = titleColor(entry),
 			effect = effect,
 			owned = isOwned,
 			equipped = isEquipped,
-			canEquip = isOwned and not isEquipped and equippedCount < SLOTS,
+			canEquip = isOwned and not isEquipped,
 			canUnequip = isEquipped,
 		}
 		table.insert(all, row)
@@ -1020,7 +1110,36 @@ function QuaisView.titles(snap: any): TitlesView
 			table.insert(ownedRows, row)
 		end
 	end
-	return { owned = ownedRows, all = all, equippedCount = equippedCount, slots = SLOTS }
+	return {
+		owned = ownedRows,
+		all = all,
+		equippedCount = equippedCount,
+		slots = SLOTS,
+		header = header,
+	}
+end
+
+--- The worn title of the Player attribute (QuaisTuning.Titres.wornAttribute)
+--- as it shows over the head: nil for nil, a non-string or an unknown id. One
+--- line (rule 92): the name, two spaces, the odds, drawn in one rarity look.
+function QuaisView.headTitle(titleId: any): HeadTitle?
+	if type(titleId) ~= "string" then
+		return nil
+	end
+	for _, entry in QuaisTuning.Titres.list do
+		if entry.id == titleId then
+			local name = (T.titles :: any)[entry.id] or entry.id
+			local odds = titleOdds(entry)
+			return {
+				id = entry.id,
+				name = name,
+				rarity = entry.rarity,
+				odds = odds,
+				line = `{name}  {odds}`,
+			}
+		end
+	end
+	return nil
 end
 
 -- Tree plates ----------------------------------------------------------------------
@@ -1069,6 +1188,7 @@ end
 export type TitlesIndexCell = {
 	name: string,
 	color: Color, -- the colour of its rarity
+	rarity: string, -- "Epic": the Common to Cosmic ladder
 	odds: string, -- "1/50", "Common" for the first
 	count: string, -- "x41": times rolled
 	found: boolean,
@@ -1077,13 +1197,42 @@ export type TitlesIndexCell = {
 export type TitlesIndex = {
 	title: string,
 	found: string, -- "2/6 found"
-	cells: { TitlesIndexCell }, -- one per title, in roulette order
+	-- one per title, sorted by rarity (Common first, Cosmic last; within a
+	-- rarity the most common first): the reading order of the board
+	cells: { TitlesIndexCell },
+	columns: number, -- TITLES_INDEX_COLUMNS
+	rows: number, -- cells per column: the fullest column
+	-- the board's slots row by row (its Cell1, Cell2, ... left to right, then
+	-- the next row): the index in `cells` shown there, 0 for an empty slot.
+	-- The cells fill column by column, each top to bottom (rule 90b)
+	slots: { number },
 }
+
+--- Columns of the titles index board (its Cell1..CellN, 3 a row).
+QuaisView.TITLES_INDEX_COLUMNS = 3
+
+--- Rule 90b: the board's slots, row by row, given `count` cells filled
+--- column by column (each column top to bottom, then the next one) over
+--- `columns` columns: slot -> cell index, 0 when empty. Also the rows.
+function QuaisView.columnSlots(count: number, columns: number): ({ number }, number)
+	local n = math.max(0, math.floor(num(count, 0)))
+	local c = math.max(1, math.floor(num(columns, 1)))
+	local rows = math.ceil(n / c)
+	local slots: { number } = {}
+	for row = 1, rows do
+		for column = 1, c do
+			local index = (column - 1) * rows + row
+			table.insert(slots, if index <= n then index else 0)
+		end
+	end
+	return slots, rows
+end
 
 --- The titles index of the titres room's wall board: every title with its
 --- rarity colour and odds, how many times it was rolled ("xN", from
 --- `snap.titles.rolls`, a map title id -> count, x0 when absent) and the N/M
---- found line.
+--- found line. Sorted by rarity, laid out column by column so the best end
+--- in the last column (rule 90b).
 function QuaisView.titlesIndex(snap: any): TitlesIndex
 	local s = tbl(snap)
 	local B = T.titlesIndex
@@ -1092,7 +1241,21 @@ function QuaisView.titlesIndex(snap: any): TitlesIndex
 	local rolls = if type(titles.rolls) == "table" then titles.rolls else nil
 	local cells: { TitlesIndexCell } = {}
 	local found = 0
-	for _, entry in QuaisTuning.Titres.list do
+	local entries = table.clone(QuaisTuning.Titres.list)
+	local position: { [any]: number } = {}
+	for i, entry in entries do
+		position[entry] = i
+	end
+	table.sort(entries, function(a, b)
+		local ra, rb = titleRarity(a).order, titleRarity(b).order
+		if ra ~= rb then
+			return ra < rb
+		elseif a.oneIn ~= b.oneIn then
+			return a.oneIn < b.oneIn
+		end
+		return position[a] < position[b]
+	end)
+	for _, entry in entries do
 		local isOwned = owned[entry.id] == true
 		if isOwned then
 			found += 1
@@ -1100,7 +1263,8 @@ function QuaisView.titlesIndex(snap: any): TitlesIndex
 		local count = string.format(B.times, whole(num(if rolls then rolls[entry.id] else 0, 0)))
 		table.insert(cells, {
 			name = (T.titles :: any)[entry.id] or entry.id,
-			color = rarityColor(entry.oneIn),
+			color = titleColor(entry),
+			rarity = entry.rarity,
 			odds = if entry.oneIn <= 1
 				then B.common
 				else string.format(B.odds, QuaisView.shortCount(entry.oneIn)),
@@ -1108,10 +1272,14 @@ function QuaisView.titlesIndex(snap: any): TitlesIndex
 			found = isOwned,
 		})
 	end
+	local slots, rows = QuaisView.columnSlots(#cells, QuaisView.TITLES_INDEX_COLUMNS)
 	return {
 		title = B.title,
 		found = string.format(B.foundLine, found, #cells),
 		cells = cells,
+		columns = QuaisView.TITLES_INDEX_COLUMNS,
+		rows = rows,
+		slots = slots,
 	}
 end
 
@@ -1135,6 +1303,22 @@ local function upgradeOf(s: { [any]: any }, id: string): TitleUpgrade
 		end
 	end
 	return { id = id, level = row.level or "", effect = effect, row = row }
+end
+
+--- The three upgrades of the chest room (rule 87), as its wall board shows
+--- them (reference 99): More Loot (denLoot), Faster Hits (denSpeed) and Chest
+--- Luck (denLuck), each with its name (row.label), its level "n/max", what it
+--- gives now (effect) and the row for its buy button (price, or MAX:
+--- row.state == "maxed").
+function QuaisView.chestUpgrades(
+	snap: any
+): { loot: TitleUpgrade, speed: TitleUpgrade, luck: TitleUpgrade }
+	local s = tbl(snap)
+	return {
+		loot = upgradeOf(s, "denLoot"),
+		speed = upgradeOf(s, "denSpeed"),
+		luck = upgradeOf(s, "denLuck"),
+	}
 end
 
 --- The two upgrades of the titres room, as the wall panel shows them: Luck
@@ -1224,15 +1408,68 @@ function QuaisView.rebirthConfirm(snap: any): RebirthConfirm
 end
 
 --- The rebirth door behind the boss: shut until the boss of the run is beaten
---- (and for good once a rebirth was done), its plate showing the price.
+--- (and for good once a rebirth was done). It costs nothing: the key the
+--- boss drops opens it (rule 67), so its plate asks for the key, not money.
 function QuaisView.rebirthDoorLook(snap: any): RebirthDoorLook
 	local _, r = rebirthParts(snap)
 	local open = r.doorOpen == true
 	return {
 		state = if open then "open" else "locked",
-		price = string.format(T.rebirth.doorPrice, textOf(r.price)),
+		price = T.rebirth.doorKey,
 		hint = if open then "" else T.reasons.boss,
 	}
+end
+
+export type RecapView = {
+	title: string,
+	lostTitle: string,
+	lost: { string },
+	gainedTitle: string,
+	gained: { string },
+}
+
+--- The recap board of the rebirth room (rule 67): what a rebirth takes and
+--- what it gives, its numbers from QuaisTuning.Rebirth.
+function QuaisView.rebirthRecap(): RecapView
+	local R = T.recap
+	local tuning = QuaisTuning.Rebirth
+	return {
+		title = R.title,
+		lostTitle = R.lostTitle,
+		lost = table.clone(R.lost),
+		gainedTitle = R.gainedTitle,
+		gained = {
+			string.format(R.money, plain(tuning.moneyMultiplier)),
+			string.format(R.crates, plain(tuning.cratesMultiplier)),
+			string.format(R.chestLuck, plain(tuning.luckPerRebirth * 100), plain(tuning.luckCap)),
+			R.titles,
+		},
+	}
+end
+
+export type NextZoneView = { name: string, status: string, price: string }
+
+--- The sign on the shut doorway to the next zone's stairs (rule 67): its
+--- name and the price of its first step, zone 1's last step times
+--- QuaisTuning.NextZone.priceMultiplier.
+function QuaisView.nextZone(): NextZoneView
+	local Z = QuaisTuning.NextZone
+	local stairs = QuaisTuning.Stairs
+	local first = BigNum.mulN(Pricing.stairCost(stairs.total, stairs.flights), Z.priceMultiplier)
+	return {
+		name = Z.name,
+		status = T.nextZone.soon,
+		price = string.format(T.nextZone.price, BigNum.format(first)),
+	}
+end
+
+--- The number over Ronce for one hit (a `boss_hit` notice, rule 66): "-1.2M",
+--- nil for any other notice.
+function QuaisView.bossDamage(notice: any): string?
+	if type(notice) ~= "table" or notice.kind ~= "boss_hit" or type(notice.text) ~= "string" then
+		return nil
+	end
+	return string.format(T.boss.damage, notice.text)
 end
 
 -- Title reel -----------------------------------------------------------------------
@@ -1240,7 +1477,8 @@ end
 export type ReelCard = {
 	id: string,
 	name: string,
-	color: Color, -- the colour of its rarity, as on the loot pages
+	color: Color, -- the colour of its rarity (the kit's Common to Cosmic ladder)
+	rarity: string, -- "Rare"
 	effect: string, -- "Money x1.1"
 	odds: string, -- "1 in 50"
 	oneIn: number,
@@ -1267,18 +1505,13 @@ function QuaisView.reel(snap: any): ReelView
 	local R = T.reel
 	local cards: { ReelCard } = {}
 	for _, entry in QuaisTuning.Titres.list do
-		local key = entry.effect.key
-		local label = (R.effects :: any)[key]
 		table.insert(cards, {
 			id = entry.id,
 			name = (T.titles :: any)[entry.id] or entry.id,
-			color = rarityColor(entry.oneIn),
-			effect = if key == "pickupSpeedMult" or label == nil
-				then R.noEffect
-				else string.format(R.effect, label, decimal(entry.effect.value)),
-			odds = if entry.oneIn <= 1
-				then "Common"
-				else string.format(R.odds, grouped(entry.oneIn)),
+			color = titleColor(entry),
+			rarity = entry.rarity,
+			effect = joinedBonus(entry.id, R.effects, R.effect) or R.noEffect,
+			odds = titleOdds(entry),
 			oneIn = entry.oneIn,
 		})
 	end
@@ -1311,6 +1544,94 @@ function QuaisView.refusal(reason: any): string
 		end
 	end
 	return T.notices.refused
+end
+
+-- Daily reward and friends (rule 95) ---------------------------------------------
+
+export type DailyTileState = "claimed" | "claim" | "wait" | "locked"
+
+export type DailyTile = {
+	day: number,
+	label: string, -- "DAY 3"
+	money: string, -- "$1.2K"
+	jetons: string, -- "+40 jetons"
+	state: DailyTileState, -- the button: CLAIMED, CLAIM, a countdown, LOCKED
+	button: string, -- the button's text
+}
+
+export type DailyView = {
+	tiles: { DailyTile },
+	ready: boolean, -- a day can be claimed now
+	day: number, -- the day the next claim gives
+	pill: string, -- RichText: "Day 3 is ready!" or "Next reward in 05:12:33"
+}
+
+--- "05:12:33" from seconds (whole, never below 0).
+function QuaisView.clock(seconds: number): string
+	local left = math.max(0, math.ceil(num(seconds, 0) - EPS))
+	local h = left // 3600
+	local m = (left % 3600) // 60
+	return string.format("%02d:%02d:%02d", h, m, left % 60)
+end
+
+--- The daily calendar of the snapshot: one tile per day. A day already
+--- claimed shows CLAIMED; the day due shows CLAIM when it is ready, else its
+--- countdown; the others LOCKED. A missing or broken calendar reads as never
+--- claimed.
+function QuaisView.daily(snap: any): DailyView
+	local D = T.ui.daily
+	local daily = tbl(tbl(snap).daily)
+	local rewards = tbl(daily.rewards)
+	local day = math.clamp(math.floor(num(daily.day, 1)), 1, 7)
+	local claimed = math.clamp(math.floor(num(daily.claimed, 0)), 0, 7)
+	local ready = daily.ready == true
+	local readyIn = math.max(0, num(daily.readyIn, 0))
+	local tiles: { DailyTile } = {}
+	for d = 1, 7 do
+		local reward = tbl(rewards[d])
+		local jetons = amountOf(reward.jetons) or 0
+		local state: DailyTileState = if d <= claimed and not (ready and d == day)
+			then "claimed"
+			elseif d == day then (if ready then "claim" else "wait")
+			else "locked"
+		local button = if state == "claimed"
+			then D.claimed
+			elseif state == "claim" then D.claim
+			elseif state == "wait" then QuaisView.clock(readyIn)
+			else D.locked
+		tiles[d] = {
+			day = d,
+			label = string.format(D.day, d),
+			money = string.format(D.money, textOf(reward.money)),
+			jetons = string.format(D.jetons, BigNum.format(BigNum.new(jetons))),
+			state = state,
+			button = button,
+		}
+	end
+	return {
+		tiles = tiles,
+		ready = ready,
+		day = day,
+		pill = if ready
+			then string.format(D.ready, day)
+			else string.format(D.nextIn, QuaisView.clock(readyIn)),
+	}
+end
+
+export type FriendsView = { count: number, max: number, percent: number, text: string }
+
+--- The friends badge: "Friends 3/5  +15% luck" (counted by the server).
+function QuaisView.friends(snap: any): FriendsView
+	local f = tbl(tbl(snap).friends)
+	local max = math.max(0, math.floor(num(f.max, QuaisTuning.Friends.max)))
+	local count = math.clamp(math.floor(num(f.count, 0)), 0, max)
+	local percent = math.max(0, math.floor(num(f.percent, 0)))
+	return {
+		count = count,
+		max = max,
+		percent = percent,
+		text = string.format(T.ui.friends, count, max, percent),
+	}
 end
 
 --- The French text of a Notice; nil for an unknown kind.

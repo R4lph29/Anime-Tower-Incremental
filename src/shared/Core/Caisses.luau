@@ -25,10 +25,14 @@ local function clampLevel(level: number, maxLevel: number): number
 	return math.min(maxLevel, math.floor(level))
 end
 
---- Jetons de quai earned per crate at a given valeur level.
+--- Jetons de quai earned per crate at a given valeur level: baseJetons x
+--- growth^level, rounded to a whole number (rule 89: each level shows a
+--- bigger number, 3, 4, 5, 7, 9, 11 ... thousands at the max).
 function Caisses.jetonsPerCrate(valueLevel: number): number
 	local config = Tuning.valeur
-	return config.baseJetons * config.growth ^ clampLevel(valueLevel, config.maxLevel)
+	return math.floor(
+		config.baseJetons * config.growth ^ clampLevel(valueLevel, config.maxLevel) + 0.5
+	)
 end
 
 --- Seconds between two crate spawns; 1.5 s at level 0, 0.3 s floor. Rounded
@@ -90,17 +94,13 @@ function Caisses.groundCapacity(): number
 	return columns * rows
 end
 
---- The crates of `rebirths` rebirths, with `maxAlive` the crates alive at once
---- before them: `count` x more crates (as many alive at once, spawning count x
---- as often), as far as the crate area holds them (groundCapacity), and each
---- crate worth `value` x its jetons, so count x value is always
---- rebirthMultiplier(rebirths): the jetons per second grow by exactly that.
-function Caisses.crowd(maxAlive: number, rebirths: number?): (number, number)
-	local factor = Caisses.rebirthMultiplier(rebirths)
-	local alive = if maxAlive == maxAlive and maxAlive >= 1 then math.floor(maxAlive) else 1
-	local room = math.max(1, math.floor(Caisses.groundCapacity() / alive))
-	local count = math.min(factor, room)
-	return count, factor / count
+--- What one crate is worth after `rebirths` rebirths, in times its jetons
+--- (rule 88): the whole rebirth crate bonus goes on the value, never on the
+--- number of crates. A rebirth brings the crates on the ground and their spawn
+--- interval back to a fresh run's (maxAlive, spawnInterval: the tree and the
+--- buttons, which a rebirth resets), each one worth rebirthMultiplier x.
+function Caisses.crateWorth(rebirths: number?): number
+	return Caisses.rebirthMultiplier(rebirths)
 end
 
 return Caisses

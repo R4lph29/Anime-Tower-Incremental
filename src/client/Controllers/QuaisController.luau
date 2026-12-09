@@ -36,6 +36,8 @@ local destroyed = false
 QuaisController.Changed = trove:Add(Signal.new())
 -- Fired with a French text for the toast.
 QuaisController.Toast = trove:Add(Signal.new())
+-- Fired with every notice of the server as it came (the boss HUD's hit numbers).
+QuaisController.Notices = trove:Add(Signal.new())
 -- The single Trove of the Quais interface.
 QuaisController.Trove = trove
 -- The ScreenGui `QuaisHUD`, set in KnitInit.
@@ -183,13 +185,12 @@ function QuaisController:KnitStart()
 		QuaisController.Changed:Fire(snap)
 	end))
 	trove:Add(service.Notice:Connect(function(notice: any)
+		QuaisController.Notices:Fire(notice)
+		if type(notice) == "table" and notice.kind == "title" then
+			return -- the Titles menu badge receives the notice instead
+		end
 		local text = QuaisView.notice(notice)
-		if text and notice.kind == "title" then
-			-- the reel keeps the title back until it stops
-			if not Knit.GetController("QuaisReelController"):HoldNotice(text) then
-				QuaisController.Toast:Fire(text)
-			end
-		elseif text then
+		if text then
 			QuaisController.Toast:Fire(text)
 		end
 	end))

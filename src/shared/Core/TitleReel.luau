@@ -100,6 +100,28 @@ function TitleReel.newTitles(before: { string }?, now: any): { string }
 	return out
 end
 
+--- The automatic roll a snapshot's `titles` reports (rule 74): its counter
+--- `autoRolls` moved past `seen`, so the titles of the last automatic roll
+--- (`lastAuto`) are returned, a duplicate as well as a new title, for a reel.
+--- Returns those ids (empty when nothing new was rolled) and the counter to
+--- remember. `seen` nil (the first snapshot) only learns; a counter that went
+--- down (a new session) is learnt too. Anything malformed reads as no roll.
+function TitleReel.autoRolled(seen: number?, titles: any): ({ string }, number?)
+	local out: { string } = {}
+	local count = if type(titles) == "table" then titles.autoRolls else nil
+	if type(count) ~= "number" or count ~= count or count < 0 or count == math.huge then
+		return out, seen
+	end
+	if seen ~= nil and count > seen and type(titles.lastAuto) == "table" then
+		for _, id in titles.lastAuto do
+			if type(id) == "string" then
+				table.insert(out, id)
+			end
+		end
+	end
+	return out, count
+end
+
 --- Whether the spin is over `t` seconds after the start.
 function TitleReel.done(plan: Plan, t: number): boolean
 	return t >= plan.duration

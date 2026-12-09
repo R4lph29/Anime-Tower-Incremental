@@ -87,7 +87,10 @@ local AXIS_X = 1.30981
 local SPAN = 8
 local RING = { x0 = AXIS_X - 20, x1 = AXIS_X + 20, z0 = 2, z1 = 50 }
 local LAMP_X = 24 -- the lamp rows, either side of the doorway's axis
-local LAMP_Z = { 10, 26, 42 }
+-- review fix 2026-12-04 (rule 62): the room panel lies on the player's left
+-- wall (local x +34, z -4.2..15.8 here), so the first lamps (z 10) stood in
+-- front of it; the rows start at the next post line, z 18
+local LAMP_Z = { 18, 26, 42 }
 
 -- light (rule 41): the pier lamps and the room's wall lamps. The rows stand
 -- 9 studs from the wall lamps, so the sides would add up: summed over the
@@ -315,6 +318,21 @@ for _, side in { -1, 1 } do
 			end
 		end
 	end
+end
+
+-- the way in (review fix 2026-12-04, rule 62): the empty floor left and right
+-- of the doorway gets a CrateStack and two Barrels on each side, clear of the
+-- way in, of the guide on the left wall (the stack's top 6.2 is under the
+-- guide's foot 6.6) and of the corner pilasters
+for _, side in { 1, -1 } do
+	place(
+		"CrateStack",
+		Vector3.new(AXIS_X + side * 21.2, 0, -14.5),
+		yaw(side > 0 and 0 or 180),
+		false
+	)
+	place("Barrel", Vector3.new(AXIS_X + side * 15.5, 0, -16.5), yaw(15), false)
+	place("Barrel", Vector3.new(AXIS_X + side * 26.3, 0, -16.8), yaw(-25), false)
 end
 
 -- the cargo by the water, back left (local +x)

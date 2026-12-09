@@ -158,7 +158,7 @@ return {
 		assert(count == 10, "a name for an item that does not exist")
 		local ui = QuaisText.ui.chests
 		assert(
-			ui.names[QuaisTuning.SmugglersDen.id] == "Smuggler Chests",
+			ui.names[QuaisTuning.SmugglersDen.id] == "The Smuggler's Chest",
 			"the title of the Chests floor of zone 1"
 		)
 		for _, key in { "strikes", "moneyPerStrike", "odds", "common", "progress", "maxed" } do
@@ -175,14 +175,14 @@ return {
 		-- the English names of the Chests (design, "Noms en jeu")
 		assert(ui.subtitle == "Chests", ui.subtitle)
 		assert(ui.chest == "Smuggler's Chest", ui.chest)
-		assert(ui.title == "Smuggler's Loot", ui.title)
+		assert(ui.title == "Smuggler's Chest", ui.title)
 		assert(string.format(ui.strikes, "5.2K") == "5.2K chests broken", ui.strikes)
 		assert(string.format(ui.moneyPerStrike, "1.2K") == "1.2K money per hit", ui.moneyPerStrike)
 		assert(ui.common == "Common" and ui.maxed == "MAX")
 		assert(string.format(ui.progress, "7", "30") == "7/30", ui.progress)
 		assert(string.format(ui.shiny, "2", "50") == "Shiny 2/50", ui.shiny)
 		assert(ui.currencies.luck == "Luck" and ui.currencies.jetons == "Tokens")
-		assert(QuaisText.rooms.den == "Smugglers' Den")
+		assert(QuaisText.rooms.den == "The Smuggler's Chest")
 		assert(ui.index == "Chest Index" and QuaisText.panel.chestIndex == ui.index, ui.index)
 	end,
 }

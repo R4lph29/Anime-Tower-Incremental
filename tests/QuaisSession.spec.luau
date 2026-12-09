@@ -151,6 +151,22 @@ local function waitCrate(s: Session, rng: any)
 	error("no crate spawned")
 end
 
+-- The crate specs pin arrimeur to one jetons x1.25 line for their body only (as
+-- tests/Income.spec.luau does), so they do not follow the titles' real jetons.
+local function withJetonsTitle(body: () -> ())
+	local entry: any = nil
+	for _, title in QuaisTuning.Titres.list do
+		if title.id == "arrimeur" then
+			entry = title
+		end
+	end
+	local saved = entry.lines
+	entry.lines = { { key = "jetonsMult", value = 1.25 } }
+	local ok, err = pcall(body)
+	entry.lines = saved
+	assert(ok, err)
+end
+
 local function moneyNumber(s: Session): number
 	return BigNum.toNumber(s.money)
 end
@@ -343,7 +359,7 @@ local function playthrough(seed: number): (Session, number, { any })
 		QuaisSession.tick(s, 1, rng)
 		buyStairs()
 		local view = snap()
-		if unlocked(view, "boss") and view.boss.restartIn <= 0 and not view.boss.active then
+		if unlocked(view, "boss") and not view.boss.active then
 			goTo(view, "boss")
 			assert(QuaisSession.startBoss(s))
 			table.insert(snapshots, snap())
@@ -449,7 +465,15 @@ return {
 		local got, expected = measuredRate("den", true)
 		assert(math.abs(got / expected - 1) < 0.02, `{got} vs {expected}`)
 		local registre = measuredRate("registre")
-		assert(got > registre * 1.1, "the strike pays on top of the Registre")
+		-- the strikes pay their fixed amount on top of the Registre (rule 83:
+		-- the items found raise the Registre, not a strike)
+		local s = QuaisSession.new()
+		s.state.arbre = { depart_argent = true, plus_coffres_1 = true }
+		local strikes = BigNum.toNumber(Income.moneyPerStrike(s.state))
+			/ Income.strikeInterval(s.state)
+			* 600
+		assert(got > registre, "the strike pays on top of the Registre")
+		assert(math.abs((got - registre) / strikes - 1) < 0.02, `{got - registre} vs {strikes}`)
 	end,
 
 	["tick money matches Income.perSecond in the Smugglers' Den out of the square"] = function()
@@ -638,10 +662,12 @@ return {
 		end
 		strike(s)
 		local multiplier = Income.moneyMultiplier(s.state)
-		-- the items at MAX raise a strike by their money bonus
+		-- the items at MAX leave a strike at its fixed amount (rule 83) and raise
+		-- the Registre's payout instead (in `multiplier`)
 		local items = Chests.multipliers(QuaisTuning.SmugglersDen, s.state.smugglersDen).money
+		assert(items > 1)
 		local hit = BigNum.toNumber(Income.moneyPerStrike(s.state))
-		assert(math.abs(hit / (QuaisTuning.SmugglersDen.moneyPerStrike * items) - 1) < 1e-9)
+		assert(math.abs(hit / QuaisTuning.SmugglersDen.moneyPerStrike - 1) < 1e-9)
 		QuaisSession.tick(s, 1, constRng(0.5))
 		local expected = QuaisTuning.Income.baseTickMoney * multiplier + hit
 		assert(math.abs(moneyNumber(s) / expected - 1) < 1e-9, `{moneyNumber(s)} vs {expected}`)
@@ -676,12 +702,19 @@ return {
 	end,
 
 	["the chests luck raises the titres luck beyond the button's 4"] = function()
-		-- an rng stuck at 0.000045 draws the amiral (1 in 100 000) only with luck > 4.5
+		-- an rng stuck at 4.5 / its odds draws the amiral only with luck > 4.5
+		local amiralOdds = 0
+		for _, title in QuaisTuning.Titres.list do
+			if title.id == "amiral_des_marees" then
+				amiralOdds = title.oneIn
+			end
+		end
+		local stuck = 4.5 / amiralOdds
 		local s = rich()
 		s.state.titres.chanceLevel = QuaisTuning.Titres.chance.maxLevel
 		enter(s, "titres")
 		assert(QuaisSession.snapshot(s).roll.luck == 4)
-		local _, _, plain = QuaisSession.rollTitle(s, constRng(0.000045))
+		local _, _, plain = QuaisSession.rollTitle(s, constRng(stuck))
 		assert(plain and plain[1] ~= "amiral_des_marees", tostring(plain and plain[1]))
 		s.state.smugglersDen.counts.salt = 30 -- chests luck x1.25: 5
 		-- (x the title now owned, rule 25)
@@ -690,7 +723,7 @@ return {
 			* Titres.ownedLuck(#s.ownedTitles)
 		assert(luck > 4.5 and math.abs(QuaisSession.snapshot(s).roll.luck - luck) < 1e-9)
 		advance(s, 5)
-		local _, _, lucky = QuaisSession.rollTitle(s, constRng(0.000045))
+		local _, _, lucky = QuaisSession.rollTitle(s, constRng(stuck))
 		assert(lucky and lucky[1] == "amiral_des_marees", tostring(lucky and lucky[1]))
 	end,
 
@@ -791,16 +824,18 @@ return {
 	end,
 
 	["a crate pays valeur x the titles jetons multiplier"] = function()
-		local s = QuaisSession.new()
-		reach(s, STEPS.caisses)
-		s.state.caisses.valeur = 10
-		s.ownedTitles = { "arrimeur" }
-		s.state.titres.equipped = { "arrimeur" }
-		enter(s, "caisses")
-		waitCrate(s, newRng(1))
-		assert(QuaisSession.collectCrate(s, s.crates[1].id))
-		local expected = Caisses.jetonsPerCrate(10) * 1.25
-		assert(math.abs(s.jetons - expected) < 1e-9, tostring(s.jetons))
+		withJetonsTitle(function()
+			local s = QuaisSession.new()
+			reach(s, STEPS.caisses)
+			s.state.caisses.valeur = 10
+			s.ownedTitles = { "arrimeur" }
+			s.state.titres.equipped = { "arrimeur" }
+			enter(s, "caisses")
+			waitCrate(s, newRng(1))
+			assert(QuaisSession.collectCrate(s, s.crates[1].id))
+			local expected = Caisses.jetonsPerCrate(10) * 1.25
+			assert(math.abs(s.jetons - expected) < 1e-9, tostring(s.jetons))
+		end)
 	end,
 
 	-- collectCrate (Review Focus 2) ---------------------------------------
@@ -1246,7 +1281,7 @@ return {
 		local s = QuaisSession.new()
 		reach(s, STEPS.arbre)
 		s.money = BigNum.new(1e6)
-		s.jetons = 1000
+		s.jetons = 100000
 		assertRefused(s, "node outside the arbre", function(x)
 			return QuaisSession.buyNode(x, "depart_argent")
 		end)
@@ -1261,7 +1296,7 @@ return {
 			return QuaisSession.buyNode(x, "depart_argent")
 		end)
 		assert(QuaisSession.buyNode(s, "chance_contrebande_1"))
-		assert(s.jetons == 1000 - (Arbre.cost("chance_contrebande_1") :: number))
+		assert(s.jetons == 100000 - (Arbre.cost("chance_contrebande_1") :: number))
 		s.jetons = 10
 		assertRefused(s, "node without jetons", function(x)
 			return QuaisSession.buyNode(x, "argent_jetons_1")
@@ -1343,50 +1378,80 @@ return {
 		assert(#s.ownedTitles == 1 and s.ownedTitles[1] == "docker")
 	end,
 
-	["a new title fills a free slot but never replaces an equipped one"] = function()
+	["a new title is worn when none is, never over the worn one (rule 84)"] = function()
 		local s = rich()
 		enter(s, "titres")
 		assert(QuaisSession.rollTitle(s, constRng(0.99))) -- docker
-		assert(#s.state.titres.equipped == 1)
+		assert(#s.state.titres.equipped == 1 and s.state.titres.equipped[1] == "docker")
 		advance(s, 5)
 		assert(QuaisSession.rollTitle(s, constRng(0.015))) -- arrimeur (1 in 50)
-		assert(#s.state.titres.equipped == 2)
-		local equipped = table.clone(s.state.titres.equipped)
+		assert(table.find(s.ownedTitles, "arrimeur"))
+		assert(
+			#s.state.titres.equipped == 1 and s.state.titres.equipped[1] == "docker",
+			"the worn title must not be replaced by a roll"
+		)
+		-- nothing worn: the next new title is worn
+		assert(QuaisSession.unequipTitle(s, "docker"))
 		advance(s, 5)
 		-- calfat (1 in 400): at the luck of two titles owned, x1.2, 0.0024 < 0.003
 		local _, _, ids = QuaisSession.rollTitle(s, constRng(0.0024))
 		assert(ids and ids[1] == "calfat", tostring(ids and ids[1]))
-		assert(table.find(s.ownedTitles, "calfat"))
-		assert(
-			s.state.titres.equipped[1] == equipped[1] and s.state.titres.equipped[2] == equipped[2],
-			"equipped titles must not be overwritten"
-		)
+		assert(#s.state.titres.equipped == 1 and s.state.titres.equipped[1] == "calfat")
 	end,
 
-	-- Review Focus 5
-	["equipping a third title is refused"] = function()
+	-- Review Focus 5, rule 84: one title worn, equipping another replaces it
+	["equipping another title replaces the worn one"] = function()
 		local s = rich()
 		s.ownedTitles = { "docker", "arrimeur", "calfat" }
-		s.state.titres.equipped = { "docker", "arrimeur" }
-		assertRefused(s, "third title", function(x)
-			return QuaisSession.equipTitle(x, "calfat")
-		end)
 		s.state.titres.equipped = { "docker" }
+		assert(QuaisSession.equipTitle(s, "arrimeur"))
+		assert(#s.state.titres.equipped == 1 and s.state.titres.equipped[1] == "arrimeur")
+		assert(QuaisSession.equipTitle(s, "calfat"))
+		assert(#s.state.titres.equipped == 1 and s.state.titres.equipped[1] == "calfat")
 		assertRefused(s, "title not owned", function(x)
 			return QuaisSession.equipTitle(x, "amiral_des_marees")
 		end)
 		assertRefused(s, "title already equipped", function(x)
-			return QuaisSession.equipTitle(x, "docker")
+			return QuaisSession.equipTitle(x, "calfat")
 		end)
 		assertRefused(s, "unknown title", function(x)
 			return QuaisSession.equipTitle(x, "roi")
 		end)
-		assert(QuaisSession.equipTitle(s, "calfat"))
-		assert(QuaisSession.unequipTitle(s, "docker"))
-		assert(#s.state.titres.equipped == 1 and s.state.titres.equipped[1] == "calfat")
+		-- unequip still works: nothing worn after it
+		assert(QuaisSession.unequipTitle(s, "calfat"))
+		assert(#s.state.titres.equipped == 0)
 		assertRefused(s, "unequip a title not equipped", function(x)
-			return QuaisSession.unequipTitle(x, "docker")
+			return QuaisSession.unequipTitle(x, "calfat")
 		end)
+		assert(QuaisSession.equipTitle(s, "docker"))
+		assert(#s.state.titres.equipped == 1 and s.state.titres.equipped[1] == "docker")
+	end,
+
+	["an older list of two titles keeps only the first (rule 84)"] = function()
+		local s = rich()
+		s.ownedTitles = { "docker", "arrimeur", "calfat" }
+		s.state.titres.equipped = { "docker", "arrimeur" }
+		-- only the first counts and shows
+		assert(deepEqual(QuaisSession.snapshot(s).titles.equipped, { "docker" }))
+		local one = QuaisSession.new()
+		one.state.titres.equipped = { "docker" }
+		assert(
+			BigNum.toNumber(Income.perSecond(s.state, nil))
+				== BigNum.toNumber(Income.perSecond(one.state, nil)),
+			"the second of an old pair adds nothing"
+		)
+		-- the second is not worn: removing it is refused, equipping it replaces
+		assertRefused(s, "unequip the second of an old pair", function(x)
+			return QuaisSession.unequipTitle(x, "arrimeur")
+		end)
+		assert(QuaisSession.equipTitle(s, "arrimeur"))
+		assert(deepEqual(s.state.titres.equipped, { "arrimeur" }))
+		-- a rebirth carries the first only
+		s.state.titres.equipped = { "calfat", "docker" }
+		s.bossDefeated = true
+		s.money = BigNum.mul(QuaisSession.rebirthPrice(0), BigNum.new(2))
+		assert(QuaisSession.rebirth(s))
+		assert(deepEqual(s.state.titres.equipped, { "calfat" }))
 	end,
 
 	["auto roll rolls in the titres while money covers the cost"] = function()
@@ -1404,8 +1469,47 @@ return {
 		assert(#s.ownedTitles >= 1)
 		-- the three rolls the money covered were paid, nothing more
 		assert(moneyNumber(s) < QuaisTuning.Titres.rollCost, tostring(moneyNumber(s)))
-		-- (what is left is under a few seconds of income, not another roll)
-		assert(moneyNumber(s) < QuaisTuning.Income.baseTickMoney * 50, tostring(moneyNumber(s)))
+		-- (what is left is under a few seconds of income, not another roll; the
+		-- worn title multiplies that income)
+		local worn = Titres.effectsOf(s.state.titres.equipped).moneyMult
+		assert(
+			moneyNumber(s) < QuaisTuning.Income.baseTickMoney * 50 * worn,
+			tostring(moneyNumber(s))
+		)
+	end,
+
+	-- rule 74: the snapshot counts the automatic rolls and names the titles of
+	-- the last one, so the client shows every one of them (duplicates too)
+	["each automatic roll is counted in the snapshot with its titles"] = function()
+		local s = rich()
+		enter(s, "titres")
+		s.money = BigNum.new(QuaisTuning.Titres.rollCost * 100)
+		local rng = constRng(0.99) -- always the docker: duplicates after the first
+		QuaisSession.tick(s, 1, rng)
+		assert(
+			QuaisSession.snapshot(s).titles.autoRolls == 0,
+			"no automatic roll while auto is off"
+		)
+		QuaisSession.setAutoRoll(s, true)
+		local interval = Titres.rollInterval(0)
+		local seen = 0
+		for _ = 1, 3 do
+			for _ = 1, math.ceil(interval * 10) do
+				QuaisSession.tick(s, 0.1, rng)
+			end
+			local titles = QuaisSession.snapshot(s).titles
+			assert(titles.autoRolls > seen, `{titles.autoRolls} automatic rolls after {seen}`)
+			assert(#titles.lastAuto == 1 and titles.lastAuto[1] == titles.last)
+			seen = titles.autoRolls
+		end
+		assert(#s.ownedTitles == 1, "the same title each time: duplicates count as rolls")
+		-- a manual roll is not an automatic one
+		QuaisSession.setAutoRoll(s, false)
+		for _ = 1, math.ceil(interval * 10) do
+			QuaisSession.tick(s, 0.1, rng)
+		end
+		assert(QuaisSession.rollTitle(s, rng))
+		assert(QuaisSession.snapshot(s).titles.autoRolls == seen)
 	end,
 
 	["auto roll keeps one roll per interval"] = function()
@@ -1468,7 +1572,9 @@ return {
 		enter(s, "boss")
 		assert(QuaisSession.startBoss(s))
 		local maxHp = QuaisSession.bossMaxHp()
-		local dmg = BossFight.damage(Income.perSecond(s.state, "boss"), maxHp)
+		-- exactly the money per second in the boss room (rule 76)
+		local dmg = BossFight.damage(Income.perSecond(s.state, "boss"))
+		assert(BigNum.ratio(dmg, Income.perSecond(s.state, "boss")) == 1)
 		assert(QuaisSession.bossHit(s))
 		local fight = s.fight :: any
 		local expectedHp = BigNum.sub(maxHp, dmg)
@@ -1480,7 +1586,7 @@ return {
 		assert(QuaisSession.bossHit(s))
 	end,
 
-	["three touches lose the fight, restart only after the delay"] = function()
+	["three touches lose the fight, a new one can start at once"] = function()
 		local s = rich()
 		enter(s, "boss")
 		assert(QuaisSession.startBoss(s))
@@ -1492,14 +1598,7 @@ return {
 		assert(not s.bossDefeated)
 		assertRefused(s, "touched without a fight", QuaisSession.bossTouched)
 		assertRefused(s, "hit without a fight", QuaisSession.bossHit)
-		assertRefused(s, "restart at once", QuaisSession.startBoss)
-		local delay = QuaisTuning.Boss.restartDelay
-		QuaisSession.tick(s, 1, newRng(1))
-		for _ = 1, delay - 2 do
-			QuaisSession.tick(s, 1, newRng(1))
-		end
-		assertRefused(s, "restart one second early", QuaisSession.startBoss)
-		QuaisSession.tick(s, 1, newRng(1))
+		-- no countdown (rule 76): the Fight button works again at once
 		assert(QuaisSession.startBoss(s))
 		local fight = s.fight :: any
 		assert(fight.lives == QuaisTuning.Boss.lives)
@@ -1508,24 +1607,42 @@ return {
 
 	["beating the boss marks it defeated for good"] = function()
 		local s = rich()
-		s.state.registre.rendement = 30
-		s.state.registre.frequence = 8
-		s.state.caisses.boost = 30
+		-- the zone's reference player: the boss's hp is incomeSeconds of his
+		-- money per second, so one hit a second wins in incomeSeconds hits
+		s.state = BossReference.state()
 		enter(s, "boss")
 		assert(QuaisSession.startBoss(s))
 		local hits = 0
-		while s.fight and hits < 100 do
+		local most = QuaisTuning.Boss.incomeSeconds
+		while s.fight and hits < 2 * most do
 			if QuaisSession.bossHit(s) then
 				hits += 1
 			end
 			QuaisSession.tick(s, 1, newRng(1))
 		end
 		assert(s.bossDefeated and s.fight == nil, "hits: " .. hits)
-		assert(hits <= 50)
+		assert(hits <= most + 1, "hits: " .. hits)
 		assertRefused(s, "fight after the win", QuaisSession.startBoss)
 	end,
 
-	["leaving the boss room mid-fight loses it and starts the restart delay"] = function()
+	-- rule 76, no floor: a player at a tenth of the reference income needs ten
+	-- times the hits
+	["a player far under the reference income needs many more hits"] = function()
+		local s = rich()
+		s.state = BossReference.state()
+		enter(s, "boss")
+		assert(QuaisSession.startBoss(s))
+		local full = BigNum.ratio(QuaisSession.bossMaxHp(), Income.perSecond(s.state, "boss"))
+		s.state.registre.rendement = 0
+		s.state.registre.frequence = 0
+		local weak = BigNum.ratio(QuaisSession.bossMaxHp(), Income.perSecond(s.state, "boss"))
+		assert(full <= QuaisTuning.Boss.incomeSeconds + 1e-6, tostring(full))
+		assert(weak > 10 * full, `{weak} hits against {full}`)
+		local _, _, dmg = QuaisSession.bossHit(s)
+		assert(dmg and BigNum.ratio(dmg, Income.perSecond(s.state, "boss")) == 1)
+	end,
+
+	["leaving the boss room mid-fight loses it, a new fight can start on return"] = function()
 		local s = rich()
 		enter(s, "boss")
 		assert(QuaisSession.startBoss(s))
@@ -1533,14 +1650,8 @@ return {
 		assert(QuaisSession.bossTouched(s))
 		enter(s, nil)
 		assert(s.fight == nil and not s.bossDefeated)
-		assert(s.restartIn == QuaisTuning.Boss.restartDelay)
+		assertRefused(s, "a fight from the stairs", QuaisSession.startBoss)
 		enter(s, "boss")
-		assertRefused(s, "restart at once after leaving", QuaisSession.startBoss)
-		local _, reason = QuaisSession.startBoss(s)
-		assert(reason == "cooldown", tostring(reason))
-		advance(s, QuaisTuning.Boss.restartDelay - 1)
-		assertRefused(s, "restart one second early", QuaisSession.startBoss)
-		advance(s, 1)
 		assert(QuaisSession.startBoss(s))
 		local fight = s.fight :: any
 		assert(fight.lives == QuaisTuning.Boss.lives)
@@ -1551,13 +1662,13 @@ return {
 		local s = rich()
 		enter(s, "boss")
 		enter(s, "registre")
-		assert(s.restartIn == 0)
+		assert(s.fight == nil and not s.bossDefeated)
 		enter(s, "boss")
 		assert(QuaisSession.startBoss(s))
 	end,
 
 	-- prices shown == prices charged ---------------------------------------
-	["five one-jeton crates buy the first valeur level"] = function()
+	["five three-jeton crates buy the first valeur level (rule 89)"] = function()
 		local s = QuaisSession.new()
 		reach(s, STEPS.caisses)
 		enter(s, "caisses")
@@ -1573,8 +1684,8 @@ return {
 			end
 		end
 		local snap = QuaisSession.snapshot(s)
-		assert(snap.jetons.text == "5", snap.jetons.text)
-		assert(snap.buttons.valeur.price.text == "5", snap.buttons.valeur.price.text)
+		assert(snap.jetons.text == "15", snap.jetons.text)
+		assert(snap.buttons.valeur.price.text == "15", snap.buttons.valeur.price.text)
 		local ok, reason = QuaisSession.buy(s, "valeur", 1)
 		assert(ok, reason)
 		assert(s.jetons == 0, tostring(s.jetons))
@@ -1829,7 +1940,7 @@ return {
 		reach(s, STEPS.den)
 		local snap = QuaisSession.snapshot(s)
 		local den = snap.smugglersDen
-		assert(den.name == "Smuggler Chests", tostring(den.name))
+		assert(den.name == "The Smuggler's Chest", tostring(den.name))
 		assert(den.striking == false and den.strikes == 0 and den.lastFinds == nil)
 		assert(#den.items == #QuaisTuning.SmugglersDen.items)
 		for i, item in QuaisTuning.SmugglersDen.items do
@@ -1869,19 +1980,21 @@ return {
 	end,
 
 	["a crate pays valeur x the titles jetons x the chests jetons"] = function()
-		local s = QuaisSession.new()
-		reach(s, STEPS.caisses)
-		s.state.caisses.valeur = 10
-		s.ownedTitles = { "arrimeur" }
-		s.state.titres.equipped = { "arrimeur" }
-		s.state.smugglersDen.counts.compass = 20 -- chests jetons x1.25
-		enter(s, "caisses")
-		waitCrate(s, newRng(1))
-		assert(QuaisSession.collectCrate(s, s.crates[1].id))
-		local chests = Chests.multipliers(QuaisTuning.SmugglersDen, s.state.smugglersDen).jetons
-		assert(chests > 1)
-		local expected = Caisses.jetonsPerCrate(10) * 1.25 * chests
-		assert(math.abs(s.jetons - expected) < 1e-9, tostring(s.jetons))
+		withJetonsTitle(function()
+			local s = QuaisSession.new()
+			reach(s, STEPS.caisses)
+			s.state.caisses.valeur = 10
+			s.ownedTitles = { "arrimeur" }
+			s.state.titres.equipped = { "arrimeur" }
+			s.state.smugglersDen.counts.compass = 20 -- chests jetons x1.25
+			enter(s, "caisses")
+			waitCrate(s, newRng(1))
+			assert(QuaisSession.collectCrate(s, s.crates[1].id))
+			local chests = Chests.multipliers(QuaisTuning.SmugglersDen, s.state.smugglersDen).jetons
+			assert(chests > 1)
+			local expected = Caisses.jetonsPerCrate(10) * 1.25 * chests
+			assert(math.abs(s.jetons - expected) < 1e-9, tostring(s.jetons))
+		end)
 	end,
 
 	["a maxed button shows as maxed"] = function()
@@ -1942,7 +2055,7 @@ return {
 		)
 	end,
 
-	["rebirth: resets the run, keeps the titles, the finds and the count"] = function()
+	["rebirth: resets the run and the chest room (rule 85), keeps the titles and the count"] = function()
 		local s = QuaisSession.new()
 		reach(s, TOTAL)
 		s.bossDefeated = true
@@ -1955,10 +2068,11 @@ return {
 		s.state.arbre.depart_argent = true
 		s.state.titres.chanceLevel = 2
 		s.state.titres.vitesseLevel = 1
-		s.ownedTitles = { "t1", "t2" }
-		s.state.titres.equipped = { "t1" }
+		s.ownedTitles = { "docker", "cordier" }
+		s.state.titres.equipped = { "docker" }
 		s.state.smugglersDen.counts.nail = 12
 		s.state.smugglersDen.shiny.nail = 1
+		s.state.denUpgrades = { loot = 2, speed = 3, luck = 4 }
 		s.strikes = 99
 		s.autoRoll = true
 		s.room = "boss"
@@ -1971,14 +2085,18 @@ return {
 		assert(deepEqual(s.state.registre, fresh.state.registre))
 		assert(deepEqual(s.state.caisses, fresh.state.caisses))
 		assert(next(s.state.arbre) == nil, "tree nodes reset")
+		-- the Chance and Roll speed buttons are bought again (owner, 2026-12-08)
 		assert(s.state.titres.chanceLevel == 0 and s.state.titres.vitesseLevel == 0)
 		assert(s.room == nil and s.fight == nil and #s.crates == 0 and not s.striking)
 		-- the boss can be fought again in the new run
 		assert(s.bossDefeated == false)
-		-- kept: the titles (owned and equipped), the chest finds, the count
-		assert(deepEqual(s.ownedTitles, { "t1", "t2" }))
-		assert(deepEqual(s.state.titres.equipped, { "t1" }))
-		assert(s.state.smugglersDen.counts.nail == 12 and s.state.smugglersDen.shiny.nail == 1)
+		-- rule 85: the chest room's finds (counts and shinies) and its upgrades
+		assert(next(s.state.smugglersDen.counts) == nil, "chest counts reset")
+		assert(next(s.state.smugglersDen.shiny) == nil, "chest shinies reset")
+		assert(deepEqual(s.state.denUpgrades, { loot = 0, speed = 0, luck = 0 }))
+		-- kept: the titles (owned and equipped), the count
+		assert(deepEqual(s.ownedTitles, { "docker", "cordier" }))
+		assert(deepEqual(s.state.titres.equipped, { "docker" }))
 		assert(s.strikes == 99 and s.autoRoll == true)
 		assert(s.state.rebirths == 1)
 		-- the money income is now x moneyMultiplier
@@ -2076,62 +2194,127 @@ return {
 		assert(first > 3, "not a one-hit fight before")
 	end,
 
-	["rebirth crates: x3 alive at once and spawning x3 as often, each worth the same"] = function()
+	["rule 87: the chest room's upgrades are bought with money in the den, n/max then MAX"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.den)
+		s.money = BigNum.new(1e6)
+		-- an old save without the table: level 0, and the first buy makes it
+		s.state.denUpgrades = nil
+		local ok, reason = QuaisSession.buy(s, "denLoot", 1)
+		assert(not ok and reason == "wrong_room", tostring(reason))
+		enter(s, "den")
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.buttons.denLoot.level == 0 and snap.buttons.denLoot.room == "den")
+		local before = s.money
+		assert(QuaisSession.buy(s, "denLoot", 1))
+		local c = QuaisTuning.DenUpgrades.loot
+		local paid = BigNum.toNumber(BigNum.sub(before, s.money))
+		local price = BigNum.toNumber(Pricing.upgradeCost(c.baseCost, c.costGrowth, 0))
+		assert(math.abs(paid / price - 1) < 1e-6, tostring(paid))
+		assert(s.state.denUpgrades and s.state.denUpgrades.loot == 1)
+		-- a repeated request pays once
+		ok, reason = QuaisSession.buy(s, "denLoot", 1)
+		assert(not ok and reason == "stale_level")
+		-- buy max: every level up to the cap, then MAX
+		s.money = BigNum.new(1e15)
+		for _, id in { "denLoot", "denSpeed", "denLuck" } do
+			assert(QuaisSession.buyMax(s, id))
+		end
+		snap = QuaisSession.snapshot(s)
+		for _, id in { "denLoot", "denSpeed", "denLuck" } do
+			local b = snap.buttons[id]
+			assert(b.maxed and b.level == b.maxLevel and b.price.text == "MAX", id)
+		end
+		local luckCap = QuaisTuning.DenUpgrades.luck.maxLevel
+		assert(select(2, QuaisSession.buy(s, "denLuck", luckCap + 1)) == "max_level")
+		-- the den's numbers in the snapshot
+		assert(snap.smugglersDen.rollsPerHit == 1 + c.maxLevel)
+		-- Faster Hits alone at max: 1 s -> 0.7 s (rule 101: nothing abusive)
+		assert(math.abs(snap.smugglersDen.strikeInterval - 0.7) < 1e-9)
+		-- no money: refused
+		local poor = QuaisSession.new()
+		reach(poor, STEPS.den)
+		enter(poor, "den")
+		ok, reason = QuaisSession.buy(poor, "denSpeed", 1)
+		assert(not ok and reason == "not_enough_money")
+	end,
+
+	["rule 87: More Loot rolls the chest several times a hit"] = function()
+		local s = QuaisSession.new()
+		reach(s, STEPS.den)
+		enter(s, "den")
+		QuaisSession.setStriking(s, true)
+		s.state.denUpgrades = { loot = 2, speed = 0, luck = 0 }
+		-- a draw of 0.99 finds only the nail (1 in 1) and never a shiny
+		QuaisSession.tick(s, 1, constRng(0.99))
+		assert(s.strikes == 1)
+		assert(s.state.smugglersDen.counts.nail == 3, tostring(s.state.smugglersDen.counts.nail))
+	end,
+
+	["rule 88: after 1 and 2 rebirths the crates on the ground are a fresh run's, worth x3 and x9"] = function()
 		local function run(rebirths: number): (Session, number)
 			local s = QuaisSession.new()
 			s.state.rebirths = rebirths
 			reach(s, STEPS.caisses)
 			enter(s, "caisses")
 			local rng = newRng(1)
-			-- 3 s from an empty ground, 1.5 s between two crates before a rebirth
+			-- 3 s from an empty ground, 1.5 s between two crates
 			for _ = 1, 3 do
 				QuaisSession.tick(s, 1, rng)
 			end
 			return s, #s.crates
 		end
-		local _, before = run(0)
-		local s, after = run(1)
-		assert(before == 2 and after == 6, `{before} -> {after}`)
-		-- the ground fills to 3 x the max alive
+		local fresh, early = run(0)
 		local rng = newRng(2)
 		for _ = 1, 60 do
-			QuaisSession.tick(s, 1, rng)
+			QuaisSession.tick(fresh, 1, rng)
 		end
-		assert(#s.crates == 3 * Caisses.maxAlive(0), tostring(#s.crates))
-		-- each crate worth what it was (the area holds them all)
-		local jetons = s.jetons
-		assert(QuaisSession.collectCrate(s, s.crates[1].id))
-		local got = s.jetons - jetons
-		assert(
-			math.abs(got - Caisses.jetonsPerCrate(0) * Income.jetonsMultiplier(s.state)) < 1e-9,
-			tostring(got)
-		)
-		-- the jetons per second of the caisses: x3
-		local base = QuaisSession.new()
-		assert(
-			math.abs(
-				BigNum.toNumber(Income.jetonsPerSecond(s.state, "caisses"))
-						/ BigNum.toNumber(Income.jetonsPerSecond(base.state, "caisses"))
-					- 3
-			) < 1e-9
-		)
+		local alive = #fresh.crates
+		assert(alive == Caisses.maxAlive(0), tostring(alive))
+		for _, rebirths in { 1, 2 } do
+			local s, spawned = run(rebirths)
+			-- the same spawn pace and the same count on a full ground
+			assert(spawned == early, `{rebirths}: {spawned} vs {early} after 3 s`)
+			rng = newRng(2)
+			for _ = 1, 60 do
+				QuaisSession.tick(s, 1, rng)
+			end
+			assert(#s.crates == alive, `{rebirths}: {#s.crates} alive vs {alive}`)
+			-- each crate worth x3, x9
+			local factor = 3 ^ rebirths
+			local jetons = s.jetons
+			assert(QuaisSession.collectCrate(s, s.crates[1].id))
+			local each = Caisses.jetonsPerCrate(0) * Income.jetonsMultiplier(s.state)
+			local got = s.jetons - jetons
+			assert(math.abs(got / each - factor) < 1e-9, `{rebirths}: x{got / each}`)
+			-- the jetons per second of the caisses: x3, x9
+			assert(
+				math.abs(
+					BigNum.toNumber(Income.jetonsPerSecond(s.state, "caisses"))
+							/ BigNum.toNumber(Income.jetonsPerSecond(fresh.state, "caisses"))
+						- factor
+				) < 1e-9
+			)
+		end
 	end,
 
-	["rebirth crates: past what the area holds, the rest goes into each crate's value"] = function()
+	["rule 88: a rebirth brings the crate count back to the start number plus the tree"] = function()
 		local s = QuaisSession.new()
-		s.state.rebirths = 3 -- x27: 5 x 27 crates do not fit in 80
+		s.state.rebirths = 3
+		s.state.arbre.plus_caisses_1 = true
 		reach(s, STEPS.caisses)
 		enter(s, "caisses")
 		local rng = newRng(3)
 		for _ = 1, 60 do
 			QuaisSession.tick(s, 1, rng)
 		end
-		assert(#s.crates == Caisses.groundCapacity(), tostring(#s.crates))
-		local jetons = s.jetons
-		assert(QuaisSession.collectCrate(s, s.crates[1].id))
-		local each = Caisses.jetonsPerCrate(0) * Income.jetonsMultiplier(s.state)
-		local got = s.jetons - jetons
-		assert(math.abs(got / each - 27 / 16) < 1e-9, tostring(got / each))
+		local bonus = 0
+		for _, node in ArbreLayout do
+			if node.id == "plus_caisses_1" then
+				bonus = node.effect.value
+			end
+		end
+		assert(#s.crates == QuaisTuning.Caisses.baseMaxAlive + bonus, tostring(#s.crates))
 	end,
 
 	["rebirth crates: the snapshot tells the crates multiplier, now and after the next rebirth"] = function()
@@ -2155,55 +2338,37 @@ return {
 		s.state.rebirths = 100 -- money x1e100
 		local snap = QuaisSession.snapshot(s)
 		assert(snap.money.text == "1.50Notg", snap.money.text)
-		-- the rebirth price after 90 rebirths: 1.5e9 x 10^90
+		-- the rebirth price after 90 rebirths: Rebirth.price x 10^90
 		local price = QuaisSession.rebirthPrice(90)
 		sane(price, "rebirth price")
-		assert(price.e == 99 and BigNum.format(price) == "1.50Dtg", BigNum.format(price))
+		local expected = BigNum.mul(BigNum.new(QuaisTuning.Rebirth.price), BigNum.fromParts(1, 90))
+		assert(math.abs(BigNum.ratio(price, expected) - 1) < 1e-9, BigNum.format(price))
+		assert(price.e >= 97 and price.e <= 100, BigNum.format(price))
 		local income = Income.perSecond(s.state, "boss")
 		sane(income, "income")
 		assert(income.e >= 100, `income {BigNum.format(income)}`)
-		-- a hit at that income is a full one, on the zone's boss
+		-- a hit deals the money per second (rule 66) and the zone's boss never
+		-- grows (rule 18b): at that income one hit beats it
 		enter(s, "boss")
 		assert(QuaisSession.startBoss(s))
+		sane(QuaisSession.bossMaxHp(), "boss hp")
 		assert(QuaisSession.bossHit(s))
-		local fight = assert(s.fight)
-		sane(fight.hp, "boss hp")
-		local left = BigNum.ratio(fight.hp, QuaisSession.bossMaxHp())
-		assert(math.abs(left - (1 - QuaisTuning.Boss.fullHitFraction)) < 1e-9, tostring(left))
+		assert(s.bossDefeated and s.fight == nil, "one hit beats the boss")
 	end,
 
 	-- titres: rule 32, the chosen luck, the roll counts ---------------------------
-	["rule 32: one title a roll; the merchant's triple roll gives three for one price"] = function()
+	["rule 32: the triple roll is reserved for later, even for an existing owner"] = function()
 		local s = rich()
 		enter(s, "titres")
-		assert(QuaisSession.snapshot(s).roll.titlesPerRoll == 1)
-		s.money =
-			BigNum.new(QuaisTuning.Merchant.tripleRoll.price + QuaisTuning.Titres.rollCost * 2)
+		local money = s.money
+		local bought, reason = QuaisSession.buyMerchant(s, "tripleRoll")
+		assert(not bought and reason == "unknown")
+		assert(BigNum.toNumber(money) == BigNum.toNumber(s.money))
+		s.merchant.tripleRoll = true
+		local snap = QuaisSession.snapshot(s)
+		assert(snap.roll.titlesPerRoll == 1 and snap.merchant.tripleRoll == nil)
 		local ok, _, ids = QuaisSession.rollTitle(s, newRng(3))
 		assert(ok and ids and #ids == 1)
-		-- the merchant's upgrade: bought once with money, never twice
-		local before = BigNum.toNumber(s.money)
-		assert(QuaisSession.buyMerchant(s, "tripleRoll"))
-		local paid = before - BigNum.toNumber(s.money)
-		assert(math.abs(paid / QuaisTuning.Merchant.tripleRoll.price - 1) < 1e-9, tostring(paid))
-		local again, why = QuaisSession.buyMerchant(s, "tripleRoll")
-		assert(not again and why == "owned")
-		local bad, badWhy = QuaisSession.buyMerchant(s, "nope")
-		assert(not bad and badWhy == "unknown")
-		local snap = QuaisSession.snapshot(s)
-		assert(snap.roll.titlesPerRoll == 3 and snap.merchant.tripleRoll.owned)
-		-- three titles for the price of one roll
-		advance(s, 5)
-		local money = BigNum.toNumber(s.money)
-		local ok3, _, three = QuaisSession.rollTitle(s, newRng(4))
-		assert(ok3 and three and #three == 3)
-		local cost = money - BigNum.toNumber(s.money)
-		assert(math.abs(cost / QuaisTuning.Titres.rollCost - 1) < 1e-6, tostring(cost))
-		-- not enough money for it
-		local poor = rich()
-		poor.money = BigNum.new(QuaisTuning.Merchant.tripleRoll.price - 1)
-		local okPoor, whyPoor = QuaisSession.buyMerchant(poor, "tripleRoll")
-		assert(not okPoor and whyPoor == "not_enough_money")
 	end,
 
 	["the chosen title luck: 1 to the player's luck, clamped, used by the rolls"] = function()

@@ -216,7 +216,7 @@ return {
 		local function effectOf(id: string): string?
 			return rowById(QuaisView.panel(QuaisSession.snapshot(s)).rows, id).effect
 		end
-		assert(effectOf("rendement") == "x1 » x1.075", tostring(effectOf("rendement")))
+		assert(effectOf("rendement") == "x1 » x1.156", tostring(effectOf("rendement")))
 		assert(effectOf("frequence") == "1 s » 0.98 s", tostring(effectOf("frequence")))
 		assert(effectOf("vitesse") == "x1 » x1.1", tostring(effectOf("vitesse")))
 		s.state.registre.frequence = 3
@@ -395,7 +395,7 @@ return {
 			)
 			count += 1
 		end
-		assert(count == 8, tostring(count))
+		assert(count == 11, tostring(count))
 		assert(Icons.rendement.source == "money" and Icons.boost.source == "money")
 		assert(Icons.vitesse.source == "Spin" and Icons.frequence.source == "Teleport")
 		-- the Caisses buttons and the titres upgrades have their own icons (rule 39)
@@ -437,13 +437,35 @@ return {
 
 		local bossPos = nearBoss(-8, 0)
 		QuaisServerLogic.step(ctx, 0.1, bossPos)
-		assert(QuaisServerLogic.request(ctx, 1, bossPos, "StartBoss"))
-		for _ = 1, 3 do
-			QuaisServerLogic.step(ctx, QuaisTuning.Boss.attackInterval, standIn("boss", -15, -15))
+		-- the Fight button starts it (rule 76)
+		assert(QuaisServerLogic.request(ctx, 0.5, bossPos, "StartBoss"))
+		assert(ctx.session.fight ~= nil, "the fight starts")
+		for _ = 1, 100 do
+			if #ctx.boss.attacks >= 1 then
+				break
+			end
+			QuaisServerLogic.step(ctx, 0.1, bossPos)
 		end
 		local snap2 = QuaisServerLogic.snapshot(ctx, bossPos)
 		local attacks = L.attacks(snap2)
 		assert(#attacks == #snap2.world.attacks and #attacks >= 1)
+		local pose = L.boss(snap2)
+		assert(pose ~= nil and pose.clip == snap2.world.boss.clip and pose.x == snap2.world.boss.x)
+		assert(L.boss(snap) == nil, "no fight, no boss pose")
+		assert(
+			L.boss({ world = { boss = { x = 0 / 0, z = 1 } } }) == nil,
+			"a broken spot is dropped"
+		)
+		local mended =
+			L.boss({ world = { boss = { x = 1, z = 2, dirX = 0, dirZ = 0, clipTime = -3 } } })
+		assert(
+			mended ~= nil and mended.dirX == 1 and mended.clip == "arret" and mended.clipTime == 0
+		)
+		-- no dash end or landing spot: where he stands
+		assert(mended ~= nil and mended.toX == 1 and mended.toZ == 2, "to defaults to his spot")
+		assert(
+			pose ~= nil and pose.toX == snap2.world.boss.toX and pose.toZ == snap2.world.boss.toZ
+		)
 		for i, a in attacks do
 			local raw = snap2.world.attacks[i]
 			assert(a.id == raw.id and a.shape == raw.shape and a.x == raw.x and a.z == raw.z)

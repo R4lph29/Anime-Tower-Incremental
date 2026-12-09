@@ -35,7 +35,8 @@
 --   each paying Titres.rollCost). In "den" the player stands in the strike
 --   square and strikes the chest every Income.strikeInterval seconds, as
 --   QuaisSession.tick does: each strike pays Income.moneyPerStrike, then
---   Chests.rollStrike (luck = the tree's strikeLuck only) and Chests.rollShiny
+--   Income.rollsPerHit times Chests.rollStrike (luck = Income.strikeLuck: the
+--   tree x the rebirths x Chest Luck, rules 83 and 87) and Chests.rollShiny
 --   find an item (Chests.applyFind). The finds raise the multipliers Income
 --   reads (money, jetons) and the luck of the title roll (Titres.rollLuck:
 --   the Chance button, capped at x4, times the chests' luck). Every rule is
@@ -51,6 +52,11 @@
 --   The relative gain is always a gain of MONEY income:
 --   * money buttons (rendement, frequence, boost, money tree nodes, more
 --     chests) re-evaluate M with the level + 1;
+--   * the chest room's upgrades (rule 87: denLoot, denSpeed, denLuck), bought
+--     in the den, are valued like the tree's strike plates: the extra money
+--     of faster hits plus the money bonus of the items found faster within
+--     PAYBACK_HORIZON at the den's time share (chestGainRate counts every
+--     roll of a hit);
 --   * jetons have no value of their own, only what they buy. A jetons
 --     producer (valeur, apparition) is worth the money its extra jetons buy:
 --     extra jetons/s x PAYBACK_HORIZON x share of time spent in the caisses,
@@ -86,12 +92,14 @@
 --   (the registre before the den opens).
 -- - Boss: maxHp = BossReference.maxHp() (shared with the game session), the
 --   reference being the most a player can reach (Boss.reference: every button
---   and node at max, the two reference titles, the reference Smugglers' Den
---   counts, Registre income only, room nil). One hit per Boss.hitInterval, damage
---   BossFight.damage(Income.perSecond(state, "boss")),
---   touched with probability Boss.touchChance; a lost fight restarts after
---   Boss.restartDelay seconds. The run ends when the boss is beaten, or after
---   MAX_SECONDS (bossWon = false).
+--   and node at max, the one reference title worn, the reference Smugglers' Den
+--   counts, Registre income only, room nil). The player holds the sword's
+--   button: one hit per Boss.hitInterval, damage exactly
+--   BossFight.damage(Income.perSecond(state, "boss")) (no floor, rule 76),
+--   touched with probability Boss.touchChance; after a lost fight he is put
+--   out of the arena and presses Fight again RETRY_SECONDS later (no restart
+--   countdown in the game, rule 76). The run ends when the boss is beaten, or
+--   after MAX_SECONDS (bossWon = false).
 
 -- selene: allow(incorrect_standard_library_use)
 local BigNum = require("../../src/shared/Core/BigNum")
@@ -120,6 +128,9 @@ local BossFight = require("../../src/shared/Core/BossFight")
 local Income = require("../../src/shared/Core/Income")
 
 -- selene: allow(incorrect_standard_library_use)
+local DenUpgrades = require("../../src/shared/Core/DenUpgrades")
+
+-- selene: allow(incorrect_standard_library_use)
 local Pricing = require("../../src/shared/Core/Pricing")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -143,6 +154,9 @@ export type Result = {
 	bossAttempts: number,
 	-- minute at which each button reached its max level (absent: never)
 	maxedAt: { [string]: number },
+	-- minutes of every purchase of each category, in order (tuning aid: are
+	-- the jetons purchases spread across the run?)
+	buyMinutes: { [string]: { number } },
 	-- longest stretch (minutes) without an upgrade bought, before the boss
 	longestGap: number,
 	-- share of the boss hp taken by one hit at the first fight
@@ -200,13 +214,14 @@ export type Options = {
 	seed: number?, -- shifts every random stream (robustness checks); default 0
 	rebirths: number?, -- rebirths done before this run (Income.rebirthMultiplier)
 	-- what a rebirth keeps from the life before (QuaisSession.rebirth): the
-	-- chest finds, the titles owned and equipped; nil for a first life
+	-- titles owned and equipped; nil for a first life
 	carry: Carry?,
 }
 
---- What a life leaves to the next one after a rebirth (Result.carry).
+--- What a life leaves to the next one after a rebirth (Result.carry): the
+--- titles. The chest room's finds and upgrades start again (rule 85); the
+--- titles room's Chance and Roll speed are bought again (owner, 2026-12-08).
 export type Carry = {
-	smugglersDen: { counts: { [string]: number }, shiny: { [string]: number } },
 	owned: { string },
 	equipped: { string },
 }
@@ -216,6 +231,7 @@ local POLICIES = { ["achat le plus rentable"] = true }
 local MIN_STAY = 20 -- seconds in an earning room before leaving it
 local TELEPORT_SECONDS = 2 -- open the window, click, land on the landing
 local WALK_IN_SECONDS = 4 -- from the landing to where the room is played, at speed x1
+local RETRY_SECONDS = 5 -- a lost fight: walk back into the arena and press Fight
 local PAYBACK_HORIZON = 600 -- a purchase that pays back slower is not worth it
 local SHARE_FLOOR = 0.1 -- smallest time share assumed for a room (or for walking)
 local JETONS_TITLE_WEIGHT = 0.5 -- a jetonsMult title counts for half a moneyMult one
@@ -230,6 +246,13 @@ local TitresTuning = QuaisTuning.Titres
 local IncomeTuning = QuaisTuning.Income
 local BossTuning = QuaisTuning.Boss
 local SmugglersDen = QuaisTuning.SmugglersDen
+
+-- the chest room's buttons (QuaisRequests) and their DenUpgrades id (rule 87)
+local DEN_KEYS: { [string]: DenUpgrades.Upgrade } = {
+	denLoot = "loot",
+	denSpeed = "speed",
+	denLuck = "luck",
+}
 
 -- Lune has no global Random: a seeded LCG (Numerical Recipes constants) with
 -- the NextNumber() contract of a Roblox Random, uniform in [0, 1).
@@ -260,6 +283,7 @@ local function cloneState(q: State): State
 			counts = table.clone(q.smugglersDen.counts),
 			shiny = table.clone(q.smugglersDen.shiny),
 		},
+		denUpgrades = table.clone(q.denUpgrades :: DenUpgrades.Levels),
 		arbre = table.clone(q.arbre),
 		titres = {
 			equipped = table.clone(q.titres.equipped),
@@ -273,35 +297,30 @@ end
 -- Titles ------------------------------------------------------------------
 
 local function titleScore(id: string): number
-	for _, entry in TitresTuning.list do
-		if entry.id == id then
-			if entry.effect.key == "moneyMult" then
-				return entry.effect.value
-			elseif entry.effect.key == "jetonsMult" then
-				return 1 + (entry.effect.value - 1) * JETONS_TITLE_WEIGHT
-			end
-			return 1
+	local score = 1
+	for _, line in Titres.lines(id) do
+		if line.key == "moneyMult" then
+			score *= line.value
+		elseif line.key == "jetonsMult" then
+			score *= 1 + (line.value - 1) * JETONS_TITLE_WEIGHT
 		end
 	end
-	return 1
+	return score
 end
 
--- The (up to) two best owned titles, best first; ties keep the list order.
-local function bestTwo(owned: { string }): { string }
+-- The best owned titles the player can wear (rule 84: one, maxEquipped),
+-- best first; ties keep the list order.
+local function bestWorn(owned: { string }): { string }
 	local sorted = table.clone(owned)
 	table.sort(sorted, function(a, b)
 		return titleScore(a) > titleScore(b)
 	end)
-	local equipped: { string } = {}
-	for _, id in sorted do
-		equipped = Titres.equip(equipped, id, owned)
-	end
-	return equipped
+	return Titres.worn(sorted)
 end
 
-local function pairScore(owned: { string }): number
+local function wornScore(owned: { string }): number
 	local product = 1
-	for _, id in bestTwo(owned) do
+	for _, id in bestWorn(owned) do
 		product *= titleScore(id)
 	end
 	return product
@@ -323,14 +342,14 @@ end
 
 -- Expected relative income gain of one title roll.
 local function rollGain(owned: { string }, luck: number): number
-	local base = pairScore(owned)
+	local base = wornScore(owned)
 	local odds = rollOdds(TitresTuning.list, math.max(1, luck))
 	local gain = 0
 	for i, entry in TitresTuning.list do
 		if odds[i] > 0 and table.find(owned, entry.id) == nil then
 			local with = table.clone(owned)
 			table.insert(with, entry.id)
-			gain += odds[i] * (pairScore(with) / base - 1)
+			gain += odds[i] * (wornScore(with) / base - 1)
 		end
 	end
 	return gain
@@ -338,10 +357,10 @@ end
 
 -- Chests ---------------------------------------------------------------------
 
--- Luck of the strikes: only the tree raises it (the Chance button feeds the
--- title roll only).
+-- Luck of the strikes: the tree's strikeLuck x the rebirths' luck (rule 83; the
+-- Chance button feeds the title roll only).
 local function strikeLuck(q: State): number
-	return Arbre.effectsOf(q.arbre).strikeLuck or 1
+	return Income.strikeLuck(q)
 end
 
 -- Luck of a title roll, as the session computes it.
@@ -369,7 +388,7 @@ local function chestGainRate(q: State): number
 		local after = Chests.applyFind(SmugglersDen, q.smugglersDen, item.id, false)
 		gain += odds[i] * (Chests.multipliers(SmugglersDen, after).money / base - 1)
 	end
-	return gain / Income.strikeInterval(q)
+	return gain * Income.rollsPerHit(q) / Income.strikeInterval(q)
 end
 
 -- Relative income gain per second spent rolling titles.
@@ -419,16 +438,13 @@ local function run(policy: string, options: Options?): Result
 		registre = { rendement = 0, frequence = 0, vitesse = 0 },
 		caisses = { valeur = 0, apparition = 0, boost = 0 },
 		smugglersDen = { counts = {}, shiny = {} },
+		denUpgrades = DenUpgrades.new(),
 		arbre = {},
 		titres = { equipped = {}, chanceLevel = 0, vitesseLevel = 0 },
 		rebirths = if options and options.rebirths then options.rebirths else 0,
 	}
 	local owned: { string } = {}
 	if carry then
-		q.smugglersDen = {
-			counts = table.clone(carry.smugglersDen.counts),
-			shiny = table.clone(carry.smugglersDen.shiny),
-		}
 		q.titres.equipped = table.clone(carry.equipped)
 		owned = table.clone(carry.owned)
 	end
@@ -494,12 +510,16 @@ local function run(policy: string, options: Options?): Result
 		arbre = 0,
 		titresChance = 0,
 		titresVitesse = 0,
+		denLoot = 0,
+		denSpeed = 0,
+		denLuck = 0,
 		titleRolls = 0,
 		stairs = 0,
 		doors = 0,
 	}
 	local timeline: { [string]: number } = {}
 	local maxedAt: { [string]: number } = {}
+	local buyMinutes: { [string]: { number } } = {}
 	local registreOrder: { string } = {}
 	local registreMinutes: { number } = {}
 
@@ -620,6 +640,29 @@ local function run(policy: string, options: Options?): Result
 					moneyCost(QuaisTuning.Registre.vitesse, level),
 					gain
 				)
+			end
+		end
+
+		-- The chest room's upgrades (rule 87), valued like the tree's strike plates
+		if isOpen("den") then
+			for key, id in DEN_KEYS do
+				local level = DenUpgrades.levelOf(q.denUpgrades, id)
+				if not disabled[key] and level < DenUpgrades.maxLevel(id) then
+					local s = cloneState(q);
+					((s.denUpgrades :: any) :: any)[id] = level + 1
+					local gain = (chestGainRate(s) - chestGainRate(q))
+						* PAYBACK_HORIZON
+						* shareOf("den")
+					if id == "speed" then
+						gain += moneyGain(s)
+					end
+					addMoney(
+						key,
+						"den",
+						moneyCost((QuaisTuning.DenUpgrades :: any)[id], level),
+						gain
+					)
+				end
 			end
 		end
 
@@ -763,6 +806,8 @@ local function run(policy: string, options: Options?): Result
 		end
 		local key = c.key
 		purchases[key] += 1
+		buyMinutes[key] = buyMinutes[key] or {}
+		table.insert(buyMinutes[key], t / 60)
 		if firstUpgrade == nil then
 			firstUpgrade = t / 60
 		end
@@ -779,6 +824,11 @@ local function run(policy: string, options: Options?): Result
 			local c2 = q.caisses :: any
 			c2[key] += 1
 			markMax(key, c2[key], Caisses.maxLevel(key :: any))
+		elseif DEN_KEYS[key] then
+			local id = DEN_KEYS[key]
+			local levels = q.denUpgrades :: any
+			levels[id] += 1
+			markMax(key, levels[id], DenUpgrades.maxLevel(id))
 		elseif key == "arbre" then
 			q.arbre[c.node :: string] = true
 		elseif key == "titresChance" then
@@ -807,8 +857,7 @@ local function run(policy: string, options: Options?): Result
 				openedAt[r] = t
 			end
 		end
-		stairHitShares[stairs] =
-			BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
+		stairHitShares[stairs] = BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss")), maxHp)
 		if options and options.trace then
 			print(
 				string.format(
@@ -954,7 +1003,7 @@ local function run(policy: string, options: Options?): Result
 		if not bossStarted then
 			bossStarted = true
 			timeline.boss = t / 60
-			bossHitShare = BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss"), maxHp), maxHp)
+			bossHitShare = BigNum.ratio(BossFight.damage(Income.perSecond(q, "boss")), maxHp)
 			bossIncome = BigNum.toNumber(Income.perSecond(q, nil))
 			bossIncomeDen = BigNum.toNumber(Income.perSecond(q, "den", true))
 			bossState = cloneState(q)
@@ -1020,15 +1069,18 @@ local function run(policy: string, options: Options?): Result
 				strikeClock -= Income.strikeInterval(q)
 				strikes += 1
 				money = BigNum.add(money, Income.moneyPerStrike(q))
-				local id = Chests.rollStrike(SmugglersDen, rngDen, strikeLuck(q), q.smugglersDen)
-				if id then
-					q.smugglersDen = Chests.applyFind(SmugglersDen, q.smugglersDen, id, false)
-					local item = itemOf(id) :: Chests.ChestItem
-					if
-						itemMaxedAt[id] == nil
-						and Chests.countOf(SmugglersDen, q.smugglersDen, id) >= item.cap
-					then
-						itemMaxedAt[id] = t / 60
+				for _ = 1, Income.rollsPerHit(q) do
+					local id =
+						Chests.rollStrike(SmugglersDen, rngDen, strikeLuck(q), q.smugglersDen)
+					if id then
+						q.smugglersDen = Chests.applyFind(SmugglersDen, q.smugglersDen, id, false)
+						local item = itemOf(id) :: Chests.ChestItem
+						if
+							itemMaxedAt[id] == nil
+							and Chests.countOf(SmugglersDen, q.smugglersDen, id) >= item.cap
+						then
+							itemMaxedAt[id] = t / 60
+						end
 					end
 				end
 				for _, shinyId in Chests.rollShiny(SmugglersDen, rngDen, q.smugglersDen) do
@@ -1055,7 +1107,7 @@ local function run(policy: string, options: Options?): Result
 					local id = Titres.roll(rngTitres, luck)
 					if table.find(owned, id) == nil then
 						table.insert(owned, id)
-						q.titres.equipped = bestTwo(owned)
+						q.titres.equipped = bestWorn(owned)
 						dirty = true
 					end
 				end
@@ -1069,7 +1121,7 @@ local function run(policy: string, options: Options?): Result
 				while fight and hitClock >= BossTuning.hitInterval do
 					hitClock -= BossTuning.hitInterval
 					local touched = rngBoss:NextNumber() < BossTuning.touchChance
-					local dmg = BossFight.damage(Income.perSecond(q, "boss"), maxHp)
+					local dmg = BossFight.damage(Income.perSecond(q, "boss"))
 					local result = BossFight.hit(fight, dmg, touched)
 					bossHits += 1
 					if result.outcome == "won" then
@@ -1077,7 +1129,7 @@ local function run(policy: string, options: Options?): Result
 						fight = nil
 					elseif result.outcome == "lost" then
 						fight = nil
-						restartAt = t + BossTuning.restartDelay
+						restartAt = t + RETRY_SECONDS
 					else
 						fight = { lives = result.lives, hp = result.hp }
 					end
@@ -1117,6 +1169,7 @@ local function run(policy: string, options: Options?): Result
 		purchases = purchases,
 		bossAttempts = bossAttempts,
 		maxedAt = maxedAt,
+		buyMinutes = buyMinutes,
 		longestGap = longestGap,
 		bossHitShare = bossHitShare,
 		bossHits = bossHits,
@@ -1132,10 +1185,6 @@ local function run(policy: string, options: Options?): Result
 		bossIncomeDen = bossIncomeDen,
 		moneyAtEnd = BigNum.toNumber(money),
 		carry = {
-			smugglersDen = {
-				counts = table.clone(q.smugglersDen.counts),
-				shiny = table.clone(q.smugglersDen.shiny),
-			},
 			owned = table.clone(owned),
 			equipped = table.clone(q.titres.equipped),
 		},

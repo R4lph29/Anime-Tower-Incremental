@@ -44,12 +44,13 @@ in this order, and a refusal changes nothing:
 | `SetAutoRoll(on)` | boolean | `bad_request` |
 | `SetTitleLuck(value)` | a finite number | `bad_request` (not a finite number). Clamped by the server to 1..`roll.luck`; kept for the session and across a rebirth. Manual and automatic rolls use it (`roll.chosenLuck`). |
 | `BuyMerchant(id)` | a merchant upgrade id (`QuaisTuning.Merchant`, today only `"tripleRoll"`) | `bad_request` (unknown id), `owned` (bought already), `not_enough_money` (price `merchant[id].price`). One-time, money only, bought from anywhere for now (there is no merchant place yet); kept across a rebirth. |
-| `EquipTitle(titleId)` | a title id of `QuaisTuning.Titres.list` | `bad_request`, `not_owned`, `already_equipped`, `full` (two equipped) |
+| `EquipTitle(titleId)` | a title id of `QuaisTuning.Titres.list` | `bad_request`, `not_owned`, `already_equipped`. ONE title is worn (rule 84): equipping another owned title REPLACES the worn one (no `full` any more). The worn title's id is written in the Player attribute `WornTitle` (`QuaisTuning.Titres.wornAttribute`, absent when none), which every client reads to draw it over the head |
 | `UnequipTitle(titleId)` | a title id | `bad_request`, `not_equipped` |
-| `StartBoss()` | none | `wrong_room`, `defeated` (beaten for good), `fighting`, `cooldown` (restart delay after a lost fight: `boss.restartIn`) |
-| `BossHit()` | none | `not_fighting`, `too_far` (root part more than `QuaisTuning.Boss.hitRange` = 12 studs from `QuaisWorld.bossCenter()`), `cooldown` (`boss.hitCooldown`) |
+| `StartBoss()` | none | `wrong_room`, `defeated` (beaten for good), `fighting`, `too_far` (in the boss room but not `QuaisWorldLayout.arena.startInset` inside the arena). The arena's Fight button sends it (rule 76): no fight ever starts on its own, and after a loss it can be sent again at once |
+| (no `BossHit`) | | Since rule 76 the sword hits: a Tool the server gives in the boss room. Its `Activated` / `Deactivated` feed `QuaisServerLogic.swordInput`; the server swings once per `QuaisTuning.Boss.hitInterval` at most (a click once, held repeatedly), hits only within `hitRange` (12 studs from `QuaisWorld.bossCenter()`) and deals the money per second. A `BossHit` request is answered `bad_request` |
 | `Teleport(room)` | a room id | `bad_request` (not one of the six rooms), `no_character`, `fighting` (a boss fight is on), `locked` (`teleport[room]` is false: the room's steps or its door are missing; one rule, `QuaisSession.canTeleport`). On success the server moves the character onto that room's tower landing (`QuaisWorld.landing(room)`); only `(ok, reason)` come back, never a position. |
 | `Ready()` | none | none of its own. Tells the server the client listens: answers `(true)`, delivers the queued notices, then sends one snapshot at once. Calling it again is harmless (one more snapshot). See "The ready handshake" below. |
+| `ClaimDaily()` | none | `bad_request` (any argument: the client never sends a time), `cooldown` (the 24 h since the last claim are not over, counted on the server's `os.time()`). On success a third value is the day claimed (1..7); the day's money and jetons are added (`daily.rewards[day]`). A claim 48 h or more after the last one restarts at day 1; after day 7 the calendar restarts. Kept in the session only (no DataStore yet): lost on rejoin, kept across a rebirth. Rule 95, `Core/Daily`. |
 
 Button ids: `rendement`, `frequence`, `vitesse` (registre, money);
 `valeur`, `apparition`, `boost` (caisses, jetons); `titresChance`,
@@ -194,11 +195,19 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `roll.price` | parts | money per roll |
 | `roll.cooldown` | number | seconds before the next roll |
 | `roll.interval` | number | seconds between rolls |
-| `roll.luck` | number | the player's whole roulette luck: min(4, the Chance button) x the chests' luck x (1 + `QuaisTuning.Titres.ownedLuckStep` (0.02) x titles owned). The top of the luck slider |
+| `roll.luck` | number | the player's whole roulette luck: min(4, the Chance button) x the chests' luck x (1 + `QuaisTuning.Titres.ownedLuckStep` (0.02) x titles owned) x the friends bonus (1 + 0.05 x `friends.count`). The top of the luck slider |
 | `roll.chosenLuck` | number | the luck the rolls use: `SetTitleLuck`'s value clamped to 1..`roll.luck`, or `roll.luck` until one is chosen |
 | `roll.titlesPerRoll` | number | titles one roll gives: 1, or 3 with the merchant's `tripleRoll` |
 | `roll.inCircle` | boolean | the player stands in the titres' roll circle (`QuaisWorld.rollCircle()`, radius 8, floor to 8 studs over it). For the HUD only: `RollTitle` is still checked by room |
 | `autoRoll` | boolean | automatic roll on (rolls only in the titres) |
+| `friends.count` | number | friends of the player in this server that count (0..`friends.max`), counted by the server with `Player:IsFriendsWith` (rule 95); there is no client method to set it |
+| `friends.max` | number | 5 (`QuaisTuning.Friends.max`) |
+| `friends.percent` | number | the luck bonus in whole percent, 5 per friend (0..25). It multiplies `roll.luck` and `smugglersDen.strikeLuck` (rule 95b) |
+| `daily.day` | number | the day (1..7) the next `ClaimDaily` gives |
+| `daily.ready` | boolean | it can be claimed now |
+| `daily.readyIn` | number | seconds before it can (0 when ready) |
+| `daily.claimed` | number | days already claimed in the calendar shown (0..7) |
+| `daily.rewards[d]` | `{ money = parts, jetons = parts + amount }` | what day d pays NOW: the Registre's money per second x `QuaisTuning.Daily.minutes[d]` x 60 (2, 3, 4, 5, 6, 8, 20 minutes), at least 100; the crates pier's jetons per second over the same time, at least 10 |
 | `smugglersDen.name` | string | the Chests floor's display name (`QuaisText.ui.chests.names`) |
 | `smugglersDen.striking` | boolean | the player is in the den and the server says he stands in the strike square: the strikes run (one per `strikeInterval` / the tree's `strikeSpeed`) |
 | `smugglersDen.strikes` | number | strikes done in all ("chests broken") |
@@ -210,8 +219,10 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `tree.buyable` | {string} | node ids buyable now (linked to an owned one) |
 | `tree.prices[nodeId]` | parts + `currency` (+ `amount` for jetons) | price of each node |
 | `titles.owned` | {string} | titles ever drawn |
-| `titles.equipped` | {string} | at most two |
+| `titles.equipped` | {string} | the worn title: at most one (rule 84; an older list of two keeps its first, `Titres.worn`) |
 | `titles.rolls` | `{ [titleId]: number }` | how many times each title was drawn (absent ids: never). Kept across a rebirth |
+| `titles.autoRolls` | number | automatic rolls made so far: when it moves, the roll HUD plays a short reel of `titles.lastAuto` (rule 74), duplicates included. Kept across a rebirth |
+| `titles.lastAuto` | {string} | the titles of the last automatic roll (empty before the first) |
 | `titles.last` | string or absent | the last title drawn (absent before the first roll). Kept across a rebirth |
 | `merchant[id]` | `{ owned, price }` | each merchant upgrade (`tripleRoll`): bought or not, and its money price (parts) |
 | `crates` | {`{ id, golden }`} | the session's alive crates (use `world.crates`, which has positions) |
@@ -219,8 +230,7 @@ price.amount`. A maxed price is `{ m = 0, e = 0, text = "MAX" }`: check
 | `boss.hpFraction` | number 0..1 | boss hp left |
 | `boss.lives` | number | player lives left (3 out of a fight) |
 | `boss.defeated` | boolean | beaten for good |
-| `boss.restartIn` | number | seconds before StartBoss is allowed again |
-| `boss.hitCooldown` | number | seconds before the next BossHit |
+| `boss.hitCooldown` | number | seconds before the next sword hit |
 | `world.inZone` | boolean | character inside the tower room of the Studio place (`QuaisWorld.tower()`) or inside one of its rooms (some lie partly outside that box) (show the jetons HUD only then, spec "Affichage") |
 | `world.crates` | {`{ id, golden, x, y, z }`} | alive crates with the server's position (crate centre, studs) |
 | `world.attacks` | {attack} | boss attacks still telegraphing: |
@@ -460,19 +470,53 @@ The kit (`PlayerGui.UIPack`, built at runtime by the Studio-only script
 `UIPackClient`) gives the Quais interface LOOKS only; it reads and changes
 nothing of the game. The Quais client (`src/client/QuaisUi/Kit.luau`):
 
-- **clones** (never reparents, never edits) `UIPack.Root.HUD.Menu.Inventory`,
-  `.Index` and `.Teleport` into `QuaisHUD.Menu` (left edge, vertically
-  centred), relabels their `Face` TextLabel "Titres", "Index", "Téléport"
-  and wires each `Activated` to the Titres / Index / Téléportation window;
-  the red "!" sits on the Téléport clone. Scripts inside a clone are removed
-  and its `UIScale` reset to 1.
+- **clones** (never reparents, never edits) `UIPack.Root.HUD.Menu.Daily`,
+  `.Inventory`, `.Index`, `.Teleport` and `.Store` into
+  `QuaisHUD.MenuDock.Menu`, relabels their `Face` TextLabel "Daily",
+  "Titles", "Index", "Teleport", "Shop" and wires each `Activated` to its
+  window; a red "!" on Daily (reward ready) and on Teleport. Scripts inside
+  a clone are removed and its `UIScale` reset to 1. Rule 97: a 2 x 3 grid
+  (room for 6) filled column by column from the top left, with a white
+  triangle (`MenuDock.Tiroir`) that slides it off the left edge and back;
+  the money block has the same (`MoneyHud...MoneyDock.Tiroir`, off the
+  right edge), see `src/client/QuaisUi/Drawer.luau`.
+- **the Shop button** (rule 99) wears the user's logo
+  `rbxassetid://98532188147612` and opens the place's own old shop,
+  `PlayerGui.MainHUD.ShopMenu` (the UIverse "Ready to Use HUD Kit" shop:
+  passes, cash and spins cards, the limited offer, the user's CartIcon in
+  its header). `QuaisShopController` builds, clones and edits nothing of it:
+  it waits for `MainHUD.ShopMenu` (10 s at most), opens and closes it by
+  firing its `Open` BindableEvent (the kit's `ShopMenuController` toggles on
+  it; its own X and Escape close it too). The place keeps every MainHUD frame
+  hidden, so on open the controller sets, on the player's copy only,
+  `MainHUD.Enabled = true` and `ShopMenu.Visible = true`, and sets
+  `ShopMenu.Visible = false` again once the kit has hidden its `Frame`.
+  While the shop shows, every other ScreenGui of the player except MainHUD
+  and UIPack is turned off (as a Stud kit menu does, so QuaisHUD and the
+  money bar do not draw over it) and turned back on when it closes; UIPack
+  stays on because its toast stack (`PlayerGui.StackToast`) is where the
+  shop's Buy / Gift messages show (its HUD stays hidden). Opening the shop first
+  closes an open Stud kit menu (`Stud.closeOpen`, then 0.2 s for it to give
+  the screens back); a Stud kit menu opening while the shop shows closes the
+  shop (`Stud.onMenuOpen`), and the screens come back when that menu closes
+  (`Stud.anyOpen`). Buy and Gift go through the kit's own
+  `MainHUD.PanelController` and `HUDConfig.Products` (every Id still 0: Buy
+  shows the kit's red toast "Add the <key> ID in HUDConfig", no prompt;
+  Gift closes the shop and opens the kit's GiftWindow, which lives in
+  `MainHUD.Windows`, a frame the place keeps hidden: nothing shows and the
+  kit's HUDBlur stays at 16 until Escape. Left as the kit and place have it).
+  The Stud UI "Nest Shop" port of rule 98b is removed. The kit
+  product-list window with our placeholder products is the zone 2
+  merchant's (`QuaisMerchantController`, built on its first `:Toggle()`,
+  opened by nothing in zone 1).
 - clones the banknote `ImageLabel` of the kit's money block for the money
   bar (right edge) and kit icons as placeholder art for the room panel's
   columns (`src/client/QuaisUi/Icons.luau`).
 - **hides** `UIPack.Root.HUD` (`Visible = false`, re-applied when the kit
   sets it visible or rebuilds `UIPack`): its money, menu and offers are
   meaningless with its server disabled. Nothing of the kit is destroyed or
-  disabled; `MainHUD`, `Roll` and `AscensionHUD` are not touched.
+  disabled; `MainHUD`, `Roll` and `AscensionHUD` are not touched (except
+  the two runtime switches of the Shop above).
 - waits for the kit at most 10 s per chain, in a spawned task; when the kit
   is absent or late, the menu is three plain text buttons, the money icon a
   plain green square, the column icons plain coloured squares. The kit's
@@ -646,3 +690,34 @@ side, 4 studs outside the border, PointLight 0.4 / 24; the 12 wall lamps 0.4 /
 18), the cargo at the back left (`CrateStack`, 2 `Barrel`) and the mooring at
 the back right (`Bollard`, `RopeCoil`; the winch and the boat moved there).
 Nothing of the client reads them; the crates' positions do not change.
+
+## The server boost (rules 107 and 108, 2026-12-04)
+
+Service `ServerBoostService` (rules in `Core/ServerBoost`, numbers in
+`QuaisTuning.ServerBoost`):
+
+- `Workspace` attribute `ServerBoostEnds`: the end of this server's boost, in
+  `workspace:GetServerTimeNow()` seconds (absent: none yet). A boost runs while
+  `GetServerTimeNow() < ServerBoostEnds`; it replicates, so a client that joins
+  during a boost sees it. x2 on every currency gain and every luck, never more.
+- Signal `Boosted` (server -> every client) `{ name, userId, endsAt }` on each
+  granted purchase: the red banner, the sound, the gold burst on `userId`.
+- `DevBoost()`: STUDIO ONLY, one boost as a purchase gives it; `(false,
+  "refused")` on a live server.
+- Purchases: `MarketplaceService:PromptProductPurchase` of
+  `QuaisTuning.ServerBoost.productId` (0 = not created yet: the button says
+  "Coming soon" and prompts nothing). Receipts go through `ReceiptService`, the
+  one router of the game's code: one `BindReceiptHandler` filtered on its
+  registered product ids (the place's `HUDServer` keeps its `ProcessReceipt` for
+  the kit's own products). A receipt is claimed once in the DataStore
+  `ServerBoostReceipts_v1` (key `player_<UserId>_<PurchaseId>`) before the
+  boost is applied; NotProcessedYet on a store failure.
+- Top Boosters of the month: OrderedDataStore `Boosters_<yyyy>_<mm>` (UTC; in
+  Studio `Boosters_Studio_<yyyy>_<mm>`), key `player_<UserId>`, +1 per granted
+  PurchaseId. The board `Workspace.TopBoostersBoard.Board` near the enabled
+  spawn carries the attributes `TopBoosters` (JSON rows `{ rank, userId, name,
+  count }`, top 10) and `Month` ("2026-12"), refreshed every 60 s; the client
+  draws them (QuaisBoostersBoardController).
+- Every session gets the multiplier each frame (`QuaisSession.setBoost`,
+  `state.serverBoost`); `Income.boostFactor` is the one place every income and
+  luck path reads it. The simulator never sets it.

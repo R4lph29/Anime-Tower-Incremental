@@ -6,36 +6,45 @@
 -- panel, no menu. Top: the "Title luck" slider, x1 up to the player's whole
 -- luck (TitleLuck); the choice is sent as SetTitleLuck on release and the slider starts at
 -- roll.chosenLuck.
--- Middle: the title reel, a strip of cards (name + "1 in N", rarity-coloured
--- border) under a yellow pointer. RollTitle is sent as before and the server
+-- Middle: the title reel, a strip of cards (name in its rarity look,
+-- TitleLook (rule 84), + "1 in N", a border in the rarity gradient) under a
+-- yellow pointer. RollTitle is sent as before and the server
 -- alone decides the title; the strip scrolls fast, slows down and stops on it
 -- (TitleReel). A roll gives `snapshot.roll.titlesPerRoll` titles (1; 3 with the
 -- merchant upgrade): one reel per title, each with its pointer, and the window
 -- grows with them. Buttons "Roll" and
--- "Auto: On/Off" (SetAutoRoll), footer "<price> money per roll". Bottom left:
--- "Last title" and its name, big, in its rarity colour.
--- API: `:Roll()` (also `:Open()`) rolls once; `:HoldNotice(text)` keeps a
--- new-title notice back until the reel stops.
+-- "Auto: On/Off" (SetAutoRoll), footer "<price> money per roll".
+-- The last title rolled is shown IN THE WORLD, over the middle of the roll
+-- circle (rule 81): a BillboardGui on an attachment at the layout's circle
+-- centre, "Last title", the name big in its rarity look and its rarity and
+-- odds; the screen's own "Last title" corner tag stays hidden.
+-- API: `:Roll()` (also `:Open()`) rolls once.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
+local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
+local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
 local TitleReel = require(ReplicatedStorage.Shared.Core.TitleReel)
 local TitleLuck = require(ReplicatedStorage.Shared.Core.TitleLuck)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
+local RollHudArt = require(script.Parent.Parent.QuaisUi.RollHudArt)
 local Screen = require(script.Parent.Parent.QuaisUi.Screen)
+local Motion = require(script.Parent.Parent.QuaisUi.Motion)
+local Sfx = require(script.Parent.Parent.QuaisUi.Sfx)
+local TitleLook = require(script.Parent.Parent.QuaisUi.TitleLook)
 
 local H = QuaisText.rollHud
-local CARD_W, GAP = 170, 8
+local CARD_W, GAP = 126, 10
 local STEP = CARD_W + GAP
 local CARD_H = 84
 local MAX_REELS = 3
-local REEL_STEP = 112 -- px between two reels in RollHud.json
-local WINDOW_BASE = 238 -- Window height without any reel (574 - 3 reels)
-local LUCK_BAR = 76 -- the luck bar and its gap, above the window
+local OUTLINE_DARK = Color3.fromRGB(14, 18, 26) -- the last title sign's text outline
 
 local function tbl(value: any): { [any]: any }
 	return if type(value) == "table" then value else {}
@@ -46,7 +55,6 @@ local QuaisReelController = Knit.CreateController({
 })
 
 local rollNow: (() -> ())? = nil
-local holdNotice: ((text: string) -> boolean)? = nil
 
 local function color3(c: QuaisView.Color): Color3
 	return Color3.fromRGB(c.r, c.g, c.b)
@@ -63,13 +71,6 @@ end
 --- The Titles window's "Roll" button: the HUD is already there, so it rolls.
 function QuaisReelController:Open()
 	self:Roll()
-end
-
---- Keeps a new-title notice back while the reel spins, so it does not spoil the
---- result: true when it was kept (it shows after the stop if the HUD is hidden,
---- else the reel and "Last title" say it).
-function QuaisReelController:HoldNotice(text: string): boolean
-	return holdNotice ~= nil and holdNotice(text)
 end
 
 function QuaisReelController:KnitStart()
@@ -99,9 +100,21 @@ function QuaisReelController:KnitStart()
 	local rollLabel = rollButton:FindFirstChild("Label") :: TextLabel
 	local autoLabel = autoButton:FindFirstChild("Label") :: TextLabel
 	screen.Enabled = false
+	local autoArt = RollHudArt.mount(window, find("LuckBar") :: Frame, rollButton, autoButton)
+
+	-- The HUD is shown at H.scale of its drawing (rule 65: it was too big), by
+	-- the "Pop" UIScale of the stud-ui motion, which also bounces it open (0.86
+	-- to its scale, 0.32 s Back Out); its buttons have the kit's hover and
+	-- press. The screen's "Last title" tag is not used (rule 81: the circle
+	-- shows it).
+	Motion.popScale(hud).Scale = H.scale
+	last.Visible = false
+	Motion.bindButton(rollButton, 1.05)
+	Motion.bindButton(autoButton, 1.05)
+	local wasIn = false
 
 	-- one reel per title of a roll: a clipped viewport, a moving strip, a pointer
-	type Reel = { viewport: Frame, pointer: Frame, strip: Frame }
+	type Reel = { viewport: Frame, pointer: Frame, strip: Frame, art: ImageLabel }
 	local reels: { Reel } = {}
 	for i = 1, MAX_REELS do
 		local viewport = find(`Reel{i}`) :: Frame
@@ -112,10 +125,9 @@ function QuaisReelController:KnitStart()
 			Position = UDim2.new(0.5, 0, 0.5, -CARD_H / 2),
 			Size = UDim2.new(0, 0, 0, CARD_H),
 		}, viewport)
-		table.insert(
-			reels,
-			{ viewport = viewport, pointer = find(`Pointer{i}`) :: Frame, strip = strip }
-		)
+		local pointer = find(`Pointer{i}`) :: Frame
+		local art = RollHudArt.reel(window, viewport, pointer, i)
+		table.insert(reels, { viewport = viewport, pointer = pointer, strip = strip, art = art })
 	end
 	local reelCount = 1
 	local function showReels(count: number)
@@ -123,12 +135,12 @@ function QuaisReelController:KnitStart()
 		for i, reel in reels do
 			reel.viewport.Visible = i <= reelCount
 			reel.pointer.Visible = i <= reelCount
+			reel.art.Visible = i <= reelCount
 		end
 		-- the window is as high as its reels; the buttons and the footer hang
 		-- from its bottom
-		local height = WINDOW_BASE + reelCount * REEL_STEP
-		window.Size = UDim2.new(window.Size.X.Scale, window.Size.X.Offset, 0, height)
-		hud.Size = UDim2.new(hud.Size.X.Scale, hud.Size.X.Offset, 0, LUCK_BAR + height)
+		local height = RollHudArt.TOP + reelCount * RollHudArt.REEL + RollHudArt.BOTTOM
+		hud.Size = UDim2.fromOffset(RollHudArt.WIDTH, height)
 	end
 
 	-- Luck slider ------------------------------------------------------------------
@@ -210,41 +222,72 @@ function QuaisReelController:KnitStart()
 	-- Reel -------------------------------------------------------------------------
 
 	local rolling = false
-	-- a new-title notice that came while the reel spins waits for its stop
-	local heldNotices: { string } = {}
 	local spin: RBXScriptConnection? = nil
 	local cardsById: { [string]: QuaisView.ReelCard } = {}
-	-- titles owned at the last snapshot (nil: none seen yet); a title the manual
-	-- roll just played is not played again when the snapshot shows it
-	local ownedBefore: { string }? = nil
-	local playedByRoll: { [string]: boolean } = {}
+	local autoSeen: number? = nil -- the snapshot's titles.autoRolls last seen
+
+	-- The last title over the middle of the roll circle (rule 81): sized in
+	-- studs, so it reads as a sign of the room, lit by nothing (its colours
+	-- stay true), hidden by the walls, high enough to clear a character
+	-- standing on the centre and the roll HUD at the foot of the screen.
+	local circle = QuaisWorld.rollCircle()
+	local over = QuaisWorldLayout.rollCircle.lastTitle
+	local anchor = Instance.new("Attachment")
+	anchor.Name = "QuaisLastTitle"
+	anchor.Position = Vector3.new(circle.center.x, circle.center.y + over.height, circle.center.z)
+	anchor.Parent = Workspace.Terrain
+	trove:Add(anchor)
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local sign: BillboardGui = trove:Add(Gui.make("BillboardGui", {
+		Name = "QuaisLastTitle",
+		Adornee = anchor,
+		Size = UDim2.fromScale(over.width, over.width * 0.3),
+		LightInfluence = 0,
+		AlwaysOnTop = false,
+		MaxDistance = over.maxDistance,
+		ResetOnSpawn = false,
+	}, playerGui))
+	local function signLine(name: string, top: number, height: number, color: Color3): TextLabel
+		local label = Gui.label(sign, {
+			Name = name,
+			FontFace = Gui.font,
+			TextScaled = true,
+			TextWrapped = false,
+			TextColor3 = color,
+			TextXAlignment = Enum.TextXAlignment.Center,
+			Position = UDim2.fromScale(0, top),
+			Size = UDim2.fromScale(1, height),
+		})
+		Gui.textStroke(label, 3, OUTLINE_DARK)
+		return label
+	end
+	signLine("Heading", 0, 0.28, Color3.new(1, 1, 1)).Text = H.lastTitle
+	local signName = signLine("Name", 0.27, 0.5, Color3.fromRGB(200, 200, 200))
+	local signRarity = signLine("Rarity", 0.77, 0.23, Color3.fromRGB(200, 200, 200))
+	signName.Text = H.none
+	signRarity.Text = ""
 
 	local shownLast: string? = nil
 	local function setLast(card: QuaisView.ReelCard)
 		shownLast = card.id
 		Gui.setText(lastName, card.name)
-		lastName.TextColor3 = color3(card.color)
-		Gui.proc(lastName, 1.2)
+		TitleLook.apply(lastName, card.rarity, { keepFont = true })
+		Gui.setText(signName, card.name)
+		TitleLook.apply(signName, card.rarity)
+		-- "Rare  -  1 in 600"; a common title's odds read "Common": said once
+		Gui.setText(
+			signRarity,
+			if card.odds == card.rarity
+				then card.rarity
+				else string.format(H.lastRarity, card.rarity, card.odds)
+		)
+		TitleLook.apply(signRarity, card.rarity, { still = true })
+		Gui.proc(signName, 1.2)
 	end
 	Gui.setText(lastName, H.none)
 
 	local function release()
 		rolling = false
-		local held = heldNotices
-		heldNotices = {}
-		-- the open HUD already shows the won title; a hidden one says it
-		if not screen.Enabled then
-			for _, text in held do
-				quais.Toast:Fire(text)
-			end
-		end
-	end
-	holdNotice = function(text: string): boolean
-		if rolling then
-			table.insert(heldNotices, text)
-			return true
-		end
-		return false
 	end
 
 	local function buildStrip(strip: Frame, ids: { string })
@@ -259,26 +302,29 @@ function QuaisReelController:KnitStart()
 				Position = UDim2.new(0, (i - 1) * STEP, 0, 0),
 				Size = UDim2.new(0, CARD_W, 1, 0),
 			}, strip)
-			Gui.corner(frame, 12)
-			Gui.stroke(frame, color3(card.color), 3)
+			RollHudArt.card(frame, color3(card.color))
 			local name = Gui.label(frame, {
-				Size = UDim2.new(1, -12, 0.58, 0),
-				Position = UDim2.new(0, 6, 0, 8),
+				Size = UDim2.new(1, -22, 0, 45),
+				Position = UDim2.fromOffset(11, 8),
 				TextXAlignment = Enum.TextXAlignment.Center,
-				TextColor3 = color3(card.color),
 				Text = card.name,
 				TextWrapped = true,
+				ZIndex = 2,
 			})
-			Gui.scaleText(name, 24, 12)
-			Gui.textStroke(name, 3)
+			Gui.scaleText(name, 22, 1)
+			Gui.textStroke(name, 2)
+			TitleLook.apply(name, card.rarity)
 			local odds = Gui.label(frame, {
-				Size = UDim2.new(1, -12, 0.28, 0),
-				Position = UDim2.new(0, 6, 0.64, 0),
+				Size = UDim2.new(1, -20, 0, 23),
+				Position = UDim2.fromOffset(10, 57),
+				ZIndex = 2,
 				TextXAlignment = Enum.TextXAlignment.Center,
-				TextColor3 = Gui.colors.muted,
+				TextColor3 = Color3.new(1, 1, 1),
 				Text = card.odds,
+				TextWrapped = false,
 			})
-			Gui.scaleText(odds, 18, 11)
+			Gui.scaleText(odds, 16, 1)
+			Gui.textStroke(odds, 2)
 		end
 	end
 
@@ -331,6 +377,7 @@ function QuaisReelController:KnitStart()
 				place(item.reel.strip, here)
 				if TitleReel.ticks(item.last, here) > 0 then
 					Gui.proc(item.reel.pointer, 1.3) -- one pulse per frame with a card passing
+					Sfx.tick()
 				end
 				item.last = here
 				item.done = TitleReel.done(item.plan, t)
@@ -339,7 +386,12 @@ function QuaisReelController:KnitStart()
 			if allDone then
 				connection:Disconnect()
 				spin = nil
-				finish(cardsById[running[#running].id])
+				local shown = cardsById[running[#running].id]
+				Sfx.play("ReelStop", 0.5)
+				if shown then
+					Sfx.rarity(shown.rarity)
+				end
+				finish(shown)
 			end
 		end)
 		spin = connection
@@ -365,9 +417,6 @@ function QuaisReelController:KnitStart()
 				end
 			end
 			if ok and #ids > 0 then
-				for _, id in ids do
-					playedByRoll[id] = true
-				end
 				play(ids)
 			else
 				release()
@@ -388,36 +437,22 @@ function QuaisReelController:KnitStart()
 		quais:Request("SetAutoRoll", nil, "SetAutoRoll", not view.autoRoll)
 	end)
 
-	-- what an auto roll won: a 1 s reel if the HUD is up and idle, else a line in
-	-- the finds feed at the bottom right
-	local function announceAuto(snap: any)
-		local owned = tbl(snap).titles
-		local list = if type(owned) == "table" then owned.owned else nil
-		for _, id in TitleReel.newTitles(ownedBefore, list) do
-			if playedByRoll[id] then
-				playedByRoll[id] = nil
-			else
-				for _, c in QuaisView.reel(snap).cards do
-					cardsById[c.id] = c
-				end
-				local card = cardsById[id]
-				if screen.Enabled and not rolling then
-					rolling = true
-					play({ id }, TitleReel.AUTO_DURATION)
-				elseif card then
-					Knit.GetController("QuaisChestsController"):ShowLine(
-						`title:{id}`,
-						string.format(H.autoLine, card.name),
-						color3(card.color)
-					)
-				end
+	-- Every automatic roll animates while the HUD is up and idle, including duplicates.
+	local function animateAuto(snap: any)
+		local titles = tbl(tbl(snap).titles)
+		local autoIds, seen = TitleReel.autoRolled(autoSeen, titles)
+		autoSeen = seen
+		if #autoIds > 0 and screen.Enabled and not rolling then
+			for _, card in QuaisView.reel(snap).cards do
+				cardsById[card.id] = card
 			end
+			rolling = true
+			play(autoIds, TitleReel.AUTO_DURATION)
 		end
-		ownedBefore = if type(list) == "table" then table.clone(list) else ownedBefore
 	end
 
 	local function render(snap: any)
-		announceAuto(snap)
+		animateAuto(snap)
 		local view = QuaisView.reel(snap)
 		screen.Enabled = view.inCircle
 		luckMax = TitleLuck.max(view.luck)
@@ -443,7 +478,8 @@ function QuaisReelController:KnitStart()
 		rollButton.Active = on
 		rollButton.AutoButtonColor = false
 		rollLabel.TextTransparency = if on then 0 else 0.45
-		Gui.setText(autoLabel, view.auto)
+		Gui.setText(autoLabel, string.format(H.auto, if view.autoRoll then H.autoOn else H.autoOff))
+		RollHudArt.paintAuto(autoArt, view.autoRoll)
 		Gui.setText(
 			footer,
 			string.format(
@@ -455,8 +491,11 @@ function QuaisReelController:KnitStart()
 		if not rolling and view.titlesPerRoll ~= reelCount then
 			showReels(view.titlesPerRoll)
 		end
+		if view.inCircle and not wasIn then
+			Motion.popOpen(hud, H.scale)
+		end
+		wasIn = view.inCircle
 		hud.Visible = view.inCircle
-		last.Visible = view.inCircle
 	end
 
 	-- the first strips show every title once, so a reel is never empty
@@ -469,7 +508,7 @@ function QuaisReelController:KnitStart()
 		end
 		for _, reel in reels do
 			buildStrip(reel.strip, ids)
-			place(reel.strip, 1)
+			place(reel.strip, math.min(3, #ids))
 		end
 		showReels(view.titlesPerRoll)
 	end

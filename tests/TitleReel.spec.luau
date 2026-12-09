@@ -126,4 +126,30 @@ return {
 		end
 		assert(#TitleReel.newTitles({}, { 1, {}, "docker" }) == 1, "only strings count")
 	end,
+
+	-- rule 74: every automatic roll shows, a duplicate as well as a new title
+	["autoRolled: a reel for each automatic roll, duplicates included"] = function()
+		local ids, seen = TitleReel.autoRolled(nil, { autoRolls = 4, lastAuto = { "docker" } })
+		assert(#ids == 0 and seen == 4, "the first snapshot only learns")
+		ids, seen = TitleReel.autoRolled(4, { autoRolls = 4, lastAuto = { "docker" } })
+		assert(#ids == 0 and seen == 4, "no new roll, no reel")
+		-- the docker again, already owned: still a reel
+		ids, seen = TitleReel.autoRolled(4, { autoRolls = 5, lastAuto = { "docker" } })
+		assert(#ids == 1 and ids[1] == "docker" and seen == 5)
+		-- a triple roll gives its three titles
+		ids, seen =
+			TitleReel.autoRolled(5, { autoRolls = 7, lastAuto = { "docker", "calfat", "docker" } })
+		assert(#ids == 3 and ids[2] == "calfat" and seen == 7)
+		-- a new session (the counter went down) only learns
+		ids, seen = TitleReel.autoRolled(7, { autoRolls = 0, lastAuto = {} })
+		assert(#ids == 0 and seen == 0)
+		for _, garbage in
+			{ nil, 3, "x", { autoRolls = 0 / 0 }, { autoRolls = -1 }, { autoRolls = "2" } } :: { any }
+		do
+			ids, seen = TitleReel.autoRolled(2, garbage)
+			assert(#ids == 0 and seen == 2, "a malformed snapshot reads as no roll")
+		end
+		ids = TitleReel.autoRolled(2, { autoRolls = 3, lastAuto = { 1, "docker", {} } })
+		assert(#ids == 1 and ids[1] == "docker", "only strings count")
+	end,
 }

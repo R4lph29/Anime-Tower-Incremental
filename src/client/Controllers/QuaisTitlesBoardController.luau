@@ -3,8 +3,10 @@
 -- board FIXED FLAT on the wall (a SurfaceGui, not camera-facing), built with
 -- the roblox-ui skill (ui/TitlesIndex.json -> Screens/TitlesIndex.model.json).
 -- Header "Titles Index" and "N/M found", then three columns of cells: the
--- title's name in its rarity colour, "1/N" under it and "xN" (times rolled)
--- at the right. Mounted on the layout board `boards.titresIndex` (the part
+-- title's name in its rarity look (TitleLook, rule 84), "1/N" under it and "xN" (times rolled)
+-- at the right. Sorted by rarity and filled column by column, each top to
+-- bottom, so the best titles end in the last column (rule 90b,
+-- QuaisView.titlesIndex's slots: 18 titles, 6 a column). Mounted on the layout board `boards.titresIndex` (the part
 -- BoardSupport_titresIndex) once the world has it; until then on the back
 -- face of the existing Sign_titres. From QuaisView.titlesIndex.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +15,7 @@ local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local Screen = require(script.Parent.Parent.QuaisUi.Screen)
+local TitleLook = require(script.Parent.Parent.QuaisUi.TitleLook)
 local WallMount = require(script.Parent.Parent.QuaisUi.WallMount)
 
 local CELLS = 18
@@ -40,13 +43,15 @@ function QuaisTitlesBoardController:KnitStart()
 		Gui.setText(ui.IndexTitle, index.title)
 		Gui.setText(ui.IndexFound, index.found)
 		for i, cell in cells do
-			local data = index.cells[i]
+			-- slot i of the board (row by row) shows the cell the column
+			-- order puts there
+			local data = index.cells[index.slots[i] or 0]
 			cell.frame.Visible = data ~= nil
 			if data then
 				Gui.setText(cell.name, data.name)
 				Gui.setText(cell.odds, data.odds)
 				Gui.setText(cell.count, data.count)
-				cell.name.TextColor3 = Color3.fromRGB(data.color.r, data.color.g, data.color.b)
+				TitleLook.apply(cell.name, data.rarity)
 				cell.count.TextColor3 = if data.found then GREEN else Gui.colors.muted
 			end
 		end

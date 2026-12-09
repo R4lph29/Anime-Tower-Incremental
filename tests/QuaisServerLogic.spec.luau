@@ -7,12 +7,14 @@ local BigNum = require("../src/shared/Core/BigNum")
 local Registre = require("../src/shared/Core/Registre")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local StepConfig = require("../src/shared/Config/StepConfig")
+local QuaisWorldLayout = require("../src/shared/Config/QuaisWorldLayout")
 
 type Pos = QuaisWorld.Pos
 type Context = QuaisServerLogic.Context
 
 local Boss = QuaisTuning.Boss
 local Server = QuaisTuning.Server
+local Ronce = Boss.ronce
 local NAN = 0 / 0
 
 local function newRng(seed: number)
@@ -70,6 +72,29 @@ local function atDoor(id: string): Pos
 		y = landing.y,
 		z = door.center.z + door.facing.z * 1.2,
 	}
+end
+
+-- The player presses Fight standing at `pos` in the round arena (rule 76):
+-- the step sets the room (and starts nothing on its own), then StartBoss.
+local function startFight(ctx: Context, pos: Pos)
+	QuaisServerLogic.step(ctx, 0.1, pos)
+	assert(ctx.session.room == "boss", "in the boss room")
+	assert(ctx.session.fight == nil, "no fight on its own")
+	local ok, reason = QuaisServerLogic.request(ctx, 0.5, pos, "StartBoss")
+	assert(ok, `the fight starts: {reason}`)
+	assert(ctx.session.fight ~= nil)
+end
+
+-- One click of the sword's button (the Tool's Activated then Deactivated).
+local function click(ctx: Context)
+	QuaisServerLogic.swordInput(ctx, true)
+	QuaisServerLogic.swordInput(ctx, false)
+end
+
+-- Ronce back on his spot with no attack: only the sword is tested.
+local function still(ctx: Context)
+	ctx.boss.ronce = QuaisServerLogic.newBoss().ronce
+	ctx.boss.attacks = {}
 end
 
 local function rich(ctx: Context)
@@ -246,7 +271,10 @@ return {
 		QuaisServerLogic.syncRoom(ctx.session, standIn("boss"))
 		assert(QuaisSession.startBoss(ctx.session))
 		QuaisServerLogic.syncRoom(ctx.session, standIn("titres"))
-		assert(ctx.session.fight == nil and ctx.session.restartIn > 0)
+		assert(ctx.session.fight == nil, "the fight is lost")
+		-- no countdown (rule 76): back in the boss room, a new fight at once
+		QuaisServerLogic.syncRoom(ctx.session, standIn("boss"))
+		assert(QuaisSession.startBoss(ctx.session))
 	end,
 
 	["syncCrates: a position per alive crate, stable, dropped when gone"] = function()
@@ -268,50 +296,138 @@ return {
 		assert(next(positions) == nil)
 	end,
 
-	["updateBoss: an attack every interval, landing after its telegraph"] = function()
+	["updateBoss: Ronce waits, then telegraphs his first pattern, which lands"] = function()
 		local boss = QuaisServerLogic.newBoss()
 		local rng = newRng(3)
-		local pos = standIn("boss", 10, 10)
+		local pos = nearBoss(-6, 0) -- in his reach: he does not need to walk
 		assert(QuaisServerLogic.updateBoss(boss, 10, false, rng, pos) == 0)
 		assert(#boss.attacks == 0)
-		assert(QuaisServerLogic.updateBoss(boss, Boss.attackInterval - 0.1, true, rng, pos) == 0)
-		assert(#boss.attacks == 0, "nothing before the first interval")
-		assert(QuaisServerLogic.updateBoss(boss, 0.1, true, rng, pos) == 0)
-		assert(#boss.attacks == 1)
-		assert(math.abs(boss.attacks[1].landsIn - Boss.telegraph) < 1e-9)
-		assert(QuaisServerLogic.updateBoss(boss, Boss.telegraph - 0.1, true, rng, pos) == 0)
+		assert(QuaisServerLogic.updateBoss(boss, Ronce.gapMin - 0.2, true, rng, pos) == 0)
+		assert(#boss.attacks == 0, "nothing before the gap")
+		assert(QuaisServerLogic.updateBoss(boss, 0.4, true, rng, pos) == 0)
+		assert(#boss.attacks == 1, "the first pattern shows its zone")
+		local first = boss.attacks[1]
+		assert(first.attack.shape == "circle", "the cycle starts with the fists")
+		assert(first.attack.radius == Ronce.marteau_abordage.radius)
+		local telegraph = Ronce.marteau_abordage.telegraph
+		assert(first.landsIn > telegraph - 0.4 and first.landsIn <= telegraph)
+		assert(QuaisServerLogic.updateBoss(boss, first.landsIn - 0.1, true, rng, pos) == 0)
 		assert(#boss.attacks == 1, "still telegraphing")
-		-- a player standing still where it was aimed is hit
-		assert(QuaisServerLogic.updateBoss(boss, 0.1, true, rng, pos) == 1)
+		-- a player standing still in front of him is hit
+		assert(QuaisServerLogic.updateBoss(boss, 0.15, true, rng, pos) == 1)
 		assert(#boss.attacks == 0)
+	end,
+
+	["updateBoss: the jump follows, then locks its landing so the player can dodge"] = function()
+		local boss = QuaisServerLogic.newBoss()
+		local rng = newRng(3)
+		local first = standIn("boss")
+		local second = standIn("boss", 4, 0)
+		local jump = Ronce.saut_abyssal
+		boss.ronce.nextPattern = 3
+		boss.ronce.x, boss.ronce.z = first.x, first.z
+
+		QuaisServerLogic.updateBoss(boss, Ronce.gapMin + jump.leaveAt + 0.1, true, rng, first)
+		local pending = assert(boss.attacks[1])
+		assert(pending.attack.center.x == first.x)
+		QuaisServerLogic.updateBoss(boss, 0.2, true, rng, second)
+		assert(pending.attack.center.x == second.x and boss.ronce.toX == second.x)
+
+		local dodge = standIn("boss", -6, 0)
+		QuaisServerLogic.updateBoss(boss, pending.landsIn - jump.lockTime + 0.01, true, rng, dodge)
+		assert(pending.attack.center.x == second.x, "the zone has locked")
+		assert(QuaisServerLogic.updateBoss(boss, pending.landsIn + 0.01, true, rng, dodge) == 0)
+		assert(boss.ronce.x == second.x and boss.ronce.z == second.z)
 	end,
 
 	["updateBoss: a dodged attack does not touch; the end of the fight clears"] = function()
 		local boss = QuaisServerLogic.newBoss()
 		local rng = newRng(3)
-		QuaisServerLogic.updateBoss(boss, Boss.attackInterval, true, rng, standIn("boss", -20, -20))
+		local pos = nearBoss(-6, 0)
+		QuaisServerLogic.updateBoss(boss, Ronce.gapMin + 0.2, true, rng, pos)
 		assert(#boss.attacks == 1)
-		-- far from anything aimed at (-20, -20): the far corner
-		local touches =
-			QuaisServerLogic.updateBoss(boss, Boss.telegraph, true, rng, standIn("boss", 28, 28))
+		-- behind him while the fists come down in front
+		local touches = QuaisServerLogic.updateBoss(
+			boss,
+			Ronce.marteau_abordage.telegraph + 0.2,
+			true,
+			rng,
+			nearBoss(9, 0)
+		)
 		assert(touches == 0, "dodged")
-		QuaisServerLogic.updateBoss(boss, Boss.attackInterval, true, rng, standIn("boss"))
-		assert(#boss.attacks == 1)
-		assert(QuaisServerLogic.updateBoss(boss, 5, false, rng, standIn("boss")) == 0)
+		assert(boss.ronce.clip == "marteau_abordage")
+		assert(QuaisServerLogic.updateBoss(boss, 5, false, rng, pos) == 0)
 		assert(#boss.attacks == 0, "no fight, no attack")
+		local spot = QuaisWorld.bossCenter()
+		assert(boss.ronce.x == spot.x and boss.ronce.z == spot.z, "back on his spot")
+		assert(boss.ronce.nextPattern == 1, "the cycle starts over")
 		-- no character: nothing to touch
-		QuaisServerLogic.updateBoss(boss, Boss.attackInterval, true, rng, nil)
-		assert(QuaisServerLogic.updateBoss(boss, Boss.telegraph, true, rng, nil) == 0)
+		local total = 0
+		for _ = 1, 40 do
+			total += QuaisServerLogic.updateBoss(boss, 0.5, true, rng, nil)
+		end
+		assert(total == 0)
+	end,
+
+	["sword: a swing hits from where Ronce stands, never while he is in the air"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = nearBoss(-6, 0)
+		startFight(ctx, pos)
+		QuaisServerLogic.drainNotices(ctx)
+		local fight = assert(ctx.session.fight)
+		local full = fight.hp
+		local r = ctx.boss.ronce
+		-- far from him: the swing plays, nothing is hit
+		r.x, r.z = pos.x + 40, pos.z
+		click(ctx)
+		QuaisServerLogic.step(ctx, 0.001, pos)
+		assert(QuaisServerLogic.takeSwings(ctx) == 1, "the swing plays")
+		assert(QuaisServerLogic.takeSwings(ctx) == 0, "taken once")
+		assert(BigNum.cmp(fight.hp, full) == 0, "out of reach")
+		-- in the air: out of reach too
+		r.x, r.z = pos.x + 3, pos.z
+		r.hidden = true
+		ctx.sword.cooldown = 0
+		click(ctx)
+		QuaisServerLogic.step(ctx, 0.001, pos)
+		assert(QuaisServerLogic.takeSwings(ctx) == 1)
+		assert(BigNum.cmp(fight.hp, full) == 0, "in the air: out of reach")
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "no damage number")
+		-- in reach: the hit lands, its damage number over him
+		r.hidden = false
+		ctx.sword.cooldown = 0
+		click(ctx)
+		QuaisServerLogic.step(ctx, 0.001, pos)
+		assert(BigNum.cmp(fight.hp, full) < 0, "the hit lands")
+		local notices = QuaisServerLogic.drainNotices(ctx)
+		assert(#notices == 1 and notices[1].kind == "boss_hit")
+		-- exactly the money per second (rule 76)
+		local income = QuaisSession.snapshot(ctx.session).incomePerSecond
+		assert(
+			notices[1].text == BigNum.format(BigNum.fromParts(income.m, income.e)),
+			notices[1].text
+		)
+	end,
+
+	["sword: only a boolean presses the button; out of the boss room it is let go"] = function()
+		local ctx = newContext()
+		for _, bad in { "yes", 1, NAN, {}, nil } :: { any } do
+			QuaisServerLogic.swordInput(ctx, bad)
+			assert(ctx.sword.held == false and ctx.sword.queued == false, tostring(bad))
+		end
+		rich(ctx)
+		QuaisServerLogic.swordInput(ctx, true)
+		QuaisServerLogic.step(ctx, 0.1, standIn("titres"))
+		assert(ctx.sword.held == false and ctx.sword.queued == false, "let go out of the room")
+		assert(QuaisServerLogic.takeSwings(ctx) == 0, "no swing out of the boss room")
 	end,
 
 	["step: a player who never dodges loses the fight, with a notice"] = function()
 		local ctx = newContext()
 		rich(ctx)
 		local pos = nearBoss(-8, 0)
-		QuaisServerLogic.step(ctx, 0.1, pos)
-		assert(ctx.session.room == "boss")
-		local ok = QuaisServerLogic.request(ctx, 1, pos, "StartBoss")
-		assert(ok)
+		startFight(ctx, pos)
 		QuaisServerLogic.drainNotices(ctx)
 		local lost = false
 		for _ = 1, 100 do
@@ -328,6 +444,14 @@ return {
 		assert(lost, "three touches lose the fight")
 		assert(ctx.session.fight == nil and not ctx.session.bossDefeated)
 		assert(#ctx.boss.attacks == 0)
+		-- no escape but a win or a loss: the loser is put out by the front gate
+		local exit = QuaisWorld.arena().exit
+		local moved = QuaisServerLogic.takeMove(ctx)
+		assert(moved and moved.x == exit.x and moved.z == exit.z, "put out of the arena")
+		assert(QuaisServerLogic.takeMove(ctx) == nil, "taken once")
+		-- no "try again" countdown (rule 76): back in, Fight works at once
+		local ok, reason = QuaisServerLogic.request(ctx, 60, pos, "StartBoss")
+		assert(ok and ctx.session.fight ~= nil, tostring(reason))
 	end,
 
 	["notices: a new title, a won fight"] = function()
@@ -344,13 +468,21 @@ return {
 		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "said once")
 
 		local pos = nearBoss(-8, 0)
-		QuaisServerLogic.step(ctx, 0.1, pos)
-		assert(QuaisServerLogic.request(ctx, 2, pos, "StartBoss"))
+		startFight(ctx, pos)
 		local fight = assert(ctx.session.fight)
+		assert(#QuaisServerLogic.drainNotices(ctx) == 0, "no hit without the sword")
+		-- a click: the sword hits at once, its damage number
+		click(ctx)
+		QuaisServerLogic.step(ctx, 0.01, pos)
+		local hit = QuaisServerLogic.drainNotices(ctx)
+		assert(#hit == 1 and hit[1].kind == "boss_hit" and type(hit[1].text) == "string")
 		fight.hp = BigNum.new(1)
-		assert(QuaisServerLogic.request(ctx, 3, pos, "BossHit"))
+		fight.hitCooldown = 0
+		ctx.sword.cooldown = 0
+		click(ctx)
+		QuaisServerLogic.step(ctx, 0.01, pos)
 		local won = QuaisServerLogic.drainNotices(ctx)
-		assert(#won == 1 and won[1].kind == "boss_won")
+		assert(#won == 2 and won[1].kind == "boss_hit" and won[2].kind == "boss_won")
 	end,
 
 	["step: a snapshot is due five times a second"] = function()
@@ -362,6 +494,29 @@ return {
 			end
 		end
 		assert(due == math.floor(1 / Server.snapshotInterval), `{due} snapshots in 1 s`)
+	end,
+
+	["rule 87: the chest room's upgrades go through Buy, validated and rate-limited"] = function()
+		local ctx = newContext()
+		local s = ctx.session
+		s.stairs = QuaisTuning.Stairs.roomSteps.den
+		s.doors.den = true
+		s.room = "den"
+		s.money = BigNum.new(1e15)
+		local pos = standIn("den")
+		local ok, reason = QuaisServerLogic.request(ctx, 1, pos, "Buy", "denSpeed", 1)
+		assert(ok, tostring(reason))
+		assert(s.state.denUpgrades and s.state.denUpgrades.speed == 1)
+		-- hostile arguments never reach the session
+		for _, bad in { 0 / 0, math.huge, -1, 1.5, "2", {}, 999 } do
+			ok, reason = QuaisServerLogic.request(ctx, 1, pos, "Buy", "denSpeed", bad)
+			assert(not ok and reason == "bad_request", tostring(bad))
+		end
+		ok, reason = QuaisServerLogic.request(ctx, 1, pos, "Buy", "denNothing", 1)
+		assert(not ok and reason == "bad_request")
+		ok, reason = QuaisServerLogic.request(ctx, 1, pos, "BuyMax", "denLuck")
+		assert(ok, tostring(reason))
+		assert(s.state.denUpgrades.luck == QuaisTuning.DenUpgrades.luck.maxLevel)
 	end,
 
 	["request: the burst passes, then rate_limited, and time refills"] = function()
@@ -420,8 +575,9 @@ return {
 		assert(ok and reason == nil and ctx.session.autoRoll)
 		ok, reason = QuaisServerLogic.request(ctx, 5, pos, "StartBoss")
 		assert(not ok and reason == "wrong_room")
+		-- the sword hits through its Tool now (rule 76), not by a request
 		ok, reason = QuaisServerLogic.request(ctx, 6, pos, "BossHit")
-		assert(not ok and reason == "not_fighting")
+		assert(not ok and reason == "bad_request", tostring(reason))
 		ok, reason = QuaisServerLogic.request(ctx, 7, pos, "CollectCrate", 1)
 		assert(not ok and reason == "wrong_room")
 		ctx.session.money = BigNum.new(1e6)
@@ -495,22 +651,33 @@ return {
 		assert(QuaisServerLogic.pickupRange(s) == QuaisTuning.Caisses.basePickupRange + 1.5)
 	end,
 
-	["request: a sword hit needs the boss within reach"] = function()
+	["sword: a hit needs Ronce within reach, a second click waits for hitInterval"] = function()
 		local ctx = newContext()
 		rich(ctx)
-		local far = standIn("boss", 15, 15)
-		QuaisServerLogic.step(ctx, 0.1, far)
-		assert(QuaisServerLogic.request(ctx, 1, far, "StartBoss"))
-		local ok, reason = QuaisServerLogic.request(ctx, 2, far, "BossHit")
-		assert(not ok and reason == "too_far")
-		ok, reason = QuaisServerLogic.request(ctx, 3, nil, "BossHit")
-		assert(not ok and reason == "too_far")
+		local far = nearBoss(-(Boss.hitRange + 6), 0)
+		startFight(ctx, far)
+		local fight = assert(ctx.session.fight)
+		local full = fight.hp
+		still(ctx)
+		click(ctx)
+		QuaisServerLogic.step(ctx, 0.01, far)
+		assert(BigNum.cmp(fight.hp, full) == 0, "out of reach")
 		local near = nearBoss(-8, 0)
 		assert(QuaisWorld.within(near, QuaisWorld.bossCenter(), Boss.hitRange))
-		ok, reason = QuaisServerLogic.request(ctx, 4, near, "BossHit")
-		assert(ok, tostring(reason))
-		ok, reason = QuaisServerLogic.request(ctx, 5, near, "BossHit")
-		assert(not ok and reason == "cooldown")
+		still(ctx)
+		ctx.sword.cooldown = 0
+		click(ctx)
+		QuaisServerLogic.step(ctx, 0.01, near)
+		assert(BigNum.cmp(fight.hp, full) < 0, "in reach: the hit lands")
+		local after = fight.hp
+		-- a click within hitInterval is kept and swings at its turn, not before
+		click(ctx)
+		still(ctx)
+		QuaisServerLogic.step(ctx, Boss.hitInterval / 2, near)
+		assert(BigNum.cmp(fight.hp, after) == 0, "not before hitInterval")
+		still(ctx)
+		QuaisServerLogic.step(ctx, Boss.hitInterval / 2 + 0.01, near)
+		assert(BigNum.cmp(fight.hp, after) < 0, "the kept click swings at its turn")
 	end,
 
 	["request: a bug answers error instead of throwing"] = function()
@@ -539,24 +706,26 @@ return {
 
 		local bossPos = nearBoss(-8, 0)
 		QuaisServerLogic.step(ctx, 0.1, bossPos)
-		assert(QuaisServerLogic.request(ctx, 1, bossPos, "StartBoss"))
-		for _ = 1, 3 do
-			QuaisServerLogic.step(ctx, Boss.attackInterval, standIn("boss", -15, -15))
+		-- the Fight button starts it (rule 76)
+		assert(QuaisServerLogic.request(ctx, 0.5, bossPos, "StartBoss"))
+		assert(ctx.session.fight ~= nil, "the fight starts")
+		for _ = 1, 100 do
+			if #ctx.boss.attacks >= 1 then
+				break
+			end
+			QuaisServerLogic.step(ctx, 0.1, bossPos)
 		end
 		local snap2 = QuaisServerLogic.snapshot(ctx, bossPos)
 		assertPlain(snap2, "snapshot")
 		assert(#snap2.world.attacks >= 1)
+		local b = snap2.world.boss
+		assert(type(b) == "table" and b.clip == "marteau_abordage" and b.hidden == false)
+		assert(math.abs(b.dirX * b.dirX + b.dirZ * b.dirZ - 1) < 1e-6)
+		assert(snap.world.boss == nil, "no fight, no boss pose")
 		for _, a in snap2.world.attacks do
 			assert(type(a.id) == "number" and type(a.x) == "number" and type(a.z) == "number")
-			assert(a.landsIn >= 0 and a.landsIn <= Boss.telegraph)
-			if a.shape == "circle" then
-				assert(a.radius == Boss.circleRadius)
-			else
-				assert(
-					a.shape == "rect" and a.sizeX == Boss.rectSize.x and a.sizeZ == Boss.rectSize.z
-				)
-				assert(type(a.yaw) == "number")
-			end
+			assert(a.landsIn >= 0 and a.landsIn <= Ronce.marteau_abordage.telegraph)
+			assert(a.shape == "circle" and a.radius == Ronce.marteau_abordage.radius)
 		end
 		local outside = QuaisServerLogic.snapshot(ctx, nil)
 		assert(outside.world.inZone == false)
@@ -596,13 +765,13 @@ return {
 			"EquipTitle",
 			"UnequipTitle",
 			"StartBoss",
-			"BossHit",
 			"BuyDoor",
 			"Teleport",
 			"Ready",
 			"Rebirth",
 			"SetTitleLuck",
 			"BuyMerchant",
+			"ClaimDaily",
 		}
 		assert(#QuaisServerLogic.METHODS == #expected)
 		for i, name in expected do
@@ -745,8 +914,7 @@ return {
 		local ctx = newContext()
 		rich(ctx)
 		local pos = nearBoss(-8, 0)
-		QuaisServerLogic.step(ctx, 0.1, pos)
-		assert(QuaisServerLogic.request(ctx, 1, pos, "StartBoss"))
+		startFight(ctx, pos)
 		local ok, reason, target = QuaisServerLogic.request(ctx, 2, pos, "Teleport", "registre")
 		assert(not ok and reason == "fighting" and target == nil, tostring(reason))
 		assert(ctx.session.fight ~= nil)
@@ -930,14 +1098,11 @@ return {
 	["walking out of the boss room mid fight to its landing loses it"] = function()
 		local ctx = newContext()
 		rich(ctx)
-		local inside = assert(QuaisWorld.roomEntry("boss"))
-		QuaisServerLogic.step(ctx, 0.1, inside)
-		assert(ctx.session.room == "boss")
-		assert(QuaisServerLogic.request(ctx, 1, inside, "StartBoss"))
+		startFight(ctx, nearBoss(-8, 0))
 		QuaisServerLogic.drainNotices(ctx)
 		local landing = assert(QuaisWorld.landing("boss"))
 		QuaisServerLogic.step(ctx, 0.01, landing)
-		assert(ctx.session.fight == nil and ctx.session.restartIn > 0, "the fight is lost")
+		assert(ctx.session.fight == nil, "the fight is lost")
 		local notices = QuaisServerLogic.drainNotices(ctx)
 		assert(#notices == 1 and notices[1].kind == "boss_lost")
 	end,
@@ -1064,6 +1229,21 @@ return {
 		assert(limited == 5, `{limited} limited`)
 		local ok, message = QuaisServerLogic.towerRequest(ctx, 5, "BuyStep")
 		assert(ok and message == nil, tostring(message))
+	end,
+
+	["wornTitle: the one worn title for the head, nil when none (rule 84)"] = function()
+		local s = QuaisSession.new()
+		assert(QuaisServerLogic.wornTitle(s) == nil)
+		s.ownedTitles = { "docker", "arrimeur" }
+		assert(QuaisSession.equipTitle(s, "arrimeur"))
+		assert(QuaisServerLogic.wornTitle(s) == "arrimeur")
+		assert(QuaisSession.equipTitle(s, "docker"))
+		assert(QuaisServerLogic.wornTitle(s) == "docker", "replaced")
+		assert(QuaisSession.unequipTitle(s, "docker"))
+		assert(QuaisServerLogic.wornTitle(s) == nil)
+		-- an older list of two: its first
+		s.state.titres.equipped = { "arrimeur", "docker" }
+		assert(QuaisServerLogic.wornTitle(s) == "arrimeur")
 	end,
 
 	["towerAttributes: Cash, Steps and DoorOpen from the session"] = function()
@@ -1275,11 +1455,10 @@ return {
 		local s = ctx.session
 		assert(QuaisSession.rebirthDoorOpen(s) == false, "shut before")
 		assert(select(2, QuaisSession.rebirth(s)) == "boss", "refused before")
-		-- a fight on, and a lost one's restart delay
+		-- a fight on
 		s.fight = { lives = 1, hp = BigNum.new(10), hitCooldown = 0 }
-		s.restartIn = 5
 		QuaisServerLogic.devBeatBoss(s)
-		assert(s.bossDefeated == true and s.fight == nil and s.restartIn == 0)
+		assert(s.bossDefeated == true and s.fight == nil)
 		assert(QuaisSession.rebirthDoorOpen(s), "the door opens")
 		-- no reward: the money is unchanged, and a new fight is refused
 		assert(BigNum.isZero(s.money), "no money given")
@@ -1362,19 +1541,99 @@ return {
 		assert(ok and reason == nil, reason)
 		assert(QuaisSession.snapshot(ctx.session).roll.chosenLuck == 1)
 		ok, reason = QuaisServerLogic.request(ctx, 2, pos, "BuyMerchant", "tripleRoll")
-		assert(ok and reason == nil, reason)
-		assert(QuaisSession.snapshot(ctx.session).roll.titlesPerRoll == 3)
-		ok, reason = QuaisServerLogic.request(ctx, 3, pos, "BuyMerchant", "tripleRoll")
-		assert(not ok and reason == "owned", reason)
-		-- three titles a roll through the server too
+		assert(not ok and reason == "unknown", reason)
+		assert(QuaisSession.snapshot(ctx.session).roll.titlesPerRoll == 1)
 		local ids
-		ok, reason, ids = QuaisServerLogic.request(ctx, 4, pos, "RollTitle")
+		ok, reason, ids = QuaisServerLogic.request(ctx, 3, pos, "RollTitle")
 		assert(ok, reason)
-		assert(type(ids) == "table" and #ids == 3, "the three ids come back")
+		assert(type(ids) == "table" and #ids == 1, "one title comes back")
 		local counted = 0
 		for _, n in ctx.session.titleRolls do
 			counted += n
 		end
-		assert(counted == 3, tostring(counted))
+		assert(counted == 1, tostring(counted))
+	end,
+
+	-- the round arena (rule 66) -------------------------------------------------
+	["arena: the Fight button starts the fight in the round arena only, never on its own"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local arena = QuaisWorld.arena()
+		-- in the boss room, between its door and the front gate
+		QuaisServerLogic.step(ctx, 0.1, arena.exit)
+		assert(ctx.session.room == "boss" and ctx.session.fight == nil, "not by the door")
+		local ok, reason = QuaisServerLogic.request(ctx, 1, arena.exit, "StartBoss")
+		assert(not ok and reason == "too_far", tostring(reason))
+		local inside = {
+			x = arena.center.x - arena.radius + QuaisWorldLayout.arena.startInset + 1,
+			y = arena.exit.y,
+			z = arena.center.z,
+		}
+		-- standing in the circle starts nothing on its own (rule 76)
+		for _ = 1, 50 do
+			QuaisServerLogic.step(ctx, 0.1, inside)
+		end
+		assert(ctx.session.fight == nil, "no automatic start")
+		ok, reason = QuaisServerLogic.request(ctx, 2, inside, "StartBoss")
+		assert(ok and ctx.session.fight ~= nil, tostring(reason))
+		ok, reason = QuaisServerLogic.request(ctx, 3, inside, "StartBoss")
+		assert(not ok and reason == "fighting", tostring(reason))
+	end,
+
+	["arena: no escape, a character outside the circle mid-fight is put back in"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local arena = QuaisWorld.arena()
+		local pos = nearBoss(-8, 0)
+		startFight(ctx, pos)
+		assert(QuaisServerLogic.takeMove(ctx) == nil, "inside: nothing to do")
+		QuaisServerLogic.step(ctx, 0.1, arena.exit)
+		assert(ctx.session.fight ~= nil, "the fight goes on")
+		local back = assert(QuaisServerLogic.takeMove(ctx), "put back")
+		local dx, dz = back.x - arena.center.x, back.z - arena.center.z
+		local d = math.sqrt(dx * dx + dz * dz)
+		assert(d < arena.radius - QuaisWorldLayout.arena.playerMargin, `{d} from the middle`)
+		assert(back.y == arena.exit.y, "at the same height")
+	end,
+
+	["sword held: one hit a second in Ronce's reach, each with its damage number"] = function()
+		local ctx = newContext()
+		rich(ctx)
+		local pos = nearBoss(-6, 0)
+		startFight(ctx, pos)
+		QuaisServerLogic.drainNotices(ctx)
+		local function hitsOver(steps: number, at: Pos): number
+			local hits = 0
+			for _ = 1, steps do
+				still(ctx)
+				QuaisServerLogic.step(ctx, 0.1, at)
+				for _, notice in QuaisServerLogic.drainNotices(ctx) do
+					if notice.kind == "boss_hit" then
+						hits += 1
+						assert(type(notice.text) == "string" and #notice.text > 0)
+					end
+				end
+			end
+			return hits
+		end
+		-- no auto-attack any more (rule 76): nothing without the button
+		assert(hitsOver(20, pos) == 0, "no hit without the sword")
+		assert(QuaisServerLogic.takeSwings(ctx) == 0)
+		-- held down: 3 s of fight, a hit at 0, 1, 2 and 3 s at most
+		QuaisServerLogic.swordInput(ctx, true)
+		local hits = hitsOver(30, pos)
+		local every = Boss.hitInterval
+		assert(hits >= math.floor(2.9 / every) and hits <= math.floor(3 / every) + 1, `{hits} hits`)
+		assert(QuaisServerLogic.takeSwings(ctx) == hits, "one swing per hit")
+		-- held out of reach: the swings go on, no hit
+		local far = nearBoss(-(Boss.hitRange + 6), 0)
+		local before = (ctx.session.fight :: any).hp
+		assert(hitsOver(20, far) == 0)
+		assert(QuaisServerLogic.takeSwings(ctx) >= 1, "the sword still swings")
+		assert(BigNum.cmp((ctx.session.fight :: any).hp, before) == 0, "no hit out of reach")
+		-- let go: no more swing
+		QuaisServerLogic.swordInput(ctx, false)
+		hitsOver(30, pos)
+		assert(QuaisServerLogic.takeSwings(ctx) == 0, "released")
 	end,
 }

@@ -3,13 +3,18 @@
 -- of it local to this player (nothing is replicated, nothing is uploaded).
 --
 --  * The loot board: the screen LootBoard (built by roblox-ui, ui/LootBoard.json)
---    on a BillboardGui over Workspace.Quais.Den.BoardSupport_den, a portrait
---    page that always faces the camera, fixed left of the chest, written from
---    QuaisView.lootBoard: title, "chests broken", ten item rows, money per hit.
---    No progress bar anywhere.
---  * The bonus page: the screen BonusBoard on a BillboardGui over BonusSupport_den,
---    fixed right of the chest, facing the camera too, written from QuaisView.denBonuses (the multipliers of the finds and
---    of the skill tree).
+--    on a SurfaceGui on the Front face of Workspace.Quais.Den.BoardSupport_den,
+--    a small portrait page floating over the strike square's back-left corner,
+--    square with the floor tiles and facing the doorway (rules 86 and 101:
+--    QuaisWorldLayout.boards.den), written from QuaisView.lootBoard: title,
+--    "chests broken", ten item rows, money per hit. No progress bar anywhere.
+--  * The bonus page: the screen BonusBoard on a SurfaceGui on BonusSupport_den,
+--    over the back-right corner, facing the doorway too, written from
+--    QuaisView.denBonuses (the multipliers of the finds and of the upgrade
+--    tree). The pages no longer turn to the camera: a billboard cannot stay
+--    square with the tiles. The square lies in front of both, so a player
+--    anywhere on it reads them. The room's three upgrades are on its wall
+--    board (QuaisPanelController, Sign_den).
 --  * The Smuggler's Chest: built from simple Parts, floating and slowly turning
 --    over Workspace.Quais.Den.ChestAnchor. At each impact it shakes and
 --    throws sparks.
@@ -36,20 +41,22 @@ local QuaisFinds = require(ReplicatedStorage.Shared.Core.QuaisFinds)
 local QuaisStrike = require(ReplicatedStorage.Shared.Core.QuaisStrike)
 local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
+local QuaisTuning = require(ReplicatedStorage.Shared.Config.QuaisTuning)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local Screen = require(script.Parent.Parent.QuaisUi.Screen)
+local Sfx = require(script.Parent.Parent.QuaisUi.Sfx)
 
 local T = QuaisText.ui
 
 local WAIT = 30 -- seconds to wait for the den's parts to replicate
-local PAGE_STUDS = Vector2.new(9, 13) -- the two pages' size in the world (boards.den.size)
-local PAGE_DISTANCE = 200 -- studs beyond which a page is not drawn
+local PAGE_DISTANCE = 140 -- studs beyond which a page is not drawn
 local FACE_SPEED = 10 -- how fast the character turns to the chest
 local TOAST_WIDTH = 560
 local TOAST_HEIGHT = 36
 local TOAST_GAP = 0
 local TOAST_MARGIN = 24 -- px from the bottom and right edges
 local TOAST_TOUCH_LIFT = 90 -- px more on touch devices (the jump button)
+local BOOST_CLEARANCE = QuaisTuning.ServerBoost.hudClearance -- px kept for the boost button
 
 local QuaisChestsController = Knit.CreateController({
 	Name = "QuaisChestsController",
@@ -375,10 +382,11 @@ function QuaisChestsController:KnitStart()
 
 	local function mountBoard(support: BasePart)
 		hideSupport(support)
-		local page = Screen.mountBillboard("LootBoard", trove, support, PAGE_STUDS, PAGE_DISTANCE)
+		local page = Screen.mountSurface("LootBoard", trove, support, Enum.NormalId.Front)
 		if page == nil then
 			return
 		end
+		page.MaxDistance = PAGE_DISTANCE
 		local function find(name: string): Instance
 			local found = page:FindFirstChild(name, true)
 			assert(found, `LootBoard has no {name}`)
@@ -405,10 +413,11 @@ function QuaisChestsController:KnitStart()
 
 	local function mountBonus(support: BasePart)
 		hideSupport(support)
-		local page = Screen.mountBillboard("BonusBoard", trove, support, PAGE_STUDS, PAGE_DISTANCE)
+		local page = Screen.mountSurface("BonusBoard", trove, support, Enum.NormalId.Front)
 		if page == nil then
 			return
 		end
+		page.MaxDistance = PAGE_DISTANCE
 		local function find(name: string): TextLabel
 			local found = page:FindFirstChild(name, true)
 			assert(found, `BonusBoard has no {name}`)
@@ -515,7 +524,8 @@ function QuaisChestsController:KnitStart()
 			Name = "Finds",
 			BackgroundTransparency = 1,
 			AnchorPoint = Vector2.new(1, 1),
-			Position = UDim2.new(1, -TOAST_MARGIN, 1, -(TOAST_MARGIN + lift)),
+			-- above the server boost button of the bottom right corner (rule 107)
+			Position = UDim2.new(1, -TOAST_MARGIN, 1, -(TOAST_MARGIN + lift + BOOST_CLEARANCE)),
 			Size = UDim2.fromOffset(
 				TOAST_WIDTH,
 				QuaisFinds.MAX_TOASTS * (TOAST_HEIGHT + TOAST_GAP)
@@ -749,6 +759,13 @@ function QuaisChestsController:KnitStart()
 		local finds, nextSeen = QuaisFinds.diff(seen, den.items)
 		seen = nextSeen
 		if #finds > 0 then
+			-- rule 113: the loot sound only for an item found for the first time
+			for _, find in finds do
+				if QuaisFinds.isNew(find) then
+					Sfx.newItem()
+					break
+				end
+			end
 			showFinds(finds)
 		end
 		renderBoard(snap)

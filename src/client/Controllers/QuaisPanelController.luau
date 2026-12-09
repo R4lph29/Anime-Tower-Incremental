@@ -20,9 +20,9 @@
 -- (ignored while the same Buy is pending: QuaisController:Request).
 -- Every other row (tree nodes, info rows) is a plain line under the
 -- columns: label, detail, level and price, its state; never a button (tree
--- nodes are bought by walking onto their tile). In the titres, the roulette
--- block: "Lancer" (RollTitle), the auto-roll toggle (SetAutoRoll) and the
--- cooldown, from QuaisView.roulette.
+-- nodes are bought by walking onto their tile). The titres' board (rule 65,
+-- 2026-12-04) holds only its two upgrades, Luck and Roll Speed: no money bar,
+-- no roll / auto buttons (the roll HUD and the circle roll).
 --
 -- While the room's sign part is not there (not replicated yet, streamed
 -- out), it is waited for in a spawned task (at most SIGN_TIMEOUT seconds);
@@ -135,6 +135,13 @@ function QuaisPanelController:KnitStart()
 		Position = UDim2.fromOffset(titleLeft, h.top + h.pillHeight / 2),
 		Size = UDim2.fromOffset(S.canvas.x - S.pad - titleLeft, barHeight),
 	}, 16, false)
+	-- the band when the money bar is hidden (the titres): the whole width
+	local function placeBand(withMoney: boolean)
+		local left = if withMoney then titleLeft else S.pad
+		band.Position = UDim2.fromOffset(left, h.top + h.pillHeight / 2)
+		band.Size = UDim2.fromOffset(S.canvas.x - S.pad - left, barHeight)
+		money.block.Visible = withMoney
+	end
 	Gui.stroke(band, Gui.colors.edge, 2)
 	local heading: Frame = Gui.make("Frame", {
 		Name = "Heading",
@@ -234,6 +241,19 @@ function QuaisPanelController:KnitStart()
 				AnchorPoint = Vector2.new(0.5, 0.5),
 				Position = UDim2.fromScale(0.5, 0.5),
 				Size = UDim2.fromScale(1, 1),
+			})
+		elseif entry and entry.pending and entry.sticker then
+			-- its own icon is not uploaded yet: the kit's sticker stands in,
+			-- tilted like the kit's overflowing icons (Icons.luau ASSET_IDS is
+			-- where the uploaded id goes)
+			icon = Gui.make("ImageLabel", {
+				BackgroundTransparency = 1,
+				Image = entry.sticker,
+				ScaleType = Enum.ScaleType.Fit,
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.5),
+				Size = UDim2.fromScale(1, 1),
+				Rotation = -8,
 			})
 		elseif entry and entry.pending then
 			-- its own icon is not uploaded yet: the old kit sprite does not fit,
@@ -483,55 +503,6 @@ function QuaisPanelController:KnitStart()
 		Gui.setText(line.state, QuaisClientLogic.rowControl(item).text)
 	end
 
-	-- Roulette -------------------------------------------------------------------
-
-	local r = S.roulette
-	local roulette: Frame = Gui.make("Frame", {
-		Name = "Roulette",
-		LayoutOrder = 10000,
-		BackgroundColor3 = Gui.colors.row,
-		BackgroundTransparency = 0.2,
-		BorderSizePixel = 0,
-		Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, r.height),
-		Visible = false,
-	}, body)
-	Gui.corner(roulette, 14)
-	Gui.stroke(roulette, Gui.colors.rowStroke, 2)
-	Gui.padding(roulette, r.padding)
-	local cooldown = Gui.label(roulette, {
-		TextSize = r.row.text,
-		TextWrapped = false,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		Size = UDim2.new(0.6, 0, 0, r.row.height),
-	})
-	local price = Gui.label(roulette, {
-		TextSize = r.row.text,
-		TextColor3 = Gui.colors.price,
-		TextWrapped = false,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-		TextXAlignment = Enum.TextXAlignment.Right,
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, 0, 0, 0),
-		Size = UDim2.new(0.4, 0, 0, r.row.height),
-	})
-	local rollButton = Gui.button(roulette, T.roll, function()
-		Knit.GetController("QuaisReelController"):Roll()
-	end, {
-		AnchorPoint = Vector2.new(0, 1),
-		Position = UDim2.new(0, 0, 1, 0),
-		Size = UDim2.new(0.4, -6, 0, r.button.height),
-	})
-	Gui.scaleText(rollButton, r.button.text, MIN)
-	local autoButton = Gui.button(roulette, "", function()
-		local view = QuaisView.roulette(quais:GetSnapshot())
-		quais:Request("SetAutoRoll", nil, "SetAutoRoll", not view.autoRoll)
-	end, {
-		AnchorPoint = Vector2.new(1, 1),
-		Position = UDim2.new(1, 0, 1, 0),
-		Size = UDim2.new(0.6, -6, 0, r.button.height),
-	})
-	Gui.scaleText(autoButton, r.button.text, MIN)
-
 	-- Where the board is drawn ---------------------------------------------------------
 
 	local waiting: { [string]: boolean } = {} -- rooms whose sign is being waited for
@@ -618,10 +589,13 @@ function QuaisPanelController:KnitStart()
 		if hud.room ~= nil and type(snap) == "table" and type(snap.room) == "string" then
 			room = snap.room
 		end
-		-- the Smugglers' Den has its loot board (QuaisChestsController) and the
-		-- boss room its fight window (QuaisBossController): no sign here. A room
+		-- the boss room has its fight window (QuaisBossController): no sign
+		-- here. The upgrade tree has no list board either (rule 72): its
+		-- plates on the floor say everything. The chest room's sign is its
+		-- upgrades board (rules 87 and 101, reference 99): its three upgrades
+		-- only (its loot and bonus pages are QuaisChestsController's). A room
 		-- whose panel has nothing to show but its name gets no sign either.
-		if room == "den" or room == "boss" then
+		if room == "boss" or room == "arbre" then
 			room = nil
 		end
 		if room ~= nil and #QuaisView.panel(snap).rows == 0 then
@@ -639,10 +613,20 @@ function QuaisPanelController:KnitStart()
 		local panel = QuaisView.panel(snap)
 		Gui.setText(title, panel.title)
 		local split = QuaisClientLogic.splitRows(panel.rows)
-		local view = QuaisView.roulette(snap)
+		-- the titres' board shows its two upgrades only (rule 65): the roulette
+		-- info row stays in the view but is not drawn. The chest room's shows
+		-- its three upgrades only, More Loot, Faster Hits, Chest Luck
+		-- (QuaisView.chestUpgrades): its chest lines are on the loot page.
+		local lineRows = if room == "titres" or room == "den" then {} else split.lines
+		if room == "den" then
+			local chest = QuaisView.chestUpgrades(snap)
+			split.columns = { chest.loot.row, chest.speed.row, chest.luck.row }
+			Gui.setText(title, T.chestUpgradesTitle)
+		end
+		placeBand(room ~= "titres")
 
 		-- the columns fill the body alone, or leave room for what follows
-		local wanted = if #split.lines > 0 or view.visible then c.compact else c.full
+		local wanted = if #lineRows > 0 then c.compact else c.full
 		if wanted ~= spec then
 			spec = wanted
 			columnsFrame.Size = UDim2.new(rowWidth.Scale, rowWidth.Offset, 0, spec.height)
@@ -652,16 +636,7 @@ function QuaisPanelController:KnitStart()
 		end
 		Gui.sync(columns, split.columns, "id", createColumn, updateColumn)
 		Gui.setVisible(columnsFrame, #columns.keys > 0)
-		Gui.sync(lines, split.lines, "id", createLine, updateLine, 1)
-
-		Gui.setVisible(roulette, view.visible)
-		if view.visible then
-			Gui.setText(cooldown, view.cooldown)
-			Gui.setText(price, view.price)
-			Gui.setEnabled(rollButton, view.canRoll)
-			Gui.setText(autoButton, view.auto)
-			Gui.setEnabled(autoButton, true, if view.autoRoll then "gold" else "cash")
-		end
+		Gui.sync(lines, lineRows, "id", createLine, updateLine, 1)
 	end
 
 	render(quais:GetSnapshot())

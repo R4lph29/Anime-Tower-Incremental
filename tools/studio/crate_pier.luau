@@ -368,7 +368,12 @@ for i, v in ring do
 end
 
 -- the notice gantry (rule 36, round 13b) ------------------------------------------
-do
+-- Review fix 2026-12-04 (rule 62): the guide and the room panel now lie flat
+-- on the left wall, so the gantry is not built any more (it stood empty in
+-- front of the guide); a gantry from an earlier run is parked in
+-- ServerStorage.Zone1_Parked_Decor.E04_notice_gantry.
+local BUILD_GANTRY = false
+if BUILD_GANTRY then
 	-- the beam: from 0.1 past one post to 0.1 past the other, its bottom 0.05
 	-- into the boards' tops, 0.1 behind their middle plane
 	local beamZ = STAND_Z - F.Z * 0.1

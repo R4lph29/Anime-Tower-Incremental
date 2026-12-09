@@ -85,6 +85,12 @@ function QuaisFinds.diff(prev: { [string]: Seen }?, items: any): ({ Find }, { [s
 	return finds, now
 end
 
+--- True when `find` is the first time the item is held (nothing before this
+--- find): only then does the loot sound play.
+function QuaisFinds.isNew(find: Find): boolean
+	return find.count - find.n <= 0
+end
+
 function QuaisFinds.newStack(): Stack
 	return { toasts = {} }
 end

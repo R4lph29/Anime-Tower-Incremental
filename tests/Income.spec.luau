@@ -34,6 +34,20 @@ local function close(a: number, b: number): boolean
 	return math.abs(a - b) <= 1e-9 * math.max(1, math.abs(b))
 end
 
+local function withJetonsTitle(body: () -> ())
+	local entry: any = nil
+	for _, title in QuaisTuning.Titres.list do
+		if title.id == "arrimeur" then
+			entry = title
+		end
+	end
+	local saved = entry.lines
+	entry.lines = { { key = "jetonsMult", value = 1.25 } }
+	local ok, err = pcall(body)
+	entry.lines = saved
+	assert(ok, err)
+end
+
 return {
 	["multipliers multiply"] = function()
 		assert(Income.multiplier({ 2, 3 }) == 6)
@@ -110,35 +124,56 @@ return {
 		local strike = DEN.moneyPerStrike / DEN.strikeInterval
 		assert(close(num(Income.perSecond(state, "den", true)), base + strike))
 	end,
-	-- rule 34 (docs/reference/RULES.md): a hit pays a fixed amount set by the
-	-- room; only the tree's money plates, the items' money bonus and the
-	-- rebirths raise it, never what the player earns
-	["a strike pays the den's fixed moneyPerStrike, raised only by the tree, the items and the rebirths"] = function()
+	-- rule 83 (docs/reference/RULES.md): the money of a hit is fixed for good;
+	-- nothing raises it, only the money per second grows
+	["a strike pays exactly the den's moneyPerStrike, whatever the state"] = function()
 		local state = newState()
-		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike))
-		-- the Registre, the Caisses boost and the titles raise every other money
-		-- income, not a strike
-		local before = Income.moneyMultiplier(state)
+		assert(num(Income.moneyPerStrike(state)) == DEN.moneyPerStrike)
+		assert(DEN.moneyPerStrike == 100)
 		local payout = num(Income.perSecond(state, nil))
 		state.registre.rendement = 40
 		state.registre.frequence = 5
-		state.caisses.boost = 30 -- x7
-		state.titres.equipped = { "docker" } -- x1.1
+		state.caisses.boost = 30
+		state.titres.equipped = { "docker" }
 		assert(num(Income.perSecond(state, nil)) > 100 * payout)
-		assert(close(Income.moneyMultiplier(state), before * 7 * 1.1))
-		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike))
-		-- the tree's money plates
-		state.arbre = { depart_argent = true, plus_argent_2 = true } -- 3
-		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike * 3))
-		-- the items' money bonus
+		assert(num(Income.moneyPerStrike(state)) == DEN.moneyPerStrike)
+	end,
+	["a hit is 100 with the tree's money plates and 5 rebirths, and the items stay a money per second multiplier"] = function()
+		local state = newState()
+		state.arbre = { depart_argent = true, plus_argent_2 = true } -- x3
+		state.rebirths = 5
+		assert(num(Income.moneyPerStrike(state)) == 100)
+		-- the plates and the rebirths still raise the Registre's money per second
+		local plain = newState()
+		assert(num(Income.perSecond(state, nil)) > 3 * num(Income.perSecond(plain, nil)))
+		-- the items found leave a hit alone but raise the money per second
+		local before = num(Income.perSecond(state, nil))
 		state.smugglersDen = { counts = { nail = capOf("nail") }, shiny = {} }
 		local items = Chests.multipliers(DEN, state.smugglersDen).money
 		assert(items > 1)
-		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike * 3 * items))
-		-- the rebirths
-		state.rebirths = 2
-		local rebirths = QuaisTuning.Rebirth.moneyMultiplier ^ 2
-		assert(close(num(Income.moneyPerStrike(state)), DEN.moneyPerStrike * 3 * items * rebirths))
+		assert(num(Income.moneyPerStrike(state)) == 100)
+		assert(close(num(Income.perSecond(state, nil)), before * items))
+	end,
+	["the rebirths' strike luck is min(1 + 0.25 x rebirths, 3), safe on bad counts (rule 83)"] = function()
+		local R = QuaisTuning.Rebirth
+		assert(R.luckPerRebirth == 0.25 and R.luckCap == 3)
+		assert(Income.rebirthLuck(0) == 1)
+		assert(Income.rebirthLuck(1) == 1.25)
+		assert(Income.rebirthLuck(4) == 2)
+		assert(Income.rebirthLuck(8) == 3)
+		assert(Income.rebirthLuck(1e6) == 3)
+		assert(Income.rebirthLuck(math.huge) == 3)
+		assert(Income.rebirthLuck(0 / 0) == 1)
+		assert(Income.rebirthLuck(-5) == 1)
+		assert(Income.rebirthLuck(nil) == 1)
+		local state = newState()
+		state.rebirths = 4
+		state.arbre = { chance_contrebande_1 = true } -- strikeLuck x1.5
+		assert(close(Income.strikeLuck(state), 1.5 * 2))
+		-- the strike speed is not touched by the rebirths
+		local interval = Income.strikeInterval(state)
+		state.rebirths = 50
+		assert(Income.strikeInterval(state) == interval)
 	end,
 	["the tree's strike speed shortens the strike interval and raises the Smugglers' Den income"] = function()
 		local state = newState()
@@ -152,44 +187,54 @@ return {
 	["caisses give jetons only in room caisses"] = function()
 		local state = newState()
 		assert(num(Income.jetonsPerSecond(state, "caisses")) > 0)
-		-- level 0: one crate per 1.5 s, 1 jeton each
-		assert(close(num(Income.jetonsPerSecond(state, "caisses")), 1 / 1.5))
+		-- level 0: one crate per 1.5 s, 3 jetons each (rule 89)
+		assert(close(num(Income.jetonsPerSecond(state, "caisses")), 3 / 1.5))
 		for _, room in { "registre", "den", "arbre", "titres", "boss" } do
 			assert(BigNum.isZero(Income.jetonsPerSecond(state, room :: any)), room)
 		end
 		assert(BigNum.isZero(Income.jetonsPerSecond(state, nil)))
 	end,
+	-- every zone-1 title pays money only for now (2026-12-08, the jetons line
+	-- comes later): the jetons tests give one title a jetons effect, then put
+	-- it back
 	["titles scale the jetons"] = function()
-		local state = newState()
-		local base = num(Income.jetonsPerSecond(state, "caisses"))
-		state.titres.equipped = { "arrimeur" }
-		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * 1.25))
+		withJetonsTitle(function()
+			local state = newState()
+			local base = num(Income.jetonsPerSecond(state, "caisses"))
+			state.titres.equipped = { "arrimeur" }
+			assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * 1.25))
+		end)
 	end,
 	["the chests jetons multiplier scales the jetons, with the titles"] = function()
-		local state = newState()
-		local base = num(Income.jetonsPerSecond(state, "caisses"))
-		assert(Income.jetonsMultiplier(state) == 1)
-		state.smugglersDen.counts.compass = capOf("compass") -- jetons +0.25 at MAX
-		local chests = Chests.multipliers(DEN, state.smugglersDen).jetons
-		assert(chests > 1, "the compass raises the jetons")
-		assert(close(Income.jetonsMultiplier(state), chests))
-		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * chests))
-		state.titres.equipped = { "arrimeur" }
-		assert(close(Income.jetonsMultiplier(state), chests * 1.25))
-		assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * chests * 1.25))
-		assert(BigNum.isZero(Income.jetonsPerSecond(state, "den")), "jetons only in the caisses")
+		withJetonsTitle(function()
+			local state = newState()
+			local base = num(Income.jetonsPerSecond(state, "caisses"))
+			assert(Income.jetonsMultiplier(state) == 1)
+			state.smugglersDen.counts.compass = capOf("compass") -- jetons +0.25 at MAX
+			local chests = Chests.multipliers(DEN, state.smugglersDen).jetons
+			assert(chests > 1, "the compass raises the jetons")
+			assert(close(Income.jetonsMultiplier(state), chests))
+			assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * chests))
+			state.titres.equipped = { "arrimeur" }
+			assert(close(Income.jetonsMultiplier(state), chests * 1.25))
+			assert(close(num(Income.jetonsPerSecond(state, "caisses")), base * chests * 1.25))
+			assert(
+				BigNum.isZero(Income.jetonsPerSecond(state, "den")),
+				"jetons only in the caisses"
+			)
+		end)
 	end,
 	["moneyMultiplier multiplies boost, arbre, titres and the chests money"] = function()
 		local state = newState()
 		state.caisses.boost = 30 -- 7
 		state.arbre = { depart_argent = true, plus_argent_2 = true } -- 3
 		assert(close(Income.moneyMultiplier(state), 21))
-		state.titres.equipped = { "docker" } -- 1.1
-		assert(close(Income.moneyMultiplier(state), 21 * 1.1))
+		state.titres.equipped = { "docker" } -- 1.7
+		assert(close(Income.moneyMultiplier(state), 21 * 1.7))
 		state.smugglersDen.counts.nail = capOf("nail") -- money +0.3 at MAX
 		local chests = Chests.multipliers(DEN, state.smugglersDen).money
 		assert(close(chests, 1.3), tostring(chests))
-		assert(close(Income.moneyMultiplier(state), 21 * 1.1 * chests))
+		assert(close(Income.moneyMultiplier(state), 21 * 1.7 * chests))
 	end,
 	["chest counts above the cap are clamped"] = function()
 		local state = newState()
@@ -236,9 +281,9 @@ return {
 		assert(
 			close(
 				Income.moneyMultiplier(state) / Chests.multipliers(DEN, state.smugglersDen).money,
-				7 * (1.5 * 2 * 1.1 * 1.1) * 2 * 1.1
+				7 * (1.5 * 2 * 1.1 * 1.1) * 5.2
 			),
-			"the reference: boost x7, tree x3.63 (every plate), maitre_de_quai x2 and docker x1.1, then the chests"
+			"the reference: boost x7, tree x3.63 (every plate), maitre_de_quai x5.2 (one title worn, rule 84), then the chests"
 		)
 	end,
 	["higher levels increase income"] = function()

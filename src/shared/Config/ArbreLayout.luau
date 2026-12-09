@@ -1,13 +1,16 @@
 --!strict
--- Stage 4 of Les Quais, l'Arbre: the skill tree, twelve plates on the floor of
+-- Stage 4 of Les Quais, l'Arbre: the upgrade tree, twelve plates on the floor of
 -- the arbre room that the player walks onto to buy (nodes, links, prices,
 -- currency, effect, place). Links are undirected: declare each one once, on
 -- either node. Costs are plain numbers of the stated currency.
 --
 -- One start plate (depart_argent, nearest the room's entry) and three
 -- branches going away from it, one per column of the room:
---   Chest (left, strikeLuck and strikeSpeed), Money (middle, moneyMult),
---   Crates (right, maxAliveBonus, pickupRange, goldenShare).
+--   Chest (left, strikeLuck, strikeSpeed and goldenShare), Money (middle,
+--   moneyMult), Crates (right, maxAliveBonus and pickupRange).
+-- Each branch is four plates long (the start counts for the middle one;
+-- rule 64, 2026-12-04: the golden crates plate moved from the right branch to
+-- the left, and is bought with money to keep the alternation).
 -- Along a branch the plates ALTERNATE their currency (money, jetons, money,
 -- ...), each plate costing exactly ONE currency, so the player needs both to
 -- progress. The seven original nodes keep their ids, prices and effects (they
@@ -18,7 +21,8 @@
 -- zone: no node reaches beyond it.
 --
 -- `slot` is the plate's cell of the floor grid (QuaisWorld.treeTile): `col`
--- -1, 0, 1 across the room (left, middle, right as the player enters), `row`
+-- -1, 0, 1 across the room (right, middle, left as the player enters: see
+-- QuaisWorldLayout's tree tiles), `row`
 -- 0.. away from the entry.
 
 export type Currency = "jetons" | "argent"
@@ -50,11 +54,11 @@ local layout: { Node } = {
 		slot = { col = 0, row = 0 },
 	},
 
-	-- Chest branch (left): jetons, money, jetons
+	-- Chest branch (left): jetons, money, jetons, money
 	{
 		id = "chance_contrebande_1",
 		neighbours = { "coffres_argent_1" },
-		cost = 180,
+		cost = 4000,
 		currency = "jetons",
 		effect = { key = "strikeLuck", kind = "mul", value = 1.5 },
 		slot = { col = -1, row = 0 },
@@ -69,18 +73,26 @@ local layout: { Node } = {
 	},
 	{
 		id = "plus_coffres_1",
-		neighbours = {},
-		cost = 450,
+		neighbours = { "caisses_dorees_1" },
+		cost = 12000,
 		currency = "jetons",
 		effect = { key = "strikeSpeed", kind = "mul", value = 1.25 },
 		slot = { col = -1, row = 2 },
+	},
+	{
+		id = "caisses_dorees_1",
+		neighbours = {},
+		cost = 1250000,
+		currency = "argent",
+		effect = { key = "goldenShare", kind = "add", value = 0.05 },
+		slot = { col = -1, row = 3 },
 	},
 
 	-- Money branch (middle): jetons, money, jetons
 	{
 		id = "argent_jetons_1",
 		neighbours = { "plus_argent_2" },
-		cost = 800,
+		cost = 20000,
 		currency = "jetons",
 		effect = { key = "moneyMult", kind = "mul", value = 1.1 },
 		slot = { col = 0, row = 1 },
@@ -96,17 +108,17 @@ local layout: { Node } = {
 	{
 		id = "argent_jetons_2",
 		neighbours = {},
-		cost = 2000,
+		cost = 60000,
 		currency = "jetons",
 		effect = { key = "moneyMult", kind = "mul", value = 1.1 },
 		slot = { col = 0, row = 3 },
 	},
 
-	-- Crates branch (right): jetons, money, jetons, money, jetons
+	-- Crates branch (right): jetons, money, jetons, money
 	{
 		id = "plus_caisses_1",
 		neighbours = { "caisses_argent_1" },
-		cost = 600,
+		cost = 15000,
 		currency = "jetons",
 		effect = { key = "maxAliveBonus", kind = "add", value = 2 },
 		slot = { col = 1, row = 0 },
@@ -122,26 +134,18 @@ local layout: { Node } = {
 	{
 		id = "portee_ramassage_1",
 		neighbours = { "caisses_argent_2" },
-		cost = 1200,
+		cost = 40000,
 		currency = "jetons",
 		effect = { key = "pickupRange", kind = "add", value = 1.5 },
 		slot = { col = 1, row = 2 },
 	},
 	{
 		id = "caisses_argent_2",
-		neighbours = { "caisses_dorees_1" },
+		neighbours = {},
 		cost = 2500000,
 		currency = "argent",
 		effect = { key = "pickupRange", kind = "add", value = 1 },
 		slot = { col = 1, row = 3 },
-	},
-	{
-		id = "caisses_dorees_1",
-		neighbours = {},
-		cost = 1800,
-		currency = "jetons",
-		effect = { key = "goldenShare", kind = "add", value = 0.05 },
-		slot = { col = 1, row = 4 },
 	},
 }
 

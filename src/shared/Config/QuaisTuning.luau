@@ -18,8 +18,7 @@ export type ChestItem = {
 
 --- Everything proper to one Chests floor, the floor that comes back in every
 --- zone under its own name (zone 1: the Smugglers' Den): one strike (a hammer hit on its floating chest) every
---- `strikeInterval` seconds while the player stands in its square, paying a fixed `moneyPerStrike` (raised only by the tree's
---- money plates, the items' money bonus and the rebirths, never by the Registre: rule 34); its items from the
+--- `strikeInterval` seconds while the player stands in its square, paying a fixed `moneyPerStrike` (nothing raises it: rule 83); its items from the
 --- most common to the rarest; the shiny version of a found item, 1 in
 --- `shiny.oneIn` per strike, worth `shiny.factor` times the item's bonus. The
 --- rules (Core/Chests) read a definition and nothing else: a new Chests floor
@@ -54,8 +53,8 @@ local QuaisTuning = {
 			{ to = 22, start = 125, growth = 1.016 },
 			{ to = 44, start = 3000, growth = 1.25 },
 			{ to = 55, start = 330000, growth = 1.02 },
-			{ to = 77, start = 12000000, growth = 1.075 },
-			{ to = 88, start = 110000000, growth = 1.02 },
+			{ to = 77, start = 4000000, growth = 1.075 },
+			{ to = 88, start = 300000000, growth = 1.02 },
 		},
 		total = 88,
 		roomSteps = {
@@ -100,42 +99,57 @@ local QuaisTuning = {
 	Rebirth = {
 		moneyMultiplier = 10,
 		-- crates (the zone's game-loop resource) x this per rebirth
-		-- (docs/reference/RULES.md rule 15): Caisses.crowd puts as many more
-		-- on the ground as the crate area holds and the rest into each one's value
+		-- (docs/reference/RULES.md rule 15), all of it on each crate's value
+		-- (rule 88, Caisses.crateWorth): never more crates on the ground
 		cratesMultiplier = 3,
+		-- chest room (rule 83): each rebirth raises the strike luck, linear and
+		-- capped (Income.rebirthLuck): luck x min(1 + luckPerRebirth x rebirths,
+		-- luckCap). The money of a hit and the strike speed are not touched.
+		luckPerRebirth = 0.25,
+		luckCap = 3,
 		-- the first rebirth: paid at the boss (run of 2026-12-05 (3) below)
-		price = 1500000000,
+		price = 373000000, -- the next step's price (stair 89 = 300M x 1.02^11), 2026-12-08
 		priceGrowth = 10,
 	},
+	-- The next zone (rule 67, 2026-12-04): its stairs start in the rebirth room,
+	-- shut behind a sign until it is built. Its first step costs zone 1's last
+	-- step (Pricing.stairCost(Stairs.total)) times priceMultiplier: each zone
+	-- costs about x10 more, the jump a rebirth pays for (rules 15 to 18).
+	NextZone = {
+		name = "Zone 2",
+		priceMultiplier = 10,
+	},
 	-- Stage 1, the Registre: three buttons paid in money. Level n of a button
-	-- costs baseCost x costGrowth^n (money). Many small levels: the first
-	-- dozens go in a burst in the first minute, then each price grows faster
-	-- than what the level adds (rendement: cost x1.215 for income x1.075), so
+	-- costs baseCost x costGrowth^n (money). The first level of each costs 25
+	-- and every level clearly more than the last (rules 91 and 91b: no more
+	-- 1, 1, 2, 2 ... spam; Yield has half the levels it had, each worth two
+	-- of the old ones, x1.156), no cooldown. Each price grows faster than what
+	-- the level adds (rendement: cost x1.386 for income x1.156), so
 	-- the Registre alone hits a wall and each new room's income buys a new
 	-- batch. The three are priced alike at the same share of their levels
 	-- (within x3, pinned by tests/RegistreTuning.spec), so the choice is real;
 	-- none is maxed when the boss is reached (run of 2026-12-04, the Registre).
 	Registre = {
 		rendement = {
-			maxLevel = 109,
-			growth = 1.075, -- payout per tick = base x growth^level (x2650 at max)
-			baseCost = 1,
-			costGrowth = 1.215,
+			maxLevel = 55,
+			growth = 1.155625, -- payout per tick = base x growth^level (1.075^2; x2850 at max)
+			baseCost = 25,
+			costGrowth = 1.386,
 		},
 		frequence = {
 			maxLevel = 40,
 			startInterval = 1, -- seconds at level 0
 			step = 0.02, -- seconds removed per level
 			minInterval = 0.2, -- floor, avoids one payout per frame
-			baseCost = 1,
-			costGrowth = 1.71,
+			baseCost = 25,
+			costGrowth = 1.572,
 		},
 		vitesse = {
 			maxLevel = 10,
 			stepPerLevel = 0.1, -- multiplier = 1 + level x step
 			cap = 2,
-			baseCost = 1,
-			costGrowth = 8.5,
+			baseCost = 25,
+			costGrowth = 5.94,
 		},
 	},
 	-- Stage 2, the Smugglers' Den, the Chests floor of zone 1 (a ChestsDef, see
@@ -150,9 +164,8 @@ local QuaisTuning = {
 	SmugglersDen = {
 		id = "quais",
 		strikeInterval = 1, -- seconds between two strikes, before the tree's strikeSpeed
-		-- money of one strike before the tree's money plates, the items' money bonus
-		-- and the rebirths (Income.moneyPerStrike): a fixed amount, the Registre's
-		-- levels do not raise it
+		-- money of one strike (Income.moneyPerStrike): fixed for good (rule 83), the
+		-- tree, the rebirths, the items and the Registre's levels do not raise it
 		moneyPerStrike = 100,
 		items = {
 			{ id = "nail", oneIn = 1, cap = 50, bonus = { money = 0.3 } },
@@ -178,29 +191,57 @@ local QuaisTuning = {
 		},
 		shiny = { oneIn = 1500, factor = 2 },
 	} :: ChestsDef,
+	-- The chest room's 3 upgrades (rule 87, reference 99: more, faster, luck),
+	-- bought with money standing in the den like the Registre's buttons. Level
+	-- n costs baseCost x costGrowth^n (Pricing.upgradeCost). The three are
+	-- priced alike: their first levels within x3 of each other, and maxing each
+	-- costs about the same (44 to 91 M), so the player chooses. They stack with
+	-- the tree's strike plates and the rebirths' luck (Income.strikeInterval,
+	-- Income.strikeLuck, Income.rollsPerHit); a rebirth resets them (rule 85).
+	-- Small on purpose (rule 101, 2026-12-04: "nothing abusive, the upgrade
+	-- tree is the big lever"): +2 rolls, 0.7 s, x1.5 at max (they were +5
+	-- rolls, 0.5 s, x3). Pure rules in Core/DenUpgrades.
+	DenUpgrades = {
+		-- the strike interval never goes under this, whatever stacks (the
+		-- server's strike loop stays at most 2 strikes a tick)
+		minStrikeInterval = 0.5,
+		-- More Loot: rolls of the chest per hit = 1 + rollsPerLevel x level;
+		-- 3 at max (150K, then 75M: the strongest, so its last level is dear)
+		loot = { maxLevel = 2, rollsPerLevel = 1, baseCost = 150000, costGrowth = 500 },
+		-- Faster Hits: the hit speed x (1 + speedPerLevel x level); x(1 + 6/14)
+		-- = x1/0.7 at max (1 s -> 0.7 s on its own: 0.93, 0.88, 0.82, 0.78,
+		-- 0.74, 0.7 s), more with the tree's plates, down to the floor above
+		speed = { maxLevel = 6, speedPerLevel = 1 / 14, baseCost = 60000, costGrowth = 3.5 },
+		-- Chest Luck: the luck of the rolls x (1 + luckPerLevel x level); x1.5 at max
+		luck = { maxLevel = 10, luckPerLevel = 0.05, baseCost = 60000, costGrowth = 2.1 },
+	},
 	-- Stage 3, les Caisses: crates to click, three buttons paid in Jetons de
-	-- quai. Level n of a button costs baseCost x costGrowth^n (jetons).
+	-- quai. Level n of a button costs baseCost x costGrowth^n (jetons). Rule
+	-- 89: Crate Value shows a bigger whole number at each level (3, 4, 5, 7,
+	-- 9, 11 ... 7860 at 30) and its prices climb harder (x1.55 a level for a
+	-- value x1.3); the jetons prices of the three buttons and of the tree's
+	-- jetons plates were scaled to the bigger income (run of 2026-12-04 (3)).
 	Caisses = {
 		valeur = {
 			maxLevel = 30,
-			baseJetons = 1, -- jetons per crate = baseJetons x growth^level
-			growth = 1.15,
-			baseCost = 5,
-			costGrowth = 1.35,
+			baseJetons = 3, -- jetons per crate = baseJetons x growth^level
+			growth = 1.3,
+			baseCost = 15,
+			costGrowth = 1.55,
 		},
 		apparition = {
 			maxLevel = 12,
 			startInterval = 1.5, -- seconds at level 0
 			step = 0.1, -- seconds removed per level
 			minInterval = 0.3, -- floor
-			baseCost = 3,
-			costGrowth = 2.1,
+			baseCost = 9,
+			costGrowth = 2.75,
 		},
 		boost = {
 			maxLevel = 30,
 			maxMultiplier = 7, -- money multiplier = 1 + (max - 1) x level / maxLevel
-			baseCost = 14,
-			costGrowth = 1.22,
+			baseCost = 42,
+			costGrowth = 1.365,
 		},
 		baseMaxAlive = 5, -- crates alive at once, before the tree bonus
 		-- studs from the character's root part to a crate it may pick up, before
@@ -212,22 +253,180 @@ local QuaisTuning = {
 	},
 	-- Stage 5, les Titres: a roulette of titles, two buttons paid in money
 	-- (level n costs baseCost x costGrowth^n). `list` is ordered from the most
-	-- common to the rarest; `oneIn` is the base odds per roll. Effect values are
+	-- common to the rarest; `oneIn` is the base odds per roll and `rarity` the
+	-- tier of the Common to Cosmic ladder (Config/TitleRarities): the odds fall
+	-- with the rarity. Eighteen titles for zone 1 (rule 65, 2026-12-04; the six
+	-- first ones kept their ids, odds and effects). Effect values are
 	-- placeholders.
 	Titres = {
 		list = {
-			{ id = "docker", oneIn = 1, effect = { key = "moneyMult", value = 1.1 } },
-			{ id = "arrimeur", oneIn = 50, effect = { key = "jetonsMult", value = 1.25 } },
-			{ id = "calfat", oneIn = 400, effect = { key = "pickupSpeedMult", value = 1.5 } },
-			{ id = "maitre_de_quai", oneIn = 600, effect = { key = "moneyMult", value = 2 } },
+			{
+				id = "docker",
+				rarity = "Common",
+				oneIn = 1,
+				effect = { key = "moneyMult", value = 1.7 },
+			},
+			{
+				id = "cordier",
+				rarity = "Common",
+				oneIn = 4,
+				lines = {
+					{ key = "moneyMult", value = 2.2 },
+					{ key = "jetonsMult", value = 1.3 },
+				},
+			},
+			{
+				id = "mousse",
+				rarity = "Uncommon",
+				oneIn = 7,
+				lines = {
+					{ key = "moneyMult", value = 2.4 },
+					{ key = "jetonsMult", value = 1.4 },
+				},
+			},
+			{
+				id = "pecheur",
+				rarity = "Uncommon",
+				oneIn = 12,
+				lines = {
+					{ key = "moneyMult", value = 2.7 },
+					{ key = "jetonsMult", value = 1.5 },
+				},
+			},
+			{
+				id = "arrimeur",
+				rarity = "Uncommon",
+				oneIn = 40,
+				lines = {
+					{ key = "moneyMult", value = 3.3 },
+					{ key = "jetonsMult", value = 1.8 },
+				},
+			},
+			{
+				id = "sondeur",
+				rarity = "Rare",
+				oneIn = 80,
+				lines = {
+					{ key = "moneyMult", value = 3.7 },
+					{ key = "jetonsMult", value = 2.0 },
+				},
+			},
+			{
+				id = "calfat",
+				rarity = "Rare",
+				oneIn = 150,
+				lines = {
+					{ key = "moneyMult", value = 4.2 },
+					{ key = "jetonsMult", value = 2.2 },
+				},
+			},
+			{
+				id = "maitre_de_quai",
+				rarity = "Rare",
+				oneIn = 500,
+				lines = {
+					{ key = "moneyMult", value = 5.2 },
+					{ key = "jetonsMult", value = 2.5 },
+				},
+			},
+			{
+				id = "pilote",
+				rarity = "Epic",
+				oneIn = 1000,
+				lines = {
+					{ key = "moneyMult", value = 5.9 },
+					{ key = "jetonsMult", value = 2.8 },
+				},
+			},
 			{
 				id = "capitaine_de_port",
-				oneIn = 5000,
-				effect = { key = "jetonsMult", value = 2.5 },
+				rarity = "Epic",
+				oneIn = 2000,
+				lines = {
+					{ key = "moneyMult", value = 6.7 },
+					{ key = "jetonsMult", value = 3.1 },
+				},
 			},
-			{ id = "amiral_des_marees", oneIn = 100000, effect = { key = "moneyMult", value = 3 } },
+			{
+				id = "gardien_du_phare",
+				rarity = "Epic",
+				oneIn = 10000,
+				lines = {
+					{ key = "moneyMult", value = 8.9 },
+					{ key = "jetonsMult", value = 3.8 },
+				},
+			},
+			{
+				id = "maitre_contrebandier",
+				rarity = "Legendary",
+				oneIn = 25000,
+				lines = {
+					{ key = "moneyMult", value = 10.5 },
+					{ key = "jetonsMult", value = 4.3 },
+				},
+			},
+			{
+				id = "chasseur_de_kraken",
+				rarity = "Legendary",
+				oneIn = 50000,
+				lines = {
+					{ key = "moneyMult", value = 11.9 },
+					{ key = "jetonsMult", value = 4.7 },
+				},
+			},
+			{
+				id = "amiral_des_marees",
+				rarity = "Legendary",
+				oneIn = 250000,
+				lines = {
+					{ key = "moneyMult", value = 15.9 },
+					{ key = "jetonsMult", value = 5.9 },
+				},
+			},
+			{
+				id = "souverain_des_mers",
+				rarity = "Mythic",
+				oneIn = 500000,
+				lines = {
+					{ key = "moneyMult", value = 18 },
+					{ key = "jetonsMult", value = 6.5 },
+				},
+			},
+			{
+				id = "capitaine_fantome",
+				rarity = "Mythic",
+				oneIn = 1000000,
+				lines = {
+					{ key = "moneyMult", value = 20.4 },
+					{ key = "jetonsMult", value = 7.1 },
+				},
+			},
+			{
+				id = "oracle_de_la_perle",
+				rarity = "Divine",
+				oneIn = 3000000,
+				lines = {
+					{ key = "moneyMult", value = 24.9 },
+					{ key = "jetonsMult", value = 8.2 },
+				},
+			},
+			{
+				id = "leviathan_etoile",
+				rarity = "Cosmic",
+				oneIn = 10000000,
+				lines = {
+					{ key = "moneyMult", value = 31 },
+					{ key = "jetonsMult", value = 9.7 },
+				},
+			},
 		},
-		maxEquipped = 2, -- titles worn at once (the two slots of the inventory)
+		-- titles worn at once (rule 84): ONE. Equipping another owned title
+		-- replaces it; an older list holding two keeps only its first
+		-- (Titres.worn). The worn title shows over the player's head.
+		maxEquipped = 1,
+		-- the Player attribute the server sets to the worn title's id (absent:
+		-- none); every client draws the head title from it
+		wornAttribute = "WornTitle",
 		chance = {
 			maxLevel = 20,
 			maxMultiplier = 4, -- luck multiplier = 1 + (max - 1) x level / maxLevel
@@ -245,10 +444,11 @@ local QuaisTuning = {
 		rollCost = 4000000, -- money paid for one roll of the roulette
 		-- rule 25: every title owned adds this much to the roll's luck
 		-- (luck x (1 + ownedLuckStep x titles owned)), so the titles of earlier
-		-- zones help in the later ones. 0.02: zone 1 has 6 titles, so at most
-		-- x1.12; 0.05 and 0.1 made the Chance button useless in the sim (the
-		-- titles owned alone gave the luck it buys)
-		ownedLuckStep = 0.02,
+		-- zones help in the later ones. 0.005: zone 1 has 18 titles, so at
+		-- most x1.09 (it was 0.02 with 6 titles; 0.02 with 18 broke the simulator's
+		-- second-life check); 0.05 and 0.1 made the Chance button useless in the
+		-- sim (the titles owned alone gave the luck it buys)
+		ownedLuckStep = 0.005,
 		titlesPerRoll = 1, -- titles one roll gives (rule 32: one by default)
 	},
 
@@ -256,31 +456,34 @@ local QuaisTuning = {
 	-- money, kept for good (a rebirth keeps them). `tripleRoll`: a roll gives
 	-- `titlesPerRoll` titles for the price of one.
 	Merchant = {
-		tripleRoll = { price = 250000000, titlesPerRoll = 3 },
+		tripleRoll = { enabled = false, price = 250000000, titlesPerRoll = 3 },
 	},
 
 	-- Stage 6, Capitaine Ronce.
 	Boss = {
 		incomeSeconds = 30, -- max hp = this many seconds of the maximum income
-		damageFloorFraction = 0.02, -- smallest hit, as a fraction of max hp
-		fullHitFraction = 0.15, -- hit at full income, as a fraction of max hp
+		-- The player swings his sword (a click, or the button held: one swing
+		-- per hitInterval) and each hit in reach deals exactly his money per
+		-- second, no floor (BossFight.damage, rule 76; the floor of 0.005 of the
+		-- hp went on 2026-12-04, run (2) below). The fight starts only when he
+		-- presses Fight in the arena, and after a loss he can press it again at
+		-- once (no restart delay any more).
 		lives = 3,
-		hitInterval = 4, -- seconds between two sword hits of the player
-		touchChance = 0.08, -- chance the boss touches the player, per hit
-		restartDelay = 20, -- seconds before a lost fight starts again
+		hitInterval = 1, -- seconds between two sword hits, at most
+		touchChance = 0.02, -- chance the boss touches the player, per hit
 		-- The most a player can REACH in the zone, which sets the boss hp: every
 		-- button and tree node at its max but the Registre's (these levels: the
 		-- last ones are left for the returns after a rebirth, see Registre
-		-- above), these two titles equipped (the best
-		-- moneyMult among titles with oneIn <= 600) and these Smugglers' Den counts (the
+		-- above), this one title worn (rule 84: the best moneyMult among
+		-- titles with oneIn <= 600) and these Smugglers' Den counts (the
 		-- seven most common items at MAX and three rings, no shiny: the five most
 		-- common are the strike target before the boss, the rest what a lucky
 		-- player holds by then; the simulator's players reach more than the five
 		-- alone), income of the Registre alone (only the Registre pays in the
 		-- boss room).
 		reference = {
-			registre = { rendement = 105, frequence = 38, vitesse = 9 },
-			titles = { "maitre_de_quai", "docker" },
+			registre = { rendement = 52, frequence = 38, vitesse = 9 },
+			titles = { "maitre_de_quai" },
 			smugglersDen = {
 				nail = 50,
 				rope = 40,
@@ -301,6 +504,42 @@ local QuaisTuning = {
 		rectSize = { x = 40, z = 8 }, -- studs, long side along the local x
 		aimJitter = 4, -- studs: the most an attack is aimed off the player
 		hitRange = 12, -- studs from the root part to the boss centre for a sword hit
+		-- Capitaine Ronce's fight (BossPattern): he walks at the player, then
+		-- plays the next pattern of `cycle`, always in this order. Times in
+		-- seconds from the model's clips (work/ronce/attacks.json, 24 fps); the
+		-- clip names are the pattern names, plus "marche" and "arret".
+		-- World-feel placeholders, NOT simulated.
+		ronce = {
+			cycle = { "marteau_abordage", "charge_scie", "saut_abyssal" },
+			walkSpeed = 9, -- studs per second between two patterns
+			engageRange = 7, -- studs: close enough to stop walking and attack
+			gapMin = 1, -- seconds between two patterns at least
+			gapMax = 3, -- and at most, even if the player stays away
+			wallMargin = 4, -- studs kept between him and the arena walls
+			-- The red zones are 30 % wider than the first cut (rule 76: radii 4.8
+			-- and 6, lane 6.4); their timings and the spots they mark (the fists'
+			-- reach, the dash, the landing) are the clips', unchanged.
+			-- fists: a circle on the floor just in front of him
+			marteau_abordage = { duration = 3, telegraph = 1.625, reach = 4.6, radius = 6.25 },
+			-- saw: a lane from his feet toward the player, then the dash along it
+			charge_scie = {
+				duration = 3.17,
+				telegraph = 1.33, -- the lane lands when the dash starts
+				dashEnd = 1.875, -- seconds: the dash is over
+				dash = 15, -- studs
+				laneNear = 1, -- studs in front of him where the lane starts
+				laneExtra = 2, -- studs of lane past the end of the dash
+				laneWidth = 8.3,
+			},
+			-- The jump follows the player, then locks its landing so they can dodge.
+			saut_abyssal = {
+				duration = 3.75,
+				leaveAt = 0.875,
+				telegraph = 1.5,
+				radius = 7.8,
+				lockTime = 0.6,
+			},
+		},
 	},
 
 	-- The server glue of the zone (QuaisServerLogic / QuaisService).
@@ -320,17 +559,169 @@ local QuaisTuning = {
 	Income = {
 		baseTickMoney = 10, -- money per Registre tick at rendement level 0
 	},
+
+	-- The friends bonus (rules 95 and 95b, Core/Friends): +`step` luck for each
+	-- friend of the player in the same server (counted by the server), at most
+	-- `max` friends. It multiplies EVERY luck: the title roll and the chest room.
+	Friends = {
+		step = 0.05, -- +5 % luck per friend
+		max = 5, -- at most 5 friends count: +25 %
+	},
+
+	-- The server boost (rules 107 and 108, Core/ServerBoost): a Developer Product
+	-- that gives EVERY player of the server x`multiplier` on every currency gain
+	-- and on every luck. A purchase adds `addSeconds` to the time left (from now
+	-- when no boost runs), never more than `maxRemaining` left; the multiplier
+	-- never stacks above x`multiplier`.
+	ServerBoost = {
+		-- the Developer Product's id: 0 until the owner creates the product on
+		-- Roblox; with 0 the button only says "Coming soon" and nothing is bound
+		productId = 0,
+		priceRobux = 99, -- the price shown on the button (Roblox charges the product's own)
+		multiplier = 2, -- x2, never more
+		addSeconds = 15 * 60, -- each purchase adds 15 minutes
+		maxRemaining = 120 * 60, -- at most 2 hours left
+		-- Workspace attribute holding the end (workspace:GetServerTimeNow() seconds)
+		endsAttribute = "ServerBoostEnds",
+		-- the durable record of the granted receipts (one key per PurchaseId)
+		receiptStore = "ServerBoostReceipts_v1",
+		-- "Top Boosters of the month" (rule 108): an OrderedDataStore per UTC month
+		board = {
+			storePrefix = "Boosters", -- "Boosters_2026_12"
+			studioSuffix = "_Studio", -- Studio writes stay out of the live stores
+			top = 10,
+			refreshSeconds = 60,
+			-- the board stands near the active spawn, in the spawn's own frame
+			-- (x right, z backward: -z is the way the spawn faces), its face
+			-- turned toward the spawn
+			offset = { x = 16, y = 0, z = -12 },
+			size = { x = 12, y = 9.5, z = 0.6 },
+			dataAttribute = "TopBoosters", -- JSON rows on the board part
+			monthAttribute = "Month", -- "2026-12" on the board part
+		},
+		-- gold VFX (rule 108), client side, light for phones
+		vfx = {
+			burst = 40, -- particles of the buyer's burst (one Emit)
+			sparkleRate = 6, -- particles per second on every boosted character
+		},
+		-- pixels kept free above the bottom right corner for the boost button
+		hudClearance = 112,
+	},
+
+	-- The daily reward (rule 95, Core/Daily): one claim per `cooldown` seconds of
+	-- server time; a claim more than `resetAfter` seconds after the last one
+	-- starts the streak again at day 1. Day d pays the money the Registre makes
+	-- in `minutes[d]` minutes and the jetons the crates pier makes in the same
+	-- time (at the player's current levels), at least `minMoney` / `minJetons`.
+	-- Day 7 is the big one. Kept in the session only: no DataStore yet, so the
+	-- streak does not survive a rejoin.
+	Daily = {
+		cooldown = 24 * 3600,
+		resetAfter = 48 * 3600,
+		minutes = { 2, 3, 4, 5, 6, 8, 20 },
+		minMoney = 100,
+		minJetons = 10,
+	},
 }
 
 return QuaisTuning
+
+--[[ Run of 2026-12-04 (3), THIRD PLAY REVIEW (docs/reference/RULES.md rules 85
+to 91b).
+- Rule 88: a rebirth no longer puts more crates on the ground (Caisses.crowd
+  is gone): the count is baseMaxAlive + the tree's, each crate worth x3 per
+  rebirth (Caisses.crateWorth).
+- Rule 89: Caisses.valeur 1 x 1.15^n (cost 5 x 1.35^n) -> round(3 x 1.3^n)
+  (cost 15 x 1.55^n); apparition cost 3 x 2.1^n -> 9 x 2.75^n; boost cost
+  14 x 1.22^n -> 42 x 1.365^n; tree jetons plates 180/450/800/600/1200/2000
+  -> 4000/12000/20000/15000/40000/60000.
+- Rule 87: the chest room's 3 upgrades (DenUpgrades above), bought by the
+  simulator in the den like the tree's strike plates.
+- Rules 91/91b: Registre first levels 25 (were 1); Yield 109 levels x1.075
+  -> 55 x1.156 (the boss reference 105 -> 52), costs x1.215 -> x1.386,
+  Frequency x1.71 -> x1.572, Speed x8.5 -> x5.94 (late prices about the old).
+- Rule 85: a rebirth resets the chest finds and upgrades (the simulator's
+  carry is the titles only). Rebirth.price 1.5e9 -> 2.5e9 (the money at the
+  boss is higher with the chest upgrades).
+
+Simulator, seeds 0..9, median (range): before 67.7 min (54.4 to 76.3) ->
+after 66.1 min (58.0 to 72.5); seed 0 71.8 -> 69.1. Seed 0: den opens 2.8
+-> 5.3 min (the dearer first Registre levels), caisses 19.0 -> 29.6; jetons
+buys from the caisses' opening to the boss (valeur 29.8 to 64.2, boost 30.1
+to 67.4, jetons plates 42.0 to 61.5); chest upgrades from 14.9 to 67.1 min;
+money per second at the first fight 10.9M -> 25.4M; second life 8.4 -> 11.3
+min (it starts the chest room again). Without the chest upgrades the median
+would be 72.2 min.
+]]
+
+--[[ Run of 2026-12-04 (2), THE SECOND PLAY REVIEW (docs/reference/RULES.md
+rules 71 and 76).
+- (Superseded by rule 83: Income.moneyPerStrike is now always 100; the rebirths
+  raise the strike luck instead.) Smugglers' Den (rule 71): was 100 x the tree's
+  money plates x the rebirths only; the items found no longer raise a hit (it was
+  climbing as items were found). Their money bonus still pays: it stays in
+  Income.moneyMultiplier, so it raises the Registre's money per second in
+  every room (the den included).
+- Boss (rule 76): a sword hit deals exactly the money per second, no floor
+  (damageFloorFraction is gone: 300/s hits for 300); the fight starts only on
+  the Fight button, and after a loss the player can press it again at once
+  (restartDelay is gone). The simulator's player retries RETRY_SECONDS = 5 s
+  after a loss (walk back in, press Fight). Ronce's red zones are 30 % wider
+  (marteau radius 4.8 -> 6.25, saut 6 -> 7.8, saw lane 6.4 -> 8.3), timings
+  unchanged.
+
+Simulator, seeds 0..9 (lune run sim), before -> after:
+  median 65.6 min (57.4 to 75.8) -> 65.6 min (54.2 to 76.0); seed 0 69.8 ->
+  72.1 min; boss hit share median 2.3 % -> 2.3 % (lowest 1.30 %: no seed ever
+  hit the old 0.5 % floor, so removing it changes no fight here);
+  money per second at the boss median 20.2M (lowest 11.2M) -> 19.6M (11.1M);
+  den first pass median 12.6 -> 12.9 min; first rebirth: money held at the
+  boss median 1.05B -> 1.03B, den seconds still needed median 23 -> 23 (max
+  48 -> 49); second life median 7.0 -> 6.9 min.
+Fight length (boss_fight_report): first life median 42 s (27 to 76) -> 44 s
+(25 to 77), second life 17 s (9 to 20) -> 17 s (9 to 22), one fight per win
+on every seed. A player far under the reference income now needs many more
+hits (a tenth of it: ten times the hits, 300 s of fight): intended.
+]]
+
+--[[ Run of 2026-12-04, A HIT DEALS THE MONEY PER SECOND (docs/reference/RULES.md
+rules 66 and 67, the boss review). Before: one sword hit every 4 s for
+fullHitFraction 0.15 of the hp at full income (less income, proportionally
+less), never under 2 %, touch 0.08 per hit. After: one hit of the auto-attack
+per Boss.hitInterval = 1 s dealing the money per second earned in the boss
+room (BossFight.damage), never under damageFloorFraction = 0.005 of the hp,
+touch 0.02 per hit; fullHitFraction is gone. The fight starts on its own once
+the character stands in the round arena (QuaisWorldLayout.arena, radius 38,
+startInset), the gates shut while it lasts. Boss.incomeSeconds stays 30, so
+the hp is unchanged.
+
+Fight length (lune run tools/sim_quais/boss_fight_report.luau, seeds 0..9,
+the simulator's player at the boss):
+  first life:  median 39 s (27 to 71) -> 42 s (27 to 76);
+  second life: median 27 s (27 to 28) -> 17 s (9 to 20);
+  fights per win: 1 on every seed, before and after.
+The first life is about 8 % longer: the money per second at the boss sits
+under the old capped share on the slow seeds, so more hits fall to the floor.
+The touch risk per second is unchanged (0.02/s); the worst case stays 200 s of
+floor hits. The second life is faster because the damage has no cap any more
+(the x10 money of a rebirth goes straight into the hits, rule 18b).
+
+Ronce's clips (RonceClips, baked from the owner's GLB by
+tools/ronce/bake_ronce_clips.py) last as long as the patterns above: marteau
+hit frame 40 = telegraph 1.625 s, charge dash frames 33 to 46 = 1.33 to
+1.875 s, saut out of sight 0.875 to 2.125 s, landing frame 58 = 2.375 s.
+Checked in Play: the slam lands 0 to 0.15 s before its circle clears, the
+dash leaves within 0.1 s of its lane clearing, the jump comes down on the
+centre of its circle within 0.1 s (one snapshot is 0.2 s).
+]]
 
 --[[ Run of 2026-12-05 (6), A HIT PAYS A FIXED AMOUNT SET BY THE ROOM
 (docs/reference/RULES.md rule 34). SmugglersDen.moneyFraction = 3.5 (a strike
 paid 3.5 Registre payouts x the whole money multiplier, so it climbed with
 every Registre level, the Caisses boost and the titles) is replaced by
-SmugglersDen.moneyPerStrike = 100: Income.moneyPerStrike = 100 x the tree's
-money plates (moneyMult) x the items' money bonus x the rebirths (x10 each),
-nothing else. A strike pays more at the start (100 against 35) and next to
+SmugglersDen.moneyPerStrike = 100: at that run Income.moneyPerStrike was 100 x
+the tree's money plates x the items' money bonus x the rebirths (x10 each); rule
+83 later made it exactly 100. A strike pays more at the start (100 against 35) and next to
 nothing late: at the boss the den paid median 32.5M/s (Registre 15.8M + the
 strikes); with the bonuses below a hit is worth 1.3K to 1.9K there (the tree's
 plates and the five items at MAX), 1.7K to 2.6K/s of strikes beside the
@@ -648,7 +1039,7 @@ MAX before the boss, the three rarest left for the returns; the boss beaten in
 Simulator (tools/sim_quais/simulate.luau): the passive chests are gone; in the
 den the player strikes every Income.strikeInterval, each strike paying
 Income.moneyPerStrike and rolling Chests.rollStrike / rollShiny (the tree's
-strikeLuck only), the finds going through Chests.applyFind and raising the
+strikeLuck, later x the rebirths' luck, rule 83), the finds going through Chests.applyFind and raising the
 multipliers Income and Titres.rollLuck read, exactly as QuaisSession.tick. The
 tree nodes plus_coffres_1 (strikeSpeed) and chance_contrebande_1 (strikeLuck)
 are valued with the strikes' money and the money bonus of the items they find.
