@@ -1,0 +1,708 @@
+{
+  "Incubator": {
+    "fbx": {
+      "format": "fbx",
+      "meshes": [
+        "Incubator",
+        "Incubator_Glass"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 2366,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.5,
+        -2.52,
+        -0.0
+      ],
+      "bbox_max": [
+        2.5,
+        2.52,
+        8.01
+      ],
+      "dims_xyz_blender": [
+        5.0,
+        5.04,
+        8.01
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "Incubator"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "Incubator": 0,
+        "Incubator_Glass": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9799,
+        0.9912
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "meshes": [
+        "Incubator",
+        "Incubator_Glass"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 2366,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.5,
+        -2.52,
+        -0.0
+      ],
+      "bbox_max": [
+        2.5,
+        2.52,
+        8.01
+      ],
+      "dims_xyz_blender": [
+        5.0,
+        5.04,
+        8.01
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "Incubator"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "Incubator": 0,
+        "Incubator_Glass": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9799,
+        0.9912
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "meshes": [
+        "Incubator",
+        "Incubator_Glass"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 2366,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.5,
+        -2.52,
+        0.0
+      ],
+      "bbox_max": [
+        2.5,
+        2.52,
+        8.01
+      ],
+      "dims_xyz_blender": [
+        5.0,
+        5.04,
+        8.01
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "Incubator"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "Incubator": 0,
+        "Incubator_Glass": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9799,
+        0.9912
+      ]
+    }
+  },
+  "Incubator_Cover": {
+    "fbx": {
+      "format": "fbx",
+      "meshes": [
+        "Incubator_Cover"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 1266,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.748,
+        -2.748,
+        1.36
+      ],
+      "bbox_max": [
+        2.748,
+        2.8,
+        8.19
+      ],
+      "dims_xyz_blender": [
+        5.496,
+        5.548,
+        6.83
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "Incubator"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "Incubator_Cover": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9841,
+        0.9891
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "meshes": [
+        "Incubator_Cover"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 1266,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.748,
+        -2.748,
+        1.36
+      ],
+      "bbox_max": [
+        2.748,
+        2.8,
+        8.19
+      ],
+      "dims_xyz_blender": [
+        5.496,
+        5.548,
+        6.83
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "Incubator"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "Incubator_Cover": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9841,
+        0.9891
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "meshes": [
+        "Incubator_Cover"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 1266,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.748,
+        -2.748,
+        1.36
+      ],
+      "bbox_max": [
+        2.748,
+        2.8,
+        8.19
+      ],
+      "dims_xyz_blender": [
+        5.496,
+        5.548,
+        6.83
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "Incubator"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "Incubator_Cover": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9841,
+        0.9891
+      ]
+    }
+  },
+  "FloorPlate_Red": {
+    "fbx": {
+      "format": "fbx",
+      "meshes": [
+        "FloorPlate_Red"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 438,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.991,
+        -2.991,
+        -0.0
+      ],
+      "bbox_max": [
+        2.991,
+        2.991,
+        0.2
+      ],
+      "dims_xyz_blender": [
+        5.982,
+        5.982,
+        0.2
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "FloorPlate_Red"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "FloorPlate_Red": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.0046,
+        0.0044,
+        0.5851,
+        0.7265
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "meshes": [
+        "FloorPlate_Red"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 438,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.991,
+        -2.991,
+        -0.0
+      ],
+      "bbox_max": [
+        2.991,
+        2.991,
+        0.2
+      ],
+      "dims_xyz_blender": [
+        5.982,
+        5.982,
+        0.2
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "FloorPlate_Red"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "FloorPlate_Red": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.0046,
+        0.0044,
+        0.5851,
+        0.7265
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "meshes": [
+        "FloorPlate_Red"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 438,
+      "tris_match_build": true,
+      "bbox_min": [
+        -2.991,
+        -2.991,
+        0.0
+      ],
+      "bbox_max": [
+        2.991,
+        2.991,
+        0.2
+      ],
+      "dims_xyz_blender": [
+        5.982,
+        5.982,
+        0.2
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "FloorPlate_Red"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "FloorPlate_Red": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.0046,
+        0.0044,
+        0.5851,
+        0.7265
+      ]
+    }
+  },
+  "SandTornado": {
+    "fbx": {
+      "format": "fbx",
+      "meshes": [
+        "SandTornado"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 384,
+      "tris_match_build": true,
+      "bbox_min": [
+        -1.153,
+        -1.373,
+        -0.0
+      ],
+      "bbox_max": [
+        1.848,
+        1.509,
+        3.976
+      ],
+      "dims_xyz_blender": [
+        3.001,
+        2.882,
+        3.976
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "SandTornado"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "SandTornado": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.0043,
+        0.4932,
+        0.487,
+        0.8256
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "meshes": [
+        "SandTornado"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 384,
+      "tris_match_build": true,
+      "bbox_min": [
+        -1.153,
+        -1.373,
+        -0.0
+      ],
+      "bbox_max": [
+        1.848,
+        1.509,
+        3.976
+      ],
+      "dims_xyz_blender": [
+        3.001,
+        2.882,
+        3.976
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "SandTornado"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "SandTornado": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.0043,
+        0.4932,
+        0.487,
+        0.8256
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "meshes": [
+        "SandTornado"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 384,
+      "tris_match_build": true,
+      "bbox_min": [
+        -1.153,
+        -1.373,
+        0.0
+      ],
+      "bbox_max": [
+        1.848,
+        1.509,
+        3.976
+      ],
+      "dims_xyz_blender": [
+        3.001,
+        2.882,
+        3.976
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "SandTornado"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "SandTornado": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.0043,
+        0.4932,
+        0.487,
+        0.8256
+      ]
+    }
+  },
+  "UpgradeBoard_Sun": {
+    "fbx": {
+      "format": "fbx",
+      "meshes": [
+        "UpgradeBoard_Sun"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 758,
+      "tris_match_build": true,
+      "bbox_min": [
+        -8.056,
+        -0.0,
+        -3.45
+      ],
+      "bbox_max": [
+        8.056,
+        0.94,
+        3.45
+      ],
+      "dims_xyz_blender": [
+        16.112,
+        0.94,
+        6.9
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "UpgradeBoard_Sun"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "UpgradeBoard_Sun": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9814,
+        0.9284
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "meshes": [
+        "UpgradeBoard_Sun"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 758,
+      "tris_match_build": true,
+      "bbox_min": [
+        -8.056,
+        -0.0,
+        -3.45
+      ],
+      "bbox_max": [
+        8.056,
+        0.94,
+        3.45
+      ],
+      "dims_xyz_blender": [
+        16.112,
+        0.94,
+        6.9
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "UpgradeBoard_Sun"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio.png"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "UpgradeBoard_Sun": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9814,
+        0.9284
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "meshes": [
+        "UpgradeBoard_Sun"
+      ],
+      "missing": [],
+      "extra": [],
+      "tris": 758,
+      "tris_match_build": true,
+      "bbox_min": [
+        -8.056,
+        0.0,
+        -3.45
+      ],
+      "bbox_max": [
+        8.056,
+        0.94,
+        3.45
+      ],
+      "dims_xyz_blender": [
+        16.112,
+        0.94,
+        6.9
+      ],
+      "bbox_matches_build": true,
+      "pivot_ref": [
+        "UpgradeBoard_Sun"
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "images": [
+        "HelionPlay_atlas_studio"
+      ],
+      "uv_overlap_faces_per_mesh": {
+        "UpgradeBoard_Sun": 0
+      },
+      "uv_overlap_faces_group": 0,
+      "uv_range": [
+        0.004,
+        0.004,
+        0.9814,
+        0.9284
+      ]
+    }
+  }
+}

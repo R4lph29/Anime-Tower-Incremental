@@ -1,0 +1,49 @@
+{
+ "stage": "blockout",
+ "parts": 65,
+ "tris": 5536,
+ "min": [
+  -1.598,
+  -1.3224,
+  0.0
+ ],
+ "max": [
+  1.598,
+  1.0346,
+  5.5
+ ],
+ "height_soles_to_hood_tip": 5.5,
+ "width_x": 3.1961,
+ "depth_y": 2.3571,
+ "hood_shell_width": 2.069,
+ "hood_shell_depth": 1.779,
+ "hood_height_above_shoulders": 1.7,
+ "shoulder_line_z": 3.8,
+ "hood_total_height": 1.84,
+ "sole_L_min_z": 0.0,
+ "sole_R_min_z": 0.0,
+ "robe_hem_min_z": 0.16,
+ "hand_tip_min_y": -1.322,
+ "eyes_z": 4.38,
+ "materials": [
+  "Merchant_grey"
+ ],
+ "meshes_without_uv": [],
+ "meshes_without_material": [],
+ "non_unit_scale": [],
+ "rotated_objects": [],
+ "tris_by_group": {
+  "Hood": 2476,
+  "Face": 152,
+  "Eyes": 40,
+  "Torso": 328,
+  "Robe": 132,
+  "LeftArm": 220,
+  "RightArm": 220,
+  "LeftHand": 448,
+  "RightHand": 448,
+  "Belt": 434,
+  "Accessories": 310,
+  "Boots": 328
+ }
+}

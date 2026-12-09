@@ -1,0 +1,69 @@
+{
+  "name": "MarketStall",
+  "pivot": "floor",
+  "tris": 1562,
+  "budget": 2000,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    6.0,
+    3.56,
+    5.4
+  ],
+  "target_dims_blender_xyz": [
+    6.0,
+    3.6,
+    5.4
+  ],
+  "dims_ratio": [
+    1.0,
+    0.99,
+    1.0
+  ],
+  "size_roblox_xyz": [
+    6.0,
+    5.4,
+    3.56
+  ],
+  "bbox_min_blender": [
+    -3.0,
+    -1.78,
+    0.0
+  ],
+  "bbox_max_blender": [
+    3.0,
+    1.78,
+    5.4
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 20.9,
+  "atlas_texels": 66110,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 865,
+    "faces": 839,
+    "tris": 1562,
+    "ngons": 1,
+    "non_manifold_edges": 124,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/MarketStall.png",
+  "files": {
+    "fbx": "MarketStall/MarketStall.fbx",
+    "obj": "MarketStall/MarketStall.obj",
+    "glb": "MarketStall/MarketStall.glb"
+  },
+  "notes": "wood posts and rafters, a sloped awning in sand and lapis-teal stripes with a pennant valance, a sandstone counter with the frieze and a wood top, a clay jar, two sacks, a brass bowl of grain; the middle of the counter is left clear for the displayed item",
+  "what": "Bazaar stall of the Caravan Bazaar (room 132): items are shown on its counter.",
+  "points_blender": {
+    "DisplayPoint": [
+      0.0,
+      0.61,
+      2.1
+    ]
+  }
+}

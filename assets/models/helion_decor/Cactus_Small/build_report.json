@@ -1,0 +1,62 @@
+{
+  "name": "Cactus_Small",
+  "pivot": "floor",
+  "tris": 255,
+  "budget": 300,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.242,
+    0.942,
+    1.08
+  ],
+  "target_dims_blender_xyz": [
+    1.2,
+    0.9,
+    1.15
+  ],
+  "dims_ratio": [
+    1.04,
+    1.05,
+    0.94
+  ],
+  "size_roblox_xyz": [
+    1.242,
+    1.08,
+    0.942
+  ],
+  "bbox_min_blender": [
+    -0.6208,
+    -0.4712,
+    0.0
+  ],
+  "bbox_max_blender": [
+    0.6208,
+    0.4712,
+    1.08
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 47.3,
+  "atlas_texels": 6558,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 157,
+    "faces": 150,
+    "tris": 255,
+    "ngons": 0,
+    "non_manifold_edges": 45,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Cactus_Small.png",
+  "files": {
+    "fbx": "Cactus_Small/Cactus_Small.fbx",
+    "obj": "Cactus_Small/Cactus_Small.obj",
+    "glb": "Cactus_Small/Cactus_Small.glb"
+  },
+  "notes": "green ribbed cacti with pale spine dots, one with two arms, a barrel cactus with a pink bud, a tiny one; sand mound",
+  "what": "Three tiny stylised cacti in a sand mound, near corners, landings and wall feet."
+}

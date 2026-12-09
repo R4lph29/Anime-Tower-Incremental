@@ -1,0 +1,87 @@
+{
+  "group": "FloorPlate_Red",
+  "pivot": "floor",
+  "pivot_ref": [
+    "FloorPlate_Red"
+  ],
+  "tris": 438,
+  "budget": 600,
+  "dims_blender_xyz": [
+    5.982,
+    5.982,
+    0.2
+  ],
+  "target_dims_blender_xyz": [
+    6.0,
+    6.0,
+    0.3
+  ],
+  "bbox_min_blender": [
+    -2.9908,
+    -2.9908,
+    0.0
+  ],
+  "bbox_max_blender": [
+    2.9908,
+    2.9908,
+    0.2
+  ],
+  "atlas": "atlas/HelionPlay_atlas_studio.png",
+  "atlas_render": "atlas/HelionPlay_atlas.png",
+  "atlas_size": 1024,
+  "meshes": [
+    {
+      "name": "FloorPlate_Red",
+      "tris": 438,
+      "budget": 600,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -2.9908,
+        -2.9908,
+        0.0
+      ],
+      "bbox_max_blender": [
+        2.9908,
+        2.9908,
+        0.2
+      ],
+      "dims_blender_xyz": [
+        5.982,
+        5.982,
+        0.2
+      ],
+      "texel_density_px_per_stud": 33.0,
+      "atlas_texels": 34274,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 240,
+        "faces": 201,
+        "tris": 438,
+        "ngons": 1,
+        "non_manifold_edges": 40,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    }
+  ],
+  "render": "renders/FloorPlate_Red.png",
+  "files": {
+    "fbx": "FloorPlate_Red/FloorPlate_Red.fbx",
+    "obj": "FloorPlate_Red/FloorPlate_Red.obj",
+    "glb": "FloorPlate_Red/FloorPlate_Red.glb"
+  },
+  "what": "OWNER RULE: not a button. A big flat round floor slab the player walks onto to collect the relics and relaunch the incubator.",
+  "style": "red #E0322B face, flush, very low bevel, subtle engraved 8-ray sun, brass rim ring, nothing raised",
+  "spots_blender": {
+    "StepZone": {
+      "at": [
+        0.0,
+        0.0,
+        0.2
+      ],
+      "what": "top centre of the red face; the touch zone is the whole 5.3-stud red disk (radius 2.66)"
+    }
+  }
+}

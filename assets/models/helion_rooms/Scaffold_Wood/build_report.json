@@ -1,0 +1,69 @@
+{
+  "name": "Scaffold_Wood",
+  "pivot": "floor",
+  "tris": 1509,
+  "budget": 1600,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    8.224,
+    4.575,
+    6.025
+  ],
+  "target_dims_blender_xyz": [
+    8.0,
+    3.5,
+    6.0
+  ],
+  "dims_ratio": [
+    1.03,
+    1.31,
+    1.0
+  ],
+  "size_roblox_xyz": [
+    8.224,
+    6.025,
+    4.575
+  ],
+  "bbox_min_blender": [
+    -4.112,
+    -2.2875,
+    0.0
+  ],
+  "bbox_max_blender": [
+    4.112,
+    2.2875,
+    6.0251
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 17.2,
+  "atlas_texels": 54535,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 989,
+    "faces": 818,
+    "tris": 1509,
+    "ngons": 4,
+    "non_manifold_edges": 409,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Scaffold_Wood.png",
+  "files": {
+    "fbx": "Scaffold_Wood/Scaffold_Wood.fbx",
+    "obj": "Scaffold_Wood/Scaffold_Wood.obj",
+    "glb": "Scaffold_Wood/Scaffold_Wood.glb"
+  },
+  "notes": "graded brown wood posts, beams and X braces on sandstone feet, rope lashings, a rope rail, a leaning ladder, a brass pulley on the jib, a rope to a stave bucket full of sand",
+  "what": "Wooden dig scaffold of the Sand Vault (room 99): a platform tower with a jib, a pulley and a hanging basket of sand.",
+  "points_blender": {
+    "BasketPoint": [
+      3.658,
+      0.6125,
+      2.3751
+    ]
+  }
+}

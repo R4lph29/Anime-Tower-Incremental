@@ -1,0 +1,67 @@
+{
+  "name": "WallLantern_Brass",
+  "pivot": "wall",
+  "tris": 616,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.322,
+    1.422,
+    2.552
+  ],
+  "target_dims_blender_xyz": [
+    1.5,
+    1.6,
+    2.5
+  ],
+  "dims_ratio": [
+    0.88,
+    0.89,
+    1.02
+  ],
+  "size_roblox_xyz": [
+    1.322,
+    2.552,
+    1.422
+  ],
+  "bbox_min_blender": [
+    -0.6611,
+    0.0,
+    -1.276
+  ],
+  "bbox_max_blender": [
+    0.6611,
+    1.4225,
+    1.276
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 47.3,
+  "atlas_texels": 29548,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 382,
+    "faces": 312,
+    "tris": 616,
+    "ngons": 4,
+    "non_manifold_edges": 136,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/WallLantern_Brass.png",
+  "files": {
+    "fbx": "WallLantern_Brass/WallLantern_Brass.fbx",
+    "obj": "WallLantern_Brass/WallLantern_Brass.obj",
+    "glb": "WallLantern_Brass/WallLantern_Brass.glb"
+  },
+  "notes": "brass back plate and a swan-neck arm with a curled tip, a wide hexagonal lantern, warm glass #FFCF82, gold dome knob and drop, darker brass frame",
+  "what": "Warm brass wall lantern, one on each side of a bay (rule 41); zone 1 WallLantern.",
+  "light_point_blender": [
+    0.0,
+    0.85,
+    -0.25
+  ]
+}

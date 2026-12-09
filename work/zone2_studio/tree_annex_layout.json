@@ -1,0 +1,95 @@
+{
+  "about": "Zone 2 tree annex 'E05b - Annexe de l'arbre', built in Studio on 2026-12-09 behind E05's back wall (place NOT saved by the builder). Numbers read back from the Studio parts. Builder helpers: work/zone2_studio/AnnexBuildLib.luau.",
+  "studio_path": "Workspace['Piece carree'].Zone_02_Helion.Salles['E05b - Annexe de l\\'arbre']",
+  "sub_models": ["Structure", "Décor", "Repères", "Jeu", "Porte_arbre_zone2"],
+  "frame": {
+    "rule": "world = origin + along*a + across*k + up*y",
+    "origin": [5027.8208, 287.3333, -197.1694],
+    "origin_is": "middle of E05's back wall (its mid-plane, the wall is 1 thick: a -0.5..0.5) on E05's axis, at floor top",
+    "along": [0.0324216, 0, -0.9994743],
+    "along_is": "into the annex = -(E05 'Mur du fond').LookVector; same 1.86 degree turn as E05",
+    "across": [-0.9994743, 0, -0.0324216],
+    "across_is": "(along.z, 0, -along.x): + is the LEFT of a player walking in (Roblox RightVector convention), the side of zone 1's column +1 (about -x). NOTE: rooms_layout.json uses the opposite sign (across + = right).",
+    "up": [0, 1, 0]
+  },
+  "floor_top_y": 287.3333,
+  "ceiling_y": 305.3333,
+  "inside": {
+    "width_across": 50,
+    "across_range": [-25, 25],
+    "depth_along": 78,
+    "along_range": [0.5, 78.5],
+    "height": 18,
+    "corners_floor": [
+      {"along": 0.5, "across": -25, "world": [5052.824, 287.333, -196.859]},
+      {"along": 0.5, "across": 25, "world": [5002.85, 287.333, -198.48]},
+      {"along": 78.5, "across": -25, "world": [5055.353, 287.333, -274.818]},
+      {"along": 78.5, "across": 25, "world": [5005.379, 287.333, -276.439]}
+    ],
+    "world_aabb": {"min": [5002.85, 287.333, -276.439], "max": [5055.353, 305.333, -196.859]},
+    "centre_mid_height": [5029.102, 296.333, -236.649]
+  },
+  "floor": {
+    "plate_court": "paved (HelionPaverSand) along 6.5..71.5, across -18.5..18.5, lapis border 0.6 around it; kept clear of props",
+    "entry_path": "paved along 0..16.5, across 15.5..21.5, from the doorway into the court",
+    "elsewhere": "sand (HelionSandFloor); every floor tile top at y 287.333"
+  },
+  "skylight": "slot across -5..5, along 8..71, glass at y +23.5 (310.83)",
+  "doorway": {
+    "wall": "E05 'Mur du fond' (cut), plus the annex's sandstone facing at along 0.5..0.8",
+    "across_range": [15.5, 21.5],
+    "width": 6,
+    "height": 11,
+    "centre_floor": [5009.331, 287.333, -197.769],
+    "centre_mid_height": [5009.331, 292.833, -197.769],
+    "edges_floor": [[5012.329, 287.333, -197.672], [5006.332, 287.333, -197.867]],
+    "side": "the -x end of E05's back wall (across +18.5). Seen from E05's door looking at the back wall this is on the LEFT in Roblox terms (RightVector of a player facing -z is +x); the brief called it 'right'. Reached along E05's -x side strip, never over a zone 1 plate.",
+    "why_not_centre_21": "a zone 1 pilaster (Pilaster_BR, decor) stands at across 22.0..25.35 in front of the wall; centring at 21 would put it across the opening, so the doorway is centred at 18.5 (clear of it by 0.5)",
+    "measured_in_play": "raycasts: clear 6.000 wide x 11.000 high; walked through near both edges"
+  },
+  "gate": {
+    "model": "Workspace['Piece carree'].Zone_02_Helion.Salles['E05b - Annexe de l\\'arbre'].Porte_arbre_zone2",
+    "attributes": {"OpensAfterRebirth": 1, "OpenHow": "hide Voile: Transparency 1, CanCollide false, its SurfaceGui Texte_verrou Enabled false"},
+    "voile": {
+      "part": "Porte_arbre_zone2.Voile",
+      "state_in_edit": "CLOSED: Anchored, CanCollide true, Transparency 0.7, Neon #FFCF82",
+      "size": [51.9, 11, 0.4],
+      "centre": [5027.699, 292.833, -193.421],
+      "frame_position": {"along": -3.75, "across": 0, "y_from": 0, "y_to": 11},
+      "cframe": [5027.69921875, 292.83331298828127, -193.42140197753907, 0.999474287033081, 0, -0.032421622425317767, 0, 1, 0, 0.032421622425317767, 0, 0.999474287033081],
+      "covers": "E05's whole back wall, wall to wall (its ends sit in the side walls), on E05's side, 3.55..3.95 studs in front of the wall face so it clears the zone 1 pilasters; the zone 1 plates end about 5 studs before it",
+      "text": "SurfaceGui 'Texte_verrou' on its Back face (the zone 1 side): 'Rebirth 1 required' on a navy plate with a gold rim, centred, about 22 x 2.6 studs, centre 5 studs above the floor"
+    }
+  },
+  "markers": {
+    "Entrée_annexe": {"path": "Repères.Entrée_annexe", "along": 3, "across": 18.5, "world": [5009.428, 287.333, -200.768]},
+    "Centre_annexe": {"path": "Repères.Centre_annexe", "along": 39.5, "across": 0, "world": [5029.102, 287.333, -236.649]}
+  },
+  "plates": {
+    "grid": "row r at along 12 + 13.5*r; column c at across 13*c (c +1 = left of a player walking in); plate 8 x 8 built by game code",
+    "markers_in": "Jeu (parts 1 x 0.2 x 1, invisible, CanCollide false, centre at floor top; attributes NodeId, Row, Col, Along, Across)",
+    "list": [
+      {"name": "Plaque_depart", "id": "depart", "row": 0, "col": 0, "world": [5028.21, 287.333, -209.163]},
+      {"name": "Plaque_r1", "id": "r1", "row": 1, "col": 1, "world": [5015.654, 287.333, -223.078]},
+      {"name": "Plaque_r2", "id": "r2", "row": 2, "col": 1, "world": [5016.092, 287.333, -236.57]},
+      {"name": "Plaque_r3", "id": "r3", "row": 3, "col": 1, "world": [5016.53, 287.333, -250.063]},
+      {"name": "Plaque_m1", "id": "m1", "row": 1, "col": 0, "world": [5028.647, 287.333, -222.656]},
+      {"name": "Plaque_m2", "id": "m2", "row": 2, "col": 0, "world": [5029.085, 287.333, -236.149]},
+      {"name": "Plaque_m3", "id": "m3", "row": 3, "col": 0, "world": [5029.523, 287.333, -249.642]},
+      {"name": "Plaque_c1", "id": "c1", "row": 1, "col": -1, "world": [5041.641, 287.333, -222.235]},
+      {"name": "Plaque_c2", "id": "c2", "row": 2, "col": -1, "world": [5042.079, 287.333, -235.727]},
+      {"name": "Plaque_c3", "id": "c3", "row": 3, "col": -1, "world": [5042.516, 287.333, -249.22]},
+      {"name": "Plaque_c4", "id": "c4", "row": 4, "col": -1, "world": [5042.954, 287.333, -262.713]}
+    ],
+    "plate_yaw_hint": "the annex is turned like E05: yaw of the frame = the CFrame of any Plaque_* marker"
+  },
+  "e05_changes": {
+    "parked_originals": "ServerStorage.Zone2_Parked_TourWalls.E05_back_wall: 'Mur du fond', 'BaseCourse_B1' (the long one, 36.26 wide), 'CapLine_B1' (35.82 wide)",
+    "cut_pieces_attribute": "CutForOpening = true, CutPiece = 'droite de la porte' | 'gauche de la porte' | 'linteau'",
+    "Structure.Mur du fond": "3 pieces: across -26.06..15.5 (full height), 21.5..26.06 (full height), lintel 15.5..21.5 from 11 to 18",
+    "Décor.Decor_Pass.Walls.BaseCourse_B1": "the long skirting cut into across -11.86..15.5 and 21.5..24.4",
+    "Décor.Decor_Pass.Walls.CapLine_B1": "cut into across -11.62..15.5 and 21.5..24.2",
+    "everything_else": "untouched"
+  },
+  "lights": "8 warm PointLights (#FFCF82, no shadows): 6 lanterns on the columns (range 14, brightness 0.85), 2 on the back wall (range 12, 0.8)"
+}

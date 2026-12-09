@@ -1,0 +1,40 @@
+{
+  "name": "Bollard",
+  "tris": 832,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.637,
+    1.863,
+    2.42
+  ],
+  "target_dims": [
+    2.7,
+    1.9,
+    2.42
+  ],
+  "dims_ok": true,
+  "texture": "Bollard/Bollard_tex.png",
+  "texture_size": 512,
+  "texel_density_px_per_stud": 104.7,
+  "uv_coverage": 0.727,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 451,
+    "faces": 423,
+    "tris": 832,
+    "ngons": 1,
+    "non_manifold_edges": 66,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Bollard.png",
+  "files": {
+    "fbx": "Bollard/Bollard.fbx",
+    "obj": "Bollard/Bollard.obj",
+    "glb": "Bollard/Bollard.glb"
+  },
+  "notes": "indigo cast iron, mushroom head, turquoise band, rope loop round the neck",
+  "seconds": 20.7
+}

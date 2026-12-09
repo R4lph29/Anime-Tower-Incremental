@@ -1,0 +1,91 @@
+{
+  "seconds": 54.9,
+  "atlas": 1024,
+  "stats": {
+    "Banner_Wall": {
+      "texels": 64247,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 41.5
+    },
+    "WallLantern": {
+      "texels": 48562,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 51.4
+    },
+    "HangingLantern": {
+      "texels": 59458,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 53.4
+    },
+    "CeilingBeam": {
+      "texels": 64483,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 43.5
+    },
+    "BeamBracket": {
+      "texels": 24562,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 51.9
+    },
+    "FishingNet_Wall": {
+      "texels": 38590,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 51.4
+    },
+    "ShipWheel_Wall": {
+      "texels": 31404,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 48.3
+    },
+    "OarsCrossed": {
+      "texels": 23306,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 46.7
+    },
+    "BarnacleCluster_A": {
+      "texels": 4897,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 56.6
+    },
+    "BarnacleCluster_B": {
+      "texels": 4543,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 55.8
+    },
+    "BarnacleCluster_C": {
+      "texels": 6820,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 56.4
+    },
+    "SeaweedTuft": {
+      "texels": 6770,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 39.8
+    },
+    "CoralClump": {
+      "texels": 32228,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 51.3
+    },
+    "ShellCluster": {
+      "texels": 2128,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 47.0
+    }
+  },
+  "atlas_coverage": 0.3929
+}

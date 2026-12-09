@@ -1,0 +1,111 @@
+00:32.266  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:32.813  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:33.297  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:33.797  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:34.125  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:34.484  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:34.969  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:35.328  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:35.641  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:36.109  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:36.453  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:36.797  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:37.281  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+00:37.625  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\_tmp_25800.png'
+BUILT Incubator {'verts': 1224, 'faces': 1127, 'tris': 2110, 'ngons': 0, 'non_manifold_edges': 316, 'loose_verts': 0} {'ankh': {'loops': 2, 'verts': 44, 'cap_area': 0.0898, 'loop_area': 0.0898}}
+BUILT Incubator_Glass {'verts': 128, 'faces': 128, 'tris': 256, 'ngons': 0, 'non_manifold_edges': 0, 'loose_verts': 0} {}
+BUILT Incubator_Cover {'verts': 665, 'faces': 651, 'tris': 1266, 'ngons': 0, 'non_manifold_edges': 64, 'loose_verts': 0} {}
+BUILT FloorPlate_Red {'verts': 240, 'faces': 201, 'tris': 438, 'ngons': 1, 'non_manifold_edges': 40, 'loose_verts': 0} {}
+BUILT SandTornado {'verts': 234, 'faces': 204, 'tris': 384, 'ngons': 0, 'non_manifold_edges': 76, 'loose_verts': 0} {}
+BUILT UpgradeBoard_Sun {'verts': 481, 'faces': 387, 'tris': 758, 'ngons': 2, 'non_manifold_edges': 176, 'loose_verts': 0} {}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Incubator {'texels': 135143, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 31.0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Incubator_Glass {'texels': 11790, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 9.9}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Incubator_Cover {'texels': 83702, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 24.7}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED FloorPlate_Red {'texels': 34274, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 33.0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED SandTornado {'texels': 37089, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 34.8}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED UpgradeBoard_Sun {'texels': 99276, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 24.9}
+RENDERED Incubator C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\Incubator.png
+RENDERED Incubator_Cover C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\Incubator_Cover.png
+RENDERED FloorPlate_Red C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\FloorPlate_Red.png
+RENDERED SandTornado C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\SandTornado.png
+RENDERED UpgradeBoard_Sun C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\renders\UpgradeBoard_Sun.png
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_play\\Incubator\\Incubator.fbx'
+export finished in 0.0073 sec.
+Info: File exported successfully
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+12:33:58 | INFO: Starting glTF 2.0 export
+12:33:58 | INFO: Extracting primitive: Incubator
+12:33:58 | INFO: Primitives created: 1
+12:33:58 | INFO: Extracting primitive: Incubator_Glass
+12:33:58 | INFO: Primitives created: 1
+12:33:58 | INFO: Finished glTF 2.0 export in 0.06329512596130371 s
+
+HELION_PLAY_REPORT {"group": "Incubator", "tris": 2366, "budget": 2500, "dims": [5.0, 5.04, 8.01], "target": [5.0, 5.0, 8.0], "meshes": {"Incubator": 2110, "Incubator_Glass": 256}}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_play\\Incubator_Cover\\Incubator_Cover.fbx'
+export finished in 0.0068 sec.
+Info: File exported successfully
+12:33:58 | INFO: Starting glTF 2.0 export
+12:33:58 | INFO: Extracting primitive: Incubator_Cover
+12:33:58 | INFO: Primitives created: 1
+12:33:58 | INFO: Finished glTF 2.0 export in 0.00620579719543457 s
+
+HELION_PLAY_REPORT {"group": "Incubator_Cover", "tris": 1266, "budget": 1400, "dims": [5.496, 5.548, 6.83], "target": [5.6, 5.6, 6.9], "meshes": {"Incubator_Cover": 1266}}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_play\\FloorPlate_Red\\FloorPlate_Red.fbx'
+export finished in 0.0055 sec.
+Info: File exported successfully
+12:33:58 | INFO: Starting glTF 2.0 export
+12:33:58 | INFO: Extracting primitive: FloorPlate_Red
+12:33:58 | INFO: Primitives created: 1
+12:33:58 | INFO: Finished glTF 2.0 export in 0.005113124847412109 s
+
+HELION_PLAY_REPORT {"group": "FloorPlate_Red", "tris": 438, "budget": 600, "dims": [5.982, 5.982, 0.2], "target": [6.0, 6.0, 0.3], "meshes": {"FloorPlate_Red": 438}}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_play\\SandTornado\\SandTornado.fbx'
+export finished in 0.0048 sec.
+Info: File exported successfully
+12:33:58 | INFO: Starting glTF 2.0 export
+12:33:58 | INFO: Extracting primitive: SandTornado
+12:33:58 | INFO: Primitives created: 1
+12:33:58 | INFO: Finished glTF 2.0 export in 0.005147457122802734 s
+
+HELION_PLAY_REPORT {"group": "SandTornado", "tris": 384, "budget": 600, "dims": [3.001, 2.882, 3.976], "target": [3.0, 3.0, 4.0], "meshes": {"SandTornado": 384}}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_play\\UpgradeBoard_Sun\\UpgradeBoard_Sun.fbx'
+export finished in 0.0055 sec.
+Info: File exported successfully
+12:33:58 | INFO: Starting glTF 2.0 export
+12:33:58 | INFO: Extracting primitive: UpgradeBoard_Sun
+12:33:58 | INFO: Primitives created: 1
+12:33:58 | INFO: Finished glTF 2.0 export in 0.005951642990112305 s
+
+HELION_PLAY_REPORT {"group": "UpgradeBoard_Sun", "tris": 758, "budget": 1500, "dims": [16.112, 0.94, 6.9], "target": [16.0, 1.0, 7.0], "meshes": {"UpgradeBoard_Sun": 758}}
+SET_DONE 35.8s coverage 0.383
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\Incubator\Incubator.obj
+OBJ export of 'Incubator.obj' took 3.46 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\Incubator_Cover\Incubator_Cover.obj
+OBJ export of 'Incubator_Cover.obj' took 2.73 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\FloorPlate_Red\FloorPlate_Red.obj
+OBJ export of 'FloorPlate_Red.obj' took 1.14 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\SandTornado\SandTornado.obj
+OBJ export of 'SandTornado.obj' took 1.33 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_play\UpgradeBoard_Sun\UpgradeBoard_Sun.obj
+OBJ export of 'UpgradeBoard_Sun.obj' took 1.62 ms
+
+Blender quit

@@ -1,0 +1,61 @@
+{
+  "name": "SeaweedTuft",
+  "pivot": "wall",
+  "tris": 220,
+  "budget": 300,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.216,
+    0.426,
+    2.146
+  ],
+  "target_dims_blender_xyz": [
+    1.0,
+    0.5,
+    2.0
+  ],
+  "dims_ratio": [
+    1.22,
+    0.85,
+    1.07
+  ],
+  "size_roblox_xyz": [
+    1.216,
+    2.146,
+    0.426
+  ],
+  "bbox_min_blender": [
+    -0.6078,
+    0.0,
+    -1.0728
+  ],
+  "bbox_max_blender": [
+    0.6078,
+    0.4263,
+    1.0728
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 39.8,
+  "atlas_texels": 6770,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 130,
+    "faces": 124,
+    "tris": 220,
+    "ngons": 0,
+    "non_manifold_edges": 28,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/SeaweedTuft.png",
+  "files": {
+    "fbx": "SeaweedTuft/SeaweedTuft.fbx",
+    "obj": "SeaweedTuft/SeaweedTuft.obj",
+    "glb": "SeaweedTuft/SeaweedTuft.glb"
+  },
+  "notes": "five green blades with a midrib, dark at the root, light at the tips; dark green holdfast"
+}

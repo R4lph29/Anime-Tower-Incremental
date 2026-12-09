@@ -1,0 +1,107 @@
+{
+ "file_bytes": 741112,
+ "meshes": 153,
+ "empties": 12,
+ "non_character_objects": [],
+ "tris": 7260,
+ "min": [
+  -3.2845,
+  -4.3628,
+  -0.3845
+ ],
+ "max": [
+  6.9106,
+  2.6824,
+  11.92
+ ],
+ "height": 12.3045,
+ "faces_minus_y_nose_tip_y": -1.7793,
+ "hair_back_y": 1.0627,
+ "hook_min_x": 4.4839,
+ "right_hand_max_x": -1.6457,
+ "sole_L_min_z": -0.03,
+ "sole_R_min_z": -0.3845,
+ "coat_min_z": 1.0859,
+ "materials": [
+  "Souverain_coat",
+  "Souverain_cravat",
+  "Souverain_cravat_dark",
+  "Souverain_ember",
+  "Souverain_eye",
+  "Souverain_gold",
+  "Souverain_gold_dark",
+  "Souverain_gold_hi",
+  "Souverain_gold_pale",
+  "Souverain_hair",
+  "Souverain_lining",
+  "Souverain_lining_dark",
+  "Souverain_mantle_under",
+  "Souverain_mouth",
+  "Souverain_pupil",
+  "Souverain_scar",
+  "Souverain_scarf",
+  "Souverain_scarf_dark",
+  "Souverain_shirt",
+  "Souverain_shoe",
+  "Souverain_skin",
+  "Souverain_skin_shadow",
+  "Souverain_sole",
+  "Souverain_stitch",
+  "Souverain_streak",
+  "Souverain_trousers",
+  "Souverain_vest",
+  "Souverain_vest_line",
+  "Souverain_wood"
+ ],
+ "textured_materials": [
+  "Souverain_coat",
+  "Souverain_lining",
+  "Souverain_shoe",
+  "Souverain_trousers",
+  "Souverain_vest"
+ ],
+ "images": [
+  {
+   "name": "Souverain_coat_pinstripe",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Souverain_lining_pattern",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Souverain_shoe_pattern",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Souverain_trousers_pattern",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  },
+  {
+   "name": "Souverain_vest_grid",
+   "size": [
+    256,
+    256
+   ],
+   "packed": true
+  }
+ ],
+ "meshes_without_uv": [],
+ "meshes_without_material": []
+}

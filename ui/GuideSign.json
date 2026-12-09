@@ -1,0 +1,421 @@
+{
+  "_what": "The guide sign of a room (reference 42): a GUIDE tag, the room's name and three numbered lines saying what to do, on a SurfaceGui (1280 x 720). One screen for the six rooms; the controller writes the texts (QuaisText.guides). Labels ship as <unbound>.",
+  "name": "GuideSign",
+  "theme": "quais.theme.json",
+  "resolution": [
+    1280,
+    720
+  ],
+  "kind": "hud",
+  "displayOrder": 4,
+  "children": [
+    {
+      "type": "panel",
+      "name": "Board",
+      "colour": "board",
+      "corner": 0.05,
+      "pos": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "size": [
+        1,
+        0,
+        1,
+        0
+      ],
+      "anchor": [
+        0,
+        0
+      ],
+      "children": [
+        {
+          "type": "panel",
+          "name": "GuidePill",
+          "colour": "gold",
+          "corner": 0.5,
+          "pos": [
+            0.5,
+            0,
+            0,
+            26
+          ],
+          "size": [
+            0,
+            260,
+            0,
+            60
+          ],
+          "anchor": [
+            0.5,
+            0
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "GuideTag",
+              "text": "GUIDE",
+              "pos": [
+                0.5,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "anchor": [
+                0.5,
+                0.5
+              ],
+              "align": "center",
+              "textColour": "ink",
+              "textScale": 0.62,
+              "textStroke": 0,
+              "samples": [
+                "GUIDE"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "name": "GuideTitle",
+          "text": "<unbound>",
+          "pos": [
+            0.5,
+            0,
+            0,
+            100
+          ],
+          "size": [
+            1,
+            -40,
+            0,
+            110
+          ],
+          "anchor": [
+            0.5,
+            0
+          ],
+          "align": "center",
+          "textColour": "gold",
+          "textScale": 0.85,
+          "textStroke": 4,
+          "samples": [
+            "Smuggler's Chest",
+            "Crate Pier"
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Step1",
+          "pos": [
+            0,
+            70,
+            0,
+            250
+          ],
+          "size": [
+            1,
+            -140,
+            0,
+            110
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "transparent": true,
+          "children": [
+            {
+              "type": "panel",
+              "name": "Badge1",
+              "colour": "gold",
+              "corner": 0.5,
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                84,
+                0,
+                84
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "children": [
+                {
+                  "type": "label",
+                  "name": "Num1",
+                  "text": "1",
+                  "pos": [
+                    0.5,
+                    0,
+                    0.5,
+                    0
+                  ],
+                  "size": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "align": "center",
+                  "textColour": "ink",
+                  "textScale": 0.7,
+                  "textStroke": 0
+                }
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Line1",
+              "text": "<unbound>",
+              "pos": [
+                0,
+                110,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -110,
+                1,
+                0
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.4,
+              "textStroke": 2,
+              "samples": [
+                "Stand in the circle to get a random title. Every roll costs money."
+              ],
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Step2",
+          "pos": [
+            0,
+            70,
+            0,
+            380
+          ],
+          "size": [
+            1,
+            -140,
+            0,
+            110
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "transparent": true,
+          "children": [
+            {
+              "type": "panel",
+              "name": "Badge2",
+              "colour": "gold",
+              "corner": 0.5,
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                84,
+                0,
+                84
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "children": [
+                {
+                  "type": "label",
+                  "name": "Num2",
+                  "text": "2",
+                  "pos": [
+                    0.5,
+                    0,
+                    0.5,
+                    0
+                  ],
+                  "size": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "align": "center",
+                  "textColour": "ink",
+                  "textScale": 0.7,
+                  "textStroke": 0
+                }
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Line2",
+              "text": "<unbound>",
+              "pos": [
+                0,
+                110,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -110,
+                1,
+                0
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.4,
+              "textStroke": 2,
+              "samples": [
+                "Stand in the circle to get a random title. Every roll costs money."
+              ],
+              "wrap": true
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "name": "Step3",
+          "pos": [
+            0,
+            70,
+            0,
+            510
+          ],
+          "size": [
+            1,
+            -140,
+            0,
+            110
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "transparent": true,
+          "children": [
+            {
+              "type": "panel",
+              "name": "Badge3",
+              "colour": "gold",
+              "corner": 0.5,
+              "pos": [
+                0,
+                0,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                84,
+                0,
+                84
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "children": [
+                {
+                  "type": "label",
+                  "name": "Num3",
+                  "text": "3",
+                  "pos": [
+                    0.5,
+                    0,
+                    0.5,
+                    0
+                  ],
+                  "size": [
+                    1,
+                    0,
+                    1,
+                    0
+                  ],
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "align": "center",
+                  "textColour": "ink",
+                  "textScale": 0.7,
+                  "textStroke": 0
+                }
+              ]
+            },
+            {
+              "type": "label",
+              "name": "Line3",
+              "text": "<unbound>",
+              "pos": [
+                0,
+                110,
+                0.5,
+                0
+              ],
+              "size": [
+                1,
+                -110,
+                1,
+                0
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.4,
+              "textStroke": 2,
+              "samples": [
+                "Stand in the circle to get a random title. Every roll costs money."
+              ],
+              "wrap": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

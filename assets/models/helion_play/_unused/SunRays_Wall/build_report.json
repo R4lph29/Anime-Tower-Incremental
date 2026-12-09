@@ -1,0 +1,491 @@
+{
+  "group": "SunRays_Wall",
+  "pivot": "wall",
+  "pivot_ref": [
+    "SunRays_Wall",
+    "SunRay1",
+    "SunRay2",
+    "SunRay3",
+    "SunRay4",
+    "SunRay5",
+    "SunRay6",
+    "SunRay7",
+    "SunRay8",
+    "SunRay9"
+  ],
+  "tris": 586,
+  "budget": 900,
+  "dims_blender_xyz": [
+    13.319,
+    0.74,
+    7.58
+  ],
+  "target_dims_blender_xyz": [
+    13.2,
+    0.8,
+    7.6
+  ],
+  "bbox_min_blender": [
+    -6.6596,
+    0.0,
+    -3.7898
+  ],
+  "bbox_max_blender": [
+    6.6596,
+    0.74,
+    3.7898
+  ],
+  "atlas": "atlas/HelionPlay_atlas_studio.png",
+  "atlas_render": "atlas/HelionPlay_atlas.png",
+  "atlas_size": 1024,
+  "meshes": [
+    {
+      "name": "SunRays_Wall",
+      "tris": 496,
+      "budget": 520,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -3.42,
+        0.0,
+        -3.5902
+      ],
+      "bbox_max_blender": [
+        3.42,
+        0.74,
+        -0.1702
+      ],
+      "dims_blender_xyz": [
+        6.84,
+        0.74,
+        3.42
+      ],
+      "texel_density_px_per_stud": 23.6,
+      "atlas_texels": 14560,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 266,
+        "faces": 258,
+        "tris": 496,
+        "ngons": 2,
+        "non_manifold_edges": 34,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    },
+    {
+      "name": "SunRay1",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        2.8942,
+        0.0,
+        -3.7898
+      ],
+      "bbox_max_blender": [
+        6.6596,
+        0.46,
+        -2.1869
+      ],
+      "dims_blender_xyz": [
+        3.765,
+        0.46,
+        1.603
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3224,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 1,
+        "angle_deg": 10,
+        "length_studs": 3.3,
+        "centre_blender": [
+          4.993,
+          0.25,
+          -2.7098
+        ]
+      }
+    },
+    {
+      "name": "SunRay2",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        2.2867,
+        0.0,
+        -2.6995
+      ],
+      "bbox_max_blender": [
+        5.9419,
+        0.46,
+        -0.0211
+      ],
+      "dims_blender_xyz": [
+        3.655,
+        0.46,
+        2.678
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3219,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 2,
+        "angle_deg": 30,
+        "length_studs": 3.303,
+        "centre_blender": [
+          4.3919,
+          0.25,
+          -1.0546
+        ]
+      }
+    },
+    {
+      "name": "SunRay3",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        1.4034,
+        0.0,
+        -1.7167
+      ],
+      "bbox_max_blender": [
+        4.5537,
+        0.46,
+        1.7718
+      ],
+      "dims_blender_xyz": [
+        3.15,
+        0.46,
+        3.489
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3275,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 3,
+        "angle_deg": 50,
+        "length_studs": 3.378,
+        "centre_blender": [
+          3.2841,
+          0.25,
+          0.3236
+        ]
+      }
+    },
+    {
+      "name": "SunRay4",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        0.3509,
+        0.0,
+        -0.9598
+      ],
+      "bbox_max_blender": [
+        2.6611,
+        0.46,
+        3.1837
+      ],
+      "dims_blender_xyz": [
+        2.31,
+        0.46,
+        4.143
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3542,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 4,
+        "angle_deg": 70,
+        "length_studs": 3.701,
+        "centre_blender": [
+          1.8027,
+          0.25,
+          1.3626
+        ]
+      }
+    },
+    {
+      "name": "SunRay5",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -0.744,
+        0.0,
+        -0.5202
+      ],
+      "bbox_max_blender": [
+        0.744,
+        0.46,
+        3.7898
+      ],
+      "dims_blender_xyz": [
+        1.488,
+        0.46,
+        4.31
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3825,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 5,
+        "angle_deg": 90,
+        "length_studs": 3.96,
+        "centre_blender": [
+          0.0,
+          0.25,
+          1.8098
+        ]
+      }
+    },
+    {
+      "name": "SunRay6",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -2.6611,
+        0.0,
+        -0.9598
+      ],
+      "bbox_max_blender": [
+        -0.3509,
+        0.46,
+        3.1837
+      ],
+      "dims_blender_xyz": [
+        2.31,
+        0.46,
+        4.143
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3549,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 6,
+        "angle_deg": 110,
+        "length_studs": 3.701,
+        "centre_blender": [
+          -1.8027,
+          0.25,
+          1.3626
+        ]
+      }
+    },
+    {
+      "name": "SunRay7",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -4.5537,
+        0.0,
+        -1.7167
+      ],
+      "bbox_max_blender": [
+        -1.4034,
+        0.46,
+        1.7718
+      ],
+      "dims_blender_xyz": [
+        3.15,
+        0.46,
+        3.489
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3275,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 7,
+        "angle_deg": 130,
+        "length_studs": 3.378,
+        "centre_blender": [
+          -3.2841,
+          0.25,
+          0.3236
+        ]
+      }
+    },
+    {
+      "name": "SunRay8",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -5.9419,
+        0.0,
+        -2.6995
+      ],
+      "bbox_max_blender": [
+        -2.2867,
+        0.46,
+        -0.0211
+      ],
+      "dims_blender_xyz": [
+        3.655,
+        0.46,
+        2.678
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3256,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 8,
+        "angle_deg": 150,
+        "length_studs": 3.303,
+        "centre_blender": [
+          -4.3919,
+          0.25,
+          -1.0546
+        ]
+      }
+    },
+    {
+      "name": "SunRay9",
+      "tris": 10,
+      "budget": 40,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -6.6596,
+        0.0,
+        -3.7898
+      ],
+      "bbox_max_blender": [
+        -2.8942,
+        0.46,
+        -2.1869
+      ],
+      "dims_blender_xyz": [
+        3.765,
+        0.46,
+        1.603
+      ],
+      "texel_density_px_per_stud": 22.4,
+      "atlas_texels": 3161,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 10,
+        "faces": 6,
+        "tris": 10,
+        "ngons": 0,
+        "non_manifold_edges": 8,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "ray": {
+        "index": 9,
+        "angle_deg": 170,
+        "length_studs": 3.3,
+        "centre_blender": [
+          -4.993,
+          0.25,
+          -2.7098
+        ]
+      }
+    }
+  ],
+  "render": "renders/SunRays_Wall.png",
+  "files": {
+    "fbx": "SunRays_Wall/SunRays_Wall.fbx",
+    "obj": "SunRays_Wall/SunRays_Wall.obj",
+    "glb": "SunRays_Wall/SunRays_Wall.glb"
+  },
+  "what": "The sculpted rising sun on the wall above the stele; its nine rays are their own meshes, lit one by one with the glyphs (SunRayK with SunStele_GlyphK).",
+  "style": "domed gold half disk in a smooth brass bevel ring, its flat base on the horizon line; nine broad bevelled wedge rays evenly fanned (the upright ones a little longer), unlit rays shaded sandstone #B9783F"
+}

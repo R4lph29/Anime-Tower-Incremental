@@ -1,0 +1,687 @@
+{
+  "zone": "Helion Sands (zone 2)",
+  "generated_by": "assets/textures/helion/_src/make_helion_textures.py",
+  "source": "ui/concepts/zone2/10_textures_sheet.png (owner-validated), cropped to _src/swatches/",
+  "size_px": 1024,
+  "material_pattern": "Regular (Organic would scramble the tiling and break the joint grid)",
+  "normal_map": "tangent space, OpenGL convention (+Y green = up in the image), as Roblox expects; flat = (127,127,255)",
+  "roughness_map": "grayscale, black smooth, white rough",
+  "studio_grade": {
+    "luminance_gamma": 0.55,
+    "relative_saturation_factor": 0.55,
+    "formula": "L = 0.299 R + 0.587 G + 0.114 B; L' = L^0.55; out = L' + (c - L) * (L'/L) * 0.55",
+    "why": "Studio renders MaterialVariant maps darker and ~2x as saturated, darker maps lose more (decor-direction.md section 3). gamma 0.55 reproduces the luminance lift of the zone 1 v2 maps (x1.30 to x2.2); saturation is halved on top. Not yet checked in Studio."
+  },
+  "upload": "NOT uploaded (rule 48). Upload the _studio colour maps with the owner's OK.",
+  "textures": [
+    {
+      "name": "SandstoneBlockHelion",
+      "base_material": "Limestone",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "1_sandstone_blocks",
+      "kind": "blocks 4 x 2 studs, running bond",
+      "files": {
+        "color": "SandstoneBlockHelion/SandstoneBlockHelion_color.png",
+        "color_studio": "SandstoneBlockHelion/SandstoneBlockHelion_color_studio.png",
+        "normal": "SandstoneBlockHelion/SandstoneBlockHelion_normal.png",
+        "roughness": "SandstoneBlockHelion/SandstoneBlockHelion_roughness.png",
+        "tile3x3": "SandstoneBlockHelion/SandstoneBlockHelion_tile3x3.png"
+      },
+      "notes": {
+        "layout": "bond, blocks 256 x 128 px",
+        "joint_px": 8,
+        "bevel_px": 9,
+        "corner_radius_px": 6,
+        "faces": "transplanted from 15 painted faces of swatch 1_sandstone_blocks (uses per face [2, 2, 2, 3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 2]), random window, random mirror",
+        "joint_colours": {
+          "edge": [
+            189,
+            120,
+            59
+          ],
+          "core": [
+            150,
+            89,
+            40
+          ]
+        }
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.215,
+          "half_tile_x": 0.19,
+          "interior_x": 1.032,
+          "wrap_y": 0.091,
+          "half_tile_y": 0.148,
+          "interior_y": 1.86
+        },
+        "color_studio": {
+          "wrap_x": 0.135,
+          "half_tile_x": 0.127,
+          "interior_x": 0.75,
+          "wrap_y": 0.072,
+          "half_tile_y": 0.132,
+          "interior_y": 1.371
+        },
+        "normal": {
+          "wrap_x": 3.477,
+          "half_tile_x": 3.4,
+          "interior_x": 7.534,
+          "wrap_y": 0.009,
+          "half_tile_y": 0.0,
+          "interior_y": 9.126
+        }
+      }
+    },
+    {
+      "name": "SandstoneFriezeHelion",
+      "base_material": "Limestone",
+      "studs_per_tile": 8,
+      "px_per_stud": 128,
+      "material_pattern": "Regular",
+      "swatch": "2_frieze",
+      "kind": "frieze band, tiles along X",
+      "files": {
+        "color": "SandstoneFriezeHelion/SandstoneFriezeHelion_color.png",
+        "color_studio": "SandstoneFriezeHelion/SandstoneFriezeHelion_color_studio.png",
+        "normal": "SandstoneFriezeHelion/SandstoneFriezeHelion_normal.png",
+        "roughness": "SandstoneFriezeHelion/SandstoneFriezeHelion_roughness.png",
+        "tile3x3": "SandstoneFriezeHelion/SandstoneFriezeHelion_tile3x3.png"
+      },
+      "notes": {
+        "method": "procedural geometry (rails, zigzag struts, recessed lapis band, proud sandstone lip), gold rank-mapped on swatch 2's gold ramp, lapis painted patches on the lapis tiles' teal ramp (#1F7A78, the palette's frieze colour, instead of the swatch's bluer lapis), sandstone = organic periodic sandstone recoloured to swatch 2's (229,157,84)",
+        "rows_px": {
+          "top_rail": [
+            300,
+            380
+          ],
+          "lapis_band": [
+            380,
+            644
+          ],
+          "bottom_rail": [
+            644,
+            724
+          ]
+        },
+        "rows_studs_at_spt_8": {
+          "top_rail": [
+            2.34375,
+            2.96875
+          ],
+          "lapis_band": [
+            2.96875,
+            5.03125
+          ],
+          "bottom_rail": [
+            5.03125,
+            5.65625
+          ]
+        },
+        "zigzag": "3 triangles per tile (2.667 studs at SPT 8), struts 30 px"
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 1.593,
+          "half_tile_x": 1.842,
+          "interior_x": 2.085,
+          "wrap_y": 2.775,
+          "half_tile_y": 1.873,
+          "interior_y": 3.001
+        },
+        "color_studio": {
+          "wrap_x": 1.089,
+          "half_tile_x": 1.275,
+          "interior_x": 1.503,
+          "wrap_y": 1.896,
+          "half_tile_y": 1.483,
+          "interior_y": 2.198
+        },
+        "normal": {
+          "wrap_x": 0.209,
+          "half_tile_x": 0.209,
+          "interior_x": 0.357,
+          "wrap_y": 0.0,
+          "half_tile_y": 0.973,
+          "interior_y": 0.772
+        }
+      }
+    },
+    {
+      "name": "LapisTileHelion",
+      "base_material": "Slate",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "3_lapis_tiles",
+      "kind": "tiles 2 x 2 studs",
+      "files": {
+        "color": "LapisTileHelion/LapisTileHelion_color.png",
+        "color_studio": "LapisTileHelion/LapisTileHelion_color_studio.png",
+        "normal": "LapisTileHelion/LapisTileHelion_normal.png",
+        "roughness": "LapisTileHelion/LapisTileHelion_roughness.png",
+        "tile3x3": "LapisTileHelion/LapisTileHelion_tile3x3.png"
+      },
+      "notes": {
+        "layout": "grid, blocks 128 x 128 px",
+        "joint_px": 4,
+        "bevel_px": 4,
+        "corner_radius_px": 3,
+        "faces": "transplanted from 9 painted faces of swatch 3_lapis_tiles (uses per face [6, 8, 7, 7, 7, 8, 7, 7, 7]), random window, random mirror",
+        "joint_colours": {
+          "edge": [
+            120,
+            200,
+            198
+          ],
+          "core": [
+            178,
+            232,
+            230
+          ]
+        }
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.074,
+          "half_tile_x": 0.075,
+          "interior_x": 2.826,
+          "wrap_y": 0.076,
+          "half_tile_y": 0.08,
+          "interior_y": 2.838
+        },
+        "color_studio": {
+          "wrap_x": 0.054,
+          "half_tile_x": 0.049,
+          "interior_x": 2.165,
+          "wrap_y": 0.047,
+          "half_tile_y": 0.053,
+          "interior_y": 2.176
+        },
+        "normal": {
+          "wrap_x": 7.106,
+          "half_tile_x": 6.861,
+          "interior_x": 7.31,
+          "wrap_y": 7.773,
+          "half_tile_y": 8.194,
+          "interior_y": 7.698
+        }
+      }
+    },
+    {
+      "name": "SandstoneSideHelion",
+      "base_material": "Limestone",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "4_smooth_sandstone",
+      "kind": "smooth sandstone, organic",
+      "files": {
+        "color": "SandstoneSideHelion/SandstoneSideHelion_color.png",
+        "color_studio": "SandstoneSideHelion/SandstoneSideHelion_color_studio.png",
+        "normal": "SandstoneSideHelion/SandstoneSideHelion_normal.png",
+        "roughness": "SandstoneSideHelion/SandstoneSideHelion_roughness.png",
+        "tile3x3": "SandstoneSideHelion/SandstoneSideHelion_tile3x3.png"
+      },
+      "notes": {
+        "method": "swatch 4 upscaled x2.5, made periodic by an offset blend on a noisy contour (X then Y), recoloured to #D9B47A, fine grain and speckles added at full res"
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 3.887,
+          "half_tile_x": 3.993,
+          "interior_x": 3.852,
+          "wrap_y": 3.899,
+          "half_tile_y": 3.991,
+          "interior_y": 3.856
+        },
+        "color_studio": {
+          "wrap_x": 2.541,
+          "half_tile_x": 2.6,
+          "interior_x": 2.522,
+          "wrap_y": 2.54,
+          "half_tile_y": 2.604,
+          "interior_y": 2.525
+        },
+        "normal": {
+          "wrap_x": 10.986,
+          "half_tile_x": 10.403,
+          "interior_x": 10.396,
+          "wrap_y": 10.681,
+          "half_tile_y": 10.955,
+          "interior_y": 10.519
+        }
+      }
+    },
+    {
+      "name": "PaverSandHelion",
+      "base_material": "Pavement",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "5_pavers",
+      "kind": "pavers 4 x 4 studs",
+      "files": {
+        "color": "PaverSandHelion/PaverSandHelion_color.png",
+        "color_studio": "PaverSandHelion/PaverSandHelion_color_studio.png",
+        "normal": "PaverSandHelion/PaverSandHelion_normal.png",
+        "roughness": "PaverSandHelion/PaverSandHelion_roughness.png",
+        "tile3x3": "PaverSandHelion/PaverSandHelion_tile3x3.png"
+      },
+      "notes": {
+        "layout": "grid, blocks 256 x 256 px",
+        "joint_px": 6,
+        "bevel_px": 10,
+        "corner_radius_px": 10,
+        "faces": "transplanted from 16 painted faces of swatch 5_pavers (uses per face [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), random window, random mirror",
+        "joint_colours": {
+          "edge": [
+            178,
+            111,
+            50
+          ],
+          "core": [
+            156,
+            92,
+            36
+          ]
+        }
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.034,
+          "half_tile_x": 0.036,
+          "interior_x": 1.072,
+          "wrap_y": 0.033,
+          "half_tile_y": 0.03,
+          "interior_y": 1.117
+        },
+        "color_studio": {
+          "wrap_x": 0.026,
+          "half_tile_x": 0.031,
+          "interior_x": 0.778,
+          "wrap_y": 0.035,
+          "half_tile_y": 0.03,
+          "interior_y": 0.811
+        },
+        "normal": {
+          "wrap_x": 0.469,
+          "half_tile_x": 0.414,
+          "interior_x": 6.165,
+          "wrap_y": 0.744,
+          "half_tile_y": 0.938,
+          "interior_y": 6.22
+        }
+      }
+    },
+    {
+      "name": "SandFloorHelion",
+      "base_material": "Sand",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "6_sand",
+      "kind": "sand ripples, 3.2 studs apart",
+      "files": {
+        "color": "SandFloorHelion/SandFloorHelion_color.png",
+        "color_studio": "SandFloorHelion/SandFloorHelion_color_studio.png",
+        "normal": "SandFloorHelion/SandFloorHelion_normal.png",
+        "roughness": "SandFloorHelion/SandFloorHelion_roughness.png",
+        "tile3x3": "SandFloorHelion/SandFloorHelion_tile3x3.png"
+      },
+      "notes": {
+        "method": "procedural ripples (5 per tile, asymmetric profile, periodic warp), lit from the top-left and rank-mapped onto the colour ramp of swatch 6; glitter speckles"
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 1.992,
+          "half_tile_x": 2.2,
+          "interior_x": 2.182,
+          "wrap_y": 2.713,
+          "half_tile_y": 2.407,
+          "interior_y": 2.285
+        },
+        "color_studio": {
+          "wrap_x": 1.288,
+          "half_tile_x": 1.468,
+          "interior_x": 1.43,
+          "wrap_y": 1.859,
+          "half_tile_y": 1.556,
+          "interior_y": 1.499
+        },
+        "normal": {
+          "wrap_x": 0.074,
+          "half_tile_x": 0.068,
+          "interior_x": 0.237,
+          "wrap_y": 1.595,
+          "half_tile_y": 0.553,
+          "interior_y": 0.725
+        }
+      }
+    },
+    {
+      "name": "StripedClothHelion",
+      "base_material": "Fabric",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "7_cloth",
+      "kind": "stripes 2 studs, teal / sand",
+      "files": {
+        "color": "StripedClothHelion/StripedClothHelion_color.png",
+        "color_studio": "StripedClothHelion/StripedClothHelion_color_studio.png",
+        "normal": "StripedClothHelion/StripedClothHelion_normal.png",
+        "roughness": "StripedClothHelion/StripedClothHelion_roughness.png",
+        "tile3x3": "StripedClothHelion/StripedClothHelion_tile3x3.png"
+      },
+      "notes": {
+        "method": "procedural: 4 stripe periods per tile (teal 50 %), painted edges, plain weave of 128 threads per tile, soft mottling; sand from swatch 7's ramp, navy stripes recoloured to lapis-teal #1F7A78 keeping their value variation"
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 6.812,
+          "half_tile_x": 6.794,
+          "interior_x": 3.881,
+          "wrap_y": 5.228,
+          "half_tile_y": 5.339,
+          "interior_y": 3.235
+        },
+        "color_studio": {
+          "wrap_x": 4.447,
+          "half_tile_x": 4.494,
+          "interior_x": 2.875,
+          "wrap_y": 3.877,
+          "half_tile_y": 3.943,
+          "interior_y": 2.406
+        },
+        "normal": {
+          "wrap_x": 20.368,
+          "half_tile_x": 20.36,
+          "interior_x": 9.964,
+          "wrap_y": 20.359,
+          "half_tile_y": 20.379,
+          "interior_y": 9.961
+        }
+      }
+    },
+    {
+      "name": "GoldTrimHelion",
+      "base_material": "Metal",
+      "studs_per_tile": 8,
+      "px_per_stud": 128,
+      "material_pattern": "Regular",
+      "swatch": "8_gold",
+      "kind": "brushed brass, organic",
+      "files": {
+        "color": "GoldTrimHelion/GoldTrimHelion_color.png",
+        "color_studio": "GoldTrimHelion/GoldTrimHelion_color_studio.png",
+        "normal": "GoldTrimHelion/GoldTrimHelion_normal.png",
+        "roughness": "GoldTrimHelion/GoldTrimHelion_roughness.png",
+        "metalness_optional": "GoldTrimHelion/GoldTrimHelion_metalness.png",
+        "tile3x3": "GoldTrimHelion/GoldTrimHelion_tile3x3.png"
+      },
+      "notes": {
+        "method": "procedural brushed streaks (FFT noise stretched along X) + broad soft sheen, rank-mapped onto the colour ramp of swatch 8's plate. The swatch's two border rails are left out: a trim material must read the same at any part size."
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.32,
+          "half_tile_x": 0.237,
+          "interior_x": 0.295,
+          "wrap_y": 9.63,
+          "half_tile_y": 13.3,
+          "interior_y": 10.609
+        },
+        "color_studio": {
+          "wrap_x": 0.243,
+          "half_tile_x": 0.199,
+          "interior_x": 0.224,
+          "wrap_y": 7.368,
+          "half_tile_y": 10.062,
+          "interior_y": 8.066
+        },
+        "normal": {
+          "wrap_x": 0.358,
+          "half_tile_x": 0.326,
+          "interior_x": 0.344,
+          "wrap_y": 12.66,
+          "half_tile_y": 10.298,
+          "interior_y": 12.384
+        }
+      }
+    },
+    {
+      "name": "TombStoneHelion",
+      "base_material": "Slate",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "9_tomb",
+      "kind": "blocks 4 x 2 studs, running bond",
+      "files": {
+        "color": "TombStoneHelion/TombStoneHelion_color.png",
+        "color_studio": "TombStoneHelion/TombStoneHelion_color_studio.png",
+        "normal": "TombStoneHelion/TombStoneHelion_normal.png",
+        "roughness": "TombStoneHelion/TombStoneHelion_roughness.png",
+        "tile3x3": "TombStoneHelion/TombStoneHelion_tile3x3.png"
+      },
+      "notes": {
+        "layout": "bond, blocks 256 x 128 px",
+        "joint_px": 10,
+        "bevel_px": 11,
+        "corner_radius_px": 8,
+        "faces": "transplanted from 6 painted faces of swatch 9_tomb (uses per face [5, 6, 5, 6, 5, 5]), random window, random mirror",
+        "joint_colours": {
+          "edge": [
+            70,
+            56,
+            49
+          ],
+          "core": [
+            47,
+            37,
+            32
+          ]
+        }
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.312,
+          "half_tile_x": 0.343,
+          "interior_x": 1.21,
+          "wrap_y": 0.022,
+          "half_tile_y": 0.035,
+          "interior_y": 1.783
+        },
+        "color_studio": {
+          "wrap_x": 0.268,
+          "half_tile_x": 0.311,
+          "interior_x": 1.121,
+          "wrap_y": 0.026,
+          "half_tile_y": 0.042,
+          "interior_y": 1.699
+        },
+        "normal": {
+          "wrap_x": 2.762,
+          "half_tile_x": 3.449,
+          "interior_x": 6.89,
+          "wrap_y": 0.0,
+          "half_tile_y": 0.0,
+          "interior_y": 8.089
+        }
+      }
+    },
+    {
+      "name": "HelionStairTread",
+      "base_material": "Slate",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "3_lapis_tiles",
+      "kind": "lapis tiles 4 x 4 studs",
+      "files": {
+        "color": "HelionStairTread/HelionStairTread_color.png",
+        "color_studio": "HelionStairTread/HelionStairTread_color_studio.png",
+        "normal": "HelionStairTread/HelionStairTread_normal.png",
+        "roughness": "HelionStairTread/HelionStairTread_roughness.png",
+        "tile3x3": "HelionStairTread/HelionStairTread_tile3x3.png"
+      },
+      "notes": {
+        "layout": "grid, blocks 256 x 256 px",
+        "joint_px": 5,
+        "bevel_px": 7,
+        "corner_radius_px": 5,
+        "faces": "transplanted from 9 painted faces of swatch 3_lapis_tiles (uses per face [2, 2, 2, 2, 1, 2, 2, 1, 2]), random window, random mirror",
+        "joint_colours": {
+          "edge": [
+            52,
+            140,
+            138
+          ],
+          "core": [
+            104,
+            186,
+            182
+          ]
+        }
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.048,
+          "half_tile_x": 0.053,
+          "interior_x": 1.118,
+          "wrap_y": 0.058,
+          "half_tile_y": 0.064,
+          "interior_y": 1.125
+        },
+        "color_studio": {
+          "wrap_x": 0.043,
+          "half_tile_x": 0.035,
+          "interior_x": 0.931,
+          "wrap_y": 0.045,
+          "half_tile_y": 0.04,
+          "interior_y": 0.937
+        },
+        "normal": {
+          "wrap_x": 1.839,
+          "half_tile_x": 2.048,
+          "interior_x": 7.783,
+          "wrap_y": 2.605,
+          "half_tile_y": 2.419,
+          "interior_y": 7.884
+        }
+      }
+    },
+    {
+      "name": "HelionStairRiser",
+      "base_material": "Limestone",
+      "studs_per_tile": 8,
+      "px_per_stud": 128,
+      "material_pattern": "Regular",
+      "swatch": "4_smooth_sandstone",
+      "kind": "light smooth sandstone, organic",
+      "files": {
+        "color": "HelionStairRiser/HelionStairRiser_color.png",
+        "color_studio": "HelionStairRiser/HelionStairRiser_color_studio.png",
+        "normal": "HelionStairRiser/HelionStairRiser_normal.png",
+        "roughness": "HelionStairRiser/HelionStairRiser_roughness.png",
+        "tile3x3": "HelionStairRiser/HelionStairRiser_tile3x3.png"
+      },
+      "notes": {
+        "method": "swatch 4 mirrored, upscaled x2.5, made periodic by an offset blend on a noisy contour, recoloured lighter than the side (#E4C48C); meant at SPT 8 for finer detail"
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 4.184,
+          "half_tile_x": 4.118,
+          "interior_x": 4.177,
+          "wrap_y": 4.292,
+          "half_tile_y": 4.465,
+          "interior_y": 4.18
+        },
+        "color_studio": {
+          "wrap_x": 2.637,
+          "half_tile_x": 2.596,
+          "interior_x": 2.635,
+          "wrap_y": 2.701,
+          "half_tile_y": 2.803,
+          "interior_y": 2.637
+        },
+        "normal": {
+          "wrap_x": 11.272,
+          "half_tile_x": 11.595,
+          "interior_x": 11.179,
+          "wrap_y": 11.745,
+          "half_tile_y": 11.787,
+          "interior_y": 11.298
+        }
+      }
+    },
+    {
+      "name": "HelionStairLanding",
+      "base_material": "Pavement",
+      "studs_per_tile": 16,
+      "px_per_stud": 64,
+      "material_pattern": "Regular",
+      "swatch": "5_pavers",
+      "kind": "light sandstone pavers 4 x 4 studs",
+      "files": {
+        "color": "HelionStairLanding/HelionStairLanding_color.png",
+        "color_studio": "HelionStairLanding/HelionStairLanding_color_studio.png",
+        "normal": "HelionStairLanding/HelionStairLanding_normal.png",
+        "roughness": "HelionStairLanding/HelionStairLanding_roughness.png",
+        "tile3x3": "HelionStairLanding/HelionStairLanding_tile3x3.png",
+        "decal_sundisk": "HelionStairLanding/HelionStairLanding_sundisk.png",
+        "decal_sundisk_studio": "HelionStairLanding/HelionStairLanding_sundisk_studio.png"
+      },
+      "notes": {
+        "layout": "grid, blocks 256 x 256 px",
+        "joint_px": 5,
+        "bevel_px": 9,
+        "corner_radius_px": 10,
+        "faces": "transplanted from 16 painted faces of swatch 5_pavers (uses per face [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]), random window, random mirror",
+        "joint_colours": {
+          "edge": [
+            190,
+            146,
+            92
+          ],
+          "core": [
+            160,
+            116,
+            66
+          ]
+        }
+      },
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.05,
+          "half_tile_x": 0.046,
+          "interior_x": 1.346,
+          "wrap_y": 0.048,
+          "half_tile_y": 0.039,
+          "interior_y": 1.4
+        },
+        "color_studio": {
+          "wrap_x": 0.036,
+          "half_tile_x": 0.034,
+          "interior_x": 0.899,
+          "wrap_y": 0.03,
+          "half_tile_y": 0.038,
+          "interior_y": 0.936
+        },
+        "normal": {
+          "wrap_x": 3.725,
+          "half_tile_x": 3.054,
+          "interior_x": 6.351,
+          "wrap_y": 2.671,
+          "half_tile_y": 2.695,
+          "interior_y": 6.445
+        }
+      },
+      "decal_note": "1024 px RGBA, transparent background: golden sun disk, 8 long + 8 short rays, for a Decal on the landing centre (about 6 x 6 studs). Not tiling."
+    }
+  ]
+}

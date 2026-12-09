@@ -1,0 +1,40 @@
+{
+  "name": "Barrel",
+  "tris": 784,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.066,
+    2.066,
+    2.8
+  ],
+  "target_dims": [
+    2.1,
+    2.1,
+    2.8
+  ],
+  "dims_ok": true,
+  "texture": "Barrel/Barrel_tex.png",
+  "texture_size": 512,
+  "texel_density_px_per_stud": 78.7,
+  "uv_coverage": 0.69,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 465,
+    "faces": 400,
+    "tris": 784,
+    "ngons": 0,
+    "non_manifold_edges": 144,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Barrel.png",
+  "files": {
+    "fbx": "Barrel/Barrel.fbx",
+    "obj": "Barrel/Barrel.obj",
+    "glb": "Barrel/Barrel.glb"
+  },
+  "notes": "warm wood staves, indigo iron hoops, plank lid",
+  "seconds": 13.2
+}

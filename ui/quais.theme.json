@@ -1,0 +1,44 @@
+{
+  "_comment": "The theme of the Quais screens built with the roblox-ui skill (ui/*.json -> src/client/QuaisUi/Screens/*.model.json). The look of the stud-ui-clean-roblox style: bright green money, heavy white text outlined in a dark tint of green, thin strokes, a short shadow under each panel. One stroke thickness on every panel (3).",
+  "font": "Montserrat",
+  "stroke": 3,
+  "textStroke": 3,
+  "corner": 0.3,
+  "shadowOffset": 4,
+  "outline": "#0D2B12",
+  "backdrop": [
+    "#7FB7D9",
+    "#C9A56B"
+  ],
+  "palette": {
+    "money": [
+      "#9BF25E",
+      "#2EA83C"
+    ],
+    "rate": [
+      "#3FBF4A",
+      "#1E7A2E"
+    ],
+    "night": [
+      "#2A3142",
+      "#151A26"
+    ],
+    "gold": "#FFD23F",
+    "onDark": "#FFFFFF",
+    "ink": "#1B2410",
+    "inkSoft": "#4C5A36",
+    "board": [
+      "#1B2631",
+      "#0C141A"
+    ],
+    "slot": [
+      "#2B3E50",
+      "#1A2733"
+    ],
+    "amber": [
+      "#FFB938",
+      "#D9740B"
+    ]
+  },
+  "highlight": false
+}

@@ -1,0 +1,1886 @@
+{
+  "Banner_Wall": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 756,
+      "dims_xyz_blender": [
+        3.44,
+        0.554,
+        6.743
+      ],
+      "bbox_min": [
+        -1.72,
+        0.0,
+        -3.371
+      ],
+      "bbox_max": [
+        1.72,
+        0.554,
+        3.371
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.994,
+        0.9812
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 756,
+      "dims_xyz_blender": [
+        3.44,
+        0.554,
+        6.743
+      ],
+      "bbox_min": [
+        -1.72,
+        0.0,
+        -3.371
+      ],
+      "bbox_max": [
+        1.72,
+        0.554,
+        3.371
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.994,
+        0.9812
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 756,
+      "dims_xyz_blender": [
+        3.44,
+        0.554,
+        6.743
+      ],
+      "bbox_min": [
+        -1.72,
+        0.0,
+        -3.371
+      ],
+      "bbox_max": [
+        1.72,
+        0.554,
+        3.371
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.994,
+        0.9812
+      ]
+    }
+  },
+  "WallLantern": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 544,
+      "dims_xyz_blender": [
+        1.32,
+        1.61,
+        2.67
+      ],
+      "bbox_min": [
+        -0.66,
+        0.0,
+        -1.335
+      ],
+      "bbox_max": [
+        0.66,
+        1.61,
+        1.335
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.994,
+        0.9799
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 544,
+      "dims_xyz_blender": [
+        1.32,
+        1.61,
+        2.67
+      ],
+      "bbox_min": [
+        -0.66,
+        0.0,
+        -1.335
+      ],
+      "bbox_max": [
+        0.66,
+        1.61,
+        1.335
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.994,
+        0.9799
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 544,
+      "dims_xyz_blender": [
+        1.32,
+        1.61,
+        2.67
+      ],
+      "bbox_min": [
+        -0.66,
+        0.0,
+        -1.335
+      ],
+      "bbox_max": [
+        0.66,
+        1.61,
+        1.335
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.994,
+        0.9799
+      ]
+    }
+  },
+  "HangingLantern": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 738,
+      "dims_xyz_blender": [
+        1.452,
+        1.452,
+        3.919
+      ],
+      "bbox_min": [
+        -0.726,
+        -0.726,
+        -3.919
+      ],
+      "bbox_max": [
+        0.726,
+        0.726,
+        0.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9583,
+        0.9805
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 738,
+      "dims_xyz_blender": [
+        1.452,
+        1.452,
+        3.919
+      ],
+      "bbox_min": [
+        -0.726,
+        -0.726,
+        -3.919
+      ],
+      "bbox_max": [
+        0.726,
+        0.726,
+        0.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9583,
+        0.9805
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 738,
+      "dims_xyz_blender": [
+        1.452,
+        1.452,
+        3.919
+      ],
+      "bbox_min": [
+        -0.726,
+        -0.726,
+        -3.919
+      ],
+      "bbox_max": [
+        0.726,
+        0.726,
+        0.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9583,
+        0.9805
+      ]
+    }
+  },
+  "CeilingBeam": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 78,
+      "dims_xyz_blender": [
+        8.0,
+        1.29,
+        1.245
+      ],
+      "bbox_min": [
+        -4.0,
+        -0.645,
+        -1.245
+      ],
+      "bbox_max": [
+        4.0,
+        0.645,
+        0.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.8293,
+        0.9284
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 78,
+      "dims_xyz_blender": [
+        8.0,
+        1.29,
+        1.245
+      ],
+      "bbox_min": [
+        -4.0,
+        -0.645,
+        -1.245
+      ],
+      "bbox_max": [
+        4.0,
+        0.645,
+        0.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.8293,
+        0.9284
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 78,
+      "dims_xyz_blender": [
+        8.0,
+        1.29,
+        1.245
+      ],
+      "bbox_min": [
+        -4.0,
+        -0.645,
+        -1.245
+      ],
+      "bbox_max": [
+        4.0,
+        0.645,
+        0.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.8293,
+        0.9284
+      ]
+    }
+  },
+  "BeamBracket": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 118,
+      "dims_xyz_blender": [
+        1.4,
+        1.5,
+        1.72
+      ],
+      "bbox_min": [
+        -0.7,
+        -0.0,
+        -0.86
+      ],
+      "bbox_max": [
+        0.7,
+        1.5,
+        0.86
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9783,
+        0.8979
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 118,
+      "dims_xyz_blender": [
+        1.4,
+        1.5,
+        1.72
+      ],
+      "bbox_min": [
+        -0.7,
+        -0.0,
+        -0.86
+      ],
+      "bbox_max": [
+        0.7,
+        1.5,
+        0.86
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9783,
+        0.8979
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 118,
+      "dims_xyz_blender": [
+        1.4,
+        1.5,
+        1.72
+      ],
+      "bbox_min": [
+        -0.7,
+        0.0,
+        -0.86
+      ],
+      "bbox_max": [
+        0.7,
+        1.5,
+        0.86
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9783,
+        0.8979
+      ]
+    }
+  },
+  "FishingNet_Wall": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 936,
+      "dims_xyz_blender": [
+        5.777,
+        0.666,
+        3.769
+      ],
+      "bbox_min": [
+        -2.889,
+        0.0,
+        -1.884
+      ],
+      "bbox_max": [
+        2.889,
+        0.666,
+        1.884
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9777,
+        0.9808
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 936,
+      "dims_xyz_blender": [
+        5.777,
+        0.666,
+        3.769
+      ],
+      "bbox_min": [
+        -2.889,
+        0.0,
+        -1.884
+      ],
+      "bbox_max": [
+        2.889,
+        0.666,
+        1.884
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9777,
+        0.9808
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 936,
+      "dims_xyz_blender": [
+        5.777,
+        0.666,
+        3.769
+      ],
+      "bbox_min": [
+        -2.889,
+        0.0,
+        -1.884
+      ],
+      "bbox_max": [
+        2.889,
+        0.666,
+        1.884
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.006,
+        0.9777,
+        0.9808
+      ]
+    }
+  },
+  "ShipWheel_Wall": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1028,
+      "dims_xyz_blender": [
+        3.26,
+        0.735,
+        3.26
+      ],
+      "bbox_min": [
+        -1.63,
+        -0.0,
+        -1.63
+      ],
+      "bbox_max": [
+        1.63,
+        0.735,
+        1.63
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.0597,
+        0.9794,
+        0.9784
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1028,
+      "dims_xyz_blender": [
+        3.26,
+        0.735,
+        3.26
+      ],
+      "bbox_min": [
+        -1.63,
+        -0.0,
+        -1.63
+      ],
+      "bbox_max": [
+        1.63,
+        0.735,
+        1.63
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.0597,
+        0.9794,
+        0.9784
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1028,
+      "dims_xyz_blender": [
+        3.26,
+        0.735,
+        3.26
+      ],
+      "bbox_min": [
+        -1.63,
+        0.0,
+        -1.63
+      ],
+      "bbox_max": [
+        1.63,
+        0.735,
+        1.63
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.0597,
+        0.9794,
+        0.9784
+      ]
+    }
+  },
+  "OarsCrossed": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 468,
+      "dims_xyz_blender": [
+        4.009,
+        0.69,
+        3.957
+      ],
+      "bbox_min": [
+        -2.004,
+        -0.0,
+        -1.978
+      ],
+      "bbox_max": [
+        2.004,
+        0.69,
+        1.978
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0226,
+        0.006,
+        0.9314,
+        0.9809
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 468,
+      "dims_xyz_blender": [
+        4.009,
+        0.69,
+        3.957
+      ],
+      "bbox_min": [
+        -2.004,
+        -0.0,
+        -1.978
+      ],
+      "bbox_max": [
+        2.004,
+        0.69,
+        1.978
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0226,
+        0.006,
+        0.9314,
+        0.9809
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 468,
+      "dims_xyz_blender": [
+        4.009,
+        0.69,
+        3.957
+      ],
+      "bbox_min": [
+        -2.004,
+        0.0,
+        -1.978
+      ],
+      "bbox_max": [
+        2.004,
+        0.69,
+        1.978
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0226,
+        0.006,
+        0.9314,
+        0.9809
+      ]
+    }
+  },
+  "BarnacleCluster_A": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 287,
+      "dims_xyz_blender": [
+        1.208,
+        0.309,
+        0.994
+      ],
+      "bbox_min": [
+        -0.604,
+        -0.0,
+        -0.497
+      ],
+      "bbox_max": [
+        0.604,
+        0.309,
+        0.497
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.0609,
+        0.9802,
+        0.9784
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 287,
+      "dims_xyz_blender": [
+        1.208,
+        0.309,
+        0.994
+      ],
+      "bbox_min": [
+        -0.604,
+        -0.0,
+        -0.497
+      ],
+      "bbox_max": [
+        0.604,
+        0.309,
+        0.497
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.0609,
+        0.9802,
+        0.9784
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 287,
+      "dims_xyz_blender": [
+        1.208,
+        0.309,
+        0.994
+      ],
+      "bbox_min": [
+        -0.604,
+        0.0,
+        -0.497
+      ],
+      "bbox_max": [
+        0.604,
+        0.309,
+        0.497
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.0609,
+        0.9802,
+        0.9784
+      ]
+    }
+  },
+  "BarnacleCluster_B": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 287,
+      "dims_xyz_blender": [
+        1.926,
+        0.274,
+        0.98
+      ],
+      "bbox_min": [
+        -0.963,
+        -0.0,
+        -0.49
+      ],
+      "bbox_max": [
+        0.963,
+        0.274,
+        0.49
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.2816,
+        0.0282,
+        0.9801,
+        0.9783
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 287,
+      "dims_xyz_blender": [
+        1.926,
+        0.274,
+        0.98
+      ],
+      "bbox_min": [
+        -0.963,
+        -0.0,
+        -0.49
+      ],
+      "bbox_max": [
+        0.963,
+        0.274,
+        0.49
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.2816,
+        0.0282,
+        0.9801,
+        0.9783
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 287,
+      "dims_xyz_blender": [
+        1.926,
+        0.274,
+        0.98
+      ],
+      "bbox_min": [
+        -0.963,
+        0.0,
+        -0.49
+      ],
+      "bbox_max": [
+        0.963,
+        0.274,
+        0.49
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.2816,
+        0.0282,
+        0.9801,
+        0.9783
+      ]
+    }
+  },
+  "BarnacleCluster_C": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 297,
+      "dims_xyz_blender": [
+        1.61,
+        0.39,
+        1.329
+      ],
+      "bbox_min": [
+        -0.805,
+        -0.0,
+        -0.665
+      ],
+      "bbox_max": [
+        0.805,
+        0.39,
+        0.665
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1047,
+        0.006,
+        0.9793,
+        0.9783
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 297,
+      "dims_xyz_blender": [
+        1.61,
+        0.39,
+        1.329
+      ],
+      "bbox_min": [
+        -0.805,
+        -0.0,
+        -0.665
+      ],
+      "bbox_max": [
+        0.805,
+        0.39,
+        0.665
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1047,
+        0.006,
+        0.9793,
+        0.9783
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 297,
+      "dims_xyz_blender": [
+        1.61,
+        0.39,
+        1.329
+      ],
+      "bbox_min": [
+        -0.805,
+        0.0,
+        -0.665
+      ],
+      "bbox_max": [
+        0.805,
+        0.39,
+        0.665
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1047,
+        0.006,
+        0.9793,
+        0.9783
+      ]
+    }
+  },
+  "SeaweedTuft": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 220,
+      "dims_xyz_blender": [
+        1.216,
+        0.426,
+        2.146
+      ],
+      "bbox_min": [
+        -0.608,
+        0.0,
+        -1.073
+      ],
+      "bbox_max": [
+        0.608,
+        0.426,
+        1.073
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.2391,
+        0.006,
+        0.9805,
+        0.9788
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 220,
+      "dims_xyz_blender": [
+        1.216,
+        0.426,
+        2.146
+      ],
+      "bbox_min": [
+        -0.608,
+        0.0,
+        -1.073
+      ],
+      "bbox_max": [
+        0.608,
+        0.426,
+        1.073
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.2391,
+        0.006,
+        0.9805,
+        0.9788
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 220,
+      "dims_xyz_blender": [
+        1.216,
+        0.426,
+        2.146
+      ],
+      "bbox_min": [
+        -0.608,
+        0.0,
+        -1.073
+      ],
+      "bbox_max": [
+        0.608,
+        0.426,
+        1.073
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.2391,
+        0.006,
+        0.9805,
+        0.9788
+      ]
+    }
+  },
+  "CoralClump": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 562,
+      "dims_xyz_blender": [
+        2.472,
+        1.754,
+        2.08
+      ],
+      "bbox_min": [
+        -1.236,
+        -0.877,
+        -0.0
+      ],
+      "bbox_max": [
+        1.236,
+        0.877,
+        2.08
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.3123,
+        0.9314,
+        0.9377
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 562,
+      "dims_xyz_blender": [
+        2.472,
+        1.754,
+        2.08
+      ],
+      "bbox_min": [
+        -1.236,
+        -0.877,
+        -0.0
+      ],
+      "bbox_max": [
+        1.236,
+        0.877,
+        2.08
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.3123,
+        0.9314,
+        0.9377
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 562,
+      "dims_xyz_blender": [
+        2.472,
+        1.754,
+        2.08
+      ],
+      "bbox_min": [
+        -1.236,
+        -0.877,
+        0.0
+      ],
+      "bbox_max": [
+        1.236,
+        0.877,
+        2.08
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.006,
+        0.3123,
+        0.9314,
+        0.9377
+      ]
+    }
+  },
+  "ShellCluster": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 225,
+      "dims_xyz_blender": [
+        1.352,
+        0.845,
+        0.355
+      ],
+      "bbox_min": [
+        -0.676,
+        -0.423,
+        -0.0
+      ],
+      "bbox_max": [
+        0.676,
+        0.423,
+        0.355
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1921,
+        0.2722,
+        0.979,
+        0.935
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 225,
+      "dims_xyz_blender": [
+        1.352,
+        0.845,
+        0.355
+      ],
+      "bbox_min": [
+        -0.676,
+        -0.423,
+        -0.0
+      ],
+      "bbox_max": [
+        0.676,
+        0.423,
+        0.355
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1921,
+        0.2722,
+        0.979,
+        0.935
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 225,
+      "dims_xyz_blender": [
+        1.352,
+        0.845,
+        0.355
+      ],
+      "bbox_min": [
+        -0.676,
+        -0.423,
+        0.0
+      ],
+      "bbox_max": [
+        0.676,
+        0.423,
+        0.355
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_QuaisDecor"
+      ],
+      "images": [
+        {
+          "name": "QuaisDecor_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1921,
+        0.2722,
+        0.979,
+        0.935
+      ]
+    }
+  },
+  "BarnacleCluster_ABC": {
+    "objects": [
+      "BarnacleCluster_A",
+      "BarnacleCluster_B",
+      "BarnacleCluster_C"
+    ],
+    "tris": 871
+  }
+}

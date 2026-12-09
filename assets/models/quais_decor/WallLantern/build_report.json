@@ -1,0 +1,66 @@
+{
+  "name": "WallLantern",
+  "pivot": "wall",
+  "tris": 544,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.32,
+    1.61,
+    2.67
+  ],
+  "target_dims_blender_xyz": [
+    1.5,
+    1.6,
+    2.5
+  ],
+  "dims_ratio": [
+    0.88,
+    1.01,
+    1.07
+  ],
+  "size_roblox_xyz": [
+    1.32,
+    2.67,
+    1.61
+  ],
+  "bbox_min_blender": [
+    -0.66,
+    0.0,
+    -1.335
+  ],
+  "bbox_max_blender": [
+    0.66,
+    1.61,
+    1.335
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 51.4,
+  "atlas_texels": 48562,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 342,
+    "faces": 300,
+    "tris": 544,
+    "ngons": 0,
+    "non_manifold_edges": 116,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/WallLantern.png",
+  "files": {
+    "fbx": "WallLantern/WallLantern.fbx",
+    "obj": "WallLantern/WallLantern.obj",
+    "glb": "WallLantern/WallLantern.glb"
+  },
+  "notes": "indigo iron back plate, arm and curved brace, square lantern with warm glass #FFCF82, brass drop",
+  "light_point_blender": [
+    0.0,
+    0.95,
+    -0.285
+  ]
+}

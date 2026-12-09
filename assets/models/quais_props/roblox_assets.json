@@ -1,0 +1,22 @@
+{
+  "note": "Uploaded 2026-12-03 with the user's OK (Open Cloud, user 155821808). Templates: ServerStorage.Quais_PropImports (packages; repairs on the copies: anchored, white, SmoothPlastic, collision hint, base at y 0, LampPost has a warm PointLight).",
+  "Crate_Wood": 109705413137979,
+  "Crate_Gold": 114582901106522,
+  "CrateStack": 128893414195940,
+  "Bollard": 112071415907278,
+  "RopeCoil": 73840129874210,
+  "Barrel": 140184313368627,
+  "PierBorderPost": 123123855816968,
+  "PierBorderPost_End": 87836884573847,
+  "LampPost": 115028352389951,
+  "graded_textures_note": "2026-12-03, user OK: wood textures pre-graded for the place's ColorCorrection (_src/studio_grade.py), swapped in Studio by tools/studio/prop_textures_graded.luau",
+  "graded_textures": {
+    "PierBorderPost": 108799287463713,
+    "PierBorderPost_End": 122779832332915,
+    "Crate_Wood": 90746560864370,
+    "Crate_Gold": 119036186934557,
+    "CrateStack": 85966074911084,
+    "Barrel": 91931904738374,
+    "RopeCoil": 86184936414631
+  }
+}

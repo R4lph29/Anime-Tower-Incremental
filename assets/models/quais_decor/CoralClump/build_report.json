@@ -1,0 +1,61 @@
+{
+  "name": "CoralClump",
+  "pivot": "floor",
+  "tris": 562,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.472,
+    1.754,
+    2.08
+  ],
+  "target_dims_blender_xyz": [
+    2.5,
+    1.7,
+    2.1
+  ],
+  "dims_ratio": [
+    0.99,
+    1.03,
+    0.99
+  ],
+  "size_roblox_xyz": [
+    2.472,
+    2.08,
+    1.754
+  ],
+  "bbox_min_blender": [
+    -1.2361,
+    -0.8772,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.2361,
+    0.8772,
+    2.0798
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 51.3,
+  "atlas_texels": 32228,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 337,
+    "faces": 324,
+    "tris": 562,
+    "ngons": 0,
+    "non_manifold_edges": 86,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/CoralClump.png",
+  "files": {
+    "fbx": "CoralClump/CoralClump.fbx",
+    "obj": "CoralClump/CoralClump.obj",
+    "glb": "CoralClump/CoralClump.glb"
+  },
+  "notes": "blue-grey rock, pink-orange branching corals, a teal brain coral, teal tube sponges"
+}

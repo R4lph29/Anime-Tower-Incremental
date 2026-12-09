@@ -1,0 +1,69 @@
+{
+  "name": "Throne_Sun",
+  "pivot": "floor",
+  "tris": 1090,
+  "budget": 2000,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    5.06,
+    4.07,
+    7.098
+  ],
+  "target_dims_blender_xyz": [
+    5.0,
+    4.0,
+    7.0
+  ],
+  "dims_ratio": [
+    1.01,
+    1.02,
+    1.01
+  ],
+  "size_roblox_xyz": [
+    5.06,
+    7.098,
+    4.07
+  ],
+  "bbox_min_blender": [
+    -2.53,
+    -2.035,
+    0.0
+  ],
+  "bbox_max_blender": [
+    2.53,
+    2.035,
+    7.0982
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 22.8,
+  "atlas_texels": 77356,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 622,
+    "faces": 623,
+    "tris": 1090,
+    "ngons": 6,
+    "non_manifold_edges": 56,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Throne_Sun.png",
+  "files": {
+    "fbx": "Throne_Sun/Throne_Sun.fbx",
+    "obj": "Throne_Sun/Throne_Sun.obj",
+    "glb": "Throne_Sun/Throne_Sun.glb"
+  },
+  "notes": "two-step sandstone dais with the frieze and a lapis runner, gold throne with lapis cushions, a winged sun crest: gold disc, eleven rays, lapis-feathered wings",
+  "what": "The smuggler's sun throne on its dais (room 176).",
+  "points_blender": {
+    "SeatPoint": [
+      0.0,
+      0.045,
+      2.22
+    ]
+  }
+}

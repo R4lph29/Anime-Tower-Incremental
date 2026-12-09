@@ -1,0 +1,69 @@
+{
+  "name": "Chest_Tomb",
+  "pivot": "floor",
+  "tris": 1027,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.72,
+    2.56,
+    3.098
+  ],
+  "target_dims_blender_xyz": [
+    3.4,
+    2.2,
+    2.6
+  ],
+  "dims_ratio": [
+    1.09,
+    1.16,
+    1.19
+  ],
+  "size_roblox_xyz": [
+    3.72,
+    3.098,
+    2.56
+  ],
+  "bbox_min_blender": [
+    -1.86,
+    -1.28,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.86,
+    1.28,
+    3.098
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 26.7,
+  "atlas_texels": 62769,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 586,
+    "faces": 475,
+    "tris": 1027,
+    "ngons": 11,
+    "non_manifold_edges": 103,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Chest_Tomb.png",
+  "files": {
+    "fbx": "Chest_Tomb/Chest_Tomb.fbx",
+    "obj": "Chest_Tomb/Chest_Tomb.obj",
+    "glb": "Chest_Tomb/Chest_Tomb.glb"
+  },
+  "notes": "lapis going purple, vivid gold everywhere: two-step gold base, wide gold corners and bands, a gold 8-ray sun radiating from the scarab lock, a raised faceted purple gem on the lid, purple gems on the sides, glints",
+  "what": "The rarer chest of the Sunken Tomb (room 154): same family, must read rarer at a glance (Crate_Gold vs Crate_Wood).",
+  "points_blender": {
+    "SparklePoint": [
+      0.0,
+      -0.02,
+      3.0
+    ]
+  }
+}

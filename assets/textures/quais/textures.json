@@ -1,0 +1,334 @@
+{
+  "zone": "Les Quais (zone 1)",
+  "generated_by": "assets/textures/quais/_src/make_quais_textures.py",
+  "size_px": 1024,
+  "studs_per_tile": 16,
+  "px_per_stud": 64,
+  "material_pattern": "Regular (Organic would scramble the tiling and break the joint grid)",
+  "normal_map": "tangent space, OpenGL convention (+Y green = up in the image), as Roblox expects; flat = (127,127,255)",
+  "roughness_map": "grayscale, black smooth, white rough",
+  "grade_model": {
+    "exposure": 1.33,
+    "contrast": 0.08,
+    "saturation": 0.2,
+    "tint": [
+      1.0,
+      0.985,
+      0.97
+    ],
+    "note": "calibrated on the props' raw wood against the measured x1.32 luminance / x1.25 chroma; tint assumed"
+  },
+  "upload": "NOT uploaded (rule 48). Ids are REPLACE_ME in tools/studio/material_variants_quais.luau.",
+  "textures": [
+    {
+      "name": "LimestoneBlockQuai",
+      "base_material": "Limestone",
+      "studs_per_tile": 16,
+      "material_pattern": "Regular",
+      "seed": 3,
+      "colour_space": "painted as seen on screen, then pre-graded (inverse of the place grade)",
+      "files": {
+        "color": "LimestoneBlockQuai/LimestoneBlockQuai_color.png",
+        "normal": "LimestoneBlockQuai/LimestoneBlockQuai_normal.png",
+        "roughness": "LimestoneBlockQuai/LimestoneBlockQuai_roughness.png",
+        "tile3x3": "LimestoneBlockQuai/LimestoneBlockQuai_tile3x3.png",
+        "graded": "LimestoneBlockQuai/LimestoneBlockQuai_graded.png"
+      },
+      "layout": {
+        "blocks_studs": "4 x 2, running bond (odd rows offset 2 studs)",
+        "joint_px": 8,
+        "bevel_px": 10
+      },
+      "colour_notes": "Limestone #D8C9A3 on screen; per block warm (225,199,152) / cool (206,199,184), up to 90% of the way, and value +-3.5%; grout warm grey (150,138,132) with a lavender core (122,110,134).",
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.079,
+          "half_tile_x": 0.168,
+          "interior_x": 0.673,
+          "wrap_y": 0.031,
+          "half_tile_y": 0.052,
+          "interior_y": 1.269
+        },
+        "normal": {
+          "wrap_x": 0.006,
+          "half_tile_x": 0.011,
+          "interior_x": 0.839,
+          "wrap_y": 0.006,
+          "half_tile_y": 0.035,
+          "interior_y": 1.65
+        },
+        "roughness": {
+          "wrap_x": 0.008,
+          "half_tile_x": 0.001,
+          "interior_x": 0.299,
+          "wrap_y": 0.0,
+          "half_tile_y": 0.0,
+          "interior_y": 0.495
+        }
+      }
+    },
+    {
+      "name": "WoodPlanksQuaiDeck",
+      "base_material": "WoodPlanks",
+      "studs_per_tile": 16,
+      "material_pattern": "Regular",
+      "seed": 3,
+      "colour_space": "painted in the props' graded texture space (same browns as the pier props)",
+      "files": {
+        "color": "WoodPlanksQuaiDeck/WoodPlanksQuaiDeck_color.png",
+        "normal": "WoodPlanksQuaiDeck/WoodPlanksQuaiDeck_normal.png",
+        "roughness": "WoodPlanksQuaiDeck/WoodPlanksQuaiDeck_roughness.png",
+        "tile3x3": "WoodPlanksQuaiDeck/WoodPlanksQuaiDeck_tile3x3.png",
+        "graded": "WoodPlanksQuaiDeck/WoodPlanksQuaiDeck_graded.png"
+      },
+      "layout": {
+        "planks": "1 stud wide, lengths 3-9 studs, end joints on whole studs, staggered >= 2 studs",
+        "joint_px": 5,
+        "bevel_px": 4,
+        "lanes": [
+          {
+            "offset_studs": 12,
+            "plank_lengths_studs": [
+              6,
+              7,
+              3
+            ]
+          },
+          {
+            "offset_studs": 14,
+            "plank_lengths_studs": [
+              9,
+              7
+            ]
+          },
+          {
+            "offset_studs": 5,
+            "plank_lengths_studs": [
+              6,
+              6,
+              4
+            ]
+          },
+          {
+            "offset_studs": 14,
+            "plank_lengths_studs": [
+              9,
+              7
+            ]
+          },
+          {
+            "offset_studs": 5,
+            "plank_lengths_studs": [
+              4,
+              8,
+              4
+            ]
+          },
+          {
+            "offset_studs": 3,
+            "plank_lengths_studs": [
+              9,
+              7
+            ]
+          },
+          {
+            "offset_studs": 1,
+            "plank_lengths_studs": [
+              6,
+              3,
+              7
+            ]
+          },
+          {
+            "offset_studs": 5,
+            "plank_lengths_studs": [
+              7,
+              9
+            ]
+          },
+          {
+            "offset_studs": 7,
+            "plank_lengths_studs": [
+              7,
+              9
+            ]
+          },
+          {
+            "offset_studs": 5,
+            "plank_lengths_studs": [
+              4,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "offset_studs": 14,
+            "plank_lengths_studs": [
+              9,
+              7
+            ]
+          },
+          {
+            "offset_studs": 12,
+            "plank_lengths_studs": [
+              9,
+              7
+            ]
+          },
+          {
+            "offset_studs": 15,
+            "plank_lengths_studs": [
+              3,
+              7,
+              6
+            ]
+          },
+          {
+            "offset_studs": 13,
+            "plank_lengths_studs": [
+              9,
+              7
+            ]
+          },
+          {
+            "offset_studs": 9,
+            "plank_lengths_studs": [
+              9,
+              7
+            ]
+          },
+          {
+            "offset_studs": 7,
+            "plank_lengths_studs": [
+              7,
+              9
+            ]
+          }
+        ]
+      },
+      "colour_notes": "Browns taken from the pier props' graded textures (texture space, rule 49): planks (101..134, 78..106, 57..79); seams (46,33,26); iron nails (56,50,56).",
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.016,
+          "half_tile_x": 0.028,
+          "interior_x": 0.44,
+          "wrap_y": 0.057,
+          "half_tile_y": 0.048,
+          "interior_y": 3.378
+        },
+        "normal": {
+          "wrap_x": 0.039,
+          "half_tile_x": 0.002,
+          "interior_x": 0.586,
+          "wrap_y": 1.67,
+          "half_tile_y": 1.362,
+          "interior_y": 3.772
+        },
+        "roughness": {
+          "wrap_x": 0.0,
+          "half_tile_x": 0.002,
+          "interior_x": 0.366,
+          "wrap_y": 0.0,
+          "half_tile_y": 0.0,
+          "interior_y": 2.627
+        }
+      }
+    },
+    {
+      "name": "PavementQuaiSand",
+      "base_material": "Pavement",
+      "studs_per_tile": 16,
+      "material_pattern": "Regular",
+      "seed": 3,
+      "colour_space": "painted as seen on screen, then pre-graded (inverse of the place grade)",
+      "files": {
+        "color": "PavementQuaiSand/PavementQuaiSand_color.png",
+        "normal": "PavementQuaiSand/PavementQuaiSand_normal.png",
+        "roughness": "PavementQuaiSand/PavementQuaiSand_roughness.png",
+        "tile3x3": "PavementQuaiSand/PavementQuaiSand_tile3x3.png",
+        "graded": "PavementQuaiSand/PavementQuaiSand_graded.png"
+      },
+      "layout": {
+        "pavers_studs": "4 x 4, square grid",
+        "joint_px": 5,
+        "corner_radius_px": 28,
+        "bevel_px": 20
+      },
+      "colour_notes": "Sand (207,183,136) on screen with warm/pale/dusky pavers +-3.5%; thin dark joints (112,94,76) with a lavender core (98,86,96); speckles.",
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.029,
+          "half_tile_x": 0.041,
+          "interior_x": 0.691,
+          "wrap_y": 0.034,
+          "half_tile_y": 0.035,
+          "interior_y": 0.719
+        },
+        "normal": {
+          "wrap_x": 10.199,
+          "half_tile_x": 10.805,
+          "interior_x": 0.838,
+          "wrap_y": 11.861,
+          "half_tile_y": 9.584,
+          "interior_y": 0.819
+        },
+        "roughness": {
+          "wrap_x": 0.0,
+          "half_tile_x": 0.0,
+          "interior_x": 0.225,
+          "wrap_y": 0.0,
+          "half_tile_y": 0.0,
+          "interior_y": 0.227
+        }
+      }
+    },
+    {
+      "name": "SlateTileQuaiIndigo",
+      "base_material": "Slate",
+      "studs_per_tile": 16,
+      "material_pattern": "Regular",
+      "seed": 1,
+      "colour_space": "painted as seen on screen, then pre-graded (inverse of the place grade)",
+      "files": {
+        "color": "SlateTileQuaiIndigo/SlateTileQuaiIndigo_color.png",
+        "normal": "SlateTileQuaiIndigo/SlateTileQuaiIndigo_normal.png",
+        "roughness": "SlateTileQuaiIndigo/SlateTileQuaiIndigo_roughness.png",
+        "tile3x3": "SlateTileQuaiIndigo/SlateTileQuaiIndigo_tile3x3.png",
+        "graded": "SlateTileQuaiIndigo/SlateTileQuaiIndigo_graded.png"
+      },
+      "layout": {
+        "tiles_studs": "2 x 2, square grid",
+        "joint_px": 4,
+        "bevel_px": 8
+      },
+      "colour_notes": "Indigo #3D3880 on screen, tiles from (57,53,120) to (66,61,138); joints (30,27,62) to (24,21,52); light strata strokes.",
+      "seam_check_mean_abs_diff_0_255": {
+        "color": {
+          "wrap_x": 0.011,
+          "half_tile_x": 0.013,
+          "interior_x": 0.73,
+          "wrap_y": 0.014,
+          "half_tile_y": 0.009,
+          "interior_y": 0.798
+        },
+        "normal": {
+          "wrap_x": 3.706,
+          "half_tile_x": 3.212,
+          "interior_x": 1.119,
+          "wrap_y": 2.375,
+          "half_tile_y": 2.976,
+          "interior_y": 1.12
+        },
+        "roughness": {
+          "wrap_x": 0.0,
+          "half_tile_x": 0.0,
+          "interior_x": 1.229,
+          "wrap_y": 0.0,
+          "half_tile_y": 0.0,
+          "interior_y": 1.221
+        }
+      }
+    }
+  ]
+}

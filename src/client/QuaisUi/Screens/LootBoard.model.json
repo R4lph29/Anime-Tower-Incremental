@@ -1,0 +1,3717 @@
+{
+  "className": "ScreenGui",
+  "properties": {
+    "DisplayOrder": 4,
+    "ResetOnSpawn": false,
+    "ZIndexBehavior": "Sibling",
+    "IgnoreGuiInset": false,
+    "Enabled": true
+  },
+  "attributes": {
+    "UIKind": "hud"
+  },
+  "children": [
+    {
+      "className": "Frame",
+      "name": "CanvasFrame",
+      "properties": {
+        "Size": {
+          "UDim2": [
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "Position": {
+          "UDim2": [
+            [
+              0.5,
+              0
+            ],
+            [
+              0.5,
+              0
+            ]
+          ]
+        },
+        "AnchorPoint": {
+          "Vector2": [
+            0.5,
+            0.5
+          ]
+        },
+        "BackgroundTransparency": 1
+      },
+      "attributes": {
+        "RefWidth": 630,
+        "RefHeight": 910
+      },
+      "children": [
+        {
+          "className": "UIScale",
+          "name": "Scale",
+          "properties": {
+            "Scale": 1
+          }
+        },
+        {
+          "className": "Frame",
+          "name": "Board",
+          "properties": {
+            "Size": {
+              "UDim2": [
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  0
+                ]
+              ]
+            },
+            "Position": {
+              "UDim2": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            },
+            "AnchorPoint": {
+              "Vector2": [
+                0,
+                0
+              ]
+            },
+            "ZIndex": 0,
+            "BackgroundTransparency": 1
+          },
+          "children": [
+            {
+              "className": "Frame",
+              "name": "Shadow",
+              "properties": {
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                },
+                "Position": {
+                  "UDim2": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      4
+                    ]
+                  ]
+                },
+                "ZIndex": 0,
+                "BackgroundColor3": {
+                  "Color3": [
+                    0.0235,
+                    0.0314,
+                    0.0627
+                  ]
+                }
+              },
+              "children": [
+                {
+                  "className": "UICorner",
+                  "name": "Corner",
+                  "properties": {
+                    "CornerRadius": {
+                      "UDim": [
+                        0.05,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "className": "UIStroke",
+                  "name": "Stroke",
+                  "properties": {
+                    "Thickness": 3,
+                    "ApplyStrokeMode": "Border",
+                    "Color": {
+                      "Color3": [
+                        0.0392,
+                        0.0627,
+                        0.1098
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "className": "Frame",
+              "name": "Face",
+              "properties": {
+                "Size": {
+                  "UDim2": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ]
+                },
+                "Position": {
+                  "UDim2": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      0
+                    ]
+                  ]
+                },
+                "ZIndex": 1,
+                "BackgroundColor3": {
+                  "Color3": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ]
+                },
+                "BackgroundTransparency": 0.08
+              },
+              "children": [
+                {
+                  "className": "UICorner",
+                  "name": "Corner",
+                  "properties": {
+                    "CornerRadius": {
+                      "UDim": [
+                        0.05,
+                        0
+                      ]
+                    }
+                  }
+                },
+                {
+                  "className": "UIGradient",
+                  "name": "Gradient",
+                  "properties": {
+                    "Rotation": -90,
+                    "Color": {
+                      "ColorSequence": {
+                        "keypoints": [
+                          {
+                            "time": 0,
+                            "color": [
+                              0.0431,
+                              0.0667,
+                              0.098
+                            ]
+                          },
+                          {
+                            "time": 1,
+                            "color": [
+                              0.0941,
+                              0.1294,
+                              0.1765
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                {
+                  "className": "UIStroke",
+                  "name": "Stroke",
+                  "properties": {
+                    "Thickness": 3,
+                    "ApplyStrokeMode": "Border",
+                    "Color": {
+                      "Color3": [
+                        0.0392,
+                        0.0627,
+                        0.1098
+                      ]
+                    }
+                  }
+                },
+                {
+                  "className": "TextLabel",
+                  "name": "LootTitle",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          -36
+                        ],
+                        [
+                          0,
+                          92
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0,
+                          12
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0.5,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1,
+                    "Text": "<unbound>",
+                    "TextScaled": true,
+                    "FontFace": {
+                      "Font": {
+                        "family": "rbxasset://fonts/families/FredokaOne.json",
+                        "weight": "Regular",
+                        "style": "Normal"
+                      }
+                    },
+                    "TextColor3": {
+                      "Color3": [
+                        1.0,
+                        0.8235,
+                        0.2471
+                      ]
+                    },
+                    "TextXAlignment": "Center"
+                  },
+                  "children": [
+                    {
+                      "className": "UIStroke",
+                      "name": "Stroke",
+                      "properties": {
+                        "Thickness": 3,
+                        "ApplyStrokeMode": "Contextual",
+                        "Color": {
+                          "Color3": [
+                            0.0392,
+                            0.0627,
+                            0.1098
+                          ]
+                        },
+                        "LineJoinMode": "Bevel"
+                      }
+                    },
+                    {
+                      "className": "UITextSizeConstraint",
+                      "name": "SizeCap",
+                      "properties": {
+                        "MaxTextSize": 79
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "StrikesPill",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          -36
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0,
+                          108
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0.5,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1
+                  },
+                  "children": [
+                    {
+                      "className": "TextLabel",
+                      "name": "Strikes",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0.5,
+                              0
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0.5,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 41
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Rule",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          -96
+                        ],
+                        [
+                          0,
+                          3
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0,
+                          168
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0.5,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.55
+                  },
+                  "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.5,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  1.0,
+                                  0.8235,
+                                  0.2471
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  1.0,
+                                  0.8471,
+                                  0.3451
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row1",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          182
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
+                  },
+                  "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Name1",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds1",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State1",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row2",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          242
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1
+                  },
+                  "children": [
+                    {
+                      "className": "TextLabel",
+                      "name": "Name2",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds2",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State2",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row3",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          302
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
+                  },
+                  "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Name3",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds3",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State3",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row4",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          362
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1
+                  },
+                  "children": [
+                    {
+                      "className": "TextLabel",
+                      "name": "Name4",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds4",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State4",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row5",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          422
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
+                  },
+                  "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Name5",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds5",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State5",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row6",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          482
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1
+                  },
+                  "children": [
+                    {
+                      "className": "TextLabel",
+                      "name": "Name6",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds6",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State6",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row7",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          542
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
+                  },
+                  "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Name7",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds7",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State7",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row8",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          602
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1
+                  },
+                  "children": [
+                    {
+                      "className": "TextLabel",
+                      "name": "Name8",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds8",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State8",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row9",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          662
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundColor3": {
+                      "Color3": [
+                        1.0,
+                        1.0,
+                        1.0
+                      ]
+                    },
+                    "BackgroundTransparency": 0.78
+                  },
+                  "children": [
+                    {
+                      "className": "UICorner",
+                      "name": "Corner",
+                      "properties": {
+                        "CornerRadius": {
+                          "UDim": [
+                            0.22,
+                            0
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "className": "UIGradient",
+                      "name": "Gradient",
+                      "properties": {
+                        "Rotation": -90,
+                        "Color": {
+                          "ColorSequence": {
+                            "keypoints": [
+                              {
+                                "time": 0,
+                                "color": [
+                                  0.2039,
+                                  0.2824,
+                                  0.3725
+                                ]
+                              },
+                              {
+                                "time": 1,
+                                "color": [
+                                  0.3333,
+                                  0.4157,
+                                  0.5137
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Name9",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds9",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State9",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "Row10",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          0,
+                          594
+                        ],
+                        [
+                          0,
+                          52
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0,
+                          18
+                        ],
+                        [
+                          0,
+                          722
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1
+                  },
+                  "children": [
+                    {
+                      "className": "TextLabel",
+                      "name": "Name10",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              304
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            1.0,
+                            1.0,
+                            1.0
+                          ]
+                        },
+                        "TextXAlignment": "Left"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "Odds10",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              132
+                            ],
+                            [
+                              0,
+                              44
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0,
+                              326
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.7882,
+                            0.8235,
+                            0.8706
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 34
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "className": "TextLabel",
+                      "name": "State10",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              0,
+                              114
+                            ],
+                            [
+                              0,
+                              50
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              1,
+                              -14
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            1,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Right"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 2,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 42
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "className": "Frame",
+                  "name": "MoneyBand",
+                  "properties": {
+                    "Size": {
+                      "UDim2": [
+                        [
+                          1,
+                          -36
+                        ],
+                        [
+                          0,
+                          96
+                        ]
+                      ]
+                    },
+                    "Position": {
+                      "UDim2": [
+                        [
+                          0.5,
+                          0
+                        ],
+                        [
+                          0,
+                          796
+                        ]
+                      ]
+                    },
+                    "AnchorPoint": {
+                      "Vector2": [
+                        0.5,
+                        0
+                      ]
+                    },
+                    "ZIndex": 0,
+                    "BackgroundTransparency": 1
+                  },
+                  "children": [
+                    {
+                      "className": "TextLabel",
+                      "name": "MoneyPerHit",
+                      "properties": {
+                        "Size": {
+                          "UDim2": [
+                            [
+                              1,
+                              0
+                            ],
+                            [
+                              1,
+                              0
+                            ]
+                          ]
+                        },
+                        "Position": {
+                          "UDim2": [
+                            [
+                              0.5,
+                              0
+                            ],
+                            [
+                              0.5,
+                              0
+                            ]
+                          ]
+                        },
+                        "AnchorPoint": {
+                          "Vector2": [
+                            0.5,
+                            0.5
+                          ]
+                        },
+                        "ZIndex": 0,
+                        "BackgroundTransparency": 1,
+                        "Text": "<unbound>",
+                        "TextScaled": true,
+                        "FontFace": {
+                          "Font": {
+                            "family": "rbxasset://fonts/families/FredokaOne.json",
+                            "weight": "Regular",
+                            "style": "Normal"
+                          }
+                        },
+                        "TextColor3": {
+                          "Color3": [
+                            0.4824,
+                            0.9176,
+                            0.298
+                          ]
+                        },
+                        "TextXAlignment": "Center"
+                      },
+                      "children": [
+                        {
+                          "className": "UIStroke",
+                          "name": "Stroke",
+                          "properties": {
+                            "Thickness": 3,
+                            "ApplyStrokeMode": "Contextual",
+                            "Color": {
+                              "Color3": [
+                                0.0392,
+                                0.0627,
+                                0.1098
+                              ]
+                            },
+                            "LineJoinMode": "Bevel"
+                          }
+                        },
+                        {
+                          "className": "UITextSizeConstraint",
+                          "name": "SizeCap",
+                          "properties": {
+                            "MaxTextSize": 69
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

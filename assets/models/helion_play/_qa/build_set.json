@@ -1,0 +1,43 @@
+{
+  "seconds": 35.8,
+  "atlas": 1024,
+  "stats": {
+    "Incubator": {
+      "texels": 135143,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 31.0
+    },
+    "Incubator_Glass": {
+      "texels": 11790,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 9.9
+    },
+    "Incubator_Cover": {
+      "texels": 83702,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 24.7
+    },
+    "FloorPlate_Red": {
+      "texels": 34274,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 33.0
+    },
+    "SandTornado": {
+      "texels": 37089,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 34.8
+    },
+    "UpgradeBoard_Sun": {
+      "texels": 99276,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 24.9
+    }
+  },
+  "atlas_coverage": 0.3827
+}

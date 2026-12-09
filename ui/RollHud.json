@@ -1,0 +1,527 @@
+{
+  "_what": "The roll HUD of the titres room, on the screen while the player stands in the roll circle (reference 39): a luck slider on top, a window with the title reel (one reel until the server rolls three titles), the pointer, the Roll and Auto buttons and the price footer; bottom left, 'Last title' and its name. Labels the controller writes ship as <unbound>. Build: python roblox-ui/scripts/ui_build.py ui/RollHud.json --out <dir> --model --png, copy RollHud.model.json to src/client/QuaisUi/Screens.",
+  "name": "RollHud",
+  "theme": "quais.theme.json",
+  "resolution": [
+    1280,
+    720
+  ],
+  "kind": "hud",
+  "displayOrder": 4,
+  "children": [
+    {
+      "type": "frame",
+      "name": "Hud",
+      "pos": [
+        0.5,
+        0,
+        1,
+        -24
+      ],
+      "size": [
+        0,
+        780,
+        0,
+        650
+      ],
+      "anchor": [
+        0.5,
+        1
+      ],
+      "transparent": true,
+      "children": [
+        {
+          "type": "panel",
+          "name": "LuckBar",
+          "colour": "board",
+          "corner": 0.06,
+          "pos": [
+            0.5,
+            0,
+            0,
+            0
+          ],
+          "size": [
+            0,
+            600,
+            0,
+            60
+          ],
+          "anchor": [
+            0.5,
+            0
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "LuckLabel",
+              "text": "Title luck",
+              "pos": [
+                0,
+                18,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                170,
+                0,
+                36
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "align": "left",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 3,
+              "samples": [
+                "Title luck"
+              ]
+            },
+            {
+              "type": "frame",
+              "name": "LuckTrack",
+              "pos": [
+                0,
+                200,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                240,
+                0,
+                18
+              ],
+              "anchor": [
+                0,
+                0.5
+              ],
+              "colour": "slot",
+              "children": [
+                {
+                  "type": "frame",
+                  "name": "LuckFill",
+                  "pos": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  "size": [
+                    0.5,
+                    0,
+                    1,
+                    0
+                  ],
+                  "anchor": [
+                    0,
+                    0
+                  ],
+                  "colour": "gold",
+                  "overhang": true
+                },
+                {
+                  "type": "frame",
+                  "name": "LuckKnob",
+                  "pos": [
+                    0.5,
+                    0,
+                    0.5,
+                    0
+                  ],
+                  "size": [
+                    0,
+                    34,
+                    0,
+                    34
+                  ],
+                  "anchor": [
+                    0.5,
+                    0.5
+                  ],
+                  "colour": "onDark",
+                  "overhang": true
+                }
+              ]
+            },
+            {
+              "type": "label",
+              "name": "LuckValue",
+              "text": "<unbound>",
+              "pos": [
+                1,
+                -18,
+                0.5,
+                0
+              ],
+              "size": [
+                0,
+                120,
+                0,
+                36
+              ],
+              "anchor": [
+                1,
+                0.5
+              ],
+              "align": "right",
+              "textColour": "gold",
+              "textScale": 0.62,
+              "textStroke": 3,
+              "samples": [
+                "x1",
+                "x197"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "panel",
+          "name": "Window",
+          "colour": "board",
+          "corner": 0.06,
+          "pos": [
+            0.5,
+            0,
+            0,
+            76
+          ],
+          "size": [
+            0,
+            780,
+            0,
+            574
+          ],
+          "anchor": [
+            0.5,
+            0
+          ],
+          "children": [
+            {
+              "type": "label",
+              "name": "RollTitle",
+              "text": "Roll a title",
+              "pos": [
+                0.5,
+                0,
+                0,
+                14
+              ],
+              "size": [
+                1,
+                -32,
+                0,
+                46
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "align": "center",
+              "textColour": "gold",
+              "textScale": 0.7,
+              "textStroke": 3,
+              "samples": [
+                "Roll a title"
+              ]
+            },
+            {
+              "type": "frame",
+              "name": "Reel1",
+              "pos": [
+                0.5,
+                0,
+                0,
+                70
+              ],
+              "size": [
+                1,
+                -32,
+                0,
+                100
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "night",
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Pointer1",
+              "pos": [
+                0.5,
+                0,
+                0,
+                66
+              ],
+              "size": [
+                0,
+                8,
+                0,
+                108
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "gold",
+              "z": 6,
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Reel2",
+              "pos": [
+                0.5,
+                0,
+                0,
+                182
+              ],
+              "size": [
+                1,
+                -32,
+                0,
+                100
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "night",
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Pointer2",
+              "pos": [
+                0.5,
+                0,
+                0,
+                178
+              ],
+              "size": [
+                0,
+                8,
+                0,
+                108
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "gold",
+              "z": 6,
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Reel3",
+              "pos": [
+                0.5,
+                0,
+                0,
+                294
+              ],
+              "size": [
+                1,
+                -32,
+                0,
+                100
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "night",
+              "overhang": true
+            },
+            {
+              "type": "frame",
+              "name": "Pointer3",
+              "pos": [
+                0.5,
+                0,
+                0,
+                290
+              ],
+              "size": [
+                0,
+                8,
+                0,
+                108
+              ],
+              "anchor": [
+                0.5,
+                0
+              ],
+              "colour": "gold",
+              "z": 6,
+              "overhang": true
+            },
+            {
+              "type": "button",
+              "name": "RollButton",
+              "colour": "money",
+              "text": "<unbound>",
+              "textScale": 0.42,
+              "pos": [
+                0.5,
+                -12,
+                1,
+                -72
+              ],
+              "size": [
+                0,
+                300,
+                0,
+                92
+              ],
+              "anchor": [
+                1,
+                1
+              ],
+              "children": []
+            },
+            {
+              "type": "button",
+              "name": "AutoButton",
+              "colour": "amber",
+              "text": "<unbound>",
+              "textScale": 0.42,
+              "pos": [
+                0.5,
+                12,
+                1,
+                -72
+              ],
+              "size": [
+                0,
+                300,
+                0,
+                92
+              ],
+              "anchor": [
+                0,
+                1
+              ],
+              "children": []
+            },
+            {
+              "type": "label",
+              "name": "Footer",
+              "text": "<unbound>",
+              "pos": [
+                0.5,
+                0,
+                1,
+                -18
+              ],
+              "size": [
+                1,
+                -32,
+                0,
+                42
+              ],
+              "anchor": [
+                0.5,
+                1
+              ],
+              "align": "center",
+              "textColour": "onDark",
+              "textScale": 0.8,
+              "textStroke": 3,
+              "samples": [
+                "4M money per roll - 1 title a roll"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "name": "LastTitle",
+      "pos": [
+        0,
+        16,
+        1,
+        -24
+      ],
+      "size": [
+        0,
+        226,
+        0,
+        170
+      ],
+      "anchor": [
+        0,
+        1
+      ],
+      "transparent": true,
+      "children": [
+        {
+          "type": "label",
+          "name": "LastHeader",
+          "text": "Last title",
+          "pos": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "size": [
+            1,
+            0,
+            0,
+            48
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "align": "left",
+          "textColour": "onDark",
+          "textScale": 0.7,
+          "textStroke": 4,
+          "samples": [
+            "Last title"
+          ]
+        },
+        {
+          "type": "label",
+          "name": "LastName",
+          "text": "<unbound>",
+          "pos": [
+            0,
+            0,
+            0,
+            58
+          ],
+          "size": [
+            1,
+            0,
+            0,
+            110
+          ],
+          "anchor": [
+            0,
+            0
+          ],
+          "align": "left",
+          "textColour": "onDark",
+          "textScale": 0.5,
+          "textStroke": 4,
+          "samples": [
+            "Admiral of the Tides"
+          ],
+          "wrap": true
+        }
+      ]
+    }
+  ]
+}

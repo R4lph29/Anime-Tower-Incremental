@@ -1,0 +1,93 @@
+FBX version: 7400
+12:15:51 | INFO: Data are loaded, start creating Blender stuff
+12:15:51 | INFO: Blender create Mesh node Column_Papyrus
+12:15:51 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Column_Papyrus {"fbx": [856, [2.537, 2.537, 12.0], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [856, [2.537, 2.537, 12.0], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [856, [2.537, 2.537, 12.0], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:52 | INFO: Data are loaded, start creating Blender stuff
+12:15:52 | INFO: Blender create Mesh node Column_Papyrus_Short
+12:15:52 | INFO: glTF import finished in 0.00s
+QA_REIMPORT Column_Papyrus_Short {"fbx": [856, [2.537, 2.537, 8.0], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [856, [2.537, 2.537, 8.0], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [856, [2.537, 2.537, 8.0], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:52 | INFO: Data are loaded, start creating Blender stuff
+12:15:52 | INFO: Blender create Mesh node Banner_SunDisk
+12:15:52 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Banner_SunDisk {"fbx": [902, [4.12, 0.515, 6.705], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [902, [4.12, 0.515, 6.705], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [902, [4.12, 0.515, 6.705], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:52 | INFO: Data are loaded, start creating Blender stuff
+12:15:52 | INFO: Blender create Mesh node WallLantern_Brass
+12:15:52 | INFO: glTF import finished in 0.00s
+QA_REIMPORT WallLantern_Brass {"fbx": [616, [1.322, 1.422, 2.552], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [616, [1.322, 1.422, 2.552], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [616, [1.322, 1.422, 2.552], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:52 | INFO: Data are loaded, start creating Blender stuff
+12:15:52 | INFO: Blender create Mesh node HangingLantern_Brass
+12:15:52 | INFO: glTF import finished in 0.00s
+QA_REIMPORT HangingLantern_Brass {"fbx": [826, [1.413, 1.223, 3.955], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [826, [1.413, 1.223, 3.955], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [826, [1.413, 1.223, 3.955], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:52 | INFO: Data are loaded, start creating Blender stuff
+12:15:52 | INFO: Blender create Mesh node Jar_Clay_A
+12:15:52 | INFO: glTF import finished in 0.00s
+QA_REIMPORT Jar_Clay_A {"fbx": [708, [1.343, 1.142, 1.87], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [708, [1.343, 1.142, 1.87], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [708, [1.343, 1.142, 1.87], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:53 | INFO: Data are loaded, start creating Blender stuff
+12:15:53 | INFO: Blender create Mesh node Jar_Clay_B
+12:15:53 | INFO: glTF import finished in 0.00s
+QA_REIMPORT Jar_Clay_B {"fbx": [412, [1.0, 0.985, 1.5], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [412, [1.0, 0.985, 1.5], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [412, [1.0, 0.985, 1.5], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:53 | INFO: Data are loaded, start creating Blender stuff
+12:15:53 | INFO: Blender create Mesh node Jar_Clay_C
+12:15:53 | INFO: glTF import finished in 0.00s
+QA_REIMPORT Jar_Clay_C {"fbx": [376, [1.208, 1.19, 1.188], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [376, [1.208, 1.19, 1.188], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [376, [1.208, 1.19, 1.188], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:53 | INFO: Data are loaded, start creating Blender stuff
+12:15:53 | INFO: Blender create Mesh node CatStatue
+12:15:53 | INFO: glTF import finished in 0.01s
+QA_REIMPORT CatStatue {"fbx": [916, [1.5, 1.3, 2.877], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [916, [1.5, 1.3, 2.877], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [916, [1.5, 1.3, 2.877], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:53 | INFO: Data are loaded, start creating Blender stuff
+12:15:53 | INFO: Blender create Mesh node ScarabRelief
+12:15:53 | INFO: glTF import finished in 0.00s
+QA_REIMPORT ScarabRelief {"fbx": [650, [3.0, 0.49, 3.0], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [650, [3.0, 0.49, 3.0], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [650, [3.0, 0.49, 3.0], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:54 | INFO: Data are loaded, start creating Blender stuff
+12:15:54 | INFO: Blender create Mesh node WingedSunDisk
+12:15:54 | INFO: glTF import finished in 0.00s
+QA_REIMPORT WingedSunDisk {"fbx": [538, [8.16, 0.5, 2.049], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [538, [8.16, 0.5, 2.049], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [538, [8.16, 0.5, 2.049], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:54 | INFO: Data are loaded, start creating Blender stuff
+12:15:54 | INFO: Blender create Mesh node WallNiche
+12:15:54 | INFO: glTF import finished in 0.00s
+QA_REIMPORT WallNiche {"fbx": [408, [3.32, 1.52, 4.0], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [408, [3.32, 1.52, 4.0], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [408, [3.32, 1.52, 4.0], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:54 | INFO: Data are loaded, start creating Blender stuff
+12:15:54 | INFO: Blender create Mesh node SandDrift
+12:15:54 | INFO: glTF import finished in 0.00s
+QA_REIMPORT SandDrift {"fbx": [178, [2.6, 1.096, 0.646], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [178, [2.6, 1.096, 0.646], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [178, [2.6, 1.096, 0.646], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:54 | INFO: Data are loaded, start creating Blender stuff
+12:15:54 | INFO: Blender create Mesh node SandTrickle
+12:15:54 | INFO: glTF import finished in 0.00s
+QA_REIMPORT SandTrickle {"fbx": [226, [1.243, 0.769, 3.09], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [226, [1.243, 0.769, 3.09], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [226, [1.243, 0.769, 3.09], true, 0, ["HelionDecor_atlas_studio"]]}
+FBX version: 7400
+12:15:54 | INFO: Data are loaded, start creating Blender stuff
+12:15:54 | INFO: Blender create Mesh node Cactus_Small
+12:15:54 | INFO: glTF import finished in 0.00s
+QA_REIMPORT Cactus_Small {"fbx": [255, [1.242, 0.942, 1.08], true, 0, ["HelionDecor_atlas_studio.png"]], "obj": [255, [1.242, 0.942, 1.08], true, 0, ["HelionDecor_atlas_studio.png"]], "glb": [255, [1.242, 0.942, 1.08], true, 0, ["HelionDecor_atlas_studio"]]}
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+OBJ import of 'Column_Papyrus.obj' took 1.94 ms
+OBJ import of 'Column_Papyrus_Short.obj' took 1.54 ms
+OBJ import of 'Banner_SunDisk.obj' took 1.58 ms
+OBJ import of 'WallLantern_Brass.obj' took 1.29 ms
+OBJ import of 'HangingLantern_Brass.obj' took 1.78 ms
+OBJ import of 'Jar_Clay_A.obj' took 1.46 ms
+OBJ import of 'Jar_Clay_B.obj' took 1.21 ms
+OBJ import of 'Jar_Clay_C.obj' took 1.26 ms
+OBJ import of 'CatStatue.obj' took 1.49 ms
+OBJ import of 'ScarabRelief.obj' took 1.54 ms
+OBJ import of 'WingedSunDisk.obj' took 1.21 ms
+OBJ import of 'WallNiche.obj' took 1.08 ms
+OBJ import of 'SandDrift.obj' took 1.03 ms
+OBJ import of 'SandTrickle.obj' took 1.15 ms
+OBJ import of 'Cactus_Small.obj' took 1.29 ms
+
+Blender quit

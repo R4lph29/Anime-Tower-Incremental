@@ -1,0 +1,34 @@
+FBX version: 7400
+12:34:01 | INFO: Data are loaded, start creating Blender stuff
+12:34:01 | INFO: Blender create Mesh node Incubator
+12:34:01 | INFO: Blender create Mesh node Incubator_Glass
+12:34:01 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Incubator {"fbx": [2366, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "obj": [2366, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "glb": [2366, true, true, true, 0, [], ["HelionPlay_atlas_studio"]]}
+FBX version: 7400
+12:34:01 | INFO: Data are loaded, start creating Blender stuff
+12:34:01 | INFO: Blender create Mesh node Incubator_Cover
+12:34:01 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Incubator_Cover {"fbx": [1266, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "obj": [1266, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "glb": [1266, true, true, true, 0, [], ["HelionPlay_atlas_studio"]]}
+FBX version: 7400
+12:34:02 | INFO: Data are loaded, start creating Blender stuff
+12:34:02 | INFO: Blender create Mesh node FloorPlate_Red
+12:34:02 | INFO: glTF import finished in 0.00s
+QA_REIMPORT FloorPlate_Red {"fbx": [438, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "obj": [438, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "glb": [438, true, true, true, 0, [], ["HelionPlay_atlas_studio"]]}
+FBX version: 7400
+12:34:02 | INFO: Data are loaded, start creating Blender stuff
+12:34:02 | INFO: Blender create Mesh node SandTornado
+12:34:02 | INFO: glTF import finished in 0.00s
+QA_REIMPORT SandTornado {"fbx": [384, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "obj": [384, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "glb": [384, true, true, true, 0, [], ["HelionPlay_atlas_studio"]]}
+FBX version: 7400
+12:34:02 | INFO: Data are loaded, start creating Blender stuff
+12:34:02 | INFO: Blender create Mesh node UpgradeBoard_Sun
+12:34:02 | INFO: glTF import finished in 0.00s
+QA_REIMPORT UpgradeBoard_Sun {"fbx": [758, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "obj": [758, true, true, true, 0, [], ["HelionPlay_atlas_studio.png"]], "glb": [758, true, true, true, 0, [], ["HelionPlay_atlas_studio"]]}
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+OBJ import of 'Incubator.obj' took 2.31 ms
+OBJ import of 'Incubator_Cover.obj' took 1.52 ms
+OBJ import of 'FloorPlate_Red.obj' took 1.14 ms
+OBJ import of 'SandTornado.obj' took 1.03 ms
+OBJ import of 'UpgradeBoard_Sun.obj' took 1.55 ms
+
+Blender quit

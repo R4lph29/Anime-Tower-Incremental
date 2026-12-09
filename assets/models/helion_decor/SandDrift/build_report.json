@@ -1,0 +1,63 @@
+{
+  "name": "SandDrift",
+  "pivot": "floor",
+  "tris": 178,
+  "budget": 300,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.6,
+    1.096,
+    0.646
+  ],
+  "target_dims_blender_xyz": [
+    2.6,
+    1.1,
+    0.55
+  ],
+  "dims_ratio": [
+    1.0,
+    1.0,
+    1.17
+  ],
+  "size_roblox_xyz": [
+    2.6,
+    0.646,
+    1.096
+  ],
+  "bbox_min_blender": [
+    -1.3,
+    -0.5479,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.3,
+    0.5479,
+    0.6464
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 32.4,
+  "atlas_texels": 4048,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 113,
+    "faces": 96,
+    "tris": 178,
+    "ngons": 0,
+    "non_manifold_edges": 42,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/SandDrift.png",
+  "files": {
+    "fbx": "SandDrift/SandDrift.fbx",
+    "obj": "SandDrift/SandDrift.obj",
+    "glb": "SandDrift/SandDrift.glb"
+  },
+  "notes": "pale sand with ripples, heaped against the wall (back edge), two fallen sandstone chips",
+  "what": "A small pile of sand at a wall foot or in a corner (the scattered life of zone 2).",
+  "wall_side": "back (Blender -Y, Roblox +Z): the high edge goes flush against the wall"
+}

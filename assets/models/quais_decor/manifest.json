@@ -1,0 +1,1825 @@
+{
+  "kit": "Les Quais - decor props (zone 1 decor pass, 2026-12-03)",
+  "units": "studs (1 Blender unit = 1 stud)",
+  "axes": "sizes and offsets in Roblox axes (X, Y up, Z). Blender (x, y, z) = Roblox (x, z, -y); the prop's front (Blender +Y) faces Roblox -Z.",
+  "import_how": "Import the .fbx (or the .obj) as a MeshPart, set MeshPart.Size to size_studs (the importer's FBX unit handling was not tested in Studio; the .obj is unitless studs), set PivotOffset = CFrame.new(pivot_offset_from_bbox_centre). Texture: MeshPart.TextureID (or SurfaceAppearance.ColorMap) = the ONE shared atlas, Material SmoothPlastic, Color white. Base colour only: the painted map carries the edge highlights, darker folds and AO.",
+  "atlas": {
+    "studio": "atlas/QuaisDecor_atlas_studio.png",
+    "raw": "atlas/QuaisDecor_atlas.png",
+    "grade_classes": "atlas/QuaisDecor_gradeclass.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "texture_id": "rbxassetid://116821480464568",
+    "set_coverage": 0.3804,
+    "cross_prop_overlap_px": 0,
+    "build_coverage": 0.3929,
+    "note": "ONE image for all 14 props (one upload). The _studio file is the one for Roblox: it is pre-graded for the place (rule 49: the place adds saturation +0.2, contrast +0.08 and a warm tint) per material class: wood/rope/cork L x0.75 C x0.46 (the measured quais_props grade), brass/glass/coral L x0.88 C x0.70, shells/barnacles L x0.95 C x0.80, indigo, turquoise, iron, stone and seaweed as painted. The raw file is what the Blender renders use. To re-grade after editing the raw atlas: python _src/studio_grade.py."
+  },
+  "combined_file": {
+    "file": "BarnacleCluster_ABC/BarnacleCluster_ABC.fbx",
+    "what": "the three barnacle clumps in one FBX (three meshes, offset -2.5 / 0 / +2.5 studs along X), for a single import; each clump also has its own folder",
+    "tris": 871
+  },
+  "uploads": "Uploaded 2026-12-04 with the user's OK: 14 meshes (Model, Open Cloud) and the atlas + 4 graded textures. ids in upload_ids.json.",
+  "assets": [
+    {
+      "name": "Banner_Wall",
+      "role": "indigo #3D3880 cloth with a slight wave, turquoise #2ED6C8 border and our own anchor emblem, wood rod with brass finials on two iron hooks, turquoise tassel at the point",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 756,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        3.44,
+        6.743,
+        0.554
+      ],
+      "brief_size_studs": [
+        3.0,
+        7.0,
+        0.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.277
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.277
+      ],
+      "files": {
+        "fbx": "Banner_Wall/Banner_Wall.fbx",
+        "obj": "Banner_Wall/Banner_Wall.obj",
+        "mtl": "Banner_Wall/Banner_Wall.mtl",
+        "glb": "Banner_Wall/Banner_Wall.glb"
+      },
+      "mesh_id": "rbxassetid://103553025404482",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 41.5,
+      "uv_coverage_of_atlas": 0.0603,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.994,
+          0.9812
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Banner_Wall.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "One story group per bay (decor-direction section 4): centre it between two pilasters.",
+        "Width 3.44 includes the rod's brass finials; the cloth itself is 2.6 wide.",
+        "No text: the emblem is our own anchor, turquoise with a cream outline."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 756,
+          "dims_blender_xyz": [
+            3.44,
+            0.554,
+            6.743
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.994,
+            0.9812
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 756,
+          "dims_blender_xyz": [
+            3.44,
+            0.554,
+            6.743
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.994,
+            0.9812
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 756,
+          "dims_blender_xyz": [
+            3.44,
+            0.554,
+            6.743
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.994,
+            0.9812
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "WallLantern",
+      "role": "indigo iron back plate, arm and curved brace, square lantern with warm glass #FFCF82, brass drop",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 544,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        1.32,
+        2.67,
+        1.61
+      ],
+      "brief_size_studs": [
+        1.5,
+        2.5,
+        1.6
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.805
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.805
+      ],
+      "files": {
+        "fbx": "WallLantern/WallLantern.fbx",
+        "obj": "WallLantern/WallLantern.obj",
+        "mtl": "WallLantern/WallLantern.mtl",
+        "glb": "WallLantern/WallLantern.glb"
+      },
+      "mesh_id": "rbxassetid://80490302387544",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 51.4,
+      "uv_coverage_of_atlas": 0.0438,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.994,
+          0.9799
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/WallLantern.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Rule 41: lamps on both sides of a bay, same light. The glass is painted, not emissive: put a warm PointLight (e.g. 255,190,110, Range 12-16, Brightness ~1) at LightPoint (an Attachment named LightPoint). A small Neon part inside the glass is optional and is a Studio choice."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 544,
+          "dims_blender_xyz": [
+            1.32,
+            1.61,
+            2.67
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.994,
+            0.9799
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 544,
+          "dims_blender_xyz": [
+            1.32,
+            1.61,
+            2.67
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.994,
+            0.9799
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 544,
+          "dims_blender_xyz": [
+            1.32,
+            1.61,
+            2.67
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.994,
+            0.9799
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      },
+      "LightPoint": {
+        "name": "LightPoint",
+        "from_origin": [
+          0.0,
+          -0.285,
+          -0.95
+        ],
+        "from_bbox_centre": [
+          0.0,
+          -0.285,
+          -0.145
+        ],
+        "what": "centre of the lantern glass: put the PointLight here (MeshPart-local: use from_bbox_centre on an Attachment, or from_origin relative to the pivot once PivotOffset is set)"
+      }
+    },
+    {
+      "name": "HangingLantern",
+      "role": "iron ceiling rose, 4 iron chain links, big square lantern with warm glass, brass finial",
+      "pivot": "ceiling",
+      "model_origin": "top centre: the top face lies on the ceiling plane, the prop hangs toward Roblox -Y",
+      "triangles": 738,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        1.452,
+        3.919,
+        1.452
+      ],
+      "brief_size_studs": [
+        1.5,
+        4.0,
+        1.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        -1.96,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        1.96,
+        0.0
+      ],
+      "files": {
+        "fbx": "HangingLantern/HangingLantern.fbx",
+        "obj": "HangingLantern/HangingLantern.obj",
+        "mtl": "HangingLantern/HangingLantern.mtl",
+        "glb": "HangingLantern/HangingLantern.glb"
+      },
+      "mesh_id": "rbxassetid://113280757115396",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 53.4,
+      "uv_coverage_of_atlas": 0.055,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9583,
+          0.9805
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/HangingLantern.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "2 to 4 per room over the play zone. Same light note as WallLantern."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 738,
+          "dims_blender_xyz": [
+            1.452,
+            1.452,
+            3.919
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9583,
+            0.9805
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 738,
+          "dims_blender_xyz": [
+            1.452,
+            1.452,
+            3.919
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9583,
+            0.9805
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 738,
+          "dims_blender_xyz": [
+            1.452,
+            1.452,
+            3.919
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9583,
+            0.9805
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      },
+      "LightPoint": {
+        "name": "LightPoint",
+        "from_origin": [
+          0.0,
+          -2.764,
+          0.0
+        ],
+        "from_bbox_centre": [
+          0.0,
+          -0.804,
+          0.0
+        ],
+        "what": "centre of the lantern glass: put the PointLight here (MeshPart-local: use from_bbox_centre on an Attachment, or from_origin relative to the pivot once PivotOffset is set)"
+      }
+    },
+    {
+      "name": "CeilingBeam",
+      "role": "dark warm wood, chamfered bottom edges, two indigo iron straps with bolts; flush square ends",
+      "pivot": "ceiling",
+      "model_origin": "top centre: the top face lies on the ceiling plane, the prop hangs toward Roblox -Y",
+      "triangles": 78,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        8.0,
+        1.245,
+        1.29
+      ],
+      "brief_size_studs": [
+        8.0,
+        1.2,
+        1.2
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        -0.623,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.623,
+        0.0
+      ],
+      "files": {
+        "fbx": "CeilingBeam/CeilingBeam.fbx",
+        "obj": "CeilingBeam/CeilingBeam.obj",
+        "mtl": "CeilingBeam/CeilingBeam.mtl",
+        "glb": "CeilingBeam/CeilingBeam.glb"
+      },
+      "mesh_id": "rbxassetid://137564069093222",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 43.5,
+      "uv_coverage_of_atlas": 0.0593,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.8294,
+          0.9284
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/CeilingBeam.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Lay beams end to end along Roblox X every 8 studs (flush square ends; the ends are painted darker so tiled beams read as separate timbers). Straps sit 2 studs from each end, so the strap rhythm stays 4 studs when tiled.",
+        "Where a beam meets a wall, rest its end on a BeamBracket (see beam_seat)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 78,
+          "dims_blender_xyz": [
+            8.0,
+            1.29,
+            1.245
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.8293,
+            0.9284
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 78,
+          "dims_blender_xyz": [
+            8.0,
+            1.29,
+            1.245
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.8293,
+            0.9284
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 78,
+          "dims_blender_xyz": [
+            8.0,
+            1.29,
+            1.245
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.8293,
+            0.9284
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "BeamBracket",
+      "role": "indigo iron: wall plate, seat with two cradle tabs for the 1.2 beam, diagonal strut, bolts",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 118,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.4,
+        1.72,
+        1.5
+      ],
+      "brief_size_studs": [
+        1.5,
+        1.5,
+        1.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.75
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.75
+      ],
+      "files": {
+        "fbx": "BeamBracket/BeamBracket.fbx",
+        "obj": "BeamBracket/BeamBracket.obj",
+        "mtl": "BeamBracket/BeamBracket.mtl",
+        "glb": "BeamBracket/BeamBracket.glb"
+      },
+      "mesh_id": "rbxassetid://98903737570565",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 51.9,
+      "uv_coverage_of_atlas": 0.0225,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9783,
+          0.8979
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/BeamBracket.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Wall prop under a beam end. The beam's 1.2-stud body drops between the two tabs; its underside sits on beam_seat. The beam's origin (top centre) is 1.2 studs above beam_seat, and the beam end should overlap the seat by about 1.5 studs."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 118,
+          "dims_blender_xyz": [
+            1.4,
+            1.5,
+            1.72
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9783,
+            0.8979
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 118,
+          "dims_blender_xyz": [
+            1.4,
+            1.5,
+            1.72
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9783,
+            0.8979
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 118,
+          "dims_blender_xyz": [
+            1.4,
+            1.5,
+            1.72
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9783,
+            0.8979
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      },
+      "beam_seat": {
+        "from_origin": [
+          0.0,
+          0.64,
+          -0.75
+        ],
+        "from_bbox_centre": [
+          0.0,
+          0.64,
+          0.0
+        ],
+        "what": "top of the seat, centred between the tabs: the beam's underside goes here"
+      }
+    },
+    {
+      "name": "FishingNet_Wall",
+      "role": "hemp diamond-mesh net sagging from a top rope, four cork floats, one turquoise glass float",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 936,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        5.777,
+        3.769,
+        0.666
+      ],
+      "brief_size_studs": [
+        6.0,
+        4.0,
+        0.7
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.333
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.333
+      ],
+      "files": {
+        "fbx": "FishingNet_Wall/FishingNet_Wall.fbx",
+        "obj": "FishingNet_Wall/FishingNet_Wall.obj",
+        "mtl": "FishingNet_Wall/FishingNet_Wall.mtl",
+        "glb": "FishingNet_Wall/FishingNet_Wall.glb"
+      },
+      "mesh_id": "rbxassetid://92653722664841",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 51.4,
+      "uv_coverage_of_atlas": 0.0356,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9777,
+          0.9808
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/FishingNet_Wall.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Hung on the two pegs (pegs give their wall points). Single-sided strands: the net is meant to hang flat on a wall, not in open space.",
+        "Four cork floats on the top rope, one turquoise glass float tied at the bottom."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 936,
+          "dims_blender_xyz": [
+            5.777,
+            0.666,
+            3.769
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9777,
+            0.9808
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 936,
+          "dims_blender_xyz": [
+            5.777,
+            0.666,
+            3.769
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9777,
+            0.9808
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 936,
+          "dims_blender_xyz": [
+            5.777,
+            0.666,
+            3.769
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9777,
+            0.9808
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      },
+      "pegs": {
+        "from_origin": [
+          [
+            -2.75,
+            1.746,
+            0.0
+          ],
+          [
+            2.75,
+            1.746,
+            0.0
+          ]
+        ],
+        "what": "where each peg meets the wall (two pegs, 5.5 studs apart)"
+      }
+    },
+    {
+      "name": "ShipWheel_Wall",
+      "role": "dark wood rim and spokes, light turned handles, brass hub cap, brass ring inlay and studs",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 1028,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        3.26,
+        3.26,
+        0.735
+      ],
+      "brief_size_studs": [
+        3.0,
+        3.0,
+        0.73
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.367
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.367
+      ],
+      "files": {
+        "fbx": "ShipWheel_Wall/ShipWheel_Wall.fbx",
+        "obj": "ShipWheel_Wall/ShipWheel_Wall.obj",
+        "mtl": "ShipWheel_Wall/ShipWheel_Wall.mtl",
+        "glb": "ShipWheel_Wall/ShipWheel_Wall.glb"
+      },
+      "mesh_id": "rbxassetid://98964034487502",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 48.3,
+      "uv_coverage_of_atlas": 0.0288,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.0597
+        ],
+        [
+          0.9794,
+          0.9784
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/ShipWheel_Wall.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Bay centrepiece (one story group per bay)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1028,
+          "dims_blender_xyz": [
+            3.26,
+            0.735,
+            3.26
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.0597,
+            0.9794,
+            0.9784
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1028,
+          "dims_blender_xyz": [
+            3.26,
+            0.735,
+            3.26
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.0597,
+            0.9794,
+            0.9784
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1028,
+          "dims_blender_xyz": [
+            3.26,
+            0.735,
+            3.26
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.0597,
+            0.9794,
+            0.9784
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "OarsCrossed",
+      "role": "warm wood oars, rope grip collars, turquoise painted blade tips, brass peg knob",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 468,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        4.009,
+        3.957,
+        0.69
+      ],
+      "brief_size_studs": [
+        4.0,
+        4.0,
+        0.66
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.345
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.345
+      ],
+      "files": {
+        "fbx": "OarsCrossed/OarsCrossed.fbx",
+        "obj": "OarsCrossed/OarsCrossed.obj",
+        "mtl": "OarsCrossed/OarsCrossed.mtl",
+        "glb": "OarsCrossed/OarsCrossed.glb"
+      },
+      "mesh_id": "rbxassetid://81352130543781",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 46.7,
+      "uv_coverage_of_atlas": 0.0217,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0226,
+          0.006
+        ],
+        [
+          0.9314,
+          0.9809
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/OarsCrossed.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Bay centrepiece; the brass peg pins the oars where they cross."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 468,
+          "dims_blender_xyz": [
+            4.009,
+            0.69,
+            3.957
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0226,
+            0.006,
+            0.9314,
+            0.9809
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 468,
+          "dims_blender_xyz": [
+            4.009,
+            0.69,
+            3.957
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0226,
+            0.006,
+            0.9314,
+            0.9809
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 468,
+          "dims_blender_xyz": [
+            4.009,
+            0.69,
+            3.957
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0226,
+            0.006,
+            0.9314,
+            0.9809
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "BarnacleCluster_A",
+      "role": "low wide sand-grey barnacle volcanoes (2x wider than tall) in a few big plates, beige and teal-green mottling, a small teal-grey slit lid (no dark round crater), green-teal algae at the foot; a few large and many small, touching as one crusty patch",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 287,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.208,
+        0.994,
+        0.309
+      ],
+      "brief_size_studs": [
+        1.2,
+        1.0,
+        0.33
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.154
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.154
+      ],
+      "files": {
+        "fbx": "BarnacleCluster_A/BarnacleCluster_A.fbx",
+        "obj": "BarnacleCluster_A/BarnacleCluster_A.obj",
+        "mtl": "BarnacleCluster_A/BarnacleCluster_A.mtl",
+        "glb": "BarnacleCluster_A/BarnacleCluster_A.glb"
+      },
+      "mesh_id": "rbxassetid://74451319265193",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 56.6,
+      "uv_coverage_of_atlas": 0.0046,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.0609
+        ],
+        [
+          0.9802,
+          0.9784
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/BarnacleCluster_A.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Wall scatter, the role the reference's wall mushrooms play: clumps near the base course, in seams and corners (decor-direction), never one alone. Rotate it in the wall plane (about its Roblox Z) and mix A, B and C so clumps do not repeat.",
+        "Tight round clump."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 287,
+          "dims_blender_xyz": [
+            1.208,
+            0.309,
+            0.994
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.0609,
+            0.9802,
+            0.9784
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 287,
+          "dims_blender_xyz": [
+            1.208,
+            0.309,
+            0.994
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.0609,
+            0.9802,
+            0.9784
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 287,
+          "dims_blender_xyz": [
+            1.208,
+            0.309,
+            0.994
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.0609,
+            0.9802,
+            0.9784
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "BarnacleCluster_B",
+      "role": "as BarnacleCluster_A",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 287,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.926,
+        0.98,
+        0.274
+      ],
+      "brief_size_studs": [
+        2.0,
+        1.0,
+        0.34
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.137
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.137
+      ],
+      "files": {
+        "fbx": "BarnacleCluster_B/BarnacleCluster_B.fbx",
+        "obj": "BarnacleCluster_B/BarnacleCluster_B.obj",
+        "mtl": "BarnacleCluster_B/BarnacleCluster_B.mtl",
+        "glb": "BarnacleCluster_B/BarnacleCluster_B.glb"
+      },
+      "mesh_id": "rbxassetid://125282506231245",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 55.8,
+      "uv_coverage_of_atlas": 0.0043,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.2816,
+          0.0282
+        ],
+        [
+          0.9801,
+          0.9783
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/BarnacleCluster_B.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "As A. A diagonal run, small to big to small: lay it along a seam or a corner."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 287,
+          "dims_blender_xyz": [
+            1.926,
+            0.274,
+            0.98
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2816,
+            0.0282,
+            0.9801,
+            0.9783
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 287,
+          "dims_blender_xyz": [
+            1.926,
+            0.274,
+            0.98
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2816,
+            0.0282,
+            0.9801,
+            0.9783
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 287,
+          "dims_blender_xyz": [
+            1.926,
+            0.274,
+            0.98
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2816,
+            0.0282,
+            0.9801,
+            0.9783
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "BarnacleCluster_C",
+      "role": "as BarnacleCluster_A",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 297,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.61,
+        1.329,
+        0.39
+      ],
+      "brief_size_studs": [
+        1.6,
+        1.4,
+        0.4
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.195
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.195
+      ],
+      "files": {
+        "fbx": "BarnacleCluster_C/BarnacleCluster_C.fbx",
+        "obj": "BarnacleCluster_C/BarnacleCluster_C.obj",
+        "mtl": "BarnacleCluster_C/BarnacleCluster_C.mtl",
+        "glb": "BarnacleCluster_C/BarnacleCluster_C.glb"
+      },
+      "mesh_id": "rbxassetid://137794377850707",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 56.4,
+      "uv_coverage_of_atlas": 0.0064,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.1047,
+          0.006
+        ],
+        [
+          0.9793,
+          0.9783
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/BarnacleCluster_C.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "As A. Two big barnacles ringed by small ones."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 297,
+          "dims_blender_xyz": [
+            1.61,
+            0.39,
+            1.329
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1047,
+            0.006,
+            0.9793,
+            0.9783
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 297,
+          "dims_blender_xyz": [
+            1.61,
+            0.39,
+            1.329
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1047,
+            0.006,
+            0.9793,
+            0.9783
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 297,
+          "dims_blender_xyz": [
+            1.61,
+            0.39,
+            1.329
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1047,
+            0.006,
+            0.9793,
+            0.9783
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "SeaweedTuft",
+      "role": "five green blades with a midrib, dark at the root, light at the tips; dark green holdfast",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 220,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.216,
+        2.146,
+        0.426
+      ],
+      "brief_size_studs": [
+        1.0,
+        2.0,
+        0.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.213
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.213
+      ],
+      "files": {
+        "fbx": "SeaweedTuft/SeaweedTuft.fbx",
+        "obj": "SeaweedTuft/SeaweedTuft.obj",
+        "mtl": "SeaweedTuft/SeaweedTuft.mtl",
+        "glb": "SeaweedTuft/SeaweedTuft.glb"
+      },
+      "mesh_id": "rbxassetid://107233145615751",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 39.8,
+      "uv_coverage_of_atlas": 0.0061,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.2391,
+          0.006
+        ],
+        [
+          0.9805,
+          0.9788
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/SeaweedTuft.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Wall scatter near the base course and corners; can be scaled 0.8-1.2 and mirrored."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 220,
+          "dims_blender_xyz": [
+            1.216,
+            0.426,
+            2.146
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2391,
+            0.006,
+            0.9805,
+            0.9788
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 220,
+          "dims_blender_xyz": [
+            1.216,
+            0.426,
+            2.146
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2391,
+            0.006,
+            0.9805,
+            0.9788
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 220,
+          "dims_blender_xyz": [
+            1.216,
+            0.426,
+            2.146
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2391,
+            0.006,
+            0.9805,
+            0.9788
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "CoralClump",
+      "role": "blue-grey rock, pink-orange branching corals, a teal brain coral, teal tube sponges",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 562,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        2.472,
+        2.08,
+        1.754
+      ],
+      "brief_size_studs": [
+        2.5,
+        2.1,
+        1.7
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        1.04,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -1.04,
+        0.0
+      ],
+      "files": {
+        "fbx": "CoralClump/CoralClump.fbx",
+        "obj": "CoralClump/CoralClump.obj",
+        "mtl": "CoralClump/CoralClump.mtl",
+        "glb": "CoralClump/CoralClump.glb"
+      },
+      "mesh_id": "rbxassetid://106943939423129",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 51.3,
+      "uv_coverage_of_atlas": 0.0301,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.3123
+        ],
+        [
+          0.9314,
+          0.9377
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/CoralClump.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Floor scatter in a corner or at a wall foot. Footprint 2.5 x 1.75."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 562,
+          "dims_blender_xyz": [
+            2.472,
+            1.754,
+            2.08
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.3123,
+            0.9314,
+            0.9377
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 562,
+          "dims_blender_xyz": [
+            2.472,
+            1.754,
+            2.08
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.3123,
+            0.9314,
+            0.9377
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 562,
+          "dims_blender_xyz": [
+            2.472,
+            1.754,
+            2.08
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.3123,
+            0.9314,
+            0.9377
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ShellCluster",
+      "role": "two cream-pink scallops with ribs, a cream turban shell with brown spiral bands, a small cowrie",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 225,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.352,
+        0.354,
+        0.845
+      ],
+      "brief_size_studs": [
+        1.0,
+        0.4,
+        0.8
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.177,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.177,
+        0.0
+      ],
+      "files": {
+        "fbx": "ShellCluster/ShellCluster.fbx",
+        "obj": "ShellCluster/ShellCluster.obj",
+        "mtl": "ShellCluster/ShellCluster.mtl",
+        "glb": "ShellCluster/ShellCluster.glb"
+      },
+      "mesh_id": "rbxassetid://76980475661729",
+      "texture": "atlas/QuaisDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 47.0,
+      "uv_coverage_of_atlas": 0.002,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.1921,
+          0.2722
+        ],
+        [
+          0.979,
+          0.935
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/ShellCluster.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Floor scatter at a wall foot. About 1 stud, as the brief asks: it is a close-range detail. Scale it 1.25-1.5 if it is lost at the gameplay camera."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 225,
+          "dims_blender_xyz": [
+            1.352,
+            0.845,
+            0.355
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1921,
+            0.2722,
+            0.979,
+            0.935
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 225,
+          "dims_blender_xyz": [
+            1.352,
+            0.845,
+            0.355
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1921,
+            0.2722,
+            0.979,
+            0.935
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 225,
+          "dims_blender_xyz": [
+            1.352,
+            0.845,
+            0.355
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1921,
+            0.2722,
+            0.979,
+            0.935
+          ],
+          "images": [
+            "QuaisDecor_atlas_studio"
+          ]
+        }
+      }
+    }
+  ]
+}

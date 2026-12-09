@@ -1,0 +1,40 @@
+{
+  "name": "PierBorderPost_End",
+  "tris": 386,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.384,
+    1.384,
+    3.9
+  ],
+  "target_dims": [
+    1.32,
+    1.32,
+    3.9
+  ],
+  "dims_ok": true,
+  "texture": "PierBorderPost_End/PierBorderPost_End_tex.png",
+  "texture_size": 512,
+  "texel_density_px_per_stud": 79.7,
+  "uv_coverage": 0.594,
+  "uv_in_range": true,
+  "uv_overlap_texels": 0,
+  "mesh_report_quads": {
+    "verts": 207,
+    "faces": 203,
+    "tris": 386,
+    "ngons": 0,
+    "non_manifold_edges": 16,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/PierBorderPost_End.png",
+  "files": {
+    "fbx": "PierBorderPost_End/PierBorderPost_End.fbx",
+    "obj": "PierBorderPost_End/PierBorderPost_End.obj",
+    "glb": "PierBorderPost_End/PierBorderPost_End.glb"
+  },
+  "notes": "as PierBorderPost",
+  "seconds": 29.2
+}

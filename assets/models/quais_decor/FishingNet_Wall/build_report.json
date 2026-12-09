@@ -1,0 +1,73 @@
+{
+  "name": "FishingNet_Wall",
+  "pivot": "wall",
+  "tris": 936,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    5.777,
+    0.666,
+    3.769
+  ],
+  "target_dims_blender_xyz": [
+    6.0,
+    0.7,
+    4.0
+  ],
+  "dims_ratio": [
+    0.96,
+    0.95,
+    0.94
+  ],
+  "size_roblox_xyz": [
+    5.777,
+    3.769,
+    0.666
+  ],
+  "bbox_min_blender": [
+    -2.8886,
+    0.0,
+    -1.8843
+  ],
+  "bbox_max_blender": [
+    2.8886,
+    0.6661,
+    1.8843
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 51.4,
+  "atlas_texels": 38590,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 743,
+    "faces": 472,
+    "tris": 936,
+    "ngons": 8,
+    "non_manifold_edges": 472,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/FishingNet_Wall.png",
+  "files": {
+    "fbx": "FishingNet_Wall/FishingNet_Wall.fbx",
+    "obj": "FishingNet_Wall/FishingNet_Wall.obj",
+    "glb": "FishingNet_Wall/FishingNet_Wall.glb"
+  },
+  "notes": "hemp diamond-mesh net sagging from a top rope, four cork floats, one turquoise glass float",
+  "pegs_blender": [
+    [
+      -2.75,
+      0.0,
+      1.7457
+    ],
+    [
+      2.75,
+      0.0,
+      1.7457
+    ]
+  ]
+}

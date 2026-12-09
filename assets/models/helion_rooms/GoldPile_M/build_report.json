@@ -1,0 +1,63 @@
+{
+  "name": "GoldPile_M",
+  "pivot": "floor",
+  "tris": 578,
+  "budget": 600,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.444,
+    2.076,
+    0.917
+  ],
+  "target_dims_blender_xyz": [
+    2.4,
+    2.4,
+    1.0
+  ],
+  "dims_ratio": [
+    1.02,
+    0.87,
+    0.92
+  ],
+  "size_roblox_xyz": [
+    2.444,
+    0.917,
+    2.076
+  ],
+  "bbox_min_blender": [
+    -1.2222,
+    -1.038,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.2222,
+    1.038,
+    0.9165
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 41.6,
+  "atlas_texels": 17172,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 350,
+    "faces": 260,
+    "tris": 578,
+    "ngons": 27,
+    "non_manifold_edges": 60,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/GoldPile_M.png",
+  "files": {
+    "fbx": "GoldPile_M/GoldPile_M.fbx",
+    "obj": "GoldPile_M/GoldPile_M.obj",
+    "glb": "GoldPile_M/GoldPile_M.glb"
+  },
+  "notes": "two coin mounds, two stacks, loose coins, a teal and a purple gem",
+  "what": "Medium heap of gold coins (rooms 154, 176).",
+  "points_blender": {}
+}

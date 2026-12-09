@@ -1,0 +1,61 @@
+{
+  "name": "ShipWheel_Wall",
+  "pivot": "wall",
+  "tris": 1028,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.26,
+    0.735,
+    3.26
+  ],
+  "target_dims_blender_xyz": [
+    3.0,
+    0.73,
+    3.0
+  ],
+  "dims_ratio": [
+    1.09,
+    1.01,
+    1.09
+  ],
+  "size_roblox_xyz": [
+    3.26,
+    3.26,
+    0.735
+  ],
+  "bbox_min_blender": [
+    -1.63,
+    0.0,
+    -1.63
+  ],
+  "bbox_max_blender": [
+    1.63,
+    0.735,
+    1.63
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 48.3,
+  "atlas_texels": 31404,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 621,
+    "faces": 542,
+    "tris": 1028,
+    "ngons": 1,
+    "non_manifold_edges": 192,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/ShipWheel_Wall.png",
+  "files": {
+    "fbx": "ShipWheel_Wall/ShipWheel_Wall.fbx",
+    "obj": "ShipWheel_Wall/ShipWheel_Wall.obj",
+    "glb": "ShipWheel_Wall/ShipWheel_Wall.glb"
+  },
+  "notes": "dark wood rim and spokes, light turned handles, brass hub cap, brass ring inlay and studs"
+}

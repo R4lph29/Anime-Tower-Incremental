@@ -1,0 +1,62 @@
+{
+  "name": "ScarabRelief",
+  "pivot": "wall",
+  "tris": 650,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.0,
+    0.49,
+    3.0
+  ],
+  "target_dims_blender_xyz": [
+    3.0,
+    0.6,
+    3.0
+  ],
+  "dims_ratio": [
+    1.0,
+    0.82,
+    1.0
+  ],
+  "size_roblox_xyz": [
+    3.0,
+    3.0,
+    0.49
+  ],
+  "bbox_min_blender": [
+    -1.5,
+    0.0,
+    -1.5
+  ],
+  "bbox_max_blender": [
+    1.5,
+    0.49,
+    1.5
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 43.0,
+  "atlas_texels": 26985,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 393,
+    "faces": 317,
+    "tris": 650,
+    "ngons": 9,
+    "non_manifold_edges": 112,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/ScarabRelief.png",
+  "files": {
+    "fbx": "ScarabRelief/ScarabRelief.fbx",
+    "obj": "ScarabRelief/ScarabRelief.obj",
+    "glb": "ScarabRelief/ScarabRelief.glb"
+  },
+  "notes": "sandstone octagon with a raised border and a recessed field, painted cracks; gold scarab with lapis feathered wings outlined in gold, six gold legs, the front pair curving up round the head",
+  "what": "Octagonal sandstone wall plaque with a gold winged scarab (tower walls, between banners)."
+}

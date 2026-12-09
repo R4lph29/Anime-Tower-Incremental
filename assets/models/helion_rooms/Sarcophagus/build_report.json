@@ -1,0 +1,63 @@
+{
+  "name": "Sarcophagus",
+  "pivot": "floor",
+  "tris": 1004,
+  "budget": 1200,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.2,
+    1.713,
+    6.0
+  ],
+  "target_dims_blender_xyz": [
+    2.0,
+    1.5,
+    6.0
+  ],
+  "dims_ratio": [
+    1.1,
+    1.14,
+    1.0
+  ],
+  "size_roblox_xyz": [
+    2.2,
+    6.0,
+    1.713
+  ],
+  "bbox_min_blender": [
+    -1.1,
+    -0.8565,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.1,
+    0.8565,
+    6.0
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 24.1,
+  "atlas_texels": 24881,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 567,
+    "faces": 504,
+    "tris": 1004,
+    "ngons": 14,
+    "non_manifold_edges": 82,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Sarcophagus.png",
+  "files": {
+    "fbx": "Sarcophagus/Sarcophagus.fbx",
+    "obj": "Sarcophagus/Sarcophagus.obj",
+    "glb": "Sarcophagus/Sarcophagus.glb"
+  },
+  "notes": "lapis case with gold bands, striped lapis/gold hood, an ORIGINAL gold mask with serene closed eyes and a small sun boss on the brow, folded gold arms, a winged scarab on the belly, sandstone plinth with the frieze",
+  "what": "Standing sarcophagus in the tomb's niches (room 154).",
+  "points_blender": {}
+}

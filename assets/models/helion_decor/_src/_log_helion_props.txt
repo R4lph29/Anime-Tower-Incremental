@@ -1,0 +1,276 @@
+00:48.281  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:48.641  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:49.094  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:49.359  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:49.750  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:50.078  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:50.484  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:50.828  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:51.281  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:51.656  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:52.078  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:52.406  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:52.844  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:53.203  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:53.672  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:54.031  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:54.453  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:54.797  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:55.219  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:55.578  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:56.000  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:56.328  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:56.734  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:57.078  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:57.516  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:57.812  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:58.266  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:58.641  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:59.062  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+00:59.328  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_tmp_46284.png'
+BUILT Column_Papyrus {'verts': 532, 'faces': 428, 'tris': 856, 'ngons': 1, 'non_manifold_edges': 200, 'loose_verts': 0}
+BUILT Column_Papyrus_Short {'verts': 532, 'faces': 428, 'tris': 856, 'ngons': 1, 'non_manifold_edges': 200, 'loose_verts': 0}
+BUILT Banner_SunDisk {'verts': 519, 'faces': 465, 'tris': 902, 'ngons': 7, 'non_manifold_edges': 104, 'loose_verts': 0}
+BUILT WallLantern_Brass {'verts': 382, 'faces': 312, 'tris': 616, 'ngons': 4, 'non_manifold_edges': 136, 'loose_verts': 0}
+BUILT HangingLantern_Brass {'verts': 484, 'faces': 417, 'tris': 826, 'ngons': 3, 'non_manifold_edges': 132, 'loose_verts': 0}
+BUILT Jar_Clay_A {'verts': 380, 'faces': 347, 'tris': 708, 'ngons': 1, 'non_manifold_edges': 50, 'loose_verts': 0}
+BUILT Jar_Clay_B {'verts': 216, 'faces': 199, 'tris': 412, 'ngons': 1, 'non_manifold_edges': 18, 'loose_verts': 0}
+BUILT Jar_Clay_C {'verts': 198, 'faces': 181, 'tris': 376, 'ngons': 1, 'non_manifold_edges': 18, 'loose_verts': 0}
+BUILT CatStatue {'verts': 523, 'faces': 533, 'tris': 916, 'ngons': 0, 'non_manifold_edges': 92, 'loose_verts': 0}
+BUILT ScarabRelief {'verts': 393, 'faces': 317, 'tris': 650, 'ngons': 9, 'non_manifold_edges': 112, 'loose_verts': 0}
+BUILT WingedSunDisk {'verts': 311, 'faces': 254, 'tris': 538, 'ngons': 2, 'non_manifold_edges': 80, 'loose_verts': 0}
+BUILT WallNiche {'verts': 259, 'faces': 180, 'tris': 408, 'ngons': 4, 'non_manifold_edges': 98, 'loose_verts': 0}
+BUILT SandDrift {'verts': 113, 'faces': 96, 'tris': 178, 'ngons': 0, 'non_manifold_edges': 42, 'loose_verts': 0}
+BUILT SandTrickle {'verts': 134, 'faces': 119, 'tris': 226, 'ngons': 1, 'non_manifold_edges': 36, 'loose_verts': 0}
+BUILT Cactus_Small {'verts': 157, 'faces': 150, 'tris': 255, 'ngons': 0, 'non_manifold_edges': 45, 'loose_verts': 0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Column_Papyrus {'texels': 71586, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 29.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Column_Papyrus_Short {'texels': 53778, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 29.1}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Banner_SunDisk {'texels': 71311, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 43.0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED WallLantern_Brass {'texels': 29548, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 47.3}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED HangingLantern_Brass {'texels': 33557, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 46.9}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Jar_Clay_A {'texels': 18072, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 50.0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Jar_Clay_B {'texels': 11298, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 49.1}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Jar_Clay_C {'texels': 11736, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 49.3}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED CatStatue {'texels': 34605, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 47.8}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED ScarabRelief {'texels': 26985, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 43.0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED WingedSunDisk {'texels': 28471, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 38.2}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED WallNiche {'texels': 42325, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 27.7}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED SandDrift {'texels': 4048, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 32.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED SandTrickle {'texels': 4537, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 44.1}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Cactus_Small {'texels': 6558, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 47.3}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\Column_Papyrus\\Column_Papyrus.fbx'
+export finished in 0.0051 sec.
+Info: File exported successfully
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: Column_Papyrus
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.0686941146850586 s
+
+HELION_DECOR_REPORT {"name": "Column_Papyrus", "tris": 856, "budget": 1500, "dims": [2.537, 2.537, 12.0], "target": [2.0, 2.0, 12.0], "density": 29.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\Column_Papyrus_Short\\Column_Papyrus_Short.fbx'
+export finished in 0.0055 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: Column_Papyrus_Short
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.006617546081542969 s
+
+HELION_DECOR_REPORT {"name": "Column_Papyrus_Short", "tris": 856, "budget": 1500, "dims": [2.537, 2.537, 8.0], "target": [2.0, 2.0, 8.0], "density": 29.1}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\Banner_SunDisk\\Banner_SunDisk.fbx'
+export finished in 0.0049 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: Banner_SunDisk
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.006701469421386719 s
+
+HELION_DECOR_REPORT {"name": "Banner_SunDisk", "tris": 902, "budget": 1500, "dims": [4.12, 0.515, 6.705], "target": [3.0, 0.5, 7.0], "density": 43.0}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\WallLantern_Brass\\WallLantern_Brass.fbx'
+export finished in 0.0049 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: WallLantern_Brass
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.006837368011474609 s
+
+HELION_DECOR_REPORT {"name": "WallLantern_Brass", "tris": 616, "budget": 1500, "dims": [1.322, 1.422, 2.552], "target": [1.5, 1.6, 2.5], "density": 47.3}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\HangingLantern_Brass\\HangingLantern_Brass.fbx'
+export finished in 0.0051 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: HangingLantern_Brass
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005910634994506836 s
+
+HELION_DECOR_REPORT {"name": "HangingLantern_Brass", "tris": 826, "budget": 1500, "dims": [1.413, 1.223, 3.955], "target": [1.5, 1.5, 4.0], "density": 46.9}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\Jar_Clay_A\\Jar_Clay_A.fbx'
+export finished in 0.0050 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: Jar_Clay_A
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005693912506103516 s
+
+HELION_DECOR_REPORT {"name": "Jar_Clay_A", "tris": 708, "budget": 800, "dims": [1.343, 1.142, 1.87], "target": [1.3, 1.2, 1.9], "density": 50.0}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\Jar_Clay_B\\Jar_Clay_B.fbx'
+export finished in 0.0050 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: Jar_Clay_B
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.0052525997161865234 s
+
+HELION_DECOR_REPORT {"name": "Jar_Clay_B", "tris": 412, "budget": 800, "dims": [1.0, 0.985, 1.5], "target": [1.0, 1.0, 1.5], "density": 49.1}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\Jar_Clay_C\\Jar_Clay_C.fbx'
+export finished in 0.0051 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: Jar_Clay_C
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005407571792602539 s
+
+HELION_DECOR_REPORT {"name": "Jar_Clay_C", "tris": 376, "budget": 800, "dims": [1.208, 1.19, 1.188], "target": [1.2, 1.2, 1.2], "density": 49.3}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\CatStatue\\CatStatue.fbx'
+export finished in 0.0054 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: CatStatue
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005913734436035156 s
+
+HELION_DECOR_REPORT {"name": "CatStatue", "tris": 916, "budget": 1500, "dims": [1.5, 1.3, 2.877], "target": [1.5, 1.3, 3.0], "density": 47.8}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\ScarabRelief\\ScarabRelief.fbx'
+export finished in 0.0051 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: ScarabRelief
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.00536346435546875 s
+
+HELION_DECOR_REPORT {"name": "ScarabRelief", "tris": 650, "budget": 1500, "dims": [3.0, 0.49, 3.0], "target": [3.0, 0.6, 3.0], "density": 43.0}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\WingedSunDisk\\WingedSunDisk.fbx'
+export finished in 0.0063 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: WingedSunDisk
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.006387948989868164 s
+
+HELION_DECOR_REPORT {"name": "WingedSunDisk", "tris": 538, "budget": 1500, "dims": [8.16, 0.5, 2.049], "target": [8.0, 0.6, 2.0], "density": 38.2}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\WallNiche\\WallNiche.fbx'
+export finished in 0.0055 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: WallNiche
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005706787109375 s
+
+HELION_DECOR_REPORT {"name": "WallNiche", "tris": 408, "budget": 1500, "dims": [3.32, 1.52, 4.0], "target": [3.0, 1.5, 4.0], "density": 27.7}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\SandDrift\\SandDrift.fbx'
+export finished in 0.0049 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: SandDrift
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005342006683349609 s
+
+HELION_DECOR_REPORT {"name": "SandDrift", "tris": 178, "budget": 300, "dims": [2.6, 1.096, 0.646], "target": [2.6, 1.1, 0.55], "density": 32.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\SandTrickle\\SandTrickle.fbx'
+export finished in 0.0050 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: SandTrickle
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005869388580322266 s
+
+HELION_DECOR_REPORT {"name": "SandTrickle", "tris": 226, "budget": 300, "dims": [1.243, 0.769, 3.09], "target": [1.2, 0.9, 3.0], "density": 44.1}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_decor\\Cactus_Small\\Cactus_Small.fbx'
+export finished in 0.0049 sec.
+Info: File exported successfully
+12:15:31 | INFO: Starting glTF 2.0 export
+12:15:31 | INFO: Extracting primitive: Cactus_Small
+12:15:31 | INFO: Primitives created: 1
+12:15:31 | INFO: Finished glTF 2.0 export in 0.005665302276611328 s
+
+HELION_DECOR_REPORT {"name": "Cactus_Small", "tris": 255, "budget": 300, "dims": [1.242, 0.942, 1.08], "target": [1.2, 0.9, 1.15], "density": 47.3}
+SET_DONE 57.8s coverage 0.428
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\Column_Papyrus\Column_Papyrus.obj
+OBJ export of 'Column_Papyrus.obj' took 1.69 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\Column_Papyrus_Short\Column_Papyrus_Short.obj
+OBJ export of 'Column_Papyrus_Short.obj' took 2.37 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\Banner_SunDisk\Banner_SunDisk.obj
+OBJ export of 'Banner_SunDisk.obj' took 2.08 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\WallLantern_Brass\WallLantern_Brass.obj
+OBJ export of 'WallLantern_Brass.obj' took 1.48 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\HangingLantern_Brass\HangingLantern_Brass.obj
+OBJ export of 'HangingLantern_Brass.obj' took 1.93 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\Jar_Clay_A\Jar_Clay_A.obj
+OBJ export of 'Jar_Clay_A.obj' took 1.48 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\Jar_Clay_B\Jar_Clay_B.obj
+OBJ export of 'Jar_Clay_B.obj' took 1.25 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\Jar_Clay_C\Jar_Clay_C.obj
+OBJ export of 'Jar_Clay_C.obj' took 1.16 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\CatStatue\CatStatue.obj
+OBJ export of 'CatStatue.obj' took 2.33 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\ScarabRelief\ScarabRelief.obj
+OBJ export of 'ScarabRelief.obj' took 1.69 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\WingedSunDisk\WingedSunDisk.obj
+OBJ export of 'WingedSunDisk.obj' took 1.25 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\WallNiche\WallNiche.obj
+OBJ export of 'WallNiche.obj' took 1.36 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\SandDrift\SandDrift.obj
+OBJ export of 'SandDrift.obj' took 0.87 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\SandTrickle\SandTrickle.obj
+OBJ export of 'SandTrickle.obj' took 0.95 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\Cactus_Small\Cactus_Small.obj
+OBJ export of 'Cactus_Small.obj' took 1.07 ms
+
+Blender quit

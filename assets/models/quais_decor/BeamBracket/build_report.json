@@ -1,0 +1,66 @@
+{
+  "name": "BeamBracket",
+  "pivot": "wall",
+  "tris": 118,
+  "budget": 300,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.4,
+    1.5,
+    1.72
+  ],
+  "target_dims_blender_xyz": [
+    1.5,
+    1.5,
+    1.5
+  ],
+  "dims_ratio": [
+    0.93,
+    1.0,
+    1.15
+  ],
+  "size_roblox_xyz": [
+    1.4,
+    1.72,
+    1.5
+  ],
+  "bbox_min_blender": [
+    -0.7,
+    0.0,
+    -0.86
+  ],
+  "bbox_max_blender": [
+    0.7,
+    1.5,
+    0.86
+  ],
+  "atlas": "atlas/QuaisDecor_atlas_studio.png",
+  "atlas_render": "atlas/QuaisDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 51.9,
+  "atlas_texels": 24562,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 84,
+    "faces": 66,
+    "tris": 118,
+    "ngons": 0,
+    "non_manifold_edges": 42,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/BeamBracket.png",
+  "files": {
+    "fbx": "BeamBracket/BeamBracket.fbx",
+    "obj": "BeamBracket/BeamBracket.obj",
+    "glb": "BeamBracket/BeamBracket.glb"
+  },
+  "notes": "indigo iron: wall plate, seat with two cradle tabs for the 1.2 beam, diagonal strut, bolts",
+  "beam_seat_blender": [
+    0.0,
+    0.75,
+    0.64
+  ]
+}

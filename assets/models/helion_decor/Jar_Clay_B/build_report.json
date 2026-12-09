@@ -1,0 +1,62 @@
+{
+  "name": "Jar_Clay_B",
+  "pivot": "floor",
+  "tris": 412,
+  "budget": 800,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.0,
+    0.985,
+    1.5
+  ],
+  "target_dims_blender_xyz": [
+    1.0,
+    1.0,
+    1.5
+  ],
+  "dims_ratio": [
+    1.0,
+    0.98,
+    1.0
+  ],
+  "size_roblox_xyz": [
+    1.0,
+    1.5,
+    0.985
+  ],
+  "bbox_min_blender": [
+    -0.5,
+    -0.4924,
+    0.0
+  ],
+  "bbox_max_blender": [
+    0.5,
+    0.4924,
+    1.5
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 49.1,
+  "atlas_texels": 11298,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 216,
+    "faces": 199,
+    "tris": 412,
+    "ngons": 1,
+    "non_manifold_edges": 18,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Jar_Clay_B.png",
+  "files": {
+    "fbx": "Jar_Clay_B/Jar_Clay_B.fbx",
+    "obj": "Jar_Clay_B/Jar_Clay_B.obj",
+    "glb": "Jar_Clay_B/Jar_Clay_B.glb"
+  },
+  "notes": "terracotta, gold band with lapis triangles under the shoulder, a gold line low",
+  "what": "Tall clay jar, no handles (shape B)."
+}

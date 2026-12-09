@@ -1,0 +1,69 @@
+{
+  "name": "Astrolabe",
+  "pivot": "floor",
+  "tris": 1406,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.696,
+    3.696,
+    5.13
+  ],
+  "target_dims_blender_xyz": [
+    4.0,
+    4.0,
+    5.0
+  ],
+  "dims_ratio": [
+    0.92,
+    0.92,
+    1.03
+  ],
+  "size_roblox_xyz": [
+    3.696,
+    5.13,
+    3.696
+  ],
+  "bbox_min_blender": [
+    -1.8478,
+    -1.8478,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.8478,
+    1.8478,
+    5.13
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 23.1,
+  "atlas_texels": 41206,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 756,
+    "faces": 739,
+    "tris": 1406,
+    "ngons": 3,
+    "non_manifold_edges": 40,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Astrolabe.png",
+  "files": {
+    "fbx": "Astrolabe/Astrolabe.fbx",
+    "obj": "Astrolabe/Astrolabe.obj",
+    "glb": "Astrolabe/Astrolabe.glb"
+  },
+  "notes": "brass armillary rings (horizon, meridian, two tilted rings) round a gold 8-ray sun on an axis, a brass cradle and pedestal on a stepped octagonal sandstone base with teal gems",
+  "what": "The great brass astrolabe of the Sun Observatory (room 165).",
+  "points_blender": {
+    "SunPoint": [
+      0.0,
+      0.0,
+      3.2
+    ]
+  }
+}

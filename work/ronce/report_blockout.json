@@ -1,0 +1,25 @@
+{
+ "torso_pivot_z": 5.1431,
+ "stage": "blockout",
+ "parts": 89,
+ "tris": 9608,
+ "min": [
+  -5.0237,
+  -5.7873,
+  0.0
+ ],
+ "max": [
+  4.578,
+  3.5213,
+  12.0
+ ],
+ "height_soles_to_crown": 12.0,
+ "sole_L_min_z": 0.0,
+ "sole_R_min_z": 0.0,
+ "head_height": 3.635,
+ "shoulder_width": 8.441,
+ "jaw_width": 3.501,
+ "hip_width": 3.891,
+ "nose_tip_y": -5.787,
+ "jaw_front_y": -3.04
+}

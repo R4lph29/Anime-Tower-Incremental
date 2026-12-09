@@ -1,0 +1,20 @@
+{
+  "uploaded": "2026-12-09, with the user's OK in chat",
+  "creator": "userId 155821808 (universe 10779806106, owner user)",
+  "note": "Images uploaded as Image (not Decal) through Open Cloud. Each material: color_studio, normal, roughness. Atlases: studio versions only.",
+  "HelionSandstoneBlock": {"color": "rbxassetid://113004376097605", "normal": "rbxassetid://114798659298888", "roughness": "rbxassetid://101448766614453"},
+  "HelionSandstoneFrieze": {"color": "rbxassetid://101895569597707", "normal": "rbxassetid://121215216590994", "roughness": "rbxassetid://84323779344754"},
+  "HelionLapisTile": {"color": "rbxassetid://118976081458317", "normal": "rbxassetid://110067103912712", "roughness": "rbxassetid://83723812970222"},
+  "HelionSandstoneSide": {"color": "rbxassetid://106260934652513", "normal": "rbxassetid://128615730099160", "roughness": "rbxassetid://122279591699711"},
+  "HelionPaverSand": {"color": "rbxassetid://113013833880580", "normal": "rbxassetid://86274249796856", "roughness": "rbxassetid://134028513412744"},
+  "HelionSandFloor": {"color": "rbxassetid://120478104794419", "normal": "rbxassetid://127626303041407", "roughness": "rbxassetid://109144917062437"},
+  "HelionStripedCloth": {"color": "rbxassetid://97361657326025", "normal": "rbxassetid://116730249896458", "roughness": "rbxassetid://116718111220978"},
+  "HelionGoldTrim": {"color": "rbxassetid://138436529413293", "normal": "rbxassetid://119267184427253", "roughness": "rbxassetid://119699419689933"},
+  "HelionTombStone": {"color": "rbxassetid://137330648217745", "normal": "rbxassetid://94368849123689", "roughness": "rbxassetid://104282314321802"},
+  "HelionStairTread": {"color": "rbxassetid://136499731411036", "normal": "rbxassetid://127707895275039", "roughness": "rbxassetid://113709293994280"},
+  "HelionStairRiser": {"color": "rbxassetid://116489177262477", "normal": "rbxassetid://135448921661054", "roughness": "rbxassetid://132534324263110"},
+  "HelionStairLanding": {"color": "rbxassetid://127751279101224", "normal": "rbxassetid://100366894670777", "roughness": "rbxassetid://133406593409983"},
+  "HelionDecor_atlas": {"studio": "rbxassetid://127311878420626"},
+  "HelionRooms_atlas": {"studio": "rbxassetid://113689108202471"},
+  "HelionPlay_atlas": {"studio": "rbxassetid://77589410506800"}
+}

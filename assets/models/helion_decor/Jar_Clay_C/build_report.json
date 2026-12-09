@@ -1,0 +1,62 @@
+{
+  "name": "Jar_Clay_C",
+  "pivot": "floor",
+  "tris": 376,
+  "budget": 800,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.208,
+    1.19,
+    1.188
+  ],
+  "target_dims_blender_xyz": [
+    1.2,
+    1.2,
+    1.2
+  ],
+  "dims_ratio": [
+    1.01,
+    0.99,
+    0.99
+  ],
+  "size_roblox_xyz": [
+    1.208,
+    1.188,
+    1.19
+  ],
+  "bbox_min_blender": [
+    -0.6042,
+    -0.595,
+    0.0
+  ],
+  "bbox_max_blender": [
+    0.6042,
+    0.595,
+    1.1875
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 49.3,
+  "atlas_texels": 11736,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 198,
+    "faces": 181,
+    "tris": 376,
+    "ngons": 1,
+    "non_manifold_edges": 18,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Jar_Clay_C.png",
+  "files": {
+    "fbx": "Jar_Clay_C/Jar_Clay_C.fbx",
+    "obj": "Jar_Clay_C/Jar_Clay_C.obj",
+    "glb": "Jar_Clay_C/Jar_Clay_C.glb"
+  },
+  "notes": "ochre clay, a wide gold band with lapis triangles round the belly, a lapis line under the neck",
+  "what": "Small round pot (shape C), the light one of the three."
+}

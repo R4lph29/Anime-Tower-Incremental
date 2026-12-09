@@ -1,0 +1,62 @@
+{
+  "name": "Banner_SunDisk",
+  "pivot": "wall",
+  "tris": 902,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    4.12,
+    0.515,
+    6.705
+  ],
+  "target_dims_blender_xyz": [
+    3.0,
+    0.5,
+    7.0
+  ],
+  "dims_ratio": [
+    1.37,
+    1.03,
+    0.96
+  ],
+  "size_roblox_xyz": [
+    4.12,
+    6.705,
+    0.515
+  ],
+  "bbox_min_blender": [
+    -2.06,
+    0.0,
+    -3.3524
+  ],
+  "bbox_max_blender": [
+    2.06,
+    0.5154,
+    3.3524
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 43.0,
+  "atlas_texels": 71311,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 519,
+    "faces": 465,
+    "tris": 902,
+    "ngons": 7,
+    "non_manifold_edges": 104,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Banner_SunDisk.png",
+  "files": {
+    "fbx": "Banner_SunDisk/Banner_SunDisk.fbx",
+    "obj": "Banner_SunDisk/Banner_SunDisk.obj",
+    "glb": "Banner_SunDisk/Banner_SunDisk.glb"
+  },
+  "notes": "lapis cloth with a slight wave, gold border and inner line, our own winged sun disk in gold, gold and lapis fringe teeth along the V, gold tassel, gold rod with spear finials on two hooks",
+  "what": "Lapis banner hung on a wall bay between two pilasters (one story group per bay); zone 1 Banner_Wall."
+}

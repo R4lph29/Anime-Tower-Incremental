@@ -1,0 +1,75 @@
+FBX version: 7400
+12:19:55 | INFO: Data are loaded, start creating Blender stuff
+12:19:55 | INFO: Blender create Mesh node Chest_Sand
+12:19:55 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Chest_Sand {"fbx": [915, [3.16, 2.28, 2.17], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [915, [3.16, 2.28, 2.17], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [915, [3.16, 2.28, 2.17], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:56 | INFO: Data are loaded, start creating Blender stuff
+12:19:56 | INFO: Blender create Mesh node Chest_Tomb
+12:19:56 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Chest_Tomb {"fbx": [1027, [3.72, 2.56, 3.098], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [1027, [3.72, 2.56, 3.098], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [1027, [3.72, 2.56, 3.098], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:56 | INFO: Data are loaded, start creating Blender stuff
+12:19:56 | INFO: Blender create Mesh node Sarcophagus
+12:19:56 | INFO: glTF import finished in 0.00s
+QA_REIMPORT Sarcophagus {"fbx": [1004, [2.2, 1.713, 6.0], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [1004, [2.2, 1.713, 6.0], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [1004, [2.2, 1.713, 6.0], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:56 | INFO: Data are loaded, start creating Blender stuff
+12:19:56 | INFO: Blender create Mesh node Scaffold_Wood
+12:19:56 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Scaffold_Wood {"fbx": [1509, [8.224, 4.575, 6.025], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [1509, [8.224, 4.575, 6.025], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [1509, [8.224, 4.575, 6.025], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:56 | INFO: Data are loaded, start creating Blender stuff
+12:19:56 | INFO: Blender create Mesh node GoldPile_S
+12:19:56 | INFO: glTF import finished in 0.00s
+QA_REIMPORT GoldPile_S {"fbx": [282, [1.813, 1.598, 0.701], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [282, [1.813, 1.598, 0.701], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [282, [1.813, 1.598, 0.701], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:57 | INFO: Data are loaded, start creating Blender stuff
+12:19:57 | INFO: Blender create Mesh node GoldPile_M
+12:19:57 | INFO: glTF import finished in 0.00s
+QA_REIMPORT GoldPile_M {"fbx": [578, [2.444, 2.076, 0.917], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [578, [2.444, 2.076, 0.917], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [578, [2.444, 2.076, 0.917], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:57 | INFO: Data are loaded, start creating Blender stuff
+12:19:57 | INFO: Blender create Mesh node GoldPile_L
+12:19:57 | INFO: glTF import finished in 0.00s
+QA_REIMPORT GoldPile_L {"fbx": [936, [3.916, 3.389, 1.391], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [936, [3.916, 3.389, 1.391], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [936, [3.916, 3.389, 1.391], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:57 | INFO: Data are loaded, start creating Blender stuff
+12:19:57 | INFO: Blender create Mesh node MarketStall
+12:19:57 | INFO: glTF import finished in 0.01s
+QA_REIMPORT MarketStall {"fbx": [1562, [6.0, 3.56, 5.4], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [1562, [6.0, 3.56, 5.4], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [1562, [6.0, 3.56, 5.4], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:57 | INFO: Data are loaded, start creating Blender stuff
+12:19:57 | INFO: Blender create Mesh node Astrolabe
+12:19:57 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Astrolabe {"fbx": [1406, [3.696, 3.696, 5.13], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [1406, [3.696, 3.696, 5.13], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [1406, [3.696, 3.696, 5.13], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:58 | INFO: Data are loaded, start creating Blender stuff
+12:19:58 | INFO: Blender create Mesh node GoldenDice_CardFan
+12:19:58 | INFO: glTF import finished in 0.00s
+QA_REIMPORT GoldenDice_CardFan {"fbx": [440, [3.095, 2.3, 2.67], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [440, [3.095, 2.3, 2.67], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [440, [3.095, 2.3, 2.67], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:58 | INFO: Data are loaded, start creating Blender stuff
+12:19:58 | INFO: Blender create Mesh node Throne_Sun
+12:19:58 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Throne_Sun {"fbx": [1090, [5.06, 4.07, 7.098], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [1090, [5.06, 4.07, 7.098], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [1090, [5.06, 4.07, 7.098], true, 0, ["HelionRooms_atlas_studio"]]}
+FBX version: 7400
+12:19:58 | INFO: Data are loaded, start creating Blender stuff
+12:19:58 | INFO: Blender create Mesh node Torch_Brass
+12:19:58 | INFO: glTF import finished in 0.00s
+QA_REIMPORT Torch_Brass {"fbx": [544, [1.813, 1.86, 2.97], true, 0, ["HelionRooms_atlas_studio.png"]], "obj": [544, [1.813, 1.86, 2.97], true, 0, ["HelionRooms_atlas_studio.png"]], "glb": [544, [1.813, 1.86, 2.97], true, 0, ["HelionRooms_atlas_studio"]]}
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+OBJ import of 'Chest_Sand.obj' took 7.21 ms
+OBJ import of 'Chest_Tomb.obj' took 2.78 ms
+OBJ import of 'Sarcophagus.obj' took 2.46 ms
+OBJ import of 'Scaffold_Wood.obj' took 3.49 ms
+OBJ import of 'GoldPile_S.obj' took 1.75 ms
+OBJ import of 'GoldPile_M.obj' took 2.39 ms
+OBJ import of 'GoldPile_L.obj' took 2.50 ms
+OBJ import of 'MarketStall.obj' took 3.52 ms
+OBJ import of 'Astrolabe.obj' took 3.61 ms
+OBJ import of 'GoldenDice_CardFan.obj' took 2.16 ms
+OBJ import of 'Throne_Sun.obj' took 3.30 ms
+OBJ import of 'Torch_Brass.obj' took 2.00 ms
+
+Blender quit

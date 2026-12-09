@@ -1,0 +1,97 @@
+{
+  "seconds": 57.8,
+  "atlas": 1024,
+  "stats": {
+    "Column_Papyrus": {
+      "texels": 71586,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 29.4
+    },
+    "Column_Papyrus_Short": {
+      "texels": 53778,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 29.1
+    },
+    "Banner_SunDisk": {
+      "texels": 71311,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 43.0
+    },
+    "WallLantern_Brass": {
+      "texels": 29548,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 47.3
+    },
+    "HangingLantern_Brass": {
+      "texels": 33557,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 46.9
+    },
+    "Jar_Clay_A": {
+      "texels": 18072,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 50.0
+    },
+    "Jar_Clay_B": {
+      "texels": 11298,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 49.1
+    },
+    "Jar_Clay_C": {
+      "texels": 11736,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 49.3
+    },
+    "CatStatue": {
+      "texels": 34605,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 47.8
+    },
+    "ScarabRelief": {
+      "texels": 26985,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 43.0
+    },
+    "WingedSunDisk": {
+      "texels": 28471,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 38.2
+    },
+    "WallNiche": {
+      "texels": 42325,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 27.7
+    },
+    "SandDrift": {
+      "texels": 4048,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 32.4
+    },
+    "SandTrickle": {
+      "texels": 4537,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 44.1
+    },
+    "Cactus_Small": {
+      "texels": 6558,
+      "self_overlap_texels": 0,
+      "clash_texels": 0,
+      "density": 47.3
+    }
+  },
+  "atlas_coverage": 0.4276
+}

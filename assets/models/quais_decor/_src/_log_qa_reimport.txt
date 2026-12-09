@@ -1,0 +1,89 @@
+FBX version: 7400
+09:26:32 | INFO: Data are loaded, start creating Blender stuff
+09:26:32 | INFO: Blender create Mesh node Banner_Wall
+09:26:32 | INFO: glTF import finished in 0.01s
+QA_REIMPORT Banner_Wall {"fbx": [756, [3.44, 0.554, 6.743], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [756, [3.44, 0.554, 6.743], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [756, [3.44, 0.554, 6.743], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:32 | INFO: Data are loaded, start creating Blender stuff
+09:26:32 | INFO: Blender create Mesh node WallLantern
+09:26:32 | INFO: glTF import finished in 0.00s
+QA_REIMPORT WallLantern {"fbx": [544, [1.32, 1.61, 2.67], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [544, [1.32, 1.61, 2.67], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [544, [1.32, 1.61, 2.67], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:32 | INFO: Data are loaded, start creating Blender stuff
+09:26:32 | INFO: Blender create Mesh node HangingLantern
+09:26:32 | INFO: glTF import finished in 0.01s
+QA_REIMPORT HangingLantern {"fbx": [738, [1.452, 1.452, 3.919], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [738, [1.452, 1.452, 3.919], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [738, [1.452, 1.452, 3.919], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:32 | INFO: Data are loaded, start creating Blender stuff
+09:26:32 | INFO: Blender create Mesh node CeilingBeam
+09:26:32 | INFO: glTF import finished in 0.00s
+QA_REIMPORT CeilingBeam {"fbx": [78, [8.0, 1.29, 1.245], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [78, [8.0, 1.29, 1.245], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [78, [8.0, 1.29, 1.245], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:33 | INFO: Data are loaded, start creating Blender stuff
+09:26:33 | INFO: Blender create Mesh node BeamBracket
+09:26:33 | INFO: glTF import finished in 0.00s
+QA_REIMPORT BeamBracket {"fbx": [118, [1.4, 1.5, 1.72], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [118, [1.4, 1.5, 1.72], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [118, [1.4, 1.5, 1.72], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:33 | INFO: Data are loaded, start creating Blender stuff
+09:26:33 | INFO: Blender create Mesh node FishingNet_Wall
+09:26:33 | INFO: glTF import finished in 0.00s
+QA_REIMPORT FishingNet_Wall {"fbx": [936, [5.777, 0.666, 3.769], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [936, [5.777, 0.666, 3.769], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [936, [5.777, 0.666, 3.769], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:33 | INFO: Data are loaded, start creating Blender stuff
+09:26:33 | INFO: Blender create Mesh node ShipWheel_Wall
+09:26:33 | INFO: glTF import finished in 0.00s
+QA_REIMPORT ShipWheel_Wall {"fbx": [1028, [3.26, 0.735, 3.26], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [1028, [3.26, 0.735, 3.26], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [1028, [3.26, 0.735, 3.26], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:33 | INFO: Data are loaded, start creating Blender stuff
+09:26:33 | INFO: Blender create Mesh node OarsCrossed
+09:26:33 | INFO: glTF import finished in 0.00s
+QA_REIMPORT OarsCrossed {"fbx": [468, [4.009, 0.69, 3.957], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [468, [4.009, 0.69, 3.957], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [468, [4.009, 0.69, 3.957], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:33 | INFO: Data are loaded, start creating Blender stuff
+09:26:33 | INFO: Blender create Mesh node BarnacleCluster_A
+09:26:33 | INFO: glTF import finished in 0.00s
+QA_REIMPORT BarnacleCluster_A {"fbx": [287, [1.208, 0.309, 0.994], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [287, [1.208, 0.309, 0.994], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [287, [1.208, 0.309, 0.994], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:34 | INFO: Data are loaded, start creating Blender stuff
+09:26:34 | INFO: Blender create Mesh node BarnacleCluster_B
+09:26:34 | INFO: glTF import finished in 0.00s
+QA_REIMPORT BarnacleCluster_B {"fbx": [287, [1.926, 0.274, 0.98], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [287, [1.926, 0.274, 0.98], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [287, [1.926, 0.274, 0.98], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:34 | INFO: Data are loaded, start creating Blender stuff
+09:26:34 | INFO: Blender create Mesh node BarnacleCluster_C
+09:26:34 | INFO: glTF import finished in 0.00s
+QA_REIMPORT BarnacleCluster_C {"fbx": [297, [1.61, 0.39, 1.329], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [297, [1.61, 0.39, 1.329], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [297, [1.61, 0.39, 1.329], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:34 | INFO: Data are loaded, start creating Blender stuff
+09:26:34 | INFO: Blender create Mesh node SeaweedTuft
+09:26:34 | INFO: glTF import finished in 0.00s
+QA_REIMPORT SeaweedTuft {"fbx": [220, [1.216, 0.426, 2.146], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [220, [1.216, 0.426, 2.146], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [220, [1.216, 0.426, 2.146], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:34 | INFO: Data are loaded, start creating Blender stuff
+09:26:34 | INFO: Blender create Mesh node CoralClump
+09:26:34 | INFO: glTF import finished in 0.00s
+QA_REIMPORT CoralClump {"fbx": [562, [2.472, 1.754, 2.08], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [562, [2.472, 1.754, 2.08], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [562, [2.472, 1.754, 2.08], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+09:26:34 | INFO: Data are loaded, start creating Blender stuff
+09:26:34 | INFO: Blender create Mesh node ShellCluster
+09:26:34 | INFO: glTF import finished in 0.00s
+QA_REIMPORT ShellCluster {"fbx": [225, [1.352, 0.845, 0.355], true, 0, ["QuaisDecor_atlas_studio.png"]], "obj": [225, [1.352, 0.845, 0.355], true, 0, ["QuaisDecor_atlas_studio.png"]], "glb": [225, [1.352, 0.845, 0.355], true, 0, ["QuaisDecor_atlas_studio"]]}
+FBX version: 7400
+QA_REIMPORT BarnacleCluster_ABC {"objects": ["BarnacleCluster_A", "BarnacleCluster_B", "BarnacleCluster_C"], "tris": 871}
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+OBJ import of 'Banner_Wall.obj' took 3.27 ms
+OBJ import of 'WallLantern.obj' took 1.57 ms
+OBJ import of 'HangingLantern.obj' took 1.47 ms
+OBJ import of 'CeilingBeam.obj' took 1.25 ms
+OBJ import of 'BeamBracket.obj' took 0.94 ms
+OBJ import of 'FishingNet_Wall.obj' took 1.48 ms
+OBJ import of 'ShipWheel_Wall.obj' took 1.83 ms
+OBJ import of 'OarsCrossed.obj' took 1.29 ms
+OBJ import of 'BarnacleCluster_A.obj' took 1.77 ms
+OBJ import of 'BarnacleCluster_B.obj' took 1.12 ms
+OBJ import of 'BarnacleCluster_C.obj' took 1.18 ms
+OBJ import of 'SeaweedTuft.obj' took 1.01 ms
+OBJ import of 'CoralClump.obj' took 1.35 ms
+OBJ import of 'ShellCluster.obj' took 0.97 ms
+
+Blender quit

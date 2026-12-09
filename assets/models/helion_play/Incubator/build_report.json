@@ -1,0 +1,146 @@
+{
+  "group": "Incubator",
+  "pivot": "floor",
+  "pivot_ref": [
+    "Incubator"
+  ],
+  "tris": 2366,
+  "budget": 2500,
+  "dims_blender_xyz": [
+    5.0,
+    5.04,
+    8.01
+  ],
+  "target_dims_blender_xyz": [
+    5.0,
+    5.0,
+    8.0
+  ],
+  "bbox_min_blender": [
+    -2.5,
+    -2.52,
+    0.0
+  ],
+  "bbox_max_blender": [
+    2.5,
+    2.52,
+    8.01
+  ],
+  "atlas": "atlas/HelionPlay_atlas_studio.png",
+  "atlas_render": "atlas/HelionPlay_atlas.png",
+  "atlas_size": 1024,
+  "meshes": [
+    {
+      "name": "Incubator",
+      "tris": 2110,
+      "budget": 2500,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -2.5,
+        -2.52,
+        0.0
+      ],
+      "bbox_max_blender": [
+        2.5,
+        2.52,
+        8.01
+      ],
+      "dims_blender_xyz": [
+        5.0,
+        5.04,
+        8.01
+      ],
+      "texel_density_px_per_stud": 31.0,
+      "atlas_texels": 135143,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 1224,
+        "faces": 1127,
+        "tris": 2110,
+        "ngons": 0,
+        "non_manifold_edges": 316,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    },
+    {
+      "name": "Incubator_Glass",
+      "tris": 256,
+      "budget": 400,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -1.9705,
+        -1.9905,
+        1.7
+      ],
+      "bbox_max_blender": [
+        1.9705,
+        1.9505,
+        6.2
+      ],
+      "dims_blender_xyz": [
+        3.941,
+        3.941,
+        4.5
+      ],
+      "texel_density_px_per_stud": 9.9,
+      "atlas_texels": 11790,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 128,
+        "faces": 128,
+        "tris": 256,
+        "ngons": 0,
+        "non_manifold_edges": 0,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    }
+  ],
+  "render": "renders/Incubator.png",
+  "files": {
+    "fbx": "Incubator/Incubator.fbx",
+    "obj": "Incubator/Incubator.obj",
+    "glb": "Incubator/Incubator.glb"
+  },
+  "what": "Sandstorm incubator, room 110 (6 per room, 3 each side of the aisle). The glass is its own mesh.",
+  "style": "octagonal sandstone base with lapis triangles and a gold ankh plaque in front, brass glass seat, four brass posts on the diagonals, brass cap with a cornice, a lapis band, a teal gem and a lapis dome with 8 brass ribs, stepped brass knob; a sand bed inside the glass for the tornado and the relic",
+  "spots_blender": {
+    "TornadoSpot": {
+      "at": [
+        0.0,
+        -0.02,
+        2.0
+      ],
+      "what": "SandTornado's origin (its base centre) goes here, inside the glass, sunk 0.05 in the sand"
+    },
+    "RelicSpot": {
+      "at": [
+        0.0,
+        -0.02,
+        3.7
+      ],
+      "what": "centre of the revealed relic, mid glass"
+    },
+    "PriceTagSpot": {
+      "at": [
+        0.0,
+        -0.02,
+        9.0
+      ],
+      "what": "above the knob (and above the cover's top, 8.2): the locked price / lock BillboardGui"
+    },
+    "PlateHint": {
+      "at": [
+        0.0,
+        5.58,
+        0.0
+      ],
+      "what": "a suggestion only: FloorPlate_Red's centre 5.6 studs in front of the machine (the room layout decides)"
+    }
+  }
+}

@@ -1,0 +1,1638 @@
+{
+  "kit": "Helion Sands - room dressing props (zone 2, rooms 99 / 121 / 132 / 154 / 165 / 176)",
+  "units": "studs (1 Blender unit = 1 stud)",
+  "axes": "sizes and offsets in Roblox axes (X, Y up, Z). Blender (x, y, z) = Roblox (x, z, -y); the prop's front (Blender +Y) faces Roblox -Z.",
+  "import_how": "Import the .fbx (or the .obj) as a MeshPart, set MeshPart.Size to size_studs (the importer's FBX unit handling was not tested in Studio; the .obj is unitless studs), set PivotOffset = CFrame.new(pivot_offset_from_bbox_centre). Texture: MeshPart.TextureID (or SurfaceAppearance.ColorMap) = the ONE shared atlas, Material SmoothPlastic, Color white. Base colour only: the painted map carries the edge highlights, darker folds and AO. Attachments: add one Attachment per entry of 'attachments' at from_bbox_centre.",
+  "atlas": {
+    "studio": "atlas/HelionRooms_atlas_studio.png",
+    "raw": "atlas/HelionRooms_atlas.png",
+    "grade_classes": "atlas/HelionRooms_gradeclass.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "texture_id": "rbxassetid://REPLACE_ME",
+    "set_coverage": 0.468,
+    "cross_prop_overlap_px": 0,
+    "build_coverage": 0.4896,
+    "note": "ONE image for all 12 props (one upload). The _studio file is the one for Roblox: pre-graded per material class with the zone 1 place grade (wood L x0.75 C x0.46, gold/brass/clay L x0.88 C x0.70, lapis/teal/gems as painted) plus a NEW sand class (sandstone, canvas: L x0.82 C x0.72) that is a GUESS until the zone 2 place grade is measured. The raw file is what the Blender renders use. Re-grade after editing the raw atlas: python _src/studio_grade.py. Texel density ~23 px/stud for most props, ~27 on the chests, ~37 on the dice and cards, ~42 on the coin heaps (uv_scale), ~17 on the scaffold."
+  },
+  "uploads": "nothing uploaded; every id is rbxassetid://REPLACE_ME until the user approves the uploads in chat",
+  "assets": [
+    {
+      "name": "Chest_Sand",
+      "what": "Dig chest of the Sand Vault (room 99): sits in the sand pit, the reward the player digs out.",
+      "look": "sandstone body in blocks with the lapis + gold triangle frieze, lapis domed lid with three gold bands, gold base and corner bands, gold lock plate with a raised scarab and lapis wings",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 915,
+      "budget": 1000,
+      "under_budget": true,
+      "size_studs": [
+        3.16,
+        2.17,
+        2.28
+      ],
+      "brief_size_studs": [
+        3.0,
+        2.2,
+        2.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        1.085,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -1.085,
+        0.0
+      ],
+      "files": {
+        "fbx": "Chest_Sand/Chest_Sand.fbx",
+        "obj": "Chest_Sand/Chest_Sand.obj",
+        "mtl": "Chest_Sand/Chest_Sand.mtl",
+        "glb": "Chest_Sand/Chest_Sand.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 26.2,
+      "uv_coverage_of_atlas": 0.0366,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0025,
+          0.0925
+        ],
+        [
+          0.9957,
+          0.9957
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Chest_Sand.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": true,
+        "CanQuery": true,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true,
+        "note": "the dig reward: CanTouch/CanQuery on for the ProximityPrompt or touch logic the game uses; swap the box hull for a hidden invisible part if needed"
+      },
+      "notes": [
+        "Room 99 dig chest. Sits on or half in the sand pit. SparklePoint = top of the lid (a sparkle ParticleEmitter, optional)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 915,
+          "dims_blender_xyz": [
+            3.16,
+            2.28,
+            2.17
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0925,
+            0.9957,
+            0.9957
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 915,
+          "dims_blender_xyz": [
+            3.16,
+            2.28,
+            2.17
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0925,
+            0.9957,
+            0.9957
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 915,
+          "dims_blender_xyz": [
+            3.16,
+            2.28,
+            2.17
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0925,
+            0.9957,
+            0.9957
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      },
+      "attachments": {
+        "SparklePoint": {
+          "from_origin": [
+            0.0,
+            2.27,
+            0.06
+          ],
+          "from_bbox_centre": [
+            0.0,
+            1.185,
+            0.06
+          ],
+          "what": "just above the lid top: an optional sparkle emitter",
+          "how": "an Attachment named SparklePoint: MeshPart-local position = from_bbox_centre"
+        }
+      }
+    },
+    {
+      "name": "Chest_Tomb",
+      "what": "The rarer chest of the Sunken Tomb (room 154): same family, must read rarer at a glance (Crate_Gold vs Crate_Wood).",
+      "look": "lapis going purple, vivid gold everywhere: two-step gold base, wide gold corners and bands, a gold 8-ray sun radiating from the scarab lock, a raised faceted purple gem on the lid, purple gems on the sides, glints",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 1027,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        3.72,
+        3.098,
+        2.56
+      ],
+      "brief_size_studs": [
+        3.4,
+        2.6,
+        2.2
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        1.549,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -1.549,
+        0.0
+      ],
+      "files": {
+        "fbx": "Chest_Tomb/Chest_Tomb.fbx",
+        "obj": "Chest_Tomb/Chest_Tomb.obj",
+        "mtl": "Chest_Tomb/Chest_Tomb.mtl",
+        "glb": "Chest_Tomb/Chest_Tomb.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 26.7,
+      "uv_coverage_of_atlas": 0.0572,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0025,
+          0.0025
+        ],
+        [
+          0.9969,
+          0.9964
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Chest_Tomb.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": true,
+        "CanQuery": true,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true,
+        "note": "as Chest_Sand"
+      },
+      "notes": [
+        "Room 154, the rarer chest: indigo lapis, a gold 8-ray sun rising behind the scarab lock on the lid, a gold frieze, a raised purple gem. A purple PointLight or sparkle at SparklePoint sells it further (the concept glows); the mesh carries no glow."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1027,
+          "dims_blender_xyz": [
+            3.72,
+            2.56,
+            3.098
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9969,
+            0.9964
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1027,
+          "dims_blender_xyz": [
+            3.72,
+            2.56,
+            3.098
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9969,
+            0.9964
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1027,
+          "dims_blender_xyz": [
+            3.72,
+            2.56,
+            3.098
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9969,
+            0.9964
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      },
+      "attachments": {
+        "SparklePoint": {
+          "from_origin": [
+            0.0,
+            3.0,
+            0.02
+          ],
+          "from_bbox_centre": [
+            0.0,
+            1.451,
+            0.02
+          ],
+          "what": "just above the lid top: an optional sparkle emitter",
+          "how": "an Attachment named SparklePoint: MeshPart-local position = from_bbox_centre"
+        }
+      }
+    },
+    {
+      "name": "Sarcophagus",
+      "what": "Standing sarcophagus in the tomb's niches (room 154).",
+      "look": "lapis case with gold bands, striped lapis/gold hood, an ORIGINAL gold mask with serene closed eyes and a small sun boss on the brow, folded gold arms, a winged scarab on the belly, sandstone plinth with the frieze",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 1004,
+      "budget": 1200,
+      "under_budget": true,
+      "size_studs": [
+        2.2,
+        6.0,
+        1.713
+      ],
+      "brief_size_studs": [
+        2.0,
+        6.0,
+        1.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        3.0,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -3.0,
+        0.0
+      ],
+      "files": {
+        "fbx": "Sarcophagus/Sarcophagus.fbx",
+        "obj": "Sarcophagus/Sarcophagus.obj",
+        "mtl": "Sarcophagus/Sarcophagus.mtl",
+        "glb": "Sarcophagus/Sarcophagus.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 24.1,
+      "uv_coverage_of_atlas": 0.0231,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0358,
+          0.0025
+        ],
+        [
+          0.9974,
+          0.9939
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Sarcophagus.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Room 154 niches: stand it in a niche or against the wall (the back is plain lapis). Our own mask (no real or game character)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1004,
+          "dims_blender_xyz": [
+            2.2,
+            1.713,
+            6.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0358,
+            0.0025,
+            0.9974,
+            0.9939
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1004,
+          "dims_blender_xyz": [
+            2.2,
+            1.713,
+            6.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0358,
+            0.0025,
+            0.9974,
+            0.9939
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1004,
+          "dims_blender_xyz": [
+            2.2,
+            1.713,
+            6.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0358,
+            0.0025,
+            0.9974,
+            0.9939
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Scaffold_Wood",
+      "what": "Wooden dig scaffold of the Sand Vault (room 99): a platform tower with a jib, a pulley and a hanging basket of sand.",
+      "look": "graded brown wood posts, beams and X braces on sandstone feet, rope lashings, a rope rail, a leaning ladder, a brass pulley on the jib, a rope to a stave bucket full of sand",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 1509,
+      "budget": 1600,
+      "under_budget": true,
+      "size_studs": [
+        8.224,
+        6.025,
+        4.575
+      ],
+      "brief_size_studs": [
+        8.0,
+        6.0,
+        3.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        3.013,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -3.013,
+        0.0
+      ],
+      "files": {
+        "fbx": "Scaffold_Wood/Scaffold_Wood.fbx",
+        "obj": "Scaffold_Wood/Scaffold_Wood.obj",
+        "mtl": "Scaffold_Wood/Scaffold_Wood.mtl",
+        "glb": "Scaffold_Wood/Scaffold_Wood.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 17.2,
+      "uv_coverage_of_atlas": 0.0484,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0167,
+          0.0025
+        ],
+        [
+          0.9975,
+          0.9963
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Scaffold_Wood.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CollisionFidelity": "Hull",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true,
+        "note": "decor only, not built to be climbed: 2.2 studs of headroom on the deck"
+      },
+      "notes": [
+        "Room 99 dig scaffold: the jib and its pulley hang over the sand pit (the +X side in Blender, Roblox +X). BasketPoint = the top of the sand in the hanging bucket."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1509,
+          "dims_blender_xyz": [
+            8.224,
+            4.575,
+            6.025
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0167,
+            0.0025,
+            0.9975,
+            0.9963
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1509,
+          "dims_blender_xyz": [
+            8.224,
+            4.575,
+            6.025
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0167,
+            0.0025,
+            0.9975,
+            0.9963
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1509,
+          "dims_blender_xyz": [
+            8.224,
+            4.575,
+            6.025
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0167,
+            0.0025,
+            0.9975,
+            0.9963
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      },
+      "attachments": {
+        "BasketPoint": {
+          "from_origin": [
+            3.658,
+            2.375,
+            -0.613
+          ],
+          "from_bbox_centre": [
+            3.658,
+            -0.637,
+            -0.613
+          ],
+          "what": "top of the sand in the hanging bucket",
+          "how": "an Attachment named BasketPoint: MeshPart-local position = from_bbox_centre"
+        }
+      }
+    },
+    {
+      "name": "GoldPile_S",
+      "what": "Small heap of gold coins (rooms 154, 176): scatter.",
+      "look": "a coin mound painted as coins, a short stack, two loose coins, a teal gem",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 282,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.813,
+        0.701,
+        1.598
+      ],
+      "brief_size_studs": [
+        1.7,
+        0.7,
+        1.7
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.35,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.35,
+        0.0
+      ],
+      "files": {
+        "fbx": "GoldPile_S/GoldPile_S.fbx",
+        "obj": "GoldPile_S/GoldPile_S.obj",
+        "mtl": "GoldPile_S/GoldPile_S.mtl",
+        "glb": "GoldPile_S/GoldPile_S.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 42.0,
+      "uv_coverage_of_atlas": 0.0077,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0467,
+          0.0025
+        ],
+        [
+          0.996,
+          0.9761
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/GoldPile_S.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Scatter for rooms 154 / 176: mix S, M and L, rotate freely about Y, never in a row."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 282,
+          "dims_blender_xyz": [
+            1.813,
+            1.598,
+            0.701
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0467,
+            0.0025,
+            0.996,
+            0.9761
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 282,
+          "dims_blender_xyz": [
+            1.813,
+            1.598,
+            0.701
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0467,
+            0.0025,
+            0.996,
+            0.9761
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 282,
+          "dims_blender_xyz": [
+            1.813,
+            1.598,
+            0.701
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0467,
+            0.0025,
+            0.996,
+            0.9761
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GoldPile_M",
+      "what": "Medium heap of gold coins (rooms 154, 176).",
+      "look": "two coin mounds, two stacks, loose coins, a teal and a purple gem",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 578,
+      "budget": 600,
+      "under_budget": true,
+      "size_studs": [
+        2.444,
+        0.916,
+        2.076
+      ],
+      "brief_size_studs": [
+        2.4,
+        1.0,
+        2.4
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.458,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.458,
+        0.0
+      ],
+      "files": {
+        "fbx": "GoldPile_M/GoldPile_M.fbx",
+        "obj": "GoldPile_M/GoldPile_M.obj",
+        "mtl": "GoldPile_M/GoldPile_M.mtl",
+        "glb": "GoldPile_M/GoldPile_M.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 41.6,
+      "uv_coverage_of_atlas": 0.016,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0164,
+          0.0025
+        ],
+        [
+          0.9967,
+          0.9952
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/GoldPile_M.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "As GoldPile_S."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 578,
+          "dims_blender_xyz": [
+            2.444,
+            2.076,
+            0.917
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0164,
+            0.0025,
+            0.9967,
+            0.9952
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 578,
+          "dims_blender_xyz": [
+            2.444,
+            2.076,
+            0.917
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0164,
+            0.0025,
+            0.9967,
+            0.9952
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 578,
+          "dims_blender_xyz": [
+            2.444,
+            2.076,
+            0.917
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0164,
+            0.0025,
+            0.9967,
+            0.9952
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GoldPile_L",
+      "what": "Large heap of gold coins (rooms 154, 176): a corner piece.",
+      "look": "three coin mounds, three stacks, loose coins on the slopes, three gems",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 936,
+      "budget": 1000,
+      "under_budget": true,
+      "size_studs": [
+        3.916,
+        1.391,
+        3.389
+      ],
+      "brief_size_studs": [
+        4.0,
+        1.6,
+        4.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.696,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.696,
+        0.0
+      ],
+      "files": {
+        "fbx": "GoldPile_L/GoldPile_L.fbx",
+        "obj": "GoldPile_L/GoldPile_L.obj",
+        "mtl": "GoldPile_L/GoldPile_L.mtl",
+        "glb": "GoldPile_L/GoldPile_L.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 43.4,
+      "uv_coverage_of_atlas": 0.0458,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.1126,
+          0.0285
+        ],
+        [
+          0.9969,
+          0.995
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/GoldPile_L.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "As GoldPile_S; a corner piece."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 936,
+          "dims_blender_xyz": [
+            3.916,
+            3.389,
+            1.391
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1126,
+            0.0285,
+            0.9969,
+            0.995
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 936,
+          "dims_blender_xyz": [
+            3.916,
+            3.389,
+            1.391
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1126,
+            0.0285,
+            0.9969,
+            0.995
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 936,
+          "dims_blender_xyz": [
+            3.916,
+            3.389,
+            1.391
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1126,
+            0.0285,
+            0.9969,
+            0.995
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "MarketStall",
+      "what": "Bazaar stall of the Caravan Bazaar (room 132): items are shown on its counter.",
+      "look": "wood posts and rafters, a sloped awning in sand and lapis-teal stripes with a pennant valance, a sandstone counter with the frieze and a wood top, a clay jar, two sacks, a brass bowl of grain; the middle of the counter is left clear for the displayed item",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 1562,
+      "budget": 2000,
+      "under_budget": true,
+      "size_studs": [
+        6.0,
+        5.4,
+        3.56
+      ],
+      "brief_size_studs": [
+        6.0,
+        5.4,
+        3.6
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        2.7,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -2.7,
+        0.0
+      ],
+      "files": {
+        "fbx": "MarketStall/MarketStall.fbx",
+        "obj": "MarketStall/MarketStall.obj",
+        "mtl": "MarketStall/MarketStall.mtl",
+        "glb": "MarketStall/MarketStall.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 20.9,
+      "uv_coverage_of_atlas": 0.0606,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0025,
+          0.0025
+        ],
+        [
+          0.9973,
+          0.9958
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/MarketStall.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CollisionFidelity": "Hull",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Room 132. DisplayPoint = the clear middle of the counter top, where the shown item goes. Counter top 2.1 studs (hip height), awning hem ~3.9 studs."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1562,
+          "dims_blender_xyz": [
+            6.0,
+            3.56,
+            5.4
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9973,
+            0.9958
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1562,
+          "dims_blender_xyz": [
+            6.0,
+            3.56,
+            5.4
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9973,
+            0.9958
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1562,
+          "dims_blender_xyz": [
+            6.0,
+            3.56,
+            5.4
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9973,
+            0.9958
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      },
+      "attachments": {
+        "DisplayPoint": {
+          "from_origin": [
+            0.0,
+            2.1,
+            -0.61
+          ],
+          "from_bbox_centre": [
+            0.0,
+            -0.6,
+            -0.61
+          ],
+          "what": "middle of the counter top, left clear for the displayed item",
+          "how": "an Attachment named DisplayPoint: MeshPart-local position = from_bbox_centre"
+        }
+      }
+    },
+    {
+      "name": "Astrolabe",
+      "what": "The great brass astrolabe of the Sun Observatory (room 165).",
+      "look": "brass armillary rings (horizon, meridian, two tilted rings) round a gold 8-ray sun on an axis, a brass cradle and pedestal on a stepped octagonal sandstone base with teal gems",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 1406,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        3.696,
+        5.13,
+        3.696
+      ],
+      "brief_size_studs": [
+        4.0,
+        5.0,
+        4.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        2.565,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -2.565,
+        0.0
+      ],
+      "files": {
+        "fbx": "Astrolabe/Astrolabe.fbx",
+        "obj": "Astrolabe/Astrolabe.obj",
+        "mtl": "Astrolabe/Astrolabe.mtl",
+        "glb": "Astrolabe/Astrolabe.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 23.1,
+      "uv_coverage_of_atlas": 0.0379,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0025,
+          0.0025
+        ],
+        [
+          0.997,
+          0.996
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Astrolabe.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CollisionFidelity": "Hull",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Room 165 centrepiece. Built at the brief's 4 x 5; scale it 1.5-2x if it must read as the room's hero from the balcony (the shapes hold up). SunPoint = the sun's centre (a warm PointLight or a slow spin of a separate sun part is a Studio choice)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1406,
+          "dims_blender_xyz": [
+            3.696,
+            3.696,
+            5.13
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.997,
+            0.996
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1406,
+          "dims_blender_xyz": [
+            3.696,
+            3.696,
+            5.13
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.997,
+            0.996
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1406,
+          "dims_blender_xyz": [
+            3.696,
+            3.696,
+            5.13
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.997,
+            0.996
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      },
+      "attachments": {
+        "SunPoint": {
+          "from_origin": [
+            0.0,
+            3.2,
+            0.0
+          ],
+          "from_bbox_centre": [
+            0.0,
+            0.635,
+            0.0
+          ],
+          "what": "centre of the astrolabe's sun",
+          "how": "an Attachment named SunPoint: MeshPart-local position = from_bbox_centre"
+        }
+      }
+    },
+    {
+      "name": "GoldenDice_CardFan",
+      "what": "Decor of the smuggler's hall (room 176): two big golden dice and a fan of oversized golden cards. Decor only, not a game: no suits, no numbers, no stakes.",
+      "look": "five gold cards with lapis-panel sun backs fanned in a sandstone stand, two gold dice with lapis pips, a short coin stack",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 440,
+      "budget": 800,
+      "under_budget": true,
+      "size_studs": [
+        3.095,
+        2.67,
+        2.3
+      ],
+      "brief_size_studs": [
+        3.0,
+        2.6,
+        2.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        1.335,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -1.335,
+        0.0
+      ],
+      "files": {
+        "fbx": "GoldenDice_CardFan/GoldenDice_CardFan.fbx",
+        "obj": "GoldenDice_CardFan/GoldenDice_CardFan.obj",
+        "mtl": "GoldenDice_CardFan/GoldenDice_CardFan.mtl",
+        "glb": "GoldenDice_CardFan/GoldenDice_CardFan.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 37.4,
+      "uv_coverage_of_atlas": 0.0558,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0025,
+          0.0025
+        ],
+        [
+          0.9871,
+          0.9959
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/GoldenDice_CardFan.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Room 176 decor: two gold dice and a fan of five gold cards standing in a coin heap. Decor only: no suits, no numbers, no stakes; not a gambling machine."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 440,
+          "dims_blender_xyz": [
+            3.095,
+            2.3,
+            2.67
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9871,
+            0.9959
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 440,
+          "dims_blender_xyz": [
+            3.095,
+            2.3,
+            2.67
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9871,
+            0.9959
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 440,
+          "dims_blender_xyz": [
+            3.095,
+            2.3,
+            2.67
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0025,
+            0.9871,
+            0.9959
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Throne_Sun",
+      "what": "The smuggler's sun throne on its dais (room 176).",
+      "look": "two-step sandstone dais with the frieze and a lapis runner, gold throne with lapis cushions, a winged sun crest: gold disc, eleven rays, lapis-feathered wings",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 1090,
+      "budget": 2000,
+      "under_budget": true,
+      "size_studs": [
+        5.06,
+        7.098,
+        4.07
+      ],
+      "brief_size_studs": [
+        5.0,
+        7.0,
+        4.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        3.549,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -3.549,
+        0.0
+      ],
+      "files": {
+        "fbx": "Throne_Sun/Throne_Sun.fbx",
+        "obj": "Throne_Sun/Throne_Sun.obj",
+        "mtl": "Throne_Sun/Throne_Sun.mtl",
+        "glb": "Throne_Sun/Throne_Sun.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 22.8,
+      "uv_coverage_of_atlas": 0.0703,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0025,
+          0.0115
+        ],
+        [
+          0.9963,
+          0.9964
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Throne_Sun.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CollisionFidelity": "Hull",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Room 176, on its own dais (the dais is part of the mesh). SeatPoint = top of the seat cushion (a Seat part or a sit animation goes here)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1090,
+          "dims_blender_xyz": [
+            5.06,
+            4.07,
+            7.098
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0115,
+            0.9963,
+            0.9964
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1090,
+          "dims_blender_xyz": [
+            5.06,
+            4.07,
+            7.098
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0115,
+            0.9963,
+            0.9964
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1090,
+          "dims_blender_xyz": [
+            5.06,
+            4.07,
+            7.098
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.0115,
+            0.9963,
+            0.9964
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      },
+      "attachments": {
+        "SeatPoint": {
+          "from_origin": [
+            0.0,
+            2.22,
+            -0.045
+          ],
+          "from_bbox_centre": [
+            0.0,
+            -1.329,
+            -0.045
+          ],
+          "what": "top of the seat cushion, centred",
+          "how": "an Attachment named SeatPoint: MeshPart-local position = from_bbox_centre"
+        }
+      }
+    },
+    {
+      "name": "Torch_Brass",
+      "what": "Brass bowl brazier on a stand (rooms 121, 154). The fire is a Roblox effect at FirePoint.",
+      "look": "brass base, turned stem with rings, a wide brass bowl with the lapis frieze and teal gems, glowing coals in the socket",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 544,
+      "budget": 700,
+      "under_budget": true,
+      "size_studs": [
+        1.813,
+        2.97,
+        1.86
+      ],
+      "brief_size_studs": [
+        1.9,
+        3.0,
+        1.9
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        1.485,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -1.485,
+        0.0
+      ],
+      "files": {
+        "fbx": "Torch_Brass/Torch_Brass.fbx",
+        "obj": "Torch_Brass/Torch_Brass.obj",
+        "mtl": "Torch_Brass/Torch_Brass.mtl",
+        "glb": "Torch_Brass/Torch_Brass.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionRooms_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 23.4,
+      "uv_coverage_of_atlas": 0.0086,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0025,
+          0.2063
+        ],
+        [
+          0.9953,
+          0.9965
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Torch_Brass.png",
+      "collision": {
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Rooms 121 / 154: brass brazier. Put the Fire / ParticleEmitter and a warm PointLight (255,190,110, Range 12-16) at FirePoint, the top of the glowing coals."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 544,
+          "dims_blender_xyz": [
+            1.813,
+            1.86,
+            2.97
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.2063,
+            0.9953,
+            0.9965
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 544,
+          "dims_blender_xyz": [
+            1.813,
+            1.86,
+            2.97
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.2063,
+            0.9953,
+            0.9965
+          ],
+          "images": [
+            "HelionRooms_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 544,
+          "dims_blender_xyz": [
+            1.813,
+            1.86,
+            2.97
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0025,
+            0.2063,
+            0.9953,
+            0.9965
+          ],
+          "images": [
+            "HelionRooms_atlas_studio"
+          ]
+        }
+      },
+      "attachments": {
+        "FirePoint": {
+          "from_origin": [
+            0.0,
+            2.97,
+            0.0
+          ],
+          "from_bbox_centre": [
+            0.0,
+            1.485,
+            0.0
+          ],
+          "what": "top centre of the coals: the Fire effect and the PointLight go here",
+          "how": "an Attachment named FirePoint: MeshPart-local position = from_bbox_centre"
+        }
+      }
+    }
+  ]
+}

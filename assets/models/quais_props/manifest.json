@@ -1,0 +1,664 @@
+{
+  "kit": "Les Quais - Crate Pier props",
+  "units": "studs (1 Blender unit = 1 stud)",
+  "axes": "sizes and offsets in Roblox axes (X, Y up, Z). Blender +Y (the model's front) = Roblox -Z.",
+  "import": "Import the .fbx (or .obj) as a MeshPart, then set MeshPart.Size to size_studs: the importer's FBX unit handling was not tested in Studio, the .obj is unitless studs. Texture: MeshPart.TextureID (or SurfaceAppearance.ColorMap) = the PNG; Material SmoothPlastic, Color white. Base colour only: the painted map already carries edge highlights and darker folds.",
+  "uploads": "nothing uploaded; uploads need the user's OK",
+  "assets": [
+    {
+      "name": "Crate_Wood",
+      "role": "pickup crate; spawns inside the roped pier zone",
+      "triangles": 698,
+      "budget": 800,
+      "size_studs": [
+        3.12,
+        3.1,
+        3.12
+      ],
+      "files": {
+        "fbx": "Crate_Wood/Crate_Wood.fbx",
+        "obj": "Crate_Wood/Crate_Wood.obj",
+        "mtl": "Crate_Wood/Crate_Wood.mtl",
+        "glb": "Crate_Wood/Crate_Wood.glb"
+      },
+      "texture": "Crate_Wood/Crate_Wood_tex.png",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 60.0,
+      "uv_coverage": 0.379,
+      "render": "renders/Crate_Wood.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.0,
+        1.5,
+        0.0
+      ],
+      "collision_fidelity_hint": "Box",
+      "notes": [
+        "Planks with gaps, dark frame, diagonal braces, indigo iron corner caps with painted bolts, turquoise anchor stencil (cream outline) on the lid. No text.",
+        "Symmetric: any yaw works; the lid is the read from the gameplay camera."
+      ],
+      "pivot_offset_to_base": [
+        -0.0,
+        -1.5,
+        -0.0
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 698,
+          "dims_blender_xyz": [
+            3.12,
+            3.12,
+            3.1
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 698,
+          "dims_blender_xyz": [
+            3.12,
+            3.12,
+            3.1
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 698,
+          "dims_blender_xyz": [
+            3.12,
+            3.12,
+            3.1
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "Crate_Gold",
+      "role": "rare pickup crate; same footprint as Crate_Wood",
+      "triangles": 752,
+      "budget": 800,
+      "size_studs": [
+        3.12,
+        3.17,
+        3.12
+      ],
+      "files": {
+        "fbx": "Crate_Gold/Crate_Gold.fbx",
+        "obj": "Crate_Gold/Crate_Gold.obj",
+        "mtl": "Crate_Gold/Crate_Gold.mtl",
+        "glb": "Crate_Gold/Crate_Gold.glb"
+      },
+      "texture": "Crate_Gold/Crate_Gold_tex.png",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 55.6,
+      "uv_coverage": 0.329,
+      "render": "renders/Crate_Gold.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.0,
+        1.535,
+        0.0
+      ],
+      "collision_fidelity_hint": "Box",
+      "notes": [
+        "Same geometry as Crate_Wood plus a raised faceted turquoise gem in a cream star on the lid.",
+        "Rich gold planks with a painted sheen, amber frame, polished-gold caps with turquoise bolts, painted sparkles.",
+        "Suggested in Studio (controller's choice): a Sparkles/ParticleEmitter or a soft PointLight to push the rare read further."
+      ],
+      "pivot_offset_to_base": [
+        -0.0,
+        -1.535,
+        -0.0
+      ],
+      "shares_geometry_with": "Crate_Wood (plus the lid gem)",
+      "reimport_check": {
+        "fbx": {
+          "tris": 752,
+          "dims_blender_xyz": [
+            3.12,
+            3.12,
+            3.17
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 752,
+          "dims_blender_xyz": [
+            3.12,
+            3.12,
+            3.17
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 752,
+          "dims_blender_xyz": [
+            3.12,
+            3.12,
+            3.17
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "CrateStack",
+      "role": "dressing at the pier edge (not a pickup): 4 crates, no stencils, rope-lashed",
+      "triangles": 1464,
+      "budget": 1500,
+      "size_studs": [
+        6.771,
+        6.2,
+        5.972
+      ],
+      "files": {
+        "fbx": "CrateStack/CrateStack.fbx",
+        "obj": "CrateStack/CrateStack.obj",
+        "mtl": "CrateStack/CrateStack.mtl",
+        "glb": "CrateStack/CrateStack.glb"
+      },
+      "texture": "CrateStack/CrateStack_tex.png",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 31.5,
+      "uv_coverage": 0.358,
+      "render": "renders/CrateStack.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.024,
+        3.05,
+        -1.055
+      ],
+      "collision_fidelity_hint": "Hull",
+      "notes": [
+        "Two crates on the deck, one on top (turned 13 deg), a small 2-stud crate in front; a taut rope lashing round the two bottom crates.",
+        "Finished on every visible side (only the faces where crates touch are plain frame), so it can stand free or against the pier edge.",
+        "Texel density is lower than the pickup crate on purpose (dressing, 4 crates on one 512 map)."
+      ],
+      "pivot_offset_to_base": [
+        -0.024,
+        -3.05,
+        1.055
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1464,
+          "dims_blender_xyz": [
+            6.77,
+            5.972,
+            6.2
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 1464,
+          "dims_blender_xyz": [
+            6.77,
+            5.972,
+            6.2
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 1464,
+          "dims_blender_xyz": [
+            6.77,
+            5.972,
+            6.2
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "Bollard",
+      "role": "dressing at the pier edge, next to a rope coil or post",
+      "triangles": 832,
+      "budget": 1500,
+      "size_studs": [
+        2.637,
+        2.42,
+        1.863
+      ],
+      "files": {
+        "fbx": "Bollard/Bollard.fbx",
+        "obj": "Bollard/Bollard.obj",
+        "mtl": "Bollard/Bollard.mtl",
+        "glb": "Bollard/Bollard.glb"
+      },
+      "texture": "Bollard/Bollard_tex.png",
+      "texture_size": 512,
+      "texel_density_px_per_stud": 104.7,
+      "uv_coverage": 0.727,
+      "render": "renders/Bollard.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.387,
+        1.21,
+        0.0
+      ],
+      "collision_fidelity_hint": "Hull",
+      "notes": [
+        "Indigo cast-iron mushroom bollard, turquoise band, rope loop round the neck with a tail running to the deck (turquoise whipping at its end)."
+      ],
+      "pivot_offset_to_base": [
+        -0.387,
+        -1.21,
+        -0.0
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 832,
+          "dims_blender_xyz": [
+            2.637,
+            1.863,
+            2.42
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 832,
+          "dims_blender_xyz": [
+            2.637,
+            1.863,
+            2.42
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 832,
+          "dims_blender_xyz": [
+            2.637,
+            1.863,
+            2.42
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "RopeCoil",
+      "role": "dressing on the deck by a bollard or a border post",
+      "triangles": 872,
+      "budget": 1500,
+      "size_studs": [
+        3.521,
+        0.939,
+        2.524
+      ],
+      "files": {
+        "fbx": "RopeCoil/RopeCoil.fbx",
+        "obj": "RopeCoil/RopeCoil.obj",
+        "mtl": "RopeCoil/RopeCoil.mtl",
+        "glb": "RopeCoil/RopeCoil.glb"
+      },
+      "texture": "RopeCoil/RopeCoil_tex.png",
+      "texture_size": 512,
+      "texel_density_px_per_stud": 84.8,
+      "uv_coverage": 0.647,
+      "render": "renders/RopeCoil.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.557,
+        0.49,
+        0.056
+      ],
+      "collision_fidelity_hint": "Box (or CanCollide off)",
+      "notes": [
+        "One continuous rope: a 2-turn stack and a flat inner spiral, free end with turquoise whipping."
+      ],
+      "pivot_offset_to_base": [
+        -0.557,
+        -0.49,
+        -0.056
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 872,
+          "dims_blender_xyz": [
+            3.521,
+            2.524,
+            0.939
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 872,
+          "dims_blender_xyz": [
+            3.521,
+            2.524,
+            0.939
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 872,
+          "dims_blender_xyz": [
+            3.521,
+            2.524,
+            0.939
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "Barrel",
+      "role": "dressing next to the crate stack",
+      "triangles": 784,
+      "budget": 1500,
+      "size_studs": [
+        2.066,
+        2.8,
+        2.066
+      ],
+      "files": {
+        "fbx": "Barrel/Barrel.fbx",
+        "obj": "Barrel/Barrel.obj",
+        "mtl": "Barrel/Barrel.mtl",
+        "glb": "Barrel/Barrel.glb"
+      },
+      "texture": "Barrel/Barrel_tex.png",
+      "texture_size": 512,
+      "texel_density_px_per_stud": 78.7,
+      "uv_coverage": 0.69,
+      "render": "renders/Barrel.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.0,
+        1.4,
+        0.0
+      ],
+      "collision_fidelity_hint": "Hull",
+      "notes": [
+        "16 staves, 4 indigo iron hoops, plank lid with a wooden bung."
+      ],
+      "pivot_offset_to_base": [
+        -0.0,
+        -1.4,
+        -0.0
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 784,
+          "dims_blender_xyz": [
+            2.066,
+            2.066,
+            2.8
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 784,
+          "dims_blender_xyz": [
+            2.066,
+            2.066,
+            2.8
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 784,
+          "dims_blender_xyz": [
+            2.066,
+            2.066,
+            2.8
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "PierBorderPost",
+      "role": "zone border: post + rope span to the next post",
+      "triangles": 558,
+      "budget": 1500,
+      "size_studs": [
+        8.237,
+        3.9,
+        1.384
+      ],
+      "files": {
+        "fbx": "PierBorderPost/PierBorderPost.fbx",
+        "obj": "PierBorderPost/PierBorderPost.obj",
+        "mtl": "PierBorderPost/PierBorderPost.mtl",
+        "glb": "PierBorderPost/PierBorderPost.glb"
+      },
+      "texture": "PierBorderPost/PierBorderPost_tex.png",
+      "texture_size": 512,
+      "texel_density_px_per_stud": 67.5,
+      "uv_coverage": 0.537,
+      "render": "renders/PierBorderPost.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        3.426,
+        1.95,
+        0.0
+      ],
+      "collision_fidelity_hint": "Box on the post only: CanCollide off on the mesh + an invisible collider part, or Hull",
+      "notes": [
+        "Rope span runs along +X (Roblox +X) from this post to the next one 8 studs away; the span ends inside the next post's rope collar, so place posts exactly 8 studs apart and end every run with a PierBorderPost_End (or another post).",
+        "Rotate the post about Y to turn the rope run (yaw 90 = rope toward Roblox -Z).",
+        "The bbox is not centred on the post: use pivot_offset_to_base so the pivot sits at the post's base centre."
+      ],
+      "pivot_offset_to_base": [
+        -3.426,
+        -1.95,
+        -0.0
+      ],
+      "rope_span_studs": 8.0,
+      "next_post_offset_from_base": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 558,
+          "dims_blender_xyz": [
+            8.237,
+            1.384,
+            3.9
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 558,
+          "dims_blender_xyz": [
+            8.237,
+            1.384,
+            3.9
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 558,
+          "dims_blender_xyz": [
+            8.237,
+            1.384,
+            3.9
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "PierBorderPost_End",
+      "role": "zone border: last post of a run (no outgoing rope), e.g. both sides of the entrance gap",
+      "triangles": 386,
+      "budget": 1500,
+      "size_studs": [
+        1.384,
+        3.9,
+        1.384
+      ],
+      "files": {
+        "fbx": "PierBorderPost_End/PierBorderPost_End.fbx",
+        "obj": "PierBorderPost_End/PierBorderPost_End.obj",
+        "mtl": "PierBorderPost_End/PierBorderPost_End.mtl",
+        "glb": "PierBorderPost_End/PierBorderPost_End.glb"
+      },
+      "texture": "PierBorderPost_End/PierBorderPost_End_tex.png",
+      "texture_size": 512,
+      "texel_density_px_per_stud": 79.7,
+      "uv_coverage": 0.594,
+      "render": "renders/PierBorderPost_End.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.0,
+        1.95,
+        0.0
+      ],
+      "collision_fidelity_hint": "Box",
+      "notes": [
+        "Same post, same rope collar, no span."
+      ],
+      "pivot_offset_to_base": [
+        -0.0,
+        -1.95,
+        -0.0
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 386,
+          "dims_blender_xyz": [
+            1.384,
+            1.384,
+            3.9
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 386,
+          "dims_blender_xyz": [
+            1.384,
+            1.384,
+            3.9
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 386,
+          "dims_blender_xyz": [
+            1.384,
+            1.384,
+            3.9
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    },
+    {
+      "name": "LampPost",
+      "role": "warm harbour lamp, one row on each side of the zone (rule 41)",
+      "triangles": 662,
+      "budget": 1500,
+      "size_studs": [
+        1.7,
+        10.0,
+        1.7
+      ],
+      "files": {
+        "fbx": "LampPost/LampPost.fbx",
+        "obj": "LampPost/LampPost.obj",
+        "mtl": "LampPost/LampPost.mtl",
+        "glb": "LampPost/LampPost.glb"
+      },
+      "texture": "LampPost/LampPost_tex.png",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 119.1,
+      "uv_coverage": 0.696,
+      "render": "renders/LampPost.png",
+      "materials": 1,
+      "model_origin": "base centre on the ground (Blender origin); front = Roblox -Z",
+      "bbox_centre_from_origin": [
+        0.0,
+        5.0,
+        0.0
+      ],
+      "collision_fidelity_hint": "Hull",
+      "notes": [
+        "Limestone plinth, indigo pole, turquoise collars, lantern with painted warm glass.",
+        "The glass is painted, not emissive: put a PointLight (warm, e.g. 255,190,110) at light_spot_roblox_from_centre (MeshPart-local); optionally a small Neon part inside the lantern."
+      ],
+      "pivot_offset_to_base": [
+        -0.0,
+        -5.0,
+        -0.0
+      ],
+      "light_spot_roblox_from_base": [
+        0,
+        8.53,
+        0
+      ],
+      "light_spot_roblox_from_centre": [
+        0.0,
+        3.53,
+        0.0
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 662,
+          "dims_blender_xyz": [
+            1.7,
+            1.7,
+            10.0
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "obj": {
+          "tris": 662,
+          "dims_blender_xyz": [
+            1.7,
+            1.7,
+            10.0
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        },
+        "glb": {
+          "tris": 662,
+          "dims_blender_xyz": [
+            1.7,
+            1.7,
+            10.0
+          ],
+          "uv_overlap_faces": 0,
+          "texture_bound": true
+        }
+      }
+    }
+  ]
+}

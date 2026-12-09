@@ -1,0 +1,67 @@
+{
+  "name": "HangingLantern_Brass",
+  "pivot": "ceiling",
+  "tris": 826,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.413,
+    1.223,
+    3.955
+  ],
+  "target_dims_blender_xyz": [
+    1.5,
+    1.5,
+    4.0
+  ],
+  "dims_ratio": [
+    0.94,
+    0.82,
+    0.99
+  ],
+  "size_roblox_xyz": [
+    1.413,
+    3.955,
+    1.223
+  ],
+  "bbox_min_blender": [
+    -0.7063,
+    -0.6116,
+    -3.955
+  ],
+  "bbox_max_blender": [
+    0.7063,
+    0.6116,
+    0.0
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 46.9,
+  "atlas_texels": 33557,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 484,
+    "faces": 417,
+    "tris": 826,
+    "ngons": 3,
+    "non_manifold_edges": 132,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/HangingLantern_Brass.png",
+  "files": {
+    "fbx": "HangingLantern_Brass/HangingLantern_Brass.fbx",
+    "obj": "HangingLantern_Brass/HangingLantern_Brass.obj",
+    "glb": "HangingLantern_Brass/HangingLantern_Brass.glb"
+  },
+  "notes": "gold ceiling rose, 4 brass chain links, the same hexagonal lantern a little bigger",
+  "what": "Brass lantern on a short chain over the play zone (2 to 4 per room); zone 1 HangingLantern.",
+  "light_point_blender": [
+    0.0,
+    0.0,
+    -2.815
+  ]
+}
