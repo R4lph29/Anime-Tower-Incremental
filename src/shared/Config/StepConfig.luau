@@ -13,16 +13,24 @@ local Pricing = require("../Core/Pricing")
 -- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("./QuaisTuning")
 
+-- selene: allow(incorrect_standard_library_use)
+local HelionSands = require("../Core/HelionSands")
+
 local Stairs = QuaisTuning.Stairs
 
 local StepConfig = {}
 
---- Prix de la marche numéro n (1 = la première) : un nombre entier >= 1, avec
+--- Prix de la marche numéro n (1 = la première ; 89 et plus : la zone 2,
+--- HelionSands.stairCost, le prix que le serveur fait payer) : un nombre entier >= 1, avec
 --- au plus 3 chiffres significatifs (arrondi dans Pricing.stairCost).
 function StepConfig.price(n: number): number
 	-- m x 10^e d'un entier peut tomber un rien à côté (1.13 x 100) : on
 	-- reprend l'entier
-	return math.floor(BigNum.toNumber(Pricing.stairCost(n, Stairs.flights)) + 0.5)
+	-- zone 2's steps (89 and up) have their own flights (Zone2Tuning.Stairs)
+	local cost = if HelionSands.isZoneStair(n)
+		then HelionSands.stairCost(n)
+		else Pricing.stairCost(n, Stairs.flights)
+	return math.floor(BigNum.toNumber(cost) + 0.5)
 end
 
 --- 1500 -> "$1.5K", 1520 -> "$1.52K", 152000 -> "$152K". Trois chiffres

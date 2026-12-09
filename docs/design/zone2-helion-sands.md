@@ -6,9 +6,9 @@ Les chiffres viennent d'Économie : `docs/economy-loops.md` §4 à 7 et `src/sha
 Concepts : `ui/concepts/zone2/`. Référence de style : le concept des incubateurs du propriétaire, `docs/reference/zone2-incubators/01_concept_gpt.webp`.
 
 ## 1. L'histoire en une phrase
-Un royaume du soleil, bâti en grès doré, est tenu en secret par un contrebandier. Il cache ses trésors dans les sables et tient une salle de jeu au sommet de la tour. En montant, le joueur déterre ses coffres, puis finit par l'affronter.
+Un royaume du soleil, bâti en grès doré, est tenu par le Souverain des Dunes. Il cache ses trésors dans les sables et tient une salle de jeu au sommet de la tour. En montant, le joueur déterre ses coffres, puis finit par l'affronter.
 
-- Aucun nom, personnage ou lieu d'Alabasta ou de One Piece. On reprend seulement l'ambiance (désert, soleil, Égypte, méchant contrebandier).
+- Aucun nom, personnage ou lieu d'Alabasta ou de One Piece. On reprend seulement l'ambiance (désert, soleil, Égypte, souverain des sables).
 - La « salle de jeu » est un décor : des dés et des cartes dorés. **Aucun jeu d'argent**, aucune mise en Robux, aucune machine à sous.
 - Le texte du jeu est en anglais. Les noms ci-dessous en anglais sont des propositions.
 
@@ -85,7 +85,13 @@ Le concept `ui/concepts/zone2/04_room121_sun_stele.png` n'est plus utilisé. Pou
   - le comptoir du marchand, au fond ;
   - un grand tableau de stock avec le compte à rebours des 5 minutes ;
   - les objets exposés sur les étals, de Common à Mythic, avec la couleur de leur rareté.
-- **Le marchand** est un homme du contrebandier, en capuche, et il ne se bat pas. Le « marchand comme boss » reste à trancher par le propriétaire.
+- **Le marchand** (« The Hooded Trader ») est un homme en capuche qui ne se bat pas. Son modèle est `work/marchand/Desert_Merchant.glb` ; il n'est pas encore envoyé sur Roblox. Il se tient sur `MerchantSpot`, derrière le comptoir, face à la porte. L'animation de salut viendra plus tard.
+- **Comment on achète** (décision du 2026-12-09, pour le câblage) :
+  - on achète dans la fenêtre du marchand qui existe déjà (règle 96), ouverte par un ProximityPrompt « Trade » sur le marchand ;
+  - les 6 objets sont posés un par emplacement : 4 étals pour fortune, poussiere, flair et vent, et 2 présentoirs pour mirage et oasis, avec la couleur de leur rareté ;
+  - un objet en stock est visible sur son emplacement ; un objet absent du stock est caché sous une toile. Le joueur voit le stock d'un coup d'œil en entrant ;
+  - chaque étal a aussi un prompt « Trade » qui ouvre la même fenêtre ;
+  - le tableau du fond affiche le compte à rebours du stock (`CountdownSpot`).
 
 ### 4.5 Palier 143 : pas de salle
 La fenêtre sur les dunes (§3).
@@ -102,11 +108,27 @@ La fenêtre sur les dunes (§3).
 
 ### 4.8 Palier 176 : Boss et rebirth (« Sun Palace »)
 - **Boss** :
-  - la grande salle du contrebandier : une arène ronde sous un immense disque solaire en or ;
+  - la grande salle du Souverain : une arène ronde sous un immense disque solaire en or ;
   - sur les murs, des dés et des cartes dorés (son « jeu ») ;
   - des piles de pièces et un trône.
-  - Le boss reste à confirmer par le propriétaire : le contrebandier lui-même, ou le marchand démasqué ?
-- **Rebirth** : derrière le trône, un autel du soleil avec un portail de lumière. Le rebirth 2 coûte le prix de la marche 177.
+- **Le boss est le Souverain des Dunes** (« Dune Sovereign »), validé par le propriétaire le 2026-12-09. Modèle `rbxassetid://89903351185835` (`work/souverain/`), posé sur `BossSpot_Souverain`, face à la porte. Ses couleurs de peau et de cheveux sont perdues à l'import dans Studio : à corriger avant le câblage final.
+- **Le combat** est le même que celui du boss de la zone 1 : bouton Fight pour commencer, coups d'épée qui font l'argent par seconde, 3 vies, `touchChance`, et les chiffres de `Zone2Tuning.Boss`.
+- **Ses attaques** viennent de `work/souverain/attacks.json` (24 images/s). Elles tournent dans cet ordre :
+  1. `lame_des_dunes` : un cône de rayon 14 et de 50° de demi-angle, pointé sur le joueur.
+  2. `sables_mouvants` : 3 cercles de rayon 3,6, l'un après l'autre.
+  3. `plongee` : il passe sous le sable, un cercle de rayon 5 suit le joueur puis se fige, et il ressort au centre.
+  4. `oeil_du_cyclone` : un anneau de 6,5 à 25,5 autour de lui. Le seul endroit sûr est près de lui.
+
+  `plongee` enchaîne sur `oeil_du_cyclone` sans marche entre les deux. Entre les autres attaques, il marche lentement et garde ses distances. Les zones gardent les tailles du fichier, sans les 30 % de plus de Ronce : l'anneau x1,3 ferait 33 studs et dépasserait l'arène, qui a un rayon de 32.
+- **Rebirth** (règle 67, comme en zone 1) :
+  - avant la victoire, un voile de lumière ferme l'abside du trône ; battre le boss l'ouvre ;
+  - le rebirth se fait avec un bouton payant sur un panneau à `RebirthSpot`, jamais en marchant dans le portail : un rebirth ne se fait pas par accident ;
+  - à côté, le tableau récapitulatif (liste d'Économie, `docs/reference/rules-inbox/economie.md`) :
+    - **You lose** : tout ce qui vient des zones 1 et 2 : argent, marches, améliorations, jetons, trouvailles des 3 salles de coffres, les 2 arbres, reliques, incubateurs, marchand, chance et vitesse des titres ;
+    - **You keep** : les titres possédés et les améliorations spéciales. Avec « Keep Zone 1 », toute la zone 1 est gardée sauf l'argent, y compris la chance et la vitesse de la salle des titres, qui repartent à zéro sans cet achat (précision du propriétaire, 2026-12-09) ;
+    - **You gain** : argent x10, caisses x3, reliques x3 ;
+  - le rebirth 2 coûte le prix de la marche 177 (`Zone2Tuning.Rebirth.price`) ;
+  - le portail de lumière derrière l'autel s'allume après le rebirth 2. Tant que la zone 3 n'existe pas, il affiche « Zone 3 - Coming soon » et ne téléporte nulle part.
 
 ## 5. Les objets à modéliser (Blender)
 Ils sont simples, massifs et propres, comme les objets des Quais, et ont des zones de couleur nettes.
@@ -155,5 +177,27 @@ Elles sont réglées pour Studio : plus claires et moins saturées que la cible 
 4. Spec de construction (formes et tailles des salles) pour HUD et Gameloop.
 
 ## 8. Décisions qui attendent le propriétaire
-- Le boss : le contrebandier, ou le marchand démasqué.
 - Les couleurs des marches de la zone 2 (§3).
+
+## 9. Les noms du jeu (anglais) et les points de jeu des salles
+Décisions du 2026-12-09 pour le câblage. Les ids sont ceux de `Zone2Tuning`.
+
+**Salles** : 99 Sand Vault, 110 Sandstorm Incubators, 132 Caravan Bazaar, 154 Sunken Tomb, 165 Sun Observatory, 176 Sun Palace.
+
+**Coffres des sables (99)** (titre du coffre : « Sand Chest ») : sable Sand Grain, tesson Pottery Shard, scarabee Scarab, dent Jackal Fang, amulette Amulet, masque Gold Mask, sceptre Sun Sceptre, urne Canopic Urn, carte Star Map, oeil Eye of Helion.
+
+**Coffres profonds (154)** (titre du coffre : « Tomb Chest ») : os Old Bone, jarre Clay Jar, lame Bronze Blade, talisman Talisman, couronne Sunken Crown, idole Idol, sarcophage Sarcophagus, joyau Desert Jewel, astrolabe Astrolabe, coeur Heart of the Dunes.
+
+Ces noms sont ceux de HUD (QuaisText), validés par Game design le 2026-12-09.
+
+**Incubateurs (110)** : le tableau s'appelle « Incubator Upgrades ». Ses 3 améliorations sont value Relic Value, speed Storm Speed, money Money Boost.
+
+**Améliorations spéciales (165)** : garderZone1 Keep Zone 1, ramassage Auto Pickup, grandBoost Grand Boost.
+
+**Marchand (132)** : fortune Lucky Coin, poussiere Relic Dust, flair Treasure Nose, vent Desert Wind, mirage Mirage Lens, oasis Oasis Spring.
+
+**Où sont les points de jeu** (repères posés dans Studio, `work/zone2_studio/rooms_layout.json`) :
+- 99 et 154 : le registre des objets est sur la stèle « Registre » au bord de la fouille. Le coffre flottant est sur le repère « Coffre flottant », au-dessus du centre du carré de frappe, comme en zone 1 ; dans le caveau 154, il luit en violet.
+- 110 : le tableau des améliorations est au fond, face à l'entrée (along 83,5, 16 x 7).
+- 132 : MerchantSpot, CountdownSpot et les 6 emplacements d'objets (§4.4).
+- 176 : BossSpot_Souverain, RebirthSpot (le panneau du bouton) et le portail derrière l'autel (§4.8).

@@ -29,16 +29,26 @@
 -- each wall or hanging lantern's glass lives in Workspace.Quais.Lanterns.
 --
 -- No staircase and no SpawnLocation: the stairs are the tower's own (drawn by
--- the place's scripts) and the place keeps its spawn. Every
+-- the place's scripts) and the place keeps its spawn. Zone 2's steps (89 to
+-- 176) wait in ServerStorage.Zone2_Stairs_Helion: at start, before any
+-- client reads the staircase, they join ReplicatedStorage.StairParts for this
+-- run (openZone2Stairs; the place is not changed). The observatory of zone 2
+-- (landing 165) gets one prompt part per special upgrade, on its button of
+-- the map table (Workspace.Quais.Speciales, QuaisWorld.specialButton). Every
 -- instance made here lives under Workspace.Quais, the door touch parts on the
 -- landings included: nothing is edited in, or parented to, the user's models.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local InsertService = game:GetService("InsertService")
 local Workspace = game:GetService("Workspace")
 
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
+local HelionSands = require(ReplicatedStorage.Shared.Core.HelionSands)
+local Bazaar = require(ReplicatedStorage.Shared.Core.Bazaar)
+local Zone2WorldLayout = require(ReplicatedStorage.Shared.Config.Zone2WorldLayout)
 local ArbreLayout = require(ReplicatedStorage.Shared.Config.ArbreLayout)
 
 type Box = QuaisWorld.Box
@@ -169,19 +179,11 @@ local function markingPart(parent: Instance, name: string, b: Box, rgb: { number
 	return part
 end
 
--- The den's placeholders: the strike square's marking and border on the floor,
--- the floating chest's anchor (an invisible part the client hangs the chest
--- on) and the loot board's support (an invisible board the client draws on).
-local function buildDen(folder: Folder)
-	-- A Model, not a Folder: StreamingEnabled would otherwise keep these parts
-	-- away from a player 5000 studs off. Persistent sends them at join and never
-	-- streams them out (the client waits for them, and the SurfaceGui adornee stays).
-	local den = Instance.new("Model")
-	den.Name = "Den"
-	den.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-	den.Parent = folder
-	local square = QuaisWorld.strikeSquare("den")
-	local along = QuaisWorld.strikeSquareAlong("den")
+-- The strike square of chest room `id` on its floor: a marking and its
+-- border, square with the floor tiles (the den's, and zone 2's chest rooms).
+local function buildStrikeSquare(parent: Instance, id: string)
+	local square = QuaisWorld.strikeSquare(id)
+	local along = QuaisWorld.strikeSquareAlong(id)
 	if square and along then
 		local size = Look.squareBorder
 		local floorY = square.center.y - square.size.y / 2
@@ -200,7 +202,7 @@ local function buildDen(folder: Folder)
 			d: number,
 			rgb: { number }
 		)
-			local part = markingPart(den, name, {
+			local part = markingPart(parent, name, {
 				center = { x = 0, y = 0, z = 0 },
 				size = { x = d, y = Look.squareThickness, z = w },
 			}, rgb)
@@ -226,6 +228,20 @@ local function buildDen(folder: Folder)
 			Look.squareBorderColor
 		)
 	end
+end
+
+-- The den's placeholders: the strike square's marking and border on the floor,
+-- the floating chest's anchor (an invisible part the client hangs the chest
+-- on) and the loot board's support (an invisible board the client draws on).
+local function buildDen(folder: Folder)
+	-- A Model, not a Folder: StreamingEnabled would otherwise keep these parts
+	-- away from a player 5000 studs off. Persistent sends them at join and never
+	-- streams them out (the client waits for them, and the SurfaceGui adornee stays).
+	local den = Instance.new("Model")
+	den.Name = "Den"
+	den.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	den.Parent = folder
+	buildStrikeSquare(den, "den")
 	local chest = QuaisWorld.chestCenter("den")
 	if chest then
 		doorPart(den, "ChestAnchor", {
@@ -242,6 +258,41 @@ local function buildDen(folder: Folder)
 			part.Name = name
 			part.Transparency = 1
 			part.CanQuery = false
+		end
+	end
+end
+
+-- Zone 2's placeholders, in Workspace.Quais.Zone2 (Persistent, as the
+-- den's): the strike squares of the two chest rooms (sables, profonds), the
+-- anchors of their floating chests (`ChestAnchor_<room>`) and the supports
+-- the client draws each room's page on (`BoardSupport_<room>`: the finds'
+-- registers of 99 and 154, the incubators' upgrade board of 110; they keep
+-- CanQuery for the board's buttons).
+local function buildZone2(folder: Folder)
+	local zone2 = Instance.new("Model")
+	zone2.Name = "Zone2"
+	zone2.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	zone2.Parent = folder
+	for _, id in { "sables", "profonds" } do
+		buildStrikeSquare(zone2, id)
+		local chest = QuaisWorld.chestCenter(id)
+		if chest then
+			doorPart(zone2, `ChestAnchor_{id}`, {
+				center = chest,
+				size = {
+					x = Look.chestAnchorSize,
+					y = Look.chestAnchorSize,
+					z = Look.chestAnchorSize,
+				},
+			})
+		end
+	end
+	for _, id in { "sables", "profonds", "incubateurs" } do
+		local board = QuaisWorld.board(id)
+		if board then
+			local part = signPart(zone2, id, board)
+			part.Name = `BoardSupport_{id}`
+			part.Transparency = 1
 		end
 	end
 end
@@ -436,7 +487,12 @@ local function build(): Folder
 	doors.Parent = folder
 	-- each room's door: walking into it buys it, then the player walks
 	-- through; the door itself is drawn by each client
-	for _, room in QuaisWorld.rooms() do
+	local doorRooms = table.clone(QuaisWorld.rooms())
+	-- zone 2's doors too (Helion Sands): the same touch, once the room is built
+	for _, room in QuaisWorld.zone2Rooms() do
+		table.insert(doorRooms, room)
+	end
+	for _, room in doorRooms do
 		local touch = QuaisWorld.doorTouch(room.id)
 		if touch then
 			local id = room.id
@@ -544,8 +600,218 @@ local function build(): Folder
 	return folder
 end
 
+-- Zone 2's steps join the staircase the clients draw. Each step of
+-- ServerStorage.Zone2_Stairs_Helion is a model "Marche_089" .. "Marche_176"
+-- (its Idx attribute, or the number of its name, which then becomes its
+-- Idx); one whose Idx StairParts already holds stays put. Anything else
+-- moves only with a Need attribute (a landing piece drawn from that step
+-- on): without one the client would draw it from the start. Runs once.
+local function openZone2Stairs()
+	local source = ServerStorage:FindFirstChild("Zone2_Stairs_Helion")
+	local stairs = ReplicatedStorage:FindFirstChild("StairParts")
+	if source == nil or stairs == nil then
+		warn(
+			"[Quais] ServerStorage.Zone2_Stairs_Helion or ReplicatedStorage.StairParts is missing: zone 2 has no steps"
+		)
+		return
+	end
+	local taken: { [number]: boolean } = {}
+	for _, item in stairs:GetChildren() do
+		local idx = item:GetAttribute("Idx")
+		if type(idx) == "number" then
+			taken[idx] = true
+		end
+	end
+	local moved, skipped = 0, 0
+	for _, item in source:GetChildren() do
+		local idx = item:GetAttribute("Idx")
+		if type(idx) ~= "number" then
+			idx = tonumber(string.match(item.Name, "^Marche_(%d+)$"))
+		end
+		if
+			type(idx) == "number"
+			and idx >= HelionSands.FIRST_STAIR
+			and idx <= HelionSands.LAST_STAIR
+		then
+			if taken[idx] then
+				skipped += 1
+			else
+				item:SetAttribute("Idx", idx)
+				item.Parent = stairs
+				taken[idx] = true
+				moved += 1
+			end
+		elseif type(item:GetAttribute("Need")) == "number" then
+			item.Parent = stairs
+			moved += 1
+		else
+			skipped += 1
+		end
+	end
+	for index = HelionSands.FIRST_STAIR, HelionSands.LAST_STAIR do
+		if not taken[index] then
+			warn(
+				`[Quais] zone 2 step {index} is missing: the staircase the client draws stops before it`
+			)
+			break
+		end
+	end
+	if skipped > 0 then
+		warn(
+			`[Quais] {skipped} items of Zone2_Stairs_Helion left in ServerStorage (no step number, no Need)`
+		)
+	end
+	print(`[Quais] zone 2 stairs: {moved} items joined StairParts`)
+end
+
+-- The words of the observatory's prompts (game text is English).
+local SPECIAL_TEXT: { [string]: string } = {
+	garderZone1 = "Keep Zone 1",
+	ramassage = "Auto Pickup",
+	grandBoost = "Grand Boost",
+}
+
+-- One invisible prompt part per special upgrade, on its button of the map
+-- table (landing 165): Triggered buys the next level (the session checks
+-- the room and the money).
+local function buildSpecials(folder: Folder)
+	local specials = Instance.new("Folder")
+	specials.Name = "Speciales"
+	specials.Parent = folder
+	for _, key in HelionSands.SPECIALS do
+		local at = QuaisWorld.specialButton(key)
+		if at then
+			local part = Instance.new("Part")
+			part.Name = `Speciale_{key}`
+			part.Anchored = true
+			part.CanCollide = false
+			part.CanTouch = false
+			part.CanQuery = false
+			part.Transparency = 1
+			part.Size = Vector3.new(1, 1, 1)
+			part.CFrame = CFrame.new(at.x, at.y, at.z)
+			part:SetAttribute("Speciale", key)
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.ActionText = "Buy"
+			prompt.ObjectText = SPECIAL_TEXT[key] or key
+			prompt.HoldDuration = 0
+			prompt.MaxActivationDistance = 8
+			prompt.RequiresLineOfSight = false
+			prompt.Parent = part
+			prompt.Triggered:Connect(function(player: Player)
+				Knit.GetService("QuaisService"):BuySpecialFor(player, key)
+			end)
+			part.Parent = specials
+		end
+	end
+end
+
+-- An invisible anchored part holding a "Trade" prompt: Triggered on the
+-- client opens the merchant's window (the attribute Bazaar names the item,
+-- "" for the merchant himself); nothing happens on the server.
+local function tradePrompt(parent: Instance, name: string, at: Pos, item: string)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanTouch = false
+	part.CanQuery = false
+	part.Transparency = 1
+	part.Size = Vector3.new(1, 1, 1)
+	part.CFrame = CFrame.new(at.x, at.y, at.z)
+	part:SetAttribute("Bazaar", item)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "Trade"
+	prompt.ActionText = "Trade"
+	prompt.ObjectText = if item == "" then "Merchant" else ""
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt:SetAttribute("Bazaar", item)
+	prompt.Parent = part
+	part.Parent = parent
+end
+
+-- The Desert Merchant on his spot (landing 132), facing his door: the model
+-- of ReplicatedStorage.HelionProps whose AssetId is his (or named
+-- DesertMerchant), else loaded from Roblox. Anchored, nothing collides.
+local function placeMerchant(parent: Instance)
+	local id = (Zone2WorldLayout.rooms :: any).marchand.merchantModel
+	local source: Instance? = nil
+	local props = ReplicatedStorage:FindFirstChild("HelionProps")
+	if props then
+		for _, child in props:GetChildren() do
+			if child:GetAttribute("AssetId") == id or child.Name == "DesertMerchant" then
+				source = child
+				break
+			end
+		end
+	end
+	local model: Model? = nil
+	if source and source:IsA("Model") then
+		model = source:Clone()
+	else
+		local ok, loaded = pcall(function()
+			return InsertService:LoadAsset(id)
+		end)
+		if ok and loaded then
+			model = loaded:FindFirstChildWhichIsA("Model") or loaded
+		else
+			warn(`[Quais] the Desert Merchant (asset {id}) could not be loaded: {loaded}`)
+		end
+	end
+	local spot = QuaisWorld.zone2Spot("merchant")
+	if model == nil or spot == nil then
+		return
+	end
+	model.Name = "DesertMerchant"
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+		end
+	end
+	local facing = QuaisWorld.merchantFacing()
+	local at = Vector3.new(spot.x, spot.y, spot.z)
+	-- his feet on the spot: the box's bottom on the floor
+	local box, size = model:GetBoundingBox()
+	local lift = model:GetPivot().Position.Y - (box.Position.Y - size.Y / 2)
+	local base = at + Vector3.new(0, lift, 0)
+	model:PivotTo(CFrame.lookAt(base, base + Vector3.new(facing.x, 0, facing.z)))
+	model.Parent = parent
+end
+
+-- The bazaar (landing 132): the merchant and a "Trade" prompt on him and on
+-- each item's stall.
+local function buildBazaar(folder: Folder)
+	local bazaar = Instance.new("Model")
+	bazaar.Name = "Bazaar"
+	bazaar.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	bazaar.Parent = folder
+	local spot = QuaisWorld.zone2Spot("merchant")
+	if spot then
+		tradePrompt(bazaar, "Trade_merchant", { x = spot.x, y = spot.y + 4, z = spot.z }, "")
+	end
+	for _, item in Bazaar.ITEMS do
+		local at = QuaisWorld.bazaarStall(item.id)
+		if at then
+			tradePrompt(bazaar, `Trade_{item.id}`, at, item.id)
+		end
+	end
+	task.spawn(placeMerchant, bazaar)
+end
+
+function QuaisWorldService:KnitInit()
+	-- before KnitStart, so the fall rule (QuaisService) and the clients'
+	-- staircase read the full stairs
+	openZone2Stairs()
+end
+
 function QuaisWorldService:KnitStart()
-	build()
+	local folder = build()
+	buildSpecials(folder)
+	buildZone2(folder)
+	buildBazaar(folder)
 end
 
 --- Where the character's root part is, as a plain { x, y, z }; nil without a

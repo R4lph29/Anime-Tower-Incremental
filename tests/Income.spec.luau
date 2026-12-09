@@ -4,6 +4,7 @@ local Income = require("../src/shared/Core/Income")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local BossReference = require("../src/shared/Core/BossReference")
 local Chests = require("../src/shared/Core/Chests")
+local Incubators = require("../src/shared/Core/Incubators")
 
 local function newState(): Income.PlayerQuaisState
 	return {
@@ -49,6 +50,18 @@ local function withJetonsTitle(body: () -> ())
 end
 
 return {
+	["zone 2's incubators multiply the money, and zone 1 is untouched without them"] = function()
+		local plain = newState()
+		local base = num(Income.perSecond(plain, nil))
+		local state = newState()
+		local inc = Incubators.new()
+		inc.levels.money = 5
+		state.incubators = inc
+		state.sables = { counts = {}, shiny = {} }
+		assert(close(num(Income.perSecond(state, nil)), base * Incubators.moneyMultiplier(inc)))
+		assert(close(num(Income.perSecond(newState(), nil)), base))
+	end,
+
 	["multipliers multiply"] = function()
 		assert(Income.multiplier({ 2, 3 }) == 6)
 	end,

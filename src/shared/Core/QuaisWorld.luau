@@ -20,6 +20,9 @@ local QuaisRequests = require("./QuaisRequests")
 local QuaisWorldLayout = require("../Config/QuaisWorldLayout")
 
 -- selene: allow(incorrect_standard_library_use)
+local Zone2WorldLayout = require("../Config/Zone2WorldLayout")
+
+-- selene: allow(incorrect_standard_library_use)
 local ArbreLayout = require("../Config/ArbreLayout")
 -- selene: allow(incorrect_standard_library_use)
 local Caisses = require("./Caisses")
@@ -401,6 +404,226 @@ for id, b in L.boards :: any do
 	})
 end
 
+-- Zone 2 (Helion Sands) ------------------------------------------------------------
+-- Its rooms are described in their own frame (Zone2WorldLayout): origin the
+-- middle of the door's sill on the room's floor, `along` into the room,
+-- `across` to the right of a player walking in. They are kept apart from
+-- `rooms` (zone 1's six, which the world service and the views walk), but
+-- roomAt, landing, door, doorTouch, roomEntry and strikeSquareAt know them.
+
+type Frame = { origin: Pos, along: Pos, across: Pos }
+
+local Z2 = Zone2WorldLayout
+local zone2Rooms: { Room } = {}
+
+-- the annex of the zone 2 tree: a box turned as E05, tested in its own frame
+-- (along into it, across to the left of a player walking in)
+local ANNEX = (Z2 :: any).treeAnnex
+local tree2Tiles: { [string]: Box } = {}
+for id, c in ANNEX.centres do
+	tree2Tiles[id] = box(
+		pos(c.x, c.y + ANNEX.plateHeight / 2, c.z),
+		pos(ANNEX.plateSize, ANNEX.plateHeight, ANNEX.plateSize)
+	)
+end
+
+local function inAnnex(p: Pos): boolean
+	local o, a = ANNEX.origin, ANNEX.along
+	local dx, dz = p.x - o.x, p.z - o.z
+	local along = dx * a.x + dz * a.z
+	local across = dx * a.z - dz * a.x
+	return along >= ANNEX.alongRange[1]
+		and along <= ANNEX.alongRange[2]
+		and across >= ANNEX.acrossRange[1]
+		and across <= ANNEX.acrossRange[2]
+		and p.y >= o.y - 1
+		and p.y <= o.y + ANNEX.height
+end
+local frames: { [string]: Frame } = {}
+-- a room's box in its own frame: along 0 .. depth, across acrossMin ..
+-- acrossMax, y floor .. height
+type Bounds = { depth: number, acrossMin: number, acrossMax: number, floor: number, height: number }
+local zone2Sizes: { [string]: Bounds } = {}
+
+-- A place { along, across, y } of a room's frame, in the world.
+local function toWorld(f: Frame, along: number, across: number, y: number): Pos
+	return pos(
+		f.origin.x + f.along.x * along + f.across.x * across,
+		f.origin.y + y,
+		f.origin.z + f.along.z * along + f.across.z * across
+	)
+end
+
+-- A world position in a room's frame: along, across, height above the floor.
+local function toLocal(f: Frame, p: Pos): (number, number, number)
+	local dx, dz = p.x - f.origin.x, p.z - f.origin.z
+	return dx * f.along.x + dz * f.along.z, dx * f.across.x + dz * f.across.z, p.y - f.origin.y
+end
+
+for _, id in QuaisRequests.ZONE2_ROOMS do
+	local r = (Z2.rooms :: any)[id]
+	assert(r, `Zone2WorldLayout.rooms has no {id}`)
+	local fx, fz = r.facing.x, r.facing.z
+	local length = math.sqrt(fx * fx + fz * fz)
+	fx, fz = fx / length, fz / length
+	-- into the room is minus the facing; right of a player walking in is
+	-- along x up: (-along.z, 0, along.x)
+	local along = pos(-fx, 0, -fz)
+	local across = pos(fz, 0, -fx)
+	local floorY = r.doorCenter.y - Z2.door.height / 2
+	local frame: Frame = table.freeze({
+		origin = pos(r.doorCenter.x, floorY, r.doorCenter.z),
+		along = along,
+		across = across,
+	})
+	frames[id] = frame
+	local bounds: Bounds = {
+		depth = r.depth,
+		acrossMin = r.acrossMin or -r.width / 2,
+		acrossMax = r.acrossMax or r.width / 2,
+		floor = r.floor or 0,
+		height = r.height,
+	}
+	zone2Sizes[id] = bounds
+	-- the world box that holds the room (the room is turned a little with
+	-- the tower: the box is a hair larger than the room)
+	local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+	for _, corner in
+		{
+			{ 0, bounds.acrossMin },
+			{ 0, bounds.acrossMax },
+			{ 1, bounds.acrossMin },
+			{ 1, bounds.acrossMax },
+		}
+	do
+		local c = toWorld(frame, corner[1] * r.depth, corner[2], 0)
+		minX, maxX = math.min(minX, c.x), math.max(maxX, c.x)
+		minZ, maxZ = math.min(minZ, c.z), math.max(maxZ, c.z)
+	end
+	local tall = bounds.height - bounds.floor
+	local room: Room = table.freeze({
+		id = id,
+		name = r.name,
+		center = pos((minX + maxX) / 2, floorY + bounds.floor + tall / 2, (minZ + maxZ) / 2),
+		size = pos(maxX - minX, tall, maxZ - minZ),
+		floorY = floorY,
+		real = true,
+	})
+	table.insert(zone2Rooms, room)
+	roomById[id] = room
+	landings[id] = toWorld(frame, -Z2.landingOffset, 0, STAND)
+	entries[id] = toWorld(frame, r.entryInset, 0, STAND)
+	local doorFacing = pos(fx, 0, fz)
+	doors[id] = table.freeze({
+		center = pos(r.doorCenter.x, r.doorCenter.y, r.doorCenter.z),
+		facing = doorFacing,
+		width = Z2.door.width,
+		height = Z2.door.height,
+		solid = false,
+	})
+	local half = DOORS.touchDepth / 2
+	doorTouches[id] = table.freeze({
+		center = pos(
+			r.doorCenter.x + fx * half,
+			floorY + DOORS.touchHeight / 2,
+			r.doorCenter.z + fz * half
+		),
+		size = pos(Z2.door.width, DOORS.touchHeight, DOORS.touchDepth),
+		facing = doorFacing,
+	})
+	local b = r.board
+	if b then
+		local c = toWorld(frame, b.center.along, b.center.across, b.center.y)
+		local fxw = along.x * b.faces.along + across.x * b.faces.across
+		local fzw = along.z * b.faces.along + across.z * b.faces.across
+		local n = math.sqrt(fxw * fxw + fzw * fzw)
+		boards[id] = table.freeze({
+			center = c,
+			size = pos(b.size.w, b.size.h, 0.2),
+			facing = pos(fxw / n, 0, fzw / n),
+		})
+	end
+	if r.chest then
+		chests[id] = toWorld(frame, r.chest.along, r.chest.across, r.chest.y)
+	end
+	local sq = r.strikeSquare
+	if sq then
+		strikeSquares[id] = box(
+			toWorld(frame, sq.center.along, sq.center.across, sq.center.y),
+			pos(sq.size.along, sq.size.y, sq.size.across)
+		)
+		strikeAlong[id] = along
+	end
+end
+table.freeze(zone2Rooms)
+
+-- The incubators' plates (rule 133), in their room's frame.
+local INCUBATORS = (Z2.rooms :: any).incubateurs
+local plateCenters: { Pos } = {}
+for _, p in INCUBATORS.plates do
+	table.insert(plateCenters, toWorld(frames.incubateurs, p.along, p.across, p.y))
+end
+table.freeze(plateCenters)
+-- the machines' feet, one per plate (the client hangs each one's label)
+local machineFeet: { Pos } = {}
+for _, m in INCUBATORS.machines do
+	table.insert(machineFeet, toWorld(frames.incubateurs, m.along, m.across, m.y))
+end
+table.freeze(machineFeet)
+
+-- Whether `p` is inside zone 2 room `id` (its own frame, so the turn of the
+-- tower does not let the room's box spill over its walls).
+local function inZone2Room(id: string, p: Pos): boolean
+	local along, across, y = toLocal(frames[id], p)
+	local b = zone2Sizes[id]
+	return along >= 0
+		and along <= b.depth
+		and across >= b.acrossMin
+		and across <= b.acrossMax
+		and y >= b.floor
+		and y <= b.height
+end
+
+-- The spots of zone 2's upper rooms, in the world: the observatory's three
+-- buttons (special key -> place), the merchant's and the boss's spots, the
+-- rebirth spot and the portal behind the throne.
+local function spot(id: string, l: any): Pos
+	return toWorld(frames[id], l.along, l.across, l.y)
+end
+local SPECIAL_ROOM = (Z2.rooms :: any).speciales
+local specialButtons: { [string]: Pos } = {}
+for key, l in SPECIAL_ROOM.buttons do
+	specialButtons[key] = spot("speciales", l)
+end
+table.freeze(specialButtons)
+local PALAIS = (Z2.rooms :: any).palais
+local MARCHAND = (Z2.rooms :: any).marchand
+-- the Sovereign's arena (landing 176), on the palace's floor
+local PALAIS_ARENA = PALAIS.arena
+local palaisArena = table.freeze({
+	center = spot(
+		"palais",
+		{ along = PALAIS_ARENA.center.along, across = PALAIS_ARENA.center.across, y = 0 }
+	),
+	radius = PALAIS_ARENA.radius,
+	exit = spot(
+		"palais",
+		{ along = PALAIS_ARENA.exit.along, across = PALAIS_ARENA.exit.across, y = STAND }
+	),
+})
+local bazaarStalls: { [string]: Pos } = {}
+for id, l in MARCHAND.stalls do
+	bazaarStalls[id] = spot("marchand", l)
+end
+table.freeze(bazaarStalls)
+local zone2Spots: { [string]: Pos } = table.freeze({
+	merchant = spot("marchand", MARCHAND.merchantSpot),
+	countdown = spot("marchand", MARCHAND.countdownSpot),
+	boss = spot("palais", PALAIS.bossSpot),
+	rebirth = spot("palais", PALAIS.rebirthSpot),
+	portal = spot("palais", PALAIS.portalCenter),
+})
+
 local function byRoom<T>(map: { [string]: T }, id: any): T?
 	if type(id) ~= "string" then
 		return nil
@@ -479,6 +702,159 @@ function QuaisWorld.roomAt(p: any): Room?
 	for _, room in rooms do
 		if contains(room, p) then
 			return room
+		end
+	end
+	for _, room in zone2Rooms do
+		if inZone2Room(room.id, p) then
+			return room
+		end
+	end
+	-- the annex of the tree of zone 2 is part of the tree room
+	if inAnnex(p) then
+		return roomById.arbre
+	end
+	return nil
+end
+
+--- Whether `p` stands in the annex of the zone 2 tree (behind E05).
+function QuaisWorld.inTreeAnnex(p: any): boolean
+	return isPos(p) and inAnnex(p)
+end
+
+--- The plate of zone 2 tree node `id` (its box on the annex's floor), or nil.
+function QuaisWorld.tree2Tile(id: any): Box?
+	if type(id) ~= "string" then
+		return nil
+	end
+	return tree2Tiles[id]
+end
+
+--- Whether the plates of the zone 2 tree are measured in Studio (they are
+--- then bought standing on them).
+function QuaisWorld.tree2Measured(): boolean
+	return ANNEX.measured == true
+end
+
+--- The incubators' feet (landing 110), machine 1 to 6, on the floor: the
+--- client hangs each one's label (tornado, ready, price of a locked one).
+function QuaisWorld.machines(): { Pos }
+	return machineFeet
+end
+
+--- The world place of special upgrade `key`'s button on the observatory's
+--- map table (landing 165); nil for anything else.
+function QuaisWorld.specialButton(key: any): Pos?
+	return byRoom(specialButtons, key)
+end
+
+--- A spot of zone 2's upper rooms: "merchant", "countdown" (landing 132),
+--- "boss", "rebirth", "portal" (landing 176); nil for anything else.
+function QuaisWorld.zone2Spot(name: any): Pos?
+	return byRoom(zone2Spots, name)
+end
+
+--- The spot of merchant item `id` in the bazaar (landing 132): its stall
+--- or stand, where its "Trade" prompt stands; nil for anything else.
+function QuaisWorld.bazaarStall(id: any): Pos?
+	return byRoom(bazaarStalls, id)
+end
+
+--- Which way the merchant faces (towards his door), on the floor.
+function QuaisWorld.merchantFacing(): Pos
+	local f = frames.marchand
+	return pos(-f.along.x, 0, -f.along.z)
+end
+
+--- The Dune Sovereign's arena (landing 176): `center` on the palace's floor,
+--- `radius` its wall's inner face, `exit` where a lost fight puts the
+--- character (the vestibule, standing).
+function QuaisWorld.palaisArena(): { center: Pos, radius: number, exit: Pos }
+	return palaisArena
+end
+
+local function palaisDistance(p: any): number?
+	if
+		type(p) ~= "table"
+		or type(p.x) ~= "number"
+		or type(p.z) ~= "number"
+		or p.x ~= p.x
+		or p.z ~= p.z
+	then
+		return nil
+	end
+	local dx, dz = p.x - palaisArena.center.x, p.z - palaisArena.center.z
+	return math.sqrt(dx * dx + dz * dz)
+end
+
+--- Whether `p` stands in the throne's apse of the Sovereign's palace (behind
+--- his arena, where the rebirth 2 panel and the portal are).
+function QuaisWorld.inPalaisApse(p: any): boolean
+	if
+		type(p) ~= "table"
+		or type(p.x) ~= "number"
+		or type(p.z) ~= "number"
+		or type(p.y) ~= "number"
+	then
+		return false
+	end
+	if not inZone2Room("palais", p) then
+		return false
+	end
+	local along = toLocal(frames.palais, p)
+	return along >= PALAIS.apseFrom
+end
+
+--- Whether `p` stands in the Sovereign's arena, `inset` inside its wall.
+function QuaisWorld.inPalaisArena(p: any, inset: number?): boolean
+	local d = palaisDistance(p)
+	local room = QuaisWorld.roomAt(p)
+	return d ~= nil
+		and room ~= nil
+		and room.id == "palais"
+		and d <= palaisArena.radius - (inset or 0)
+end
+
+--- Where to put a character at `p` back into the Sovereign's arena during
+--- his fight (as confineToArena); nil while it is far enough inside.
+function QuaisWorld.confineToPalaisArena(p: any): Pos?
+	local d = palaisDistance(p)
+	local limit = palaisArena.radius - PALAIS_ARENA.playerMargin
+	if d == nil or d <= limit then
+		return nil
+	end
+	local k = (limit - 0.5) / d
+	local c = palaisArena.center
+	return pos(c.x + (p.x - c.x) * k, p.y, c.z + (p.z - c.z) * k)
+end
+
+--- The rooms of zone 2 the game knows (QuaisRequests.ZONE2_ROOMS), each
+--- placed in its own frame (Zone2WorldLayout: targets until measured).
+function QuaisWorld.zone2Rooms(): { Room }
+	return zone2Rooms
+end
+
+--- The centres of the incubators' plates, machine 1 to 6, on the floor.
+function QuaisWorld.plates(): { Pos }
+	return plateCenters
+end
+
+--- The radius and the height of a plate's touch volume (a cylinder over it).
+function QuaisWorld.plateSize(): (number, number)
+	return INCUBATORS.plateRadius, INCUBATORS.plateHeight
+end
+
+--- The incubator whose plate `p` stands on (within its radius, at most its
+--- height above it), or nil: off every plate, a broken position.
+function QuaisWorld.plateAt(p: any): number?
+	if not isPos(p) then
+		return nil
+	end
+	local radius, height = INCUBATORS.plateRadius, INCUBATORS.plateHeight
+	for i, c in plateCenters do
+		local dx, dz = p.x - c.x, p.z - c.z
+		local up = p.y - c.y
+		if dx * dx + dz * dz <= radius * radius and up >= 0 and up <= height then
+			return i
 		end
 	end
 	return nil

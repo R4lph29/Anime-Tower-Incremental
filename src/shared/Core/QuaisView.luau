@@ -54,6 +54,9 @@ local DenUpgrades = require("./DenUpgrades")
 -- selene: allow(incorrect_standard_library_use)
 local ChestBoard = require("./ChestBoard")
 
+-- selene: allow(incorrect_standard_library_use)
+local HelionSands = require("./HelionSands")
+
 type BigNum = BigNum.BigNum
 
 export type RowState = "buy" | "maxed" | "poor" | "locked" | "info"
@@ -210,6 +213,7 @@ export type RouletteView = {
 }
 
 local ROOMS = QuaisRequests.ROOMS
+local ZONE2 = "citernes" -- WorldConfig's id of zone 2 (Helion Sands)
 local SLOTS = QuaisTuning.Titres.maxEquipped
 local EPS = 1e-9
 local T = QuaisText
@@ -967,6 +971,19 @@ local function roomPercent(s: { [any]: any }, room: string): number
 	return percentOf(levels, maxLevels)
 end
 
+-- The stairs a room needs (its landing included): zone 1's from QuaisTuning,
+-- zone 2's from HelionSands; nil for anything not a room.
+local function stepsOf(room: any): number?
+	if type(room) ~= "string" then
+		return nil
+	end
+	local need = (QuaisTuning.Stairs.roomSteps :: any)[room]
+	if type(need) == "number" then
+		return need
+	end
+	return HelionSands.roomSteps(room)
+end
+
 --- The door of `room` on its landing, as drawn there (QuaisDoorController):
 --- "open" once it is bought (its leaves open, no plate). A shut door always
 --- shows its price, with a line under it: "locked" while the room's steps
@@ -976,7 +993,7 @@ end
 --- for anything not a room.
 function QuaisView.doorLook(snap: any, room: any): DoorLook?
 	local s = tbl(snap)
-	local need = if type(room) == "string" then (QuaisTuning.Stairs.roomSteps :: any)[room] else nil
+	local need = stepsOf(room)
 	if type(need) ~= "number" then
 		return nil
 	end
@@ -1000,18 +1017,23 @@ end
 --- The six rooms in tower order: clickable when `teleport[room]`, a red "!"
 --- when `canUpgrade[room]`, for a locked room what it still needs, and for
 --- every room how much of it is done ("40 % terminé").
-function QuaisView.teleport(snap: any): { TeleportEntry }
+function QuaisView.teleport(snap: any, zone: string?): { TeleportEntry }
 	local s = tbl(snap)
 	local teleport = tbl(s.teleport)
 	local canUpgrade = tbl(s.canUpgrade)
 	local count = num(tbl(s.stairs).count, 0)
 	local out: { TeleportEntry } = {}
-	for _, room in ROOMS do
+	local list: { string } = ROOMS
+	if zone == ZONE2 then
+		-- zone 2's rooms, only once its stairs are open (the zone 1 rebirth)
+		list = if tbl(s.stairs).zone2Open == true then QuaisRequests.ZONE2_ROOMS else {}
+	end
+	for _, room in list do
 		local percent = roomPercent(s, room)
 		local enabled = teleport[room] == true
 		local hint: string? = nil
 		if not enabled then
-			local needed = (QuaisTuning.Stairs.roomSteps :: any)[room] :: number
+			local needed = stepsOf(room) or math.huge
 			if count >= needed then
 				local price = tbl(s.doorPrices)[room]
 				local value = bigOf(price)
@@ -1025,7 +1047,7 @@ function QuaisView.teleport(snap: any): { TeleportEntry }
 		end
 		table.insert(out, {
 			room = room,
-			name = (T.rooms :: any)[room],
+			name = (T.rooms :: any)[room] or (T.zone2.rooms :: any)[room],
 			enabled = enabled,
 			alert = canUpgrade[room] == true,
 			hint = hint,
@@ -1644,6 +1666,8 @@ function QuaisView.notice(notice: any): string?
 		local id = notice.id
 		local name = if type(id) == "string" then (T.titles :: any)[id] or id else "?"
 		return string.format(T.notices.title, name)
+	elseif kind == "boss_won" and notice.id == "souverain" then
+		return T.zone2.boss.won
 	elseif kind == "boss_won" then
 		return T.notices.boss_won
 	elseif kind == "boss_lost" then

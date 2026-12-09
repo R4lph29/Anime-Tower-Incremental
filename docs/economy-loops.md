@@ -37,6 +37,13 @@ Le tableau des paliers affiche toujours : le titre, la phrase « Chaque niveau d
 
 Toutes les boucles n'en ont pas : le chariot minier n'a pas de rebirth.
 
+### La zone 10 de la référence, expliquée par le propriétaire (2026-12-09)
+- **Deux boucles** : le minage, et la fonderie (« The Foundry »).
+- **Le minage** : on mine, et les ressources gagnées servent à améliorer les ressources et à monter les escaliers.
+- **Enchantement de la pioche** : une amélioration de la pioche du minage, pour miner plus vite. Rien à voir avec les fossiles (nos coffres).
+- **La fusion du noyau** : le rebirth de la fonderie, en paliers x2, x4, x8 (la sorte « paliers » ci-dessus).
+- **L'échange du noyau** : le dernier marchand du jeu.
+
 ## 3. Le marchand de la référence (écrans 35 à 37, 52, 19)
 - Une fenêtre « Marchand » avec un compte à rebours : il se réapprovisionne toutes les 5 minutes, au hasard (règle 9). Un message prévient tout le serveur, avec un bouton Téléportation.
 - Une ligne par objet, rangées par rareté (Commun, Peu commun, Épique, Légendaire, Mythique, Divin). Chaque objet : une icône, un nom, l'effet par niveau, le niveau n/max ou MAX, le prix en argent, « En rupture de stock ».
@@ -45,13 +52,13 @@ Toutes les boucles n'en ont pas : le chariot minier n'a pas de rebirth.
 
 ## 4. Le plan de la zone 2 (proposition)
 
-Zone 2, marches 89 à 176. **Nom arrêté (Game design, 2026-12-09) : Helion Sands** (secours : Sunspire Kingdom). Thème : royaume du désert solaire d'inspiration égyptienne, avec un méchant contrebandier qui tient une salle de jeu (aucun argent réel ni Robux). Pas de nom d'Alabasta ni de One Piece. Le texte du jeu reste en anglais. Les noms français ci-dessous sont ceux du plan ; les identifiants du code (`sables`, `incubateurs`, `profonds`…) ne changent pas. Un palier toutes les 11 marches ; une salle seulement sur un palier (règle 5). Sept salles, boss compris.
+Zone 2, marches 89 à 176. **Nom arrêté (Game design, 2026-12-09) : Helion Sands** (secours : Sunspire Kingdom). Thème : royaume du désert solaire d'inspiration égyptienne, avec un méchant contrebandier qui tient une salle de jeu (aucun argent réel ni Robux). Pas de nom d'Alabasta ni de One Piece. Le texte du jeu reste en anglais. Les noms français ci-dessous sont ceux du plan ; les identifiants du code (`sables`, `incubateurs`, `profonds`…) ne changent pas. Un palier toutes les 11 marches ; une salle seulement sur un palier (règle 5). **Six salles, boss compris, comme la zone 2 de la référence** (propriétaire, 2026-12-09 : la Stèle du soleil est supprimée).
 
 | # | Salle | Palier | Ce qu'elle apporte |
 |---|---|---|---|
 | 1 | **Coffres des sables** (salle des coffres de la zone 2) | 99 | Nouveaux objets, un prix fixe par coup plus grand (règle 83), un multiplicateur d'argent et de reliques |
 | 2 | **Incubateurs** (la boucle, les reliques) | 110 | Le multiplicateur d'argent qui paie la zone |
-| 3 | **Salle à définir** (le palier 121 n'a plus d'arbre : les plaques de la zone 2 sont dans la salle de l'arbre de la zone 1, partie désert, après le rebirth) | 121 | À choisir : une salle qui diversifie la zone |
+| | (palier 121 : pas de salle) | 121 | Une pause dans la montée. L'arbre de la zone 2 est dans la salle de l'arbre de la zone 1 (partie désert, ouverte dès le rebirth) |
 | 4 | **Marchand** | 132 | Objets au hasard toutes les 5 minutes, payés en argent |
 | | (palier 143 : pas de salle) | 143 | Une pause dans la montée, comme la marche 33 de la zone 1 |
 | 5 | **Coffres profonds** (deuxième salle des coffres, objets plus rares) | 154 | Un deuxième multiplicateur, plus fort, pour la fin de zone |
@@ -78,34 +85,33 @@ Le joueur arrive en zone 2 après le rebirth 1 (argent x10). Il refait d'abord l
 |---|---|---|
 | Rebirth 1 | x10 | x10 par rebirth |
 | Incubateurs, multiplicateur d'argent | x64 (simulé, niveau 18) | x1 000 |
-| Coffres des sables + coffres profonds | x28 (simulé) | environ x100 |
-| Arbre II | x9 (simulé, toutes les plaques) | x9 |
-| Marchand | x2,3 (simulé) | environ x10 |
+| Coffres des sables + coffres profonds | x31 (simulé) | environ x100 |
+| Arbre de la zone 2 (dans la salle de la zone 1) | x9 (simulé, toutes les plaques) | x9 |
+| Marchand | x2,5 (simulé) | environ x10 |
 | Titres de la zone 1 (un porté) | jusqu'à x31 | jusqu'à x31 |
 
-En tout, le revenu monte de **640 M/s au pied de la zone à 23 000 Md/s au boss** (2,3e13, simulé), soit à peu près **x5 toutes les 10 minutes**. La zone 1 fait le même genre de montée (de 10/s à 100 M/s).
+En tout, le revenu monte de **640 M/s au pied de la zone à 28 000 Md/s au boss** (2,8e13, simulé le 2026-12-09), soit à peu près **x5 toutes les 10 minutes**. La zone 1 fait le même genre de montée (de 10/s à 100 M/s).
 
 ### 5.3 Le rythme : une salle toutes les 10 minutes environ (simulé)
 La zone 1 a deux longues attentes de 24 minutes (voir `docs/economy-zone1.md`). Pour la zone 2, le rythme est plus régulier. Les chiffres viennent du simulateur de la zone 2 (`tools/sim_zone2`, 10 parties, médiane), avec les prix de `src/shared/Config/Zone2Tuning.luau`.
 
-| Salle | Palier | Arrivée (min) | Revenu à l'arrivée | Volée + porte |
-|---|---|---|---|---|
-| Coffres des sables | 99 | 6,0 | 720 M/s | 228 Md |
-| Incubateurs | 110 | 13,9 | 3 Md/s | 1 040 Md |
-| Arbre II | 121 | 24,0 | 10 Md/s | 3 600 Md |
-| Marchand | 132 | 33,0 | 35 Md/s | 11 800 Md |
-| Coffres profonds | 154 | 46,0 | 220 Md/s | 83 000 Md |
-| Améliorations spéciales | 165 | 56,2 | 3 600 Md/s | 650 000 Md |
-| Boss | 176 | 65,7 | 23 000 Md/s | 5,2 millions de Md |
+| Salle | Palier | Arrivée (min) | Revenu à l'arrivée |
+|---|---|---|---|
+| Coffres des sables | 99 | 6,0 | 720 M/s |
+| Incubateurs | 110 | 14,0 | 4,4 Md/s |
+| Marchand | 132 | 28,0 | 22 Md/s |
+| Coffres profonds | 154 | 43,5 | 220 Md/s |
+| Améliorations spéciales | 165 | 54,5 | 1 700 Md/s |
+| Boss | 176 | 67,2 | 28 000 Md/s |
 
-- **Boss battu à 66 minutes** (médiane ; de 55 à 67,5 minutes selon la partie), au premier combat dans les 10 parties, en 15 coups environ (18 au plus).
-- **Rebirth 2** : 1,02 million de Md (la marche 177), payé 8 secondes après le boss (12 au plus).
+- **Boss battu à 68 minutes** (médiane ; de 55 à 72 minutes selon la partie), au premier combat dans les 10 parties, en 19 coups environ (25 au plus).
+- **Rebirth 2** : 1,16 million de Md (la marche 177), payé dès le boss battu (7 secondes au plus).
 - La première marche de la zone 2 reste la dernière marche de la zone 1 x10 (3,66 Md). Chaque volée commence au-dessus de la dernière marche et de la porte d'avant, comme en zone 1.
 - Le joueur passe **65 % de la zone aux incubateurs**, 12 % dans les deux salles des coffres. En zone 1, les Caisses prennent 46 %.
 
 ### 5.4 Les prix fixes et les objets de chaque salle
 - **Coffres des sables** : un coup vaut un montant fixe pour toujours (règle 83). **80 M par coup** : 11 % du revenu à l'ouverture, comme l'exemple de la règle 83 (8 Md par coup pour 100 Md/s). 10 objets de 1 sur 1 à 1 sur 500 000, qui donnent de l'argent et des reliques.
-- **Coffres profonds** : **15 Md par coup** (7 % du revenu à l'ouverture). 10 objets plus rares (1 sur 5 à 1 sur 10 M), qui donnent de l'argent, des reliques et de la chance de titre.
+- **Coffres profonds** : **25 Md par coup** (11 % du revenu à l'ouverture). 10 objets plus rares (1 sur 5 à 1 sur 10 M), qui donnent de l'argent, des reliques et de la chance de titre.
 - **Marchand** : prix en argent, environ 1 minute et demie de revenu à son arrivée pour un objet commun (3 000 Md), x3 par niveau, de 3 à 5 niveaux. Effets : +20 % d'argent, +20 % de reliques, +10 % de chance des coffres, +10 % de chance de titre, puis +50 % sur deux effets pour les objets légendaires et plus.
 - **Arbre II** : 11 plaques, 3 branches (argent, reliques, coffres), l'argent et les reliques en alternance (règle 7). Plaque de départ 500 Md ; plaques de reliques de 200 à 20 000 ; plaques d'argent de 2 000 à 30 000 Md. Toutes achetées avant le boss.
 - **Boss 2** : ses points de vie suivent la même règle que le boss 1 (30 secondes du revenu de référence de la zone).
@@ -169,11 +175,11 @@ Ce que ça donne (estimation, le simulateur ne joue pas le passage après le reb
 - Ces chiffres sont un calcul, pas le simulateur : le simulateur ne joue que le premier passage. Les prix sont dans `Zone2Tuning.Speciales`.
 
 ## 8. À décider par le propriétaire
-0. Thème réglé : Helion Sands. Restent ouverts : le marchand comme boss, et la salle du palier 121 (l'arbre de la zone 2 est dans la salle de l'arbre de la zone 1). `WorldConfig.luau` porte déjà le nom Helion Sands.
+0. Thème réglé : Helion Sands, six salles (la Stèle est supprimée). Reste ouvert : le marchand comme boss. `WorldConfig.luau` porte déjà le nom Helion Sands.
 1. Le plan des 7 salles de la zone 2 (section 4) : ordre, arbre II à la place des titres, palier 143 sans salle.
 2. Le rythme visé : une salle toutes les 10 minutes, 70 minutes pour la zone (section 5.3).
 3. Les prix des incubateurs, version 2 (section 6).
-4. La salle des améliorations spéciales (section 7) : « Garder la zone 1 », le ramassage automatique à 25 % puis 50 %, et le grand boost des caisses jusqu'à x33. « Garder la zone 1 » garde aussi la chance et la vitesse de la salle des titres, qui d'habitude repartent à zéro au rebirth : d'accord ?
+4. La salle des améliorations spéciales (section 7) : « Garder la zone 1 », le ramassage automatique à 25 % puis 50 %, et le grand boost des caisses jusqu'à x33. La chance et la vitesse de la salle des titres repartent à zéro au rebirth, sauf si le joueur a acheté « Garder la zone 1 » (propriétaire, 2026-12-09).
 5. Les reliques x3 à chaque rebirth de zone, comme les caisses.
 
 6. Sans rebirth, la zone 2 se fait quand même, en 2 h 30 au lieu de 66 minutes (section 5.5). Est-ce assez fermé, ou faut-il un vrai verrou (une porte de zone qui demande le rebirth) ?

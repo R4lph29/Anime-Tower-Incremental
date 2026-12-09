@@ -768,6 +768,39 @@ function QuaisService.Client:ClaimDaily(player: Player, ...: any)
 	return handle(player, "ClaimDaily", ...)
 end
 
+-- The incubators of zone 2 (rule 133): the next machine, then an upgrade
+-- ("value", "speed" or "money"), in relics. Collecting is the plates' job.
+function QuaisService.Client:BuyIncubator(player: Player, ...: any)
+	return handle(player, "BuyIncubator", ...)
+end
+
+function QuaisService.Client:UpgradeIncubator(player: Player, ...: any)
+	return handle(player, "UpgradeIncubator", ...)
+end
+
+-- The merchant of zone 2 (landing 132): one level of an item, in money, in
+-- the bazaar.
+function QuaisService.Client:BuyBazaar(player: Player, ...: any)
+	return handle(player, "BuyBazaar", ...)
+end
+
+-- The special upgrades of zone 2 (landing 165): "garderZone1", "ramassage"
+-- or "grandBoost", in money, standing in the observatory.
+-- The tree of zone 2: one plate, in money or relics, in the tree room.
+function QuaisService.Client:BuyNode2(player: Player, ...: any)
+	return handle(player, "BuyNode2", ...)
+end
+
+function QuaisService.Client:BuySpecial(player: Player, ...: any)
+	return handle(player, "BuySpecial", ...)
+end
+
+--- A player used a special upgrade's button on the observatory's map table:
+--- the same path as the BuySpecial remote.
+function QuaisService:BuySpecialFor(player: Player, key: string)
+	handle(player, "BuySpecial", key)
+end
+
 function QuaisService.Client:StartBoss(player: Player, ...: any)
 	return handle(player, "StartBoss", ...)
 end

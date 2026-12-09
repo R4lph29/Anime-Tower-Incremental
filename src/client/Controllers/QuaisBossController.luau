@@ -18,6 +18,12 @@
 -- on, the boss not beaten). It sends StartBoss; nothing starts a fight by
 -- itself, and after a loss the player may come back and press it again.
 --
+-- Zone 2's boss, the Dune Sovereign (landing 176), uses the same HUD, button
+-- and hit numbers: Zone2View.boss2 while the player is in the Sun Palace or
+-- his fight runs; the button then shows inside his round arena
+-- (QuaisWorld.inPalaisArena, 3 studs in), and his hit numbers (notice id
+-- "souverain") pop over QuaisSouverainController.Anchor.
+--
 -- And, out of a fight, the rebirth key (rule 67): a gold key sticker under
 -- the money HUD while the boss of the run is beaten, popped in once the
 -- dropped key has flown to the player (QuaisWorldController).
@@ -31,6 +37,7 @@ local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local QuaisWorldLayout = require(ReplicatedStorage.Shared.Config.QuaisWorldLayout)
+local Zone2View = require(ReplicatedStorage.Shared.Core.Zone2View)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local Motion = require(script.Parent.Parent.QuaisUi.Motion)
 local Sfx = require(script.Parent.Parent.QuaisUi.Sfx)
@@ -53,6 +60,7 @@ local OUTLINE_RED = Color3.fromRGB(38, 2, 10) -- #26020A, the kit's tint on red
 local OUTLINE_GOLD = Color3.fromRGB(60, 34, 0)
 local LOST_HEART = Color3.fromRGB(96, 100, 112)
 local HIT_COLOR = Color3.fromRGB(255, 214, 64)
+local PALAIS_INSET = 3 -- studs inside the Sovereign's arena wall to start
 local KEY_DELAY = 1.7 -- seconds: the dropped key's hover and flight
 local FILL = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local TRAIL = TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
@@ -272,6 +280,7 @@ function QuaisBossController:KnitStart()
 	fightButton.ZIndex = 21
 	local fightShown = false
 	local canStart = false
+	local zone2 = false -- the HUD shows the Sovereign
 	local function inArena(): boolean
 		local character = Players.LocalPlayer.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -279,7 +288,11 @@ function QuaisBossController:KnitStart()
 			return false
 		end
 		local p = root.Position
-		return QuaisWorld.inArena({ x = p.X, y = p.Y, z = p.Z }, QuaisWorldLayout.arena.startInset)
+		local pos = { x = p.X, y = p.Y, z = p.Z }
+		if zone2 then
+			return QuaisWorld.inPalaisArena(pos, PALAIS_INSET)
+		end
+		return QuaisWorld.inArena(pos, QuaisWorldLayout.arena.startInset)
 	end
 	-- the button follows the character (checked a few times a second) and the
 	-- snapshot's canStart
@@ -318,8 +331,10 @@ function QuaisBossController:KnitStart()
 		Size = UDim2.fromScale(1, 1),
 	}, board)
 
-	local function showHit(text: string)
-		local anchor = Knit.GetController("QuaisWorldController").BossAnchor
+	local function showHit(text: string, souverain: boolean)
+		local anchor = if souverain
+			then Knit.GetController("QuaisSouverainController").Anchor
+			else Knit.GetController("QuaisWorldController").BossAnchor
 		if anchor == nil or anchor.Parent == nil then
 			return
 		end
@@ -345,7 +360,7 @@ function QuaisBossController:KnitStart()
 	trove:Connect(quais.Notices, function(notice: any)
 		local text = QuaisView.bossDamage(notice)
 		if text then
-			showHit(text)
+			showHit(text, notice.id == "souverain")
 			Sfx.play("BossHit", 0.6)
 		end
 	end)
@@ -410,13 +425,21 @@ function QuaisBossController:KnitStart()
 		if snap == nil then
 			return
 		end
-		local view = QuaisView.boss(snap)
+		local zone1 = QuaisView.boss(snap)
+		local wasZone2 = zone2
+		zone2 = Zone2View.boss2Shown(snap)
+		local view: any = if zone2 then Zone2View.boss2(snap) else zone1
 		canStart = view.canStart
 		updateFight()
 
-		if view.defeated ~= hasKey then
-			setKey(view.defeated, hasKey ~= nil)
-			hasKey = view.defeated
+		-- the rebirth key is zone 1's (its boss opens the rebirth door)
+		if zone1.defeated ~= hasKey then
+			setKey(zone1.defeated, hasKey ~= nil)
+			hasKey = zone1.defeated
+		end
+		if wasZone2 ~= zone2 and shownActive then
+			setShadowText(title, view.name)
+			makeHearts(view.maxLives)
 		end
 
 		if view.active and not shownActive then

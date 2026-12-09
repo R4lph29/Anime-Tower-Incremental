@@ -8,6 +8,12 @@
 local Arbre = require("./Arbre")
 
 -- selene: allow(incorrect_standard_library_use)
+local HelionSands = require("./HelionSands")
+
+-- selene: allow(incorrect_standard_library_use)
+local Bazaar = require("./Bazaar")
+
+-- selene: allow(incorrect_standard_library_use)
 local QuaisTuning = require("../Config/QuaisTuning")
 
 export type ButtonId =
@@ -121,9 +127,40 @@ function QuaisRequests.validateTitle(titleId: any): boolean
 	return type(titleId) == "string" and titleIds[titleId] == true
 end
 
---- One of the six rooms (nil, walking, is not a request a client can send).
+--- The rooms of zone 2 the game knows (HelionSands.ROOMS), bottom to top.
+--- Kept apart from ROOMS: the zone 1 world, views and windows walk ROOMS.
+QuaisRequests.ZONE2_ROOMS = HelionSands.ROOMS
+
+--- One of the six rooms of zone 1 or a room of zone 2 (nil, walking, is not
+--- a request a client can send).
 function QuaisRequests.validateRoom(room: any): boolean
-	return type(room) == "string" and table.find(QuaisRequests.ROOMS, room) ~= nil
+	return type(room) == "string"
+		and (table.find(QuaisRequests.ROOMS, room) ~= nil or HelionSands.isRoom(room))
+end
+
+--- An incubator upgrade: "value", "speed" or "money".
+function QuaisRequests.validateIncubatorKey(key: any): boolean
+	return key == "value" or key == "speed" or key == "money"
+end
+
+--- A plate of the zone 2 tree (Zone2Tuning.Arbre).
+function QuaisRequests.validateNode2(id: any): boolean
+	return HelionSands.isTreePlate(id)
+end
+
+--- A merchant item of zone 2 (Zone2Tuning.Merchant.items).
+function QuaisRequests.validateBazaarItem(id: any): boolean
+	return Bazaar.isItem(id)
+end
+
+--- A special upgrade of landing 165 (HelionSands.SPECIALS).
+function QuaisRequests.validateSpecial(key: any): boolean
+	return type(key) == "string" and table.find(HelionSands.SPECIALS, key) ~= nil
+end
+
+--- An incubator's place: a whole number from 1 to the incubators' count.
+function QuaisRequests.validateIncubatorIndex(index: any): boolean
+	return isWholeNumber(index) and index >= 1 and index <= HelionSands.INCUBATORS
 end
 
 -- Crate ids are counters: past 2^53 a number no longer holds every integer.

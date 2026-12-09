@@ -27,6 +27,8 @@ local Titres = require("./Titres")
 
 -- selene: allow(incorrect_standard_library_use)
 local DenUpgrades = require("./DenUpgrades")
+-- selene: allow(incorrect_standard_library_use)
+local HelionSands = require("./HelionSands")
 
 -- selene: allow(incorrect_standard_library_use)
 local Friends = require("./Friends")
@@ -52,6 +54,10 @@ export type PlayerQuaisState = {
 	-- player while it runs (QuaisSession.setBoost): x2 on every currency gain
 	-- and every luck; absent (the sim, no boost) is x1
 	serverBoost: number?,
+	-- zone 2 (Core/HelionSands): the incubators (Incubators.State) and the sables
+	-- chest finds (Chests.Finds); absent (zone 1, old saves, BossReference) is x1
+	incubators: any?,
+	sables: any?,
 }
 
 export type Room = "registre" | "den" | "caisses" | "arbre" | "titres" | "boss"
@@ -102,7 +108,8 @@ function Income.boostFactor(state: PlayerQuaisState): number
 end
 
 --- Multiplier applied to every money income: Caisses boost x tree x titles x
---- the Smugglers' Den's money multiplier x rebirths x the server boost.
+--- the Smugglers' Den's money multiplier x rebirths x zone 2's incubators and
+--- sables items (HelionSands) x the server boost.
 function Income.moneyMultiplier(state: PlayerQuaisState): number
 	return Income.multiplier({
 		Caisses.moneyBoost(state.caisses.boost),
@@ -110,6 +117,7 @@ function Income.moneyMultiplier(state: PlayerQuaisState): number
 		Titres.effectsOf(state.titres.equipped).moneyMult,
 		Chests.multipliers(SmugglersDen, state.smugglersDen).money,
 		Income.rebirthMultiplier(state.rebirths),
+		HelionSands.moneyMultiplier(state),
 		Income.boostFactor(state),
 	})
 end

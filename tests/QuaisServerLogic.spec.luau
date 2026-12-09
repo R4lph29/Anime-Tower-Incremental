@@ -772,6 +772,11 @@ return {
 			"SetTitleLuck",
 			"BuyMerchant",
 			"ClaimDaily",
+			"BuyIncubator",
+			"UpgradeIncubator",
+			"BuySpecial",
+			"BuyBazaar",
+			"BuyNode2",
 		}
 		assert(#QuaisServerLogic.METHODS == #expected)
 		for i, name in expected do
@@ -825,8 +830,9 @@ return {
 		assert(deepEqual(s.ownedTitles, { "t1" }), "the titles stay")
 		assert(next(ctx.crates) == nil and #ctx.boss.attacks == 0, "the old run's world is gone")
 		-- the second click of a double click
+		-- (zone 1's rebirth is done: the next one is zone 2's, rule 16)
 		ok, reason = QuaisServerLogic.rebirth(ctx, 10.1, spot)
-		assert(not ok and reason == "boss", tostring(reason))
+		assert(not ok and reason == "zone_done", tostring(reason))
 		assert(s.state.rebirths == 1, "one rebirth")
 		-- the snapshot after it: walking, nothing owned, the count told
 		local snap = QuaisServerLogic.snapshot(ctx, spot)
@@ -1129,6 +1135,11 @@ return {
 		assert(s.stairs == 1 and BigNum.isZero(s.money))
 		s.stairs = QuaisSession.TOTAL_STAIRS
 		s.money = BigNum.new(1e40)
+		-- zone 2 waits for the zone 1 rebirth (rule 16)
+		ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
+		assert(ok == false and message == "Rebirth needed", tostring(message));
+		(s.state :: any).rebirths = 1
+		s.stairs = QuaisSession.LAST_STAIR
 		ok, message = QuaisServerLogic.towerAction(s, "BuyStep")
 		assert(ok == false and message == "Staircase finished", tostring(message))
 	end,

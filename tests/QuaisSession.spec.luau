@@ -2101,11 +2101,11 @@ return {
 		assert(s.state.rebirths == 1)
 		-- the money income is now x moneyMultiplier
 		assert(Income.rebirthMultiplier(s.state.rebirths) == QuaisTuning.Rebirth.moneyMultiplier)
-		-- the next one costs more, and needs the boss again
-		assert(BigNum.cmp(QuaisSession.rebirthPrice(1), QuaisSession.rebirthPrice(0)) > 0)
+		-- zone 1 has one rebirth (rule 16): the next one is zone 2's
 		s.money = BigNum.new(QuaisTuning.Rebirth.price * 1000)
+		s.bossDefeated = true
 		local again, why = QuaisSession.rebirth(s)
-		assert(not again and why == "boss", tostring(why))
+		assert(not again and why == "zone_done", tostring(why))
 	end,
 
 	["rebirth: two requests in a row reset once and pay once"] = function()
@@ -2116,7 +2116,7 @@ return {
 		s.money = BigNum.new(price * 50)
 		assert(QuaisSession.rebirth(s))
 		local ok, reason = QuaisSession.rebirth(s)
-		assert(not ok and reason == "boss", tostring(reason))
+		assert(not ok and reason == "zone_done", tostring(reason))
 		assert(s.state.rebirths == 1)
 	end,
 

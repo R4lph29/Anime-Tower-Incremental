@@ -31,6 +31,8 @@ local Motion = require(script.Parent.Parent.QuaisUi.Motion)
 local Drawer = require(script.Parent.Parent.QuaisUi.Drawer)
 local GainPop = require(ReplicatedStorage.Shared.Core.GainPop)
 local BigNum = require(ReplicatedStorage.Shared.Core.BigNum)
+local Zone2View = require(ReplicatedStorage.Shared.Core.Zone2View)
+local Stud = require(script.Parent.Parent.QuaisUi.Stud)
 
 local T = QuaisText.ui
 
@@ -41,6 +43,10 @@ local MONEY_ICON = if Gui.MONEY_ASSET then `rbxassetid://{Gui.MONEY_ASSET}` else
 local POP_WINDOW = 0.5
 -- the colour of the jetons' "+amount" pop, gold
 local JETON_POP = Color3.fromRGB(255, 210, 90)
+-- zone 2's relics pill (under the jetons pill): a copy of it, sand-gold outline
+local RELIC_ICON = "Currency/Crystal/Crystal Yellow Outline"
+local RELIC_STROKE = Color3.fromRGB(120, 78, 20)
+local RELIC_GAP = 6 -- px under the jetons pill
 
 local QuaisHudController = Knit.CreateController({
 	Name = "QuaisHudController",
@@ -94,6 +100,28 @@ function QuaisHudController:KnitStart()
 	local jetonsText = find("JetonsText") :: TextLabel
 	local jetons = find("Jetons") :: GuiObject
 	local moneyBar = find("Money") :: GuiObject
+
+	-- zone 2's relics (Zone2View.relics): a copy of the jetons pill under it,
+	-- its icon a yellow crystal; shown once zone 2 opens
+	local relics = jetons:Clone()
+	relics.Name = "Relics"
+	relics.Position = jetons.Position + UDim2.fromOffset(0, jetons.Size.Y.Offset + RELIC_GAP)
+	relics.Visible = false
+	relics.Parent = jetons.Parent
+	local relicsText = relics:FindFirstChild("JetonsText", true) :: TextLabel
+	relicsText.Name = "RelicsText"
+	local relicIcon = relics:FindFirstChild("JetonIcon", true)
+	if relicIcon and relicIcon:IsA("ImageLabel") then
+		relicIcon.Name = "RelicIcon"
+		relicIcon.Image = Stud.icon(RELIC_ICON)
+	end
+	-- the face keeps the jetons pill's dark glass (the gold text reads on it);
+	-- only its outline turns sand-gold
+	local relicFace = relics:FindFirstChild("Face")
+	local relicStroke = if relicFace then relicFace:FindFirstChildOfClass("UIStroke") else nil
+	if relicStroke then
+		relicStroke.Color = RELIC_STROKE
+	end
 
 	-- The money group (rule 69): the banknote, the amount and the per second
 	-- pill move together under one wrapper, which bounces on each gain.
@@ -201,6 +229,11 @@ function QuaisHudController:KnitStart()
 			)
 		end
 		Gui.setVisible(jetons, view.jetons ~= nil)
+		local relicLine = Zone2View.relics(snap)
+		if relicLine then
+			Gui.setText(relicsText, relicLine)
+		end
+		Gui.setVisible(relics, relicLine ~= nil)
 	end
 
 	render(quais:GetSnapshot())

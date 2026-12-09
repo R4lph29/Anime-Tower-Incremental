@@ -5,7 +5,7 @@ local process = require("@lune/process")
 -- selene: allow(incorrect_standard_library_use)
 local Sim = require("./simulate")
 
-local ROOMS = { "sables", "incubateurs", "arbre", "marchand", "profonds", "speciales", "boss" }
+local ROOMS = { "sables", "incubateurs", "marchand", "profonds", "speciales", "boss" }
 
 local function fmt(n: number): string
 	if n < 1000 then

@@ -26,6 +26,7 @@ local Workspace = game:GetService("Workspace")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
+local Zone2View = require(ReplicatedStorage.Shared.Core.Zone2View)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 
@@ -327,7 +328,15 @@ function QuaisDoorController:KnitStart()
 	local folder = trove:Add(Gui.make("Folder", { Name = "QuaisDoors" }, Workspace))
 
 	local views: { [string]: DoorView } = {}
-	for _, room in QuaisWorld.rooms() do
+	-- zone 2's doors (landings 99 to 176) are drawn too: shut, with no
+	-- plate, until its stairs open (the zone 1 rebirth)
+	local zone2: { [string]: boolean } = {}
+	local all: { QuaisWorld.Room } = table.clone(QuaisWorld.rooms())
+	for _, room in QuaisWorld.zone2Rooms() do
+		zone2[room.id] = true
+		table.insert(all, room)
+	end
+	for _, room in all do
 		if QuaisWorld.door(room.id) then
 			views[room.id] = buildDoor(
 				trove,
@@ -366,6 +375,11 @@ function QuaisDoorController:KnitStart()
 				then QuaisView.rebirthDoorLook(snap)
 				else QuaisView.doorLook(snap, id)
 			if look == nil then
+				continue
+			end
+			if zone2[id] and not Zone2View.open(snap) then
+				setOpen(view, false, false)
+				view.plate.Enabled = false
 				continue
 			end
 			local open = look.state == "open"

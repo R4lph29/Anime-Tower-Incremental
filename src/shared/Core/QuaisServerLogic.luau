@@ -25,6 +25,15 @@ local BossAttacks = require("./BossAttacks")
 local BossPattern = require("./BossPattern")
 
 -- selene: allow(incorrect_standard_library_use)
+local SouverainPattern = require("./SouverainPattern")
+
+-- selene: allow(incorrect_standard_library_use)
+local SouverainTuning = require("../Config/SouverainTuning")
+
+-- selene: allow(incorrect_standard_library_use)
+local Zone2WorldLayout = require("../Config/Zone2WorldLayout")
+
+-- selene: allow(incorrect_standard_library_use)
 local RateLimiter = require("./RateLimiter")
 
 -- selene: allow(incorrect_standard_library_use)
@@ -69,15 +78,23 @@ export type BossState = {
 --- `refused`: a door was refused (it has no answer of its own); `id` is the
 --- room, `reason` the stable reason, `text` it in English. `boss_hit`: a
 --- sword hit landed, `text` its damage (BigNum.format), for the damage number
---- over Ronce (no toast).
+--- over Ronce (no toast). The three boss notices carry `id = "souverain"`
+--- for zone 2's boss, the Dune Sovereign (none for Ronce). `relics`: an incubator's plate paid, `id` the
+--- machine (1 to 6), `text` the relics paid.
 export type Notice = {
-	kind: "title" | "boss_won" | "boss_lost" | "boss_hit" | "refused",
+	kind: "title" | "boss_won" | "boss_lost" | "boss_hit" | "refused" | "relics",
 	id: string?,
 	reason: string?,
 	text: string?,
 }
 
-type Seen = { titles: { [string]: boolean }, fighting: boolean, defeated: boolean }
+type Seen = {
+	titles: { [string]: boolean },
+	fighting: boolean,
+	defeated: boolean,
+	fighting2: boolean,
+	defeated2: boolean,
+}
 
 --- The sword of the boss room (rule 76): `held` while the player keeps its
 --- button down, `queued` a click not swung yet, `cooldown` seconds before the
@@ -95,6 +112,8 @@ export type Context = {
 	towerLimiter: RateLimiter.RateLimiter,
 	crates: { [number]: Pos }, -- crate id -> where the server put it
 	boss: BossState,
+	-- the Dune Sovereign (zone 2, landing 176): where he is, his zones
+	souverain: SouverainPattern.State,
 	snapshotClock: number,
 	seen: Seen, -- what the notices have already told
 	-- notices not sent yet (prompts, titles, fights), oldest first, at most
@@ -138,7 +157,26 @@ local function seenOf(s: Session): Seen
 	for _, id in s.ownedTitles do
 		titles[id] = true
 	end
-	return { titles = titles, fighting = s.fight ~= nil, defeated = s.bossDefeated }
+	return {
+		titles = titles,
+		fighting = s.fight ~= nil,
+		defeated = s.bossDefeated,
+		fighting2 = s.fight2 ~= nil,
+		defeated2 = s.boss2Defeated == true,
+	}
+end
+
+-- The Sovereign's arena, as BossPattern's.
+local function palaisArena(): SouverainPattern.Arena
+	local a = QuaisWorld.palaisArena()
+	return { x = a.center.x, y = a.center.y, z = a.center.z, radius = a.radius }
+end
+
+-- The Sovereign on his spot (BossSpot_Souverain), facing the door.
+local function newSouverain(): SouverainPattern.State
+	local spot, c = QuaisWorld.zone2Spot("boss") :: Pos, QuaisWorld.palaisArena().center
+	local exit = QuaisWorld.palaisArena().exit
+	return SouverainPattern.new(spot, exit.x - c.x, exit.z - c.z)
 end
 
 local function bossArena(): BossPattern.Arena
@@ -172,6 +210,7 @@ function QuaisServerLogic.contextFor(session: any, rng: Rng, worldRng: Rng): Con
 		towerLimiter = RateLimiter.new(Server.requestsPerSecond, Server.requestBurst),
 		crates = {},
 		boss = QuaisServerLogic.newBoss(),
+		souverain = newSouverain(),
 		snapshotClock = 0,
 		seen = seenOf(session),
 		pending = {},
@@ -361,6 +400,17 @@ function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 	-- the roll HUD shows while the player stands in the titres' roll circle
 	s.inRollCircle = s.room == "titres" and QuaisWorld.inRollCircle(pos)
 	QuaisServerLogic.advance(s, step, ctx.rng)
+	-- standing on an incubator's plate collects it once it is ready (rule
+	-- 133); a machine still spinning just refuses
+	if s.room == "incubateurs" then
+		local plate = QuaisWorld.plateAt(pos)
+		if plate then
+			local ok, _, paid = QuaisServerLogic.touchPlate(ctx, plate)
+			if ok and paid then
+				queueNotice(ctx, { kind = "relics", id = tostring(plate), text = tostring(paid) })
+			end
+		end
+	end
 	QuaisServerLogic.syncCrates(ctx.crates, s.crates, ctx.worldRng)
 
 	-- the fight starts only on the player's Fight button (the StartBoss
@@ -379,19 +429,55 @@ function QuaisServerLogic.step(ctx: Context, dt: any, pos: Pos?): boolean
 	-- he is in the air (the session's cooldown is the same as the sword's)
 	local sword = ctx.sword
 	sword.cooldown = math.max(0, sword.cooldown - step)
-	if s.room ~= "boss" then
+	if s.room ~= "boss" and s.room ~= "palais" then
 		sword.held = false
 		sword.queued = false
 	elseif (sword.held or sword.queued) and sword.cooldown <= EPS then
 		sword.queued = false
 		sword.cooldown = Boss.hitInterval
 		sword.swings += 1
-		if s.fight ~= nil and BossPattern.reachable(ctx.boss.ronce, pos, Boss.hitRange) then
+		if
+			s.room == "boss"
+			and s.fight ~= nil
+			and BossPattern.reachable(ctx.boss.ronce, pos, Boss.hitRange)
+		then
 			local ok, _, dmg = QuaisSession.bossHit(s)
 			if ok and dmg then
 				queueNotice(ctx, { kind = "boss_hit", text = BigNum.format(dmg) })
 			end
+		elseif
+			s.room == "palais"
+			and s.fight2 ~= nil
+			and SouverainPattern.reachable(ctx.souverain, pos, SouverainTuning.hitRange)
+		then
+			local ok, _, dmg = QuaisSession.boss2Hit(s)
+			if ok and dmg then
+				queueNotice(ctx, { kind = "boss_hit", id = "souverain", text = BigNum.format(dmg) })
+			end
 		end
+	end
+	-- the Dune Sovereign (zone 2): his zones touch only during his fight;
+	-- out of it he waits on his spot
+	local fighting2 = s.fight2 ~= nil
+	if fighting2 then
+		local touches2 = SouverainPattern.step(ctx.souverain, step, palaisArena(), pos)
+		for _ = 1, touches2 do
+			if s.fight2 == nil then
+				break
+			end
+			QuaisSession.boss2Touched(s)
+		end
+	end
+	if s.fight2 == nil and (fighting2 or #ctx.souverain.zones > 0) then
+		ctx.souverain = newSouverain()
+	end
+	if s.fight2 ~= nil then
+		local back = QuaisWorld.confineToPalaisArena(pos)
+		if back then
+			ctx.moveTo = back
+		end
+	elseif fighting2 and not s.boss2Defeated and s.room == "palais" then
+		ctx.moveTo = QuaisWorld.palaisArena().exit
 	end
 	if s.fight == nil then
 		QuaisServerLogic.updateBoss(ctx.boss, 0, false, ctx.worldRng, pos)
@@ -465,6 +551,11 @@ function QuaisServerLogic.drainNotices(ctx: Context): { Notice }
 		queueNotice(ctx, { kind = "boss_won" })
 	elseif before.fighting and not now.fighting and not now.defeated then
 		queueNotice(ctx, { kind = "boss_lost" })
+	end
+	if now.defeated2 and not before.defeated2 then
+		queueNotice(ctx, { kind = "boss_won", id = "souverain" })
+	elseif before.fighting2 and not now.fighting2 and not now.defeated2 then
+		queueNotice(ctx, { kind = "boss_lost", id = "souverain" })
 	end
 	ctx.seen = now
 	if not ctx.ready then
@@ -609,6 +700,20 @@ local HANDLERS: { [string]: Handler } = {
 		valid = noArgs,
 		run = function(ctx, pos)
 			local s = ctx.session
+			-- zone 2's boss, the Dune Sovereign, in his palace (landing 176)
+			if s.room == "palais" then
+				if
+					s.fight2 == nil
+					and not s.boss2Defeated
+					and not QuaisWorld.inPalaisArena(
+						pos,
+						(Zone2WorldLayout.rooms :: any).palais.arena.startInset
+					)
+				then
+					return false, "too_far"
+				end
+				return QuaisSession.startBoss2(s)
+			end
 			if
 				s.room == "boss"
 				and s.fight == nil
@@ -635,12 +740,17 @@ local HANDLERS: { [string]: Handler } = {
 			local s = ctx.session
 			if pos == nil then
 				return false, "no_character"
-			elseif s.fight ~= nil then
+			elseif s.fight ~= nil or s.fight2 ~= nil then
 				return false, "fighting"
 			elseif not QuaisSession.canTeleport(s, room) then
 				return false, "locked" -- the rule of snapshot.teleport
 			end
-			return true, nil, QuaisWorld.landing(room)
+			local landing = QuaisWorld.landing(room)
+			if landing == nil then
+				-- a zone 2 room the world does not build yet
+				return false, "no_room"
+			end
+			return true, nil, landing
 		end,
 	},
 	-- standing in the rebirth room (QuaisWorld.inRebirthRoom), then the
@@ -655,16 +765,77 @@ local HANDLERS: { [string]: Handler } = {
 		run = function(ctx, pos)
 			if pos == nil then
 				return false, "no_character"
-			elseif not QuaisWorld.inRebirthRoom(pos) then
+			end
+			local ok, reason
+			if QuaisWorld.inRebirthRoom(pos) then
+				-- zone 1's portal, behind Ronce: the first rebirth only
+				ok, reason = QuaisSession.rebirth(ctx.session)
+			elseif QuaisWorld.inPalaisApse(pos) then
+				-- zone 2's, behind the Dune Sovereign: the second
+				ok, reason = QuaisSession.rebirth2(ctx.session)
+			else
 				return false, "too_far"
 			end
-			local ok, reason = QuaisSession.rebirth(ctx.session)
 			if ok then
 				ctx.crates = {}
 				ctx.boss = QuaisServerLogic.newBoss()
+				ctx.souverain = newSouverain()
 				ctx.doorTouches = {}
 			end
 			return ok, reason
+		end,
+	},
+	-- the incubators of zone 2 (rule 133): the next one, then an upgrade
+	-- ("value", "speed" or "money"), both in relics, from anywhere. The
+	-- relics are collected on the plates (touchPlate), never by a request.
+	BuyIncubator = {
+		valid = noArgs,
+		run = function(ctx)
+			return QuaisSession.buyIncubator(ctx.session)
+		end,
+	},
+	UpgradeIncubator = {
+		valid = QuaisRequests.validateIncubatorKey,
+		run = function(ctx, _pos, key)
+			return QuaisSession.upgradeIncubator(ctx.session, key)
+		end,
+	},
+	-- the special upgrades of zone 2 (landing 165): "garderZone1",
+	-- "ramassage" or "grandBoost", in money, standing in the observatory
+	-- (the session checks the room; its buttons on the map table call this too)
+	-- the tree of zone 2 (back of the tree room): one plate, in money or
+	-- relics, after the first rebirth (the session checks the room)
+	BuyNode2 = {
+		valid = function(id)
+			return QuaisRequests.validateNode2(id)
+		end,
+		run = function(ctx, pos, id)
+			-- once the annex's plates are measured, a plate is bought standing
+			-- on it, as in zone 1
+			local tile = QuaisWorld.tree2Tile(id)
+			if
+				QuaisWorld.tree2Measured()
+				and (tile == nil or not QuaisWorld.within(pos, tile.center, TREE_RANGE))
+			then
+				return false, "too_far"
+			end
+			return QuaisSession.buyNode2(ctx.session, id)
+		end,
+	},
+	-- the merchant of zone 2 (landing 132): one level of an item, in money,
+	-- in the bazaar (the session checks the room and the stock)
+	BuyBazaar = {
+		valid = function(id)
+			return QuaisRequests.validateBazaarItem(id)
+		end,
+		run = function(ctx, _pos, id)
+			return QuaisSession.buyBazaar(ctx.session, id)
+		end,
+	},
+	BuySpecial = {
+		valid = QuaisRequests.validateSpecial,
+		run = function(ctx, _pos, key)
+			return QuaisSession.buySpecial(ctx.session, key)
 		end,
 	},
 	-- the daily reward (rule 95): no argument; the day due at the server's
@@ -709,6 +880,11 @@ QuaisServerLogic.METHODS = table.freeze({
 	"SetTitleLuck",
 	"BuyMerchant",
 	"ClaimDaily",
+	"BuyIncubator",
+	"UpgradeIncubator",
+	"BuySpecial",
+	"BuyBazaar",
+	"BuyNode2",
 })
 
 --- The rebirth request of the player standing at `pos` (the "Rebirth"
@@ -787,6 +963,16 @@ function QuaisServerLogic.request(
 		return false, "error"
 	end
 	return ok, reason, extra
+end
+
+-- Incubator plates ---------------------------------------------------------------
+-- A round red plate in front of each incubator (rule 133). The world service
+-- calls touchPlate when the character steps on plate `index`: the plate pays
+-- the relics of a ready machine and starts it again. Not a client method, so
+-- a client cannot collect from afar. Returns (ok, reason?, relics paid?).
+
+function QuaisServerLogic.touchPlate(ctx: Context, index: any): (boolean, string?, number?)
+	return QuaisSession.collectIncubator(ctx.session, index)
 end
 
 -- Doors ---------------------------------------------------------------------------
@@ -896,6 +1082,7 @@ local TOWER_MESSAGES: { [string]: string } = {
 	not_enough_money = "Not enough money",
 	max_level = "Staircase finished",
 	locked = "Steps missing",
+	rebirth = "Rebirth needed", -- zone 2's stairs before the zone 1 rebirth
 }
 local UNAVAILABLE = "Unavailable"
 
@@ -1037,6 +1224,49 @@ function QuaisServerLogic.snapshot(ctx: Context, pos: Pos?): { [string]: any }
 		crates = crates,
 		attacks = attacks,
 	}
+	-- the Dune Sovereign (zone 2, landing 176): during his fight, where he
+	-- is, his clip, whether he is under the sand, and his zones on the floor
+	-- (shape circle, cone or ring; landsIn seconds before they hit, `lasts`
+	-- their hit window)
+	local s = ctx.session
+	if s.fight2 ~= nil then
+		local sv = ctx.souverain
+		local zones = {}
+		for _, zone in sv.zones do
+			local a = zone.attack
+			local entry: { [string]: any } = {
+				id = a.id,
+				shape = a.shape,
+				x = a.center.x,
+				z = a.center.z,
+				radius = a.radius,
+				landsIn = math.max(0, zone.landsIn),
+				lasts = zone.lasts,
+			}
+			if a.shape == "ring" then
+				entry.inner = a.inner
+			elseif a.shape == "cone" then
+				local dir = a.dir :: { x: number, z: number }
+				entry.dirX = dir.x
+				entry.dirZ = dir.z
+				entry.halfAngle = a.halfAngle
+			end
+			table.insert(zones, entry)
+		end
+		snap.world.souverain = {
+			x = sv.x,
+			z = sv.z,
+			dirX = sv.dirX,
+			dirZ = sv.dirZ,
+			clip = sv.clip,
+			clipTime = sv.clipTime,
+			hidden = sv.hidden,
+			zones = zones,
+			lives = (s.fight2 :: any).lives,
+			hp = { m = (s.fight2 :: any).hp.m, e = (s.fight2 :: any).hp.e },
+			maxHp = { m = QuaisSession.boss2MaxHp().m, e = QuaisSession.boss2MaxHp().e },
+		}
+	end
 	-- Ronce in a fight: where he is, where he faces, the clip of his model to
 	-- show and how far into it, whether he is up in the air (not drawn)
 	if ctx.session.fight ~= nil then

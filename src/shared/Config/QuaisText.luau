@@ -20,6 +20,7 @@ local QuaisText = {
 	-- the Titles and Teleport windows (rules 110, 111)
 	zones = {
 		quais = "The Docks",
+		citernes = "Helion Sands",
 	},
 
 	-- the worlds' names in English, by WorldConfig world id: the left tabs of
@@ -400,6 +401,9 @@ local QuaisText = {
 		fighting = "A fight is under way",
 		not_fighting = "No fight under way",
 		no_character = "Character not found",
+		zone_done = "Already done", -- this zone's rebirth is already made
+		out_of_stock = "Out of stock",
+		not_enough_relics = "Not enough relics",
 	},
 
 	-- the fixed words of the interface (buttons, headers, empty states)
@@ -523,6 +527,134 @@ local QuaisText = {
 			wornTag = "WORN",
 			lockedName = "Not rolled yet",
 			all = "All",
+		},
+	},
+	-- zone 2, Helion Sands (snapshot fields of docs/quais-client-contract.md).
+	-- Kept apart from `rooms` (exactly zone 1's six, QuaisWorldLayout.names).
+	-- Item names are provisional until Game design confirms them.
+	zone2 = {
+		rooms = {
+			sables = "Sand Vault",
+			incubateurs = "Sandstorm Incubators",
+			marchand = "Caravan Bazaar",
+			profonds = "Sunken Tomb",
+			speciales = "Sun Observatory",
+			palais = "Sun Palace",
+		},
+		-- the loot page of each chest room (landings 99 and 154)
+		chests = {
+			sables = "Sand Chest",
+			profonds = "Tomb Chest",
+		},
+		items = {
+			sable = "Sand Grain",
+			tesson = "Pottery Shard",
+			scarabee = "Scarab",
+			dent = "Jackal Fang",
+			amulette = "Amulet",
+			masque = "Gold Mask",
+			sceptre = "Sun Sceptre",
+			urne = "Canopic Urn",
+			carte = "Star Map",
+			oeil = "Eye of Helion",
+			os = "Old Bone",
+			jarre = "Clay Jar",
+			lame = "Bronze Blade",
+			talisman = "Talisman",
+			couronne = "Sunken Crown",
+			idole = "Idol",
+			sarcophage = "Sarcophagus",
+			joyau = "Desert Jewel",
+			astrolabe = "Astrolabe",
+			coeur = "Heart of the Dunes",
+		},
+		-- the footer of a loot page: what the finds give, "Money x2  Relics x1.5"
+		bonus = "%s x%s",
+		bonusNone = "Hit the chest to find relics of the sands",
+		currencies = { money = "Money", relics = "Relics", luck = "Luck" },
+		relics = "%s relics", -- the HUD pill
+		relic = "1 relic",
+		-- the incubators (landing 110)
+		incubators = {
+			title = "Incubator Upgrades",
+			owned = "%d/%d incubators",
+			relics = "%s relics",
+			upgrades = {
+				value = "Relic Value",
+				speed = "Storm Speed",
+				money = "Money Boost",
+			},
+			level = "Lv %d/%d",
+			price = "%s relics",
+			maxed = "MAX",
+			next = "Next Incubator",
+			allOwned = "All incubators owned",
+			spinning = "%d%%", -- a machine's tornado, done so far
+			ready = "READY +%s relics",
+			collect = "Step on the red plate",
+			locked = "%s relics",
+			lockedLater = "Locked",
+			moneyBoost = "Money x%s",
+			gained = "+%s relics",
+		},
+		-- the Dune Sovereign (landing 176): the boss HUD's name, the notices
+		boss = {
+			name = "Dune Sovereign",
+			won = "The Dune Sovereign is defeated!",
+			lost = "Fight lost",
+		},
+		-- rebirth 2 at the Sovereign's throne (landing 176): its board and prompt
+		rebirth2 = {
+			title = "Rebirth 2",
+			price = "Price: %s money",
+			gain = "Gain: money x%s, crates x%s, relics x%s",
+			loseZone1 = "You lose zone 1: money, steps, doors, upgrades, jetons, finds, tree",
+			loseZone2 = "You lose zone 2: relics, incubators, bazaar, luck, speed",
+			keptZone1 = "Zone 1 kept (Keep Zone 1)",
+			keep = "You keep: titles, special upgrades",
+			locked = "Defeat the Dune Sovereign first",
+			poor = "Not enough money",
+			done = "Done",
+			ready = "Rebirth 2",
+			portal = "Zone 3 - Coming soon", -- the portal of light, once rebirth 2 is done
+			prompt = "Rebirth 2", -- the throne's prompt (ObjectText)
+		},
+		-- the bazaar (landing 132): its window and its stalls
+		bazaar = {
+			title = "Caravan Bazaar",
+			restock = 'New stock in <font color="#FFD23F">%s</font>',
+			restockSign = "New stock in %s",
+			items = {
+				fortune = "Lucky Coin",
+				poussiere = "Relic Dust",
+				flair = "Treasure Nose",
+				vent = "Desert Wind",
+				mirage = "Mirage Lens",
+				oasis = "Oasis Spring",
+			},
+			effects = {
+				moneyMult = "+%s%% money",
+				relicsMult = "+%s%% relics",
+				strikeLuck = "+%s%% chest luck",
+				spinSpeed = "+%s%% storm speed",
+			},
+			perLevel = "%s per level",
+			level = "Lv %d/%d",
+			outOfStock = "Out of stock",
+			maxed = "MAX",
+			price = "$%s",
+			trade = "Trade",
+		},
+		-- the observatory's prompts (landing 165)
+		specials = {
+			names = {
+				garderZone1 = "Keep Zone 1",
+				ramassage = "Auto Pickup",
+				grandBoost = "Grand Boost",
+			},
+			object = "%s  Lv %d/%d", -- the prompt's ObjectText
+			buy = "Buy  $%s", -- its ActionText
+			maxed = "MAX",
 		},
 	},
 }

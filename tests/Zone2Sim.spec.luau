@@ -8,17 +8,10 @@ local BigNum = require("../src/shared/Core/BigNum")
 local Pricing = require("../src/shared/Core/Pricing")
 
 local SEEDS = 10
-local ROOMS = { "sables", "incubateurs", "arbre", "marchand", "profonds", "speciales", "boss" }
+local ROOMS = { "sables", "incubateurs", "marchand", "profonds", "speciales", "boss" }
 -- planned arrival of each room, minutes (docs/economy-loops.md, 5.3)
-local PLAN = {
-	sables = 6,
-	incubateurs = 14,
-	arbre = 24,
-	marchand = 33,
-	profonds = 46,
-	speciales = 56,
-	boss = 66,
-}
+local PLAN =
+	{ sables = 6, incubateurs = 14, marchand = 28, profonds = 44, speciales = 55, boss = 66 }
 
 local cached: { any }? = nil
 local function runs(): { any }
@@ -46,6 +39,12 @@ local function flightOf(index: number): (number, number)
 end
 
 return {
+	["the boss 2 hp in the config matches the simulator (rule 18b)"] = function()
+		local r = Zone2Sim.run({ seed = 1 })
+		local hp = Zone2Tuning.Boss.hp
+		assert(math.abs(hp - r.bossHp) / r.bossHp < 0.01, `config {hp}, sim {r.bossHp}`)
+	end,
+
 	["the same seed plays the same run"] = function()
 		local a = Zone2Sim.run({ seed = 3 })
 		local b = Zone2Sim.run({ seed = 3 })

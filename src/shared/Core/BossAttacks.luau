@@ -12,7 +12,8 @@
 local QuaisTuning = require("../Config/QuaisTuning")
 
 export type Pos = { x: number, y: number, z: number }
-export type Shape = "circle" | "rect"
+-- "cone" and "ring" are the Dune Sovereign's (zone 2, Core/SouverainPattern)
+export type Shape = "circle" | "rect" | "cone" | "ring"
 export type Attack = {
 	id: number,
 	shape: Shape,
@@ -20,6 +21,9 @@ export type Attack = {
 	radius: number?, -- circle
 	size: { x: number, z: number }?, -- rect
 	yaw: number?, -- rect, radians in [0, pi]
+	inner: number?, -- ring: the safe disc inside it (radius = its outer edge)
+	dir: { x: number, z: number }?, -- cone: the unit vector it points along
+	halfAngle: number?, -- cone: degrees each side of `dir` (radius = its reach)
 	telegraph: number, -- seconds between showing it and its landing
 }
 export type Rng = { NextNumber: (self: any) -> number }
@@ -125,6 +129,26 @@ function BossAttacks.hits(attack: any, p: any): boolean
 		-- rotation's rounding
 		local eps = 1e-9
 		return math.abs(lx) <= size.x / 2 + eps and math.abs(lz) <= size.z / 2 + eps
+	elseif attack.shape == "ring" then
+		local r, inner = attack.radius, attack.inner
+		if not isFinite(r) or not isFinite(inner) then
+			return false
+		end
+		local d2 = dx * dx + dz * dz
+		return d2 <= r * r and d2 >= inner * inner
+	elseif attack.shape == "cone" then
+		local r, half, dir = attack.radius, attack.halfAngle, attack.dir
+		if not isFinite(r) or not isFinite(half) or not isPos(dir) then
+			return false
+		end
+		local d2 = dx * dx + dz * dz
+		if d2 > r * r then
+			return false
+		elseif d2 < 1e-12 then
+			return true -- at his feet
+		end
+		local cosAngle = (dx * dir.x + dz * dir.z) / math.sqrt(d2)
+		return cosAngle >= math.cos(math.rad(half)) - 1e-9
 	end
 	return false
 end

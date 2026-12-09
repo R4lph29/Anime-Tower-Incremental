@@ -29,6 +29,14 @@
 --    item received (name in its rarity colour, +N, xTotal). They come from the
 --    rise of each item's count between two snapshots (Core/QuaisFinds), so no
 --    find is missed when the chest is broken fast.
+--
+-- Zone 2 (Helion Sands) has two more chest rooms, the same way: the sables
+-- (landing 99) and the profonds (landing 154), each with its LootBoard page on
+-- Workspace.Quais.Zone2.BoardSupport_<room> (Zone2View.lootBoard: the finds'
+-- bonuses in place of the money per hit), its floating chest over
+-- ChestAnchor_<room>, its finds in the same feed. The snapshot has no
+-- "striking" flag there: a rise of the room's strike counter while the
+-- player stands in that room is a strike (the hammer swings for a moment).
 -- The server decides everything: this reads the snapshot and never sends.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -42,6 +50,8 @@ local QuaisStrike = require(ReplicatedStorage.Shared.Core.QuaisStrike)
 local QuaisView = require(ReplicatedStorage.Shared.Core.QuaisView)
 local QuaisText = require(ReplicatedStorage.Shared.Config.QuaisText)
 local QuaisTuning = require(ReplicatedStorage.Shared.Config.QuaisTuning)
+local Zone2Tuning = require(ReplicatedStorage.Shared.Config.Zone2Tuning)
+local Zone2View = require(ReplicatedStorage.Shared.Core.Zone2View)
 local Gui = require(script.Parent.Parent.QuaisUi.Gui)
 local Screen = require(script.Parent.Parent.QuaisUi.Screen)
 local Sfx = require(script.Parent.Parent.QuaisUi.Sfx)
@@ -57,6 +67,8 @@ local TOAST_GAP = 0
 local TOAST_MARGIN = 24 -- px from the bottom and right edges
 local TOAST_TOUCH_LIFT = 90 -- px more on touch devices (the jump button)
 local BOOST_CLEARANCE = QuaisTuning.ServerBoost.hudClearance -- px kept for the boost button
+-- a zone 2 room strikes for this many strike periods after its counter last rose
+local ZONE2_STRIKE_HOLD = 2.5
 
 local QuaisChestsController = Knit.CreateController({
 	Name = "QuaisChestsController",
@@ -246,7 +258,7 @@ type Chest = {
 	base: Vector3,
 }
 
-local function buildChest(parent: Instance, base: Vector3): Chest
+local function buildChest(parent: Instance, base: Vector3, title: string?, glow: Color3?): Chest
 	local model = Instance.new("Model")
 	model.Name = "SmugglersChest"
 	local wood = Color3.fromRGB(128, 82, 44)
@@ -306,10 +318,12 @@ local function buildChest(parent: Instance, base: Vector3): Chest
 			NumberSequenceKeypoint.new(0, 0.5),
 			NumberSequenceKeypoint.new(1, 0),
 		}),
-		Color = ColorSequence.new(Color3.fromRGB(255, 232, 120), Color3.fromRGB(255, 130, 30)),
+		Color = if glow
+			then ColorSequence.new(glow:Lerp(Color3.new(1, 1, 1), 0.5), glow)
+			else ColorSequence.new(Color3.fromRGB(255, 232, 120), Color3.fromRGB(255, 130, 30)),
 	}, sparks)
 	Gui.make("PointLight", {
-		Color = Color3.fromRGB(255, 190, 90),
+		Color = glow or Color3.fromRGB(255, 190, 90),
 		Brightness = 1.2,
 		Range = 14,
 	}, body)
@@ -326,7 +340,7 @@ local function buildChest(parent: Instance, base: Vector3): Chest
 	}, model)
 	Gui.label(tag, {
 		Size = UDim2.fromScale(1, 1),
-		Text = T.chests.chest,
+		Text = title or T.chests.chest,
 		TextSize = 22,
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextColor3 = Gui.colors.gold,
@@ -367,10 +381,17 @@ function QuaisChestsController:KnitStart()
 
 	-- the loot board ---------------------------------------------------------------
 
-	local boardUi: { [string]: TextLabel } = {}
-	local rowUi: { { frame: GuiObject, name: TextLabel, state: TextLabel, odds: TextLabel } } = {}
-	local strikesPill: GuiObject? = nil
-	local lastStrikesText = ""
+	-- one LootBoard page per chest room: "den", "sables", "profonds"
+	type BoardUi = {
+		labels: { [string]: TextLabel },
+		rows: { { frame: GuiObject, name: TextLabel, state: TextLabel, odds: TextLabel } },
+		pill: GuiObject?,
+		lastStrikes: string,
+	}
+	local boards: { [string]: BoardUi } = {}
+	-- zone 2's floating chests, by room
+	local zone2Chests: { [string]: Chest } = {}
+	local currentRoom: string? = nil
 
 	-- the support is only what the page is drawn on: never seen, never in the way
 	local function hideSupport(support: BasePart)
@@ -380,9 +401,11 @@ function QuaisChestsController:KnitStart()
 		support.CanTouch = false
 	end
 
-	local function mountBoard(support: BasePart)
+	local function mountBoard(support: BasePart, key: string)
 		hideSupport(support)
-		local page = Screen.mountSurface("LootBoard", trove, support, Enum.NormalId.Front)
+		-- one SurfaceGui per room: the den keeps its old name
+		local own = if key == "den" then "LootBoard" else `LootBoard_{key}`
+		local page = Screen.mountSurface("LootBoard", trove, support, Enum.NormalId.Front, own)
 		if page == nil then
 			return
 		end
@@ -392,12 +415,14 @@ function QuaisChestsController:KnitStart()
 			assert(found, `LootBoard has no {name}`)
 			return found
 		end
+		local ui: BoardUi = { labels = {}, rows = {}, pill = nil, lastStrikes = "" }
+		boards[key] = ui
 		for _, name in { "LootTitle", "Strikes", "MoneyPerHit" } do
-			boardUi[name] = find(name) :: TextLabel
+			ui.labels[name] = find(name) :: TextLabel
 		end
-		strikesPill = find("StrikesPill") :: GuiObject
+		ui.pill = find("StrikesPill") :: GuiObject
 		for i = 1, 10 do
-			table.insert(rowUi, {
+			table.insert(ui.rows, {
 				frame = find(`Row{i}`) :: GuiObject,
 				name = find(`Name{i}`) :: TextLabel,
 				state = find(`State{i}`) :: TextLabel,
@@ -460,22 +485,29 @@ function QuaisChestsController:KnitStart()
 		end
 	end
 
-	local function renderBoard(snap: any)
-		local board = QuaisView.lootBoard(snap)
-		if board == nil or boardUi.LootTitle == nil then
+	-- one page: its title, strikes, rows and footer (the den's money per hit,
+	-- a zone 2 room's bonuses)
+	local function drawBoard(
+		key: string,
+		board: { title: string, strikes: string, rows: { any } },
+		footer: string,
+		footerColor: Color3
+	)
+		local page = boards[key]
+		if page == nil then
 			return
 		end
-		Gui.setText(boardUi.LootTitle, board.title)
-		Gui.setText(boardUi.Strikes, board.strikes)
-		Gui.setText(boardUi.MoneyPerHit, board.moneyPerStrike)
-		boardUi.MoneyPerHit.TextColor3 = Gui.colors.pill -- the big green footer
-		if board.strikes ~= lastStrikesText then
-			if lastStrikesText ~= "" and strikesPill then
-				Gui.proc(strikesPill)
+		Gui.setText(page.labels.LootTitle, board.title)
+		Gui.setText(page.labels.Strikes, board.strikes)
+		Gui.setText(page.labels.MoneyPerHit, footer)
+		page.labels.MoneyPerHit.TextColor3 = footerColor
+		if board.strikes ~= page.lastStrikes then
+			if page.lastStrikes ~= "" and page.pill then
+				Gui.proc(page.pill)
 			end
-			lastStrikesText = board.strikes
+			page.lastStrikes = board.strikes
 		end
-		for i, ui in rowUi do
+		for i, ui in page.rows do
 			local row = board.rows[i]
 			ui.frame.Visible = row ~= nil
 			if row then
@@ -486,6 +518,24 @@ function QuaisChestsController:KnitStart()
 				ui.state.TextColor3 = if row.maxed
 					then Color3.fromRGB(150, 240, 72)
 					else Gui.colors.gold
+			end
+		end
+	end
+
+	local function renderBoard(snap: any)
+		local board = QuaisView.lootBoard(snap)
+		if board then
+			drawBoard("den", board, board.moneyPerStrike, Gui.colors.pill) -- the big green footer
+		end
+		for _, room in Zone2View.CHEST_ROOMS do
+			local view = Zone2View.lootBoard(snap, room)
+			if view then
+				drawBoard(
+					room,
+					view,
+					view.footer,
+					if view.footerActive then Gui.colors.pill else Gui.colors.muted
+				)
 			end
 		end
 	end
@@ -641,25 +691,40 @@ function QuaisChestsController:KnitStart()
 
 	-- the impact and the chest's motion ------------------------------------------
 
+	-- the chest the hammer hits: the one of the room the player stands in
+	local function activeChest(): Chest?
+		if currentRoom and zone2Chests[currentRoom] then
+			return zone2Chests[currentRoom]
+		end
+		return chest
+	end
+
 	local function impact()
 		sinceImpact = 0
-		if chest then
-			chest.sparks:Emit(18)
+		local target = activeChest()
+		if target then
+			target.sparks:Emit(18)
 		end
 	end
 
-	local function moveChest()
-		local current = chest
-		if current == nil then
-			return
-		end
-		local motion = QuaisStrike.chestMotion(elapsed, sinceImpact)
+	local function moveOne(current: Chest, since: number)
+		local motion = QuaisStrike.chestMotion(elapsed, since)
 		-- PivotTo is absolute: the model's pivot is the anchor, so the chest
 		-- stays on it and turns about its own centre
 		current.model:PivotTo(
 			CFrame.new(current.base + Vector3.new(motion.x, motion.y, motion.z))
 				* CFrame.Angles(0, motion.yaw, motion.roll)
 		)
+	end
+
+	local function moveChest()
+		local target = activeChest()
+		if chest then
+			moveOne(chest, if target == chest then sinceImpact else math.huge)
+		end
+		for _, current in zone2Chests do
+			moveOne(current, if target == current then sinceImpact else math.huge)
+		end
 	end
 
 	-- the hammer, once a frame -------------------------------------------------
@@ -702,8 +767,9 @@ function QuaisChestsController:KnitStart()
 		local current = rig
 		if current then
 			Hammer.pose(current, QuaisStrike.pose(clock.phase))
-			if chest then
-				Hammer.face(current, chest.base, dt)
+			local target = activeChest()
+			if target then
+				Hammer.face(current, target.base, dt)
 			end
 		end
 		if crossed then
@@ -732,32 +798,20 @@ function QuaisChestsController:KnitStart()
 		if chest then
 			chest.model:Destroy()
 		end
+		for _, current in zone2Chests do
+			current.model:Destroy()
+		end
 	end)
 
 	-- the snapshot ---------------------------------------------------------------
 
-	local function onSnapshot(snap: any)
-		if type(snap) ~= "table" or type(snap.smugglersDen) ~= "table" then
-			return
-		end
-		local den = snap.smugglersDen
-		striking = den.striking == true
-		period = QuaisStrike.period(snap)
-		local strikes = if type(den.strikes) == "number" then den.strikes else 0
-		if lastStrikes ~= nil and strikes > lastStrikes then
-			QuaisStrike.serverStrike(clock)
-		end
-		lastStrikes = strikes
-		-- every rise of an item's count is a find; the first snapshot only learns
-		local board = QuaisView.lootBoard(snap)
-		if board then
-			table.clear(rowsById)
-			for _, row in board.rows do
-				rowsById[row.id] = row
-			end
-		end
-		local finds, nextSeen = QuaisFinds.diff(seen, den.items)
-		seen = nextSeen
+	-- zone 2: each chest room's strike counter and finds, and when its counter
+	-- last rose while the player stood in it
+	local zone2Strikes: { [string]: number } = {}
+	local zone2Seen: { [string]: { [string]: QuaisFinds.Seen }? } = {}
+	local zone2StrikeAt: { [string]: number } = {}
+
+	local function onFinds(finds: { QuaisFinds.Find })
 		if #finds > 0 then
 			-- rule 113: the loot sound only for an item found for the first time
 			for _, find in finds do
@@ -768,6 +822,69 @@ function QuaisChestsController:KnitStart()
 			end
 			showFinds(finds)
 		end
+	end
+
+	local function onSnapshot(snap: any)
+		if type(snap) ~= "table" then
+			return
+		end
+		currentRoom = if type(snap.room) == "string" then snap.room else nil
+		table.clear(rowsById)
+		local den = snap.smugglersDen
+		local denStriking = false
+		if type(den) == "table" then
+			denStriking = den.striking == true
+			period = QuaisStrike.period(snap)
+			local strikes = if type(den.strikes) == "number" then den.strikes else 0
+			if lastStrikes ~= nil and strikes > lastStrikes then
+				QuaisStrike.serverStrike(clock)
+			end
+			lastStrikes = strikes
+			-- every rise of an item's count is a find; the first snapshot only learns
+			local board = QuaisView.lootBoard(snap)
+			if board then
+				for _, row in board.rows do
+					rowsById[row.id] = row
+				end
+			end
+			local finds, nextSeen = QuaisFinds.diff(seen, den.items)
+			seen = nextSeen
+			onFinds(finds)
+		end
+		-- zone 2's chest rooms
+		local zone2Striking = false
+		local now = os.clock()
+		for _, room in Zone2View.CHEST_ROOMS do
+			local items = Zone2View.items(snap, room)
+			if items == nil then
+				continue
+			end
+			local view = Zone2View.lootBoard(snap, room)
+			if view then
+				for _, row in view.rows do
+					rowsById[row.id] = row
+				end
+			end
+			local count = Zone2View.strikes(snap, room)
+			local before = zone2Strikes[room]
+			zone2Strikes[room] = count
+			local def = if room == "sables" then Zone2Tuning.Sables else Zone2Tuning.Profonds
+			local interval = def.strikeInterval
+			if before ~= nil and count > before and currentRoom == room then
+				zone2StrikeAt[room] = now
+				period = interval
+				QuaisStrike.serverStrike(clock)
+			end
+			local at = zone2StrikeAt[room]
+			if currentRoom == room and at and now - at < ZONE2_STRIKE_HOLD * interval then
+				zone2Striking = true
+				period = interval
+			end
+			local finds, nextSeen = QuaisFinds.diff(zone2Seen[room], items)
+			zone2Seen[room] = nextSeen
+			onFinds(finds)
+		end
+		striking = denStriking or zone2Striking
 		renderBoard(snap)
 		renderBonus(snap)
 	end
@@ -795,7 +912,7 @@ function QuaisChestsController:KnitStart()
 			return
 		end
 		if support and support:IsA("BasePart") then
-			mountBoard(support)
+			mountBoard(support, "den")
 		else
 			warn("[Quais] the loot board's support is missing")
 		end
@@ -811,6 +928,35 @@ function QuaisChestsController:KnitStart()
 		local current = quais:GetSnapshot()
 		renderBoard(current)
 		renderBonus(current)
+	end)
+
+	-- zone 2's chest rooms (Workspace.Quais.Zone2, built by the server at start)
+	task.spawn(function()
+		local quaisFolder = Workspace:WaitForChild("Quais", WAIT)
+		local zone2 = if quaisFolder then quaisFolder:WaitForChild("Zone2", WAIT) else nil
+		if zone2 == nil or stopped then
+			return
+		end
+		for _, room in Zone2View.CHEST_ROOMS do
+			local anchor = zone2:WaitForChild(`ChestAnchor_{room}`, WAIT)
+			if stopped then
+				return
+			end
+			if anchor and anchor:IsA("BasePart") then
+				local title = (QuaisText.zone2.chests :: any)[room]
+				-- the tomb's chest (landing 154) glows violet
+				local glow = if room == "profonds" then Color3.fromRGB(176, 96, 255) else nil
+				zone2Chests[room] = buildChest(zone2, anchor.Position, title, glow)
+			end
+			local support = zone2:WaitForChild(`BoardSupport_{room}`, WAIT)
+			if stopped then
+				return
+			end
+			if support and support:IsA("BasePart") then
+				mountBoard(support, room)
+			end
+		end
+		renderBoard(quais:GetSnapshot())
 	end)
 
 	onSnapshot(quais:GetSnapshot())

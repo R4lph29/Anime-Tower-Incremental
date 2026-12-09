@@ -7,6 +7,7 @@ local Pricing = require("../src/shared/Core/Pricing")
 local BigNum = require("../src/shared/Core/BigNum")
 local QuaisTuning = require("../src/shared/Config/QuaisTuning")
 local QuaisSession = require("../src/shared/Core/QuaisSession")
+local HelionSands = require("../src/shared/Core/HelionSands")
 
 local Stairs = QuaisTuning.Stairs
 
@@ -18,11 +19,16 @@ end
 
 return {
 	["price(n) is exactly the stair price the Quais charge"] = function()
-		for _, n in { 1, 10, 11, 170 } do
+		for _, n in { 1, 10, 11, 88 } do
 			assert(
 				StepConfig.price(n) == charged(n),
 				`step {n}: {StepConfig.price(n)} vs {charged(n)}`
 			)
+		end
+		-- zone 2's steps: its own flights (HelionSands.stairCost)
+		for _, n in { 89, 99, 100, 170, 176 } do
+			local zone2 = math.floor(BigNum.toNumber(HelionSands.stairCost(n)) + 0.5)
+			assert(StepConfig.price(n) == zone2, `step {n}: {StepConfig.price(n)} vs {zone2}`)
 		end
 	end,
 

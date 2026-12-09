@@ -9,7 +9,7 @@
 -- - The player arrives after rebirth 1 with zone 1 played to its reference:
 --   I0 = BossReference.income() x 10 ^ rebirths, paid everywhere (the
 --   Registre of zone 1, its title worn). Nothing of zone 1 is bought again.
--- - Rooms in order sables, incubateurs, arbre, marchand, profonds, speciales,
+-- - Rooms in order sables, incubateurs, marchand, profonds, speciales,
 --   boss. A room opens when its flight (Zone2Tuning.Stairs) and its door
 --   (Zone2Tuning.Doors) are bought. Stairs go by whole flights, as in the
 --   zone 1 simulator: the next flight is bought as soon as all of it is
@@ -71,7 +71,7 @@ local TELEPORT_SECONDS = 3
 local WALK_IN_SECONDS = 4
 local RETRY_SECONDS = 2
 
-local ROOMS = { "sables", "incubateurs", "arbre", "marchand", "profonds", "speciales", "boss" }
+local ROOMS = { "sables", "incubateurs", "marchand", "profonds", "speciales", "boss" }
 local EARNING = { sables = true, incubateurs = true, profonds = true }
 local Stairs = Zone2Tuning.Stairs
 local Inc = Zone2Tuning.Incubators
@@ -282,6 +282,7 @@ type Candidate = {
 	room: string,
 	currency: "argent" | "reliques",
 	cost: number,
+	relicsCost: number?, -- paid in relics too (a purchase in both currencies)
 	label: string,
 	apply: (State) -> (),
 	luck: number?, -- relative luck step, valued LUCK_WEIGHT
@@ -436,14 +437,27 @@ local function run(options: Options?): any
 		if rate <= 0 then
 			return math.huge
 		end
-		return (c.cost / rate) / gain
+		local seconds = c.cost / rate
+		if c.relicsCost then
+			local r = r0 * relicsShare()
+			if r <= 0 then
+				return math.huge
+			end
+			seconds += c.relicsCost / r
+		end
+		return seconds / gain
 	end
 
 	local function wallet(currency: string): number
 		return if currency == "argent" then money else relics
 	end
 
+	local function affordable(c: Candidate): boolean
+		return wallet(c.currency) >= c.cost and relics >= (c.relicsCost or 0)
+	end
+
 	local function buy(c: Candidate)
+		relics -= c.relicsCost or 0
 		if c.currency == "argent" then
 			money -= c.cost
 		else
@@ -512,7 +526,7 @@ local function run(options: Options?): any
 			local best: Candidate? = nil
 			local bestPayback = PAYBACK_HORIZON
 			for _, c in candidates() do
-				if c.room == room and wallet(c.currency) >= c.cost then
+				if c.room == room and affordable(c) then
 					local p = payback(c)
 					if p <= bestPayback then
 						best, bestPayback = c, p
@@ -585,7 +599,7 @@ local function run(options: Options?): any
 				best, bestPayback = c, p
 			end
 		end
-		if best ~= nil and wallet(best.currency) >= best.cost then
+		if best ~= nil and affordable(best) then
 			return best.room
 		end
 		-- nothing to buy now: the earning room that grows the income fastest
@@ -604,7 +618,7 @@ local function run(options: Options?): any
 	local function startWalk(nextRoom: string)
 		walking = true
 		target = nextRoom
-		local step = Stairs.roomSteps[nextRoom]
+		local step = Stairs.roomSteps[nextRoom] or reachedStep
 		local steps = if timeline[nextRoom] ~= nil and step <= reachedStep
 			then 0
 			else math.max(0, step - reachedStep)
@@ -613,6 +627,9 @@ local function run(options: Options?): any
 			+ WALK_IN_SECONDS
 			+ steps * Stairs.walkSecondsPerStep
 	end
+
+	-- the zone 2 tree is in zone 1's tree room, open from the rebirth on
+	openRoom("arbre")
 
 	while t < MAX_SECONDS and not bossWon do
 		-- merchant restock

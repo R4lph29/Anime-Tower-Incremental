@@ -2,8 +2,8 @@
 -- Tuning of zone 2 (docs/economy-loops.md, sections 4 to 6): pure data, tuned
 -- with the zone 2 simulator tools/sim_zone2/simulate.luau (run it with
 -- `lune run tools/sim_zone2/report 10`). DRAFT for the owner: the theme
--- (Helion Sands, decided 2026-12-09) is fixed, the room of landing 121 is not
--- chosen yet. Core/Incubators reads Zone2Tuning.Incubators (Gameloop,
+-- (Helion Sands, decided 2026-12-09) is fixed. Six rooms, as zone 2 of the
+-- reference (owner, 2026-12-09): landings 121 and 143 have no room. Core/Incubators reads Zone2Tuning.Incubators (Gameloop,
 -- 2026-12-09); nothing else in the game reads this file yet.
 --
 -- Money numbers are plain numbers (they stay under 1e20 in zone 2); the game
@@ -68,17 +68,15 @@ local Zone2Tuning = {
 		first = 89,
 		flights = {
 			{ to = 99, start = 3.66e9, growth = 1.299 },
-			{ to = 110, start = 5.26e10, growth = 1.094 },
-			{ to = 121, start = 1.36e11, growth = 1.147 },
-			{ to = 132, start = 5.63e11, growth = 1.103 },
-			{ to = 154, start = 1.58e12, growth = 1.067 },
-			{ to = 165, start = 8.72e12, growth = 1.331 },
-			{ to = 176, start = 1.6e14, growth = 1.183 },
+			{ to = 110, start = 5.26e10, growth = 1.042 },
+			{ to = 132, start = 8.4e10, growth = 1.129 },
+			{ to = 154, start = 1.13e12, growth = 1.087 },
+			{ to = 165, start = 7.98e12, growth = 1.347 },
+			{ to = 176, start = 4.08e14, growth = 1.1 },
 		},
 		roomSteps = {
 			sables = 99,
 			incubateurs = 110,
-			arbre = 121,
 			marchand = 132,
 			profonds = 154,
 			speciales = 165,
@@ -89,12 +87,11 @@ local Zone2Tuning = {
 
 	Doors = {
 		sables = 2.3e10,
-		incubateurs = 1e11,
-		arbre = 3.6e11,
-		marchand = 1.2e12,
-		profonds = 8.3e12,
+		incubateurs = 8e10,
+		marchand = 9.8e11,
+		profonds = 7.6e12,
 		speciales = 6.5e13,
-		boss = 5.2e14,
+		boss = 8.4e14,
 	},
 
 	-- The two chest rooms: a fixed price per hit (rule 83, about 10 % of the
@@ -121,7 +118,7 @@ local Zone2Tuning = {
 	Profonds = {
 		id = "profonds",
 		strikeInterval = 1,
-		moneyPerStrike = 1.5e10,
+		moneyPerStrike = 2.5e10,
 		items = {
 			{ id = "os", oneIn = 1, cap = 50, bonus = { money = 2 } },
 			{ id = "jarre", oneIn = 8, cap = 40, bonus = { relics = 2 } },
@@ -167,7 +164,9 @@ local Zone2Tuning = {
 		money = { maxLevel = 30, growth = 1.26, baseCost = 8, costGrowth = 1.8 },
 	},
 
-	-- The second tree (to confirm with the owner): three branches from a money
+	-- The zone 2 tree (owner, 2026-12-08): at the back of zone 1's tree room,
+	-- its desert part, open from the rebirth on (so from the start of zone 2,
+	-- by teleport). Three branches from a money
 	-- start plate, money and relics alternating.
 	Arbre = {
 		{
@@ -336,50 +335,64 @@ local Zone2Tuning = {
 	-- reaches in zone 2, as zone 1's Boss.reference); one sword hit a second
 	-- dealing the money per second (rule 76).
 	Boss = {
+		-- fixed hp (rule 18b): incomeSeconds x the reference income below
+		-- (1.92e13/s, simulator run of 2026-12-09); never grows with rebirths
+		hp = 5.77e14,
 		incomeSeconds = 30,
 		lives = 3,
 		hitInterval = 1,
 		touchChance = 0.02,
 		-- The reference, what the median simulated player holds when the boss
-		-- door opens (run of 2026-12-08 below), a little under it so the fight
-		-- takes about 20 hits as in zone 1: every incubator, these upgrade
-		-- levels, these tree plates, the merchant at these levels, this share
-		-- of each chest item's cap (no shiny).
+		-- door opens (run of 2026-12-09 below), a little under it so the fight
+		-- takes about 15 hits: every incubator, these upgrade levels, these
+		-- tree plates, the merchant at these levels, this
+		-- share of each chest item's cap (no shiny).
 		reference = {
-			incubators = { value = 21, speed = 8, money = 18 },
+			incubators = { value = 18, speed = 6, money = 18 },
 			tree = { "depart", "r1", "r2", "r3", "m1", "m2", "m3", "c1", "c2", "c3", "c4" },
 			merchant = { fortune = 2 },
-			sablesShare = 0.5,
+			sablesShare = 0.8,
 			profondsShare = 0,
 		},
 	},
 
 	-- Rebirth 2: the price of the next step (owner, 2026-12-08), money x10:
 	-- stair 177, the last flight's growth once more (tests/Zone2Sim.spec).
+	-- Rebirth 2, at the zone 2 portal (stair 176), behind the boss 2 key
+	-- (rule 67). Same gains as every zone rebirth (rule 15): money x10 again
+	-- (QuaisTuning.Rebirth, per rebirth), zone 1 crates x3 again, and relics
+	-- (this zone's loop resource) x relicsMultiplier per rebirth after the
+	-- first. Resets zones 1 and 2 (stairs, doors, room upgrades, chest finds,
+	-- both trees, incubators, relics, merchant levels, money); keeps the owned
+	-- titles, the rebirth count and the special upgrades (rule 8), and all of
+	-- zone 1 if garderZone1 is owned.
 	Rebirth = {
-		price = 1.02e15,
+		price = 1.16e15, -- stair 177 (rule 129)
+		relicsMultiplier = 3,
 	},
 }
 
 -- RECORD
--- Run of 2026-12-08 (10 seeds, policy "achat le plus rentable", arriving
--- after rebirth 1 at 6.36e8/s). Flight starts follow the zone 1 rule (above
--- the last stair and the door before), growths and doors were fitted to the
--- planned arrivals; the boss reference is what the median player holds at
--- the boss door, a little under it.
+-- Run of 2026-12-09 (10 seeds, policy "achat le plus rentable", arriving
+-- after rebirth 1 at 6.36e8/s). Six rooms as zone 2 of the reference (owner,
+-- 2026-12-09: the Sun Stele dropped, landings 121 and 143 empty); the zone 2
+-- tree sits in zone 1's tree room, open from the start of the zone. Flight
+-- starts follow the zone 1 rule (above the last stair and the door before),
+-- growths and doors were fitted to the planned arrivals (the boss flight
+-- kept flat, 1.1, so stair 177, the rebirth 2 price, stays near the boss
+-- income); the boss reference is a little under the median player at the
+-- boss door.
 --   room          arrival (median)  income there
 --   sables          6.0 min          7.2e8/s
---   incubateurs    13.9 min          3.0e9/s
---   arbre          24.0 min          1.0e10/s
---   marchand       33.0 min          3.5e10/s
---   profonds       46.0 min          2.2e11/s
---   speciales      56.2 min          3.6e12/s
---   boss           65.7 min          2.3e13/s
--- Boss beaten at 66.4 min median (55.0 to 67.5), first fight on every seed,
--- 15 hits median (18.5 at most); rebirth 2 paid 8 s after the boss (12 s at
--- most). At the boss: chest items x28, incubators' money x64 (level 18),
--- tree x9, merchant x2.3; relics x4 900, 5 incubators of 6, value 21/30,
--- speed 8/10, money 18/30 (the rest is for the returns). The player spends
--- 65 % of the zone in the incubators room.
+--   incubateurs    14.0 min          4.4e9/s
+--   marchand       28.0 min          2.2e10/s
+--   profonds       43.5 min          2.2e11/s
+--   speciales      54.5 min          1.7e12/s
+--   boss           67.2 min          2.8e13/s
+-- Boss beaten at 68.1 min median (54.6 to 72.2), first fight on every seed,
+-- 19 hits median (25 at most); rebirth 2 (1.16e15) paid at once (7 s at
+-- most). At the boss: chest items x31, incubators' money x64 (level 18),
+-- tree x9, merchant x2.5; relics x5 100, 5 incubators of 6, value 22/30,
+-- speed 8/10. The player spends 65 % of the zone in the incubators room.
 
 return Zone2Tuning

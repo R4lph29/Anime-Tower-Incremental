@@ -39,6 +39,8 @@ QuaisWindows.METRES_PER_STUD = 0.28
 
 --- The zone every title and place of today belongs to (zone 1).
 QuaisWindows.DEFAULT_ZONE = WorldConfig.Worlds[1].zones[1].id
+-- zone 2 (Helion Sands): its places appear once its stairs are open
+local ZONE2 = WorldConfig.Worlds[1].zones[2].id
 
 export type Tab = { id: string, name: string }
 
@@ -339,11 +341,11 @@ end
 --- steps are missing, the door's hint once only the door is left; its name
 --- is "???" until its steps are climbed (rule 119).
 function QuaisWindows.places(snap: any, zone: string?): { PlaceCard }
-	if zone ~= nil and zone ~= QuaisWindows.DEFAULT_ZONE then
+	if zone ~= nil and zone ~= QuaisWindows.DEFAULT_ZONE and zone ~= ZONE2 then
 		return {}
 	end
 	local out: { PlaceCard } = {}
-	for _, entry in QuaisView.teleport(snap) do
+	for _, entry in QuaisView.teleport(snap, zone) do
 		local metres = QuaisWindows.heightOf(entry.room)
 		local locked: string? = nil
 		local reached = entry.enabled or entry.hint ~= QuaisText.teleport.steps
