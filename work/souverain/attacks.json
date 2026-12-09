@@ -1,0 +1,168 @@
+{
+ "fps": 24,
+ "units": "studs, the boss at the origin facing -Y (toward the player)",
+ "pattern_cycle": [
+  "lame_des_dunes",
+  "sables_mouvants",
+  "plongee",
+  "oeil_du_cyclone"
+ ],
+ "pattern_notes": "plongee chains straight into oeil_du_cyclone with no walk in between; between the other attacks he walks slowly and keeps his distance instead of chasing",
+ "clips": {
+  "lame_des_dunes": {
+   "frames": [
+    1,
+    72
+   ],
+   "duration_s": 3.0,
+   "loop": false,
+   "zones": [
+    {
+     "kind": "cone",
+     "r": 14.0,
+     "half": 50,
+     "appears_frame": 1,
+     "hit_frames": [
+      36,
+      40
+     ],
+     "warning_s": 1.46
+    }
+   ],
+   "aim": "cone points at the player when the windup starts"
+  },
+  "sables_mouvants": {
+   "frames": [
+    1,
+    84
+   ],
+   "duration_s": 3.5,
+   "loop": false,
+   "zones": [
+    {
+     "kind": "cercle",
+     "center": [
+      0.0,
+      -11.0
+     ],
+     "r": 3.6,
+     "appears_frame": 16,
+     "hit_frames": [
+      46,
+      49
+     ],
+     "warning_s": 1.25
+    },
+    {
+     "kind": "cercle",
+     "center": [
+      8.0,
+      -7.0
+     ],
+     "r": 3.6,
+     "appears_frame": 24,
+     "hit_frames": [
+      54,
+      57
+     ],
+     "warning_s": 1.25
+    },
+    {
+     "kind": "cercle",
+     "center": [
+      -8.0,
+      -7.0
+     ],
+     "r": 3.6,
+     "appears_frame": 32,
+     "hit_frames": [
+      62,
+      65
+     ],
+     "warning_s": 1.25
+    }
+   ],
+   "aim": "first pit on the player, the next two where he is each time they open"
+  },
+  "plongee": {
+   "frames": [
+    1,
+    96
+   ],
+   "duration_s": 4.0,
+   "loop": false,
+   "zones": [
+    {
+     "kind": "cercle",
+     "center": [
+      0,
+      0
+     ],
+     "r": 5.0,
+     "appears_frame": 20,
+     "hit_frames": [
+      62,
+      66
+     ],
+     "warning_s": 1.75,
+     "follows_player_frames": [
+      22,
+      50
+     ],
+     "locked_s_before_hit": 0.5
+    }
+   ],
+   "aim": "the circle follows the player, then locks; he bursts out at its centre",
+   "root_motion": {
+    "underground_frames": [
+     15,
+     62
+    ],
+    "demo_exit_xy": [
+     4.0,
+     -10.0
+    ]
+   }
+  },
+  "oeil_du_cyclone": {
+   "frames": [
+    1,
+    96
+   ],
+   "duration_s": 4.0,
+   "loop": false,
+   "zones": [
+    {
+     "kind": "anneau",
+     "r_in": 6.5,
+     "r_out": 25.5,
+     "appears_frame": 1,
+     "hit_frames": [
+      44,
+      66
+     ],
+     "warning_s": 1.79
+    }
+   ],
+   "aim": "centred on the boss; the safe eye is the disc of radius 6.5 around him"
+  },
+  "arret": {
+   "frames": [
+    1,
+    48
+   ],
+   "duration_s": 2.0,
+   "loop": true,
+   "zones": []
+  },
+  "marche": {
+   "frames": [
+    1,
+    40
+   ],
+   "duration_s": 1.67,
+   "loop": true,
+   "zones": []
+  }
+ }
+}

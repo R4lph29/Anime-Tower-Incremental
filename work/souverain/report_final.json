@@ -1,0 +1,27 @@
+{
+ "stage": "final",
+ "parts": 153,
+ "torso_pivot_z": 5.5259,
+ "tris": 7260,
+ "min": [
+  -3.3732,
+  -3.1943,
+  0.0
+ ],
+ "max": [
+  6.9106,
+  2.6824,
+  12.0
+ ],
+ "height_soles_to_crown": 12.0,
+ "sole_L_min_z": 0.0,
+ "sole_R_min_z": 0.0,
+ "coat_hem_min_z": 1.1659,
+ "head_height": 3.016,
+ "heads_tall": 3.98,
+ "shoulder_width": 6.444,
+ "hook_max_x": 6.855,
+ "coat_max_x": 3.186,
+ "hook_side": "character left (+X, viewer's right from the front)",
+ "glb_bytes": 661100
+}
