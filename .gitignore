@@ -5,3 +5,8 @@ DevPackages/
 *.rbxlx.lock
 sourcemap.json
 .claude/settings.local.json
+
+# Local tools and generated files
+graphify-out/
+.claude/
+*.blend1
