@@ -1,0 +1,112 @@
+{
+  "group": "UpgradeBoard_Sun",
+  "pivot": "wall",
+  "pivot_ref": [
+    "UpgradeBoard_Sun"
+  ],
+  "tris": 758,
+  "budget": 1500,
+  "dims_blender_xyz": [
+    16.112,
+    0.94,
+    6.9
+  ],
+  "target_dims_blender_xyz": [
+    16.0,
+    1.0,
+    7.0
+  ],
+  "bbox_min_blender": [
+    -8.056,
+    0.0,
+    -3.45
+  ],
+  "bbox_max_blender": [
+    8.056,
+    0.94,
+    3.45
+  ],
+  "atlas": "atlas/HelionPlay_atlas_studio.png",
+  "atlas_render": "atlas/HelionPlay_atlas.png",
+  "atlas_size": 1024,
+  "meshes": [
+    {
+      "name": "UpgradeBoard_Sun",
+      "tris": 758,
+      "budget": 1500,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -8.056,
+        0.0,
+        -3.45
+      ],
+      "bbox_max_blender": [
+        8.056,
+        0.94,
+        3.45
+      ],
+      "dims_blender_xyz": [
+        16.112,
+        0.94,
+        6.9
+      ],
+      "texel_density_px_per_stud": 24.9,
+      "atlas_texels": 99276,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 481,
+        "faces": 387,
+        "tris": 758,
+        "ngons": 2,
+        "non_manifold_edges": 176,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    }
+  ],
+  "render": "renders/UpgradeBoard_Sun.png",
+  "files": {
+    "fbx": "UpgradeBoard_Sun/UpgradeBoard_Sun.fbx",
+    "obj": "UpgradeBoard_Sun/UpgradeBoard_Sun.obj",
+    "glb": "UpgradeBoard_Sun/UpgradeBoard_Sun.glb"
+  },
+  "what": "The room 110 upgrades board on the back wall, facing the entrance (rule 50): three EMPTY panels, the UI goes on top in Roblox.",
+  "style": "brass frame with clipped corners, brass rim and dividers, teal gems, dark lapis-green panels, a winged sun disk on top with tiered teal feathers outlined in gold",
+  "panels_blender": [
+    {
+      "centre": [
+        -4.84,
+        0.5,
+        -0.75
+      ],
+      "size_xz": [
+        4.62,
+        3.84
+      ]
+    },
+    {
+      "centre": [
+        0.0,
+        0.5,
+        -0.75
+      ],
+      "size_xz": [
+        4.62,
+        3.84
+      ]
+    },
+    {
+      "centre": [
+        4.84,
+        0.5,
+        -0.75
+      ],
+      "size_xz": [
+        4.62,
+        3.84
+      ]
+    }
+  ]
+}

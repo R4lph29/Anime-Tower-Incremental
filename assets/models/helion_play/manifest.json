@@ -1,0 +1,875 @@
+{
+  "kit": "Helion Sands - gameplay props (zone 2, rooms 110 and 121, 2026-12-09)",
+  "units": "studs (1 Blender unit = 1 stud)",
+  "axes": "sizes and offsets in Roblox axes (X, Y up, Z). Blender (x, y, z) = Roblox (x, z, -y); the prop's front (Blender +Y) faces Roblox -Z.",
+  "import_how": "Import the group's .fbx (or .obj) with the 3D Importer: each named mesh becomes its own MeshPart in one Model at its offset_from_origin (the importer's FBX unit handling was not tested in Studio; the .obj is plain studs). Check each MeshPart.Size against size_studs and set PivotOffset = CFrame.new(pivot_offset_from_bbox_centre). Texture: MeshPart.TextureID (or SurfaceAppearance.ColorMap) = the ONE shared atlas, Material SmoothPlastic, Color white. Base colour only: the painted map carries the edge highlights, the darker folds and the AO.",
+  "atlas": {
+    "studio": "atlas/HelionPlay_atlas_studio.png",
+    "raw": "atlas/HelionPlay_atlas.png",
+    "grade_classes": "atlas/HelionPlay_gradeclass.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "texture_id": "rbxassetid://REPLACE_ME",
+    "set_coverage": 0.3685,
+    "cross_mesh_overlap_px": 0,
+    "build_seconds": 35.8,
+    "note": "ONE image for all 6 meshes (one upload). The _studio file is the one for Roblox: it is pre-graded per material class for the place's colour correction (rule 49): wood/rope class 1, brass/red/gold class 2, canvas/glass class 3, sandstone/sand class 4; lapis, gems and the dark panels are kept as painted. Class 4 (sand) is a first guess (L x0.84, C x0.62), NOT measured in a zone 2 place: if the sandstone looks washed out or too grey in Play, re-grade it. The raw file is what the Blender renders use."
+  },
+  "uploads": "nothing uploaded; every id is rbxassetid://REPLACE_ME until the user approves the uploads in chat",
+  "unused": {
+    "what": "SunStele (+ SunStele_Glyph1..9) and SunRays_Wall (+ SunRay1..9): built, then dropped when the owner removed the Sun Stele room (palier 121). NOT part of this kit, NOT in the shared atlas.",
+    "where": "_unused/SunStele/, _unused/SunRays_Wall/ (fbx, obj, glb, build_report), their renders in _unused/renders/, their last manifest entries in _unused/manifest_with_stele.json",
+    "atlas": "their UVs only match the OLD atlas copied to _unused/atlas/ (not atlas/); to revive them, empty DROPPED in _src/helion_props.py and rebuild, so all groups share one atlas again"
+  },
+  "groups": [
+    {
+      "name": "Incubator",
+      "what": "Sandstorm incubator, room 110 (6 per room, 3 each side of the aisle). The glass is its own mesh.",
+      "style": "octagonal sandstone base with lapis triangles and a gold ankh plaque in front, brass glass seat, four brass posts on the diagonals, brass cap with a cornice, a lapis band, a teal gem and a lapis dome with 8 brass ribs, stepped brass knob; a sand bed inside the glass for the tornado and the relic",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the front faces Roblox -Z",
+      "triangles": 2366,
+      "budget": 2500,
+      "under_budget": true,
+      "size_studs": [
+        5.0,
+        8.01,
+        5.04
+      ],
+      "brief_size_studs": [
+        5.0,
+        8.0,
+        5.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        4.005,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -4.005,
+        0.0
+      ],
+      "files": {
+        "fbx": "Incubator/Incubator.fbx",
+        "obj": "Incubator/Incubator.obj",
+        "mtl": "Incubator/Incubator.mtl",
+        "glb": "Incubator/Incubator.glb"
+      },
+      "meshes": [
+        {
+          "name": "Incubator",
+          "triangles": 2110,
+          "budget": 2500,
+          "under_budget": true,
+          "size_studs": [
+            5.0,
+            8.01,
+            5.04
+          ],
+          "offset_from_origin": [
+            0.0,
+            4.005,
+            0.0
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -4.005,
+            0.0
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 31.0,
+          "uv_coverage_of_atlas": 0.1247,
+          "uv_self_overlap_px": 0
+        },
+        {
+          "name": "Incubator_Glass",
+          "triangles": 256,
+          "budget": 400,
+          "under_budget": true,
+          "size_studs": [
+            3.941,
+            4.5,
+            3.941
+          ],
+          "offset_from_origin": [
+            0.0,
+            3.95,
+            0.02
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -3.95,
+            -0.02
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 9.9,
+          "uv_coverage_of_atlas": 0.01083,
+          "uv_self_overlap_px": 0
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/Incubator.png",
+      "collision": {
+        "Incubator": {
+          "CanCollide": true,
+          "CanTouch": false,
+          "CanQuery": true,
+          "CollisionFidelity": "Box",
+          "note": "a 5 x 8 x 5 box is the machine's footprint; players walk round it"
+        },
+        "Incubator_Glass": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "Transparency": 0.65,
+          "Material": "Glass or SmoothPlastic",
+          "note": "the body's box already blocks; the glass is painted pale with two thin highlights, Transparency 0.6-0.7 keeps the tornado and relic readable"
+        }
+      },
+      "notes": [
+        "Room 110: 6 per room, 3 each side of the aisle, each facing the aisle (rotate 90 / -90 about Y).",
+        "The glass is its own mesh (Incubator_Glass) so it can be transparent; keep both in one Model.",
+        "Inside the glass: a sand bed (top at 2.05) for the tornado, and room for the relic at RelicSpot.",
+        "Height 8.01 to the knob; the glass cylinder is 3.94 across and 4.5 tall (1.7 to 6.2)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 2366,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator",
+            "Incubator_Glass"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9799,
+            0.9912
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 2366,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator",
+            "Incubator_Glass"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9799,
+            0.9912
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 2366,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator",
+            "Incubator_Glass"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9799,
+            0.9912
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "spots": {
+        "TornadoSpot": {
+          "from_origin": [
+            0.0,
+            2.0,
+            0.02
+          ],
+          "what": "SandTornado's origin (its base centre) goes here, inside the glass, sunk 0.05 in the sand"
+        },
+        "RelicSpot": {
+          "from_origin": [
+            0.0,
+            3.7,
+            0.02
+          ],
+          "what": "centre of the revealed relic, mid glass"
+        },
+        "PriceTagSpot": {
+          "from_origin": [
+            0.0,
+            9.0,
+            0.02
+          ],
+          "what": "above the knob (and above the cover's top, 8.2): the locked price / lock BillboardGui"
+        },
+        "PlateHint": {
+          "from_origin": [
+            0.0,
+            0.0,
+            -5.58
+          ],
+          "what": "a suggestion only: FloorPlate_Red's centre 5.6 studs in front of the machine (the room layout decides)"
+        }
+      }
+    },
+    {
+      "name": "Incubator_Cover",
+      "what": "Canvas cover draped over a LOCKED incubator (same origin as Incubator: place it on the same CFrame).",
+      "style": "sand-beige canvas with 8 hanging folds (deepest over the posts), a pointed hem with a lapis stripe, a ridge over the cap and a bump over the knob, a rope tie under the cap and a brass padlock at the knot",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the front faces Roblox -Z",
+      "triangles": 1266,
+      "budget": 1400,
+      "under_budget": true,
+      "size_studs": [
+        5.496,
+        6.83,
+        5.548
+      ],
+      "brief_size_studs": [
+        5.6,
+        6.9,
+        5.6
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        4.775,
+        -0.026
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -4.775,
+        0.026
+      ],
+      "files": {
+        "fbx": "Incubator_Cover/Incubator_Cover.fbx",
+        "obj": "Incubator_Cover/Incubator_Cover.obj",
+        "mtl": "Incubator_Cover/Incubator_Cover.mtl",
+        "glb": "Incubator_Cover/Incubator_Cover.glb"
+      },
+      "meshes": [
+        {
+          "name": "Incubator_Cover",
+          "triangles": 1266,
+          "budget": 1400,
+          "under_budget": true,
+          "size_studs": [
+            5.496,
+            6.83,
+            5.548
+          ],
+          "offset_from_origin": [
+            0.0,
+            4.775,
+            -0.026
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -4.775,
+            0.026
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 24.7,
+          "uv_coverage_of_atlas": 0.07477,
+          "uv_self_overlap_px": 0
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/Incubator_Cover.png",
+      "collision": {
+        "Incubator_Cover": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "note": "shown only while the machine is locked; same CFrame as the Incubator (it shares its origin)"
+        }
+      },
+      "notes": [
+        "Put it on the SAME CFrame as the Incubator it covers (identical origin): it drapes the cap, the glass and the posts and stops on the base, leaving the ankh plaque and the base frieze visible.",
+        "Locked state: the padlock hangs at the rope knot on the front; show PriceTagSpot's BillboardGui above it.",
+        "Remove (or tween away) the cover when the machine is unlocked."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1266,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator_Cover"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9841,
+            0.9891
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1266,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator_Cover"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9841,
+            0.9891
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1266,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator_Cover"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9841,
+            0.9891
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "shares_origin_with": "Incubator"
+    },
+    {
+      "name": "FloorPlate_Red",
+      "what": "OWNER RULE: not a button. A big flat round floor slab the player walks onto to collect the relics and relaunch the incubator.",
+      "style": "red #E0322B face, flush, very low bevel, subtle engraved 8-ray sun, brass rim ring, nothing raised",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the front faces Roblox -Z",
+      "triangles": 438,
+      "budget": 600,
+      "under_budget": true,
+      "size_studs": [
+        5.982,
+        0.2,
+        5.982
+      ],
+      "brief_size_studs": [
+        6.0,
+        0.3,
+        6.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "files": {
+        "fbx": "FloorPlate_Red/FloorPlate_Red.fbx",
+        "obj": "FloorPlate_Red/FloorPlate_Red.obj",
+        "mtl": "FloorPlate_Red/FloorPlate_Red.mtl",
+        "glb": "FloorPlate_Red/FloorPlate_Red.glb"
+      },
+      "meshes": [
+        {
+          "name": "FloorPlate_Red",
+          "triangles": 438,
+          "budget": 600,
+          "under_budget": true,
+          "size_studs": [
+            5.982,
+            0.2,
+            5.982
+          ],
+          "offset_from_origin": [
+            0.0,
+            0.1,
+            0.0
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -0.1,
+            0.0
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 33.0,
+          "uv_coverage_of_atlas": 0.03205,
+          "uv_self_overlap_px": 0
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/FloorPlate_Red.png",
+      "collision": {
+        "FloorPlate_Red": {
+          "CanCollide": true,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "note": "0.2 thick, walked onto. Detect the step with a separate invisible, CanCollide=false cylinder (diameter 5.3, height ~2) centred on StepZone, not with the round mesh's box"
+        }
+      },
+      "notes": [
+        "OWNER RULE: it is NOT a button. Flat slab, 0.2 thick, nothing raised: the player walks onto it to collect the relics and relaunch the incubator.",
+        "One per incubator, in front of it (PlateHint on the Incubator is only a suggestion)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 438,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "FloorPlate_Red"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0046,
+            0.0044,
+            0.5851,
+            0.7265
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 438,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "FloorPlate_Red"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0046,
+            0.0044,
+            0.5851,
+            0.7265
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 438,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "FloorPlate_Red"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0046,
+            0.0044,
+            0.5851,
+            0.7265
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "spots": {
+        "StepZone": {
+          "from_origin": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "what": "top centre of the red face; the touch zone is the whole 5.3-stud red disk (radius 2.66)"
+        }
+      }
+    },
+    {
+      "name": "SandTornado",
+      "what": "Twisted sand funnel that runs inside the incubator glass (Studio may spin it about its Y axis).",
+      "style": "one continuous funnel with two spiral ridges, an S-bent axis, a ragged flared lip, a swirling dark eye, a low uneven dust skirt and two loose sand ribbons; light sand #FFCF82 / #FFD45A with white wind lines",
+      "pivot": "axis",
+      "model_origin": "on the spin axis at the foot: X = Z = 0 is the axis the funnel turns about, Y = 0 is its base",
+      "triangles": 384,
+      "budget": 600,
+      "under_budget": true,
+      "size_studs": [
+        3.001,
+        3.976,
+        2.882
+      ],
+      "brief_size_studs": [
+        3.0,
+        4.0,
+        3.0
+      ],
+      "bbox_centre_from_origin": [
+        0.347,
+        1.988,
+        -0.068
+      ],
+      "pivot_offset_from_bbox_centre": [
+        -0.347,
+        -1.988,
+        0.068
+      ],
+      "files": {
+        "fbx": "SandTornado/SandTornado.fbx",
+        "obj": "SandTornado/SandTornado.obj",
+        "mtl": "SandTornado/SandTornado.mtl",
+        "glb": "SandTornado/SandTornado.glb"
+      },
+      "meshes": [
+        {
+          "name": "SandTornado",
+          "triangles": 384,
+          "budget": 600,
+          "under_budget": true,
+          "size_studs": [
+            3.001,
+            3.976,
+            2.882
+          ],
+          "offset_from_origin": [
+            0.347,
+            1.988,
+            -0.068
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -0.347,
+            -1.988,
+            0.068
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 34.8,
+          "uv_coverage_of_atlas": 0.03515,
+          "uv_self_overlap_px": 0
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/SandTornado.png",
+      "collision": {
+        "SandTornado": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "Anchored": true,
+          "note": "spin it about its own Y (origin on the axis), e.g. 90-180 deg/s; it clears the glass by 0.07 at its widest when spun"
+        }
+      },
+      "notes": [
+        "Lives inside the Incubator glass: its origin goes on the Incubator's TornadoSpot.",
+        "Height 3.98 (not 5): that is what fits in the 4.5-stud glass over the sand bed.",
+        "The axis bends (S-curve) and the mouth leans 0.4 to one side, so a spin reads as a wobble."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 384,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SandTornado"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0043,
+            0.4932,
+            0.487,
+            0.8256
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 384,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SandTornado"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0043,
+            0.4932,
+            0.487,
+            0.8256
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 384,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SandTornado"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0043,
+            0.4932,
+            0.487,
+            0.8256
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UpgradeBoard_Sun",
+      "what": "The room 110 upgrades board on the back wall, facing the entrance (rule 50): three EMPTY panels, the UI goes on top in Roblox.",
+      "style": "brass frame with clipped corners, brass rim and dividers, teal gems, dark lapis-green panels, a winged sun disk on top with tiered teal feathers outlined in gold",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane (centred in width and height), the front faces Roblox -Z",
+      "triangles": 758,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        16.112,
+        6.9,
+        0.94
+      ],
+      "brief_size_studs": [
+        16.0,
+        7.0,
+        1.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.47
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.47
+      ],
+      "files": {
+        "fbx": "UpgradeBoard_Sun/UpgradeBoard_Sun.fbx",
+        "obj": "UpgradeBoard_Sun/UpgradeBoard_Sun.obj",
+        "mtl": "UpgradeBoard_Sun/UpgradeBoard_Sun.mtl",
+        "glb": "UpgradeBoard_Sun/UpgradeBoard_Sun.glb"
+      },
+      "meshes": [
+        {
+          "name": "UpgradeBoard_Sun",
+          "triangles": 758,
+          "budget": 1500,
+          "under_budget": true,
+          "size_studs": [
+            16.112,
+            6.9,
+            0.94
+          ],
+          "offset_from_origin": [
+            0.0,
+            0.0,
+            -0.47
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            0.0,
+            0.47
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 24.9,
+          "uv_coverage_of_atlas": 0.09098,
+          "uv_self_overlap_px": 0
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/UpgradeBoard_Sun.png",
+      "collision": {
+        "UpgradeBoard_Sun": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "note": "the wall behind it blocks; the UI goes on the three panels (see panels)"
+        }
+      },
+      "notes": [
+        "Room 110 back wall, facing the entrance (rule 50). The three dark panels are EMPTY: the upgrade UI goes on them in Roblox (SurfaceGuis).",
+        "Brass frame, teal gems, winged sun disk on top (the wings reach 6.9 above the origin)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 758,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "UpgradeBoard_Sun"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9814,
+            0.9284
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 758,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "UpgradeBoard_Sun"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9814,
+            0.9284
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 758,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "UpgradeBoard_Sun"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9814,
+            0.9284
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "panels": {
+        "what": "the three EMPTY UI panels, left to right as the player faces the board. For each, a thin invisible part (Transparency 1, CanCollide false) of size_studs at centre_from_origin, with a SurfaceGui on its Front face (-Z), is the easiest host for the upgrade UI.",
+        "panel_face_depth_studs": 0.5,
+        "list": [
+          {
+            "index": 1,
+            "centre_from_origin": [
+              -4.84,
+              -0.75,
+              -0.5
+            ],
+            "size_studs": [
+              4.62,
+              3.84,
+              0.05
+            ]
+          },
+          {
+            "index": 2,
+            "centre_from_origin": [
+              0.0,
+              -0.75,
+              -0.5
+            ],
+            "size_studs": [
+              4.62,
+              3.84,
+              0.05
+            ]
+          },
+          {
+            "index": 3,
+            "centre_from_origin": [
+              4.84,
+              -0.75,
+              -0.5
+            ],
+            "size_studs": [
+              4.62,
+              3.84,
+              0.05
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

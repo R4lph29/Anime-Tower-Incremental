@@ -1,0 +1,77 @@
+{
+  "group": "SandTornado",
+  "pivot": "axis",
+  "pivot_ref": [
+    "SandTornado"
+  ],
+  "tris": 384,
+  "budget": 600,
+  "dims_blender_xyz": [
+    3.001,
+    2.882,
+    3.976
+  ],
+  "target_dims_blender_xyz": [
+    3.0,
+    3.0,
+    4.0
+  ],
+  "bbox_min_blender": [
+    -1.1533,
+    -1.3732,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.848,
+    1.5089,
+    3.9759
+  ],
+  "atlas": "atlas/HelionPlay_atlas_studio.png",
+  "atlas_render": "atlas/HelionPlay_atlas.png",
+  "atlas_size": 1024,
+  "meshes": [
+    {
+      "name": "SandTornado",
+      "tris": 384,
+      "budget": 600,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -1.1533,
+        -1.3732,
+        0.0
+      ],
+      "bbox_max_blender": [
+        1.848,
+        1.5089,
+        3.9759
+      ],
+      "dims_blender_xyz": [
+        3.001,
+        2.882,
+        3.976
+      ],
+      "texel_density_px_per_stud": 34.8,
+      "atlas_texels": 37089,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 234,
+        "faces": 204,
+        "tris": 384,
+        "ngons": 0,
+        "non_manifold_edges": 76,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    }
+  ],
+  "render": "renders/SandTornado.png",
+  "files": {
+    "fbx": "SandTornado/SandTornado.fbx",
+    "obj": "SandTornado/SandTornado.obj",
+    "glb": "SandTornado/SandTornado.glb"
+  },
+  "what": "Twisted sand funnel that runs inside the incubator glass (Studio may spin it about its Y axis).",
+  "style": "one continuous funnel with two spiral ridges, an S-bent axis, a ragged flared lip, a swirling dark eye, a low uneven dust skirt and two loose sand ribbons; light sand #FFCF82 / #FFD45A with white wind lines"
+}

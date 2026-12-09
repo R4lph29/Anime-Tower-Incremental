@@ -1,0 +1,62 @@
+{
+  "name": "CatStatue",
+  "pivot": "floor",
+  "tris": 916,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.5,
+    1.3,
+    2.877
+  ],
+  "target_dims_blender_xyz": [
+    1.5,
+    1.3,
+    3.0
+  ],
+  "dims_ratio": [
+    1.0,
+    1.0,
+    0.96
+  ],
+  "size_roblox_xyz": [
+    1.5,
+    2.877,
+    1.3
+  ],
+  "bbox_min_blender": [
+    -0.75,
+    -0.65,
+    0.0
+  ],
+  "bbox_max_blender": [
+    0.75,
+    0.65,
+    2.8769
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 47.8,
+  "atlas_texels": 34605,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 523,
+    "faces": 533,
+    "tris": 916,
+    "ngons": 0,
+    "non_manifold_edges": 92,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/CatStatue.png",
+  "files": {
+    "fbx": "CatStatue/CatStatue.fbx",
+    "obj": "CatStatue/CatStatue.obj",
+    "glb": "CatStatue/CatStatue.glb"
+  },
+  "notes": "stylised, original: sandstone cat with tall ears and closed smiling eyes, gold collar with a teal gem, tail round the paws, plinth with a lapis triangle frieze",
+  "what": "Sitting cat statue on a small plinth, for the niches (design section 3)."
+}

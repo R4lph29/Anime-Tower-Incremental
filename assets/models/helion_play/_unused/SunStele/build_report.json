@@ -1,0 +1,509 @@
+{
+  "group": "SunStele",
+  "pivot": "floor",
+  "pivot_ref": [
+    "SunStele"
+  ],
+  "tris": 2915,
+  "budget": 3000,
+  "dims_blender_xyz": [
+    8.559,
+    9.329,
+    11.95
+  ],
+  "target_dims_blender_xyz": [
+    8.6,
+    9.3,
+    12.0
+  ],
+  "bbox_min_blender": [
+    -4.2793,
+    -4.6646,
+    0.0
+  ],
+  "bbox_max_blender": [
+    4.2793,
+    4.6646,
+    11.95
+  ],
+  "atlas": "atlas/HelionPlay_atlas_studio.png",
+  "atlas_render": "atlas/HelionPlay_atlas.png",
+  "atlas_size": 1024,
+  "meshes": [
+    {
+      "name": "SunStele",
+      "tris": 1380,
+      "budget": 1800,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -4.2793,
+        -4.6646,
+        0.0
+      ],
+      "bbox_max_blender": [
+        4.2793,
+        4.6646,
+        11.95
+      ],
+      "dims_blender_xyz": [
+        8.559,
+        9.329,
+        11.95
+      ],
+      "texel_density_px_per_stud": 17.6,
+      "atlas_texels": 94054,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 792,
+        "faces": 700,
+        "tris": 1380,
+        "ngons": 6,
+        "non_manifold_edges": 192,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    },
+    {
+      "name": "SunStele_Glyph1",
+      "tris": 132,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        1.2355,
+        0.0646,
+        6.731
+      ],
+      "bbox_max_blender": [
+        1.9245,
+        0.2146,
+        7.7093
+      ],
+      "dims_blender_xyz": [
+        0.689,
+        0.15,
+        0.978
+      ],
+      "texel_density_px_per_stud": 21.1,
+      "atlas_texels": 427,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 88,
+        "faces": 88,
+        "tris": 132,
+        "ngons": 0,
+        "non_manifold_edges": 44,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 1,
+        "symbol": "ankh",
+        "loops": 2,
+        "verts": 44,
+        "cap_area": 0.3094,
+        "loop_area": 0.3094,
+        "centre_blender": [
+          1.58,
+          0.1396,
+          7.23
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph2",
+      "tris": 244,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -0.4684,
+        0.0646,
+        6.736
+      ],
+      "bbox_max_blender": [
+        0.4684,
+        0.2146,
+        7.7669
+      ],
+      "dims_blender_xyz": [
+        0.937,
+        0.15,
+        1.031
+      ],
+      "texel_density_px_per_stud": 21.7,
+      "atlas_texels": 690,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 164,
+        "faces": 162,
+        "tris": 244,
+        "ngons": 0,
+        "non_manifold_edges": 82,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 2,
+        "symbol": "scarab",
+        "loops": 3,
+        "verts": 82,
+        "cap_area": 0.3656,
+        "loop_area": 0.3656,
+        "centre_blender": [
+          -0.0,
+          0.1396,
+          7.23
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph3",
+      "tris": 185,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -2.0612,
+        0.0646,
+        6.7132
+      ],
+      "bbox_max_blender": [
+        -1.0988,
+        0.2146,
+        7.6285
+      ],
+      "dims_blender_xyz": [
+        0.962,
+        0.15,
+        0.915
+      ],
+      "texel_density_px_per_stud": 21.5,
+      "atlas_texels": 543,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 122,
+        "faces": 124,
+        "tris": 185,
+        "ngons": 0,
+        "non_manifold_edges": 61,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 3,
+        "symbol": "lotus",
+        "loops": 3,
+        "verts": 61,
+        "cap_area": 0.3833,
+        "loop_area": 0.3833,
+        "centre_blender": [
+          -1.58,
+          0.1396,
+          7.23
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph4",
+      "tris": 127,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        1.0263,
+        0.0646,
+        5.1481
+      ],
+      "bbox_max_blender": [
+        2.0908,
+        0.2146,
+        6.0312
+      ],
+      "dims_blender_xyz": [
+        1.064,
+        0.15,
+        0.883
+      ],
+      "texel_density_px_per_stud": 19.8,
+      "atlas_texels": 576,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 86,
+        "faces": 84,
+        "tris": 127,
+        "ngons": 0,
+        "non_manifold_edges": 43,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 4,
+        "symbol": "wing",
+        "loops": 1,
+        "verts": 43,
+        "cap_area": 0.4733,
+        "loop_area": 0.4733,
+        "centre_blender": [
+          1.58,
+          0.1396,
+          5.65
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph5",
+      "tris": 120,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -0.5239,
+        0.0646,
+        5.1261
+      ],
+      "bbox_max_blender": [
+        0.5239,
+        0.2146,
+        6.1739
+      ],
+      "dims_blender_xyz": [
+        1.048,
+        0.15,
+        1.048
+      ],
+      "texel_density_px_per_stud": 22.1,
+      "atlas_texels": 605,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 92,
+        "faces": 74,
+        "tris": 120,
+        "ngons": 0,
+        "non_manifold_edges": 46,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 5,
+        "symbol": "sun",
+        "loops": 9,
+        "verts": 46,
+        "cap_area": 0.2691,
+        "loop_area": 0.2691,
+        "centre_blender": [
+          -0.0,
+          0.1396,
+          5.65
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph6",
+      "tris": 64,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -1.8768,
+        0.0646,
+        5.1629
+      ],
+      "bbox_max_blender": [
+        -1.2832,
+        0.2146,
+        6.1371
+      ],
+      "dims_blender_xyz": [
+        0.594,
+        0.15,
+        0.974
+      ],
+      "texel_density_px_per_stud": 21.1,
+      "atlas_texels": 416,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 44,
+        "faces": 42,
+        "tris": 64,
+        "ngons": 0,
+        "non_manifold_edges": 22,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 6,
+        "symbol": "hourglass",
+        "loops": 1,
+        "verts": 22,
+        "cap_area": 0.3067,
+        "loop_area": 0.3067,
+        "centre_blender": [
+          -1.58,
+          0.1396,
+          5.65
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph7",
+      "tris": 360,
+      "budget": 300,
+      "under_budget": false,
+      "bbox_min_blender": [
+        1.0839,
+        0.0646,
+        3.6514
+      ],
+      "bbox_max_blender": [
+        2.0764,
+        0.2146,
+        4.4881
+      ],
+      "dims_blender_xyz": [
+        0.992,
+        0.15,
+        0.837
+      ],
+      "texel_density_px_per_stud": 21.8,
+      "atlas_texels": 803,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 244,
+        "faces": 238,
+        "tris": 360,
+        "ngons": 0,
+        "non_manifold_edges": 122,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 7,
+        "symbol": "waves",
+        "loops": 3,
+        "verts": 122,
+        "cap_area": 0.5254,
+        "loop_area": 0.5254,
+        "centre_blender": [
+          1.58,
+          0.1396,
+          4.07
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph8",
+      "tris": 73,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -0.5108,
+        0.0646,
+        3.6364
+      ],
+      "bbox_max_blender": [
+        0.5108,
+        0.2146,
+        4.5032
+      ],
+      "dims_blender_xyz": [
+        1.022,
+        0.15,
+        0.867
+      ],
+      "texel_density_px_per_stud": 20.5,
+      "atlas_texels": 529,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 54,
+        "faces": 46,
+        "tris": 73,
+        "ngons": 0,
+        "non_manifold_edges": 27,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 8,
+        "symbol": "pyramids",
+        "loops": 4,
+        "verts": 27,
+        "cap_area": 0.3486,
+        "loop_area": 0.3486,
+        "centre_blender": [
+          -0.0,
+          0.1396,
+          4.07
+        ]
+      }
+    },
+    {
+      "name": "SunStele_Glyph9",
+      "tris": 230,
+      "budget": 300,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -2.0721,
+        0.0646,
+        3.6044
+      ],
+      "bbox_max_blender": [
+        -1.1056,
+        0.2146,
+        4.4678
+      ],
+      "dims_blender_xyz": [
+        0.967,
+        0.15,
+        0.863
+      ],
+      "texel_density_px_per_stud": 20.4,
+      "atlas_texels": 663,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 156,
+        "faces": 152,
+        "tris": 230,
+        "ngons": 0,
+        "non_manifold_edges": 78,
+        "loose_verts": 0
+      },
+      "lit_by_game": true,
+      "glyph": {
+        "index": 9,
+        "symbol": "eye",
+        "loops": 4,
+        "verts": 78,
+        "cap_area": 0.3079,
+        "loop_area": 0.3079,
+        "centre_blender": [
+          -1.58,
+          0.1396,
+          4.07
+        ]
+      }
+    }
+  ],
+  "render": "renders/SunStele.png",
+  "files": {
+    "fbx": "SunStele/SunStele.fbx",
+    "obj": "SunStele/SunStele.obj",
+    "glb": "SunStele/SunStele.glb"
+  },
+  "what": "Room 121 centrepiece: a carved stele with a 3 x 3 grid of glyph slots on a round stepped dais. Each glyph is its own mesh, lit by the game when bought.",
+  "style": "sandstone, dark recessed slots with raised light glyphs (ankh scarab lotus / wing sun hourglass / waves pyramids eye), winged sun disk in the arch, lapis and gold triangle frieze on the plinth and the dais, a 4-step stair cut into the dais between two side blocks"
+}

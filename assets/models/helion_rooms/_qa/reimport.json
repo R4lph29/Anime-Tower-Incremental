@@ -1,0 +1,1610 @@
+{
+  "Chest_Sand": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 915,
+      "dims_xyz_blender": [
+        3.16,
+        2.28,
+        2.17
+      ],
+      "bbox_min": [
+        -1.58,
+        -1.14,
+        -0.0
+      ],
+      "bbox_max": [
+        1.58,
+        1.14,
+        2.17
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0925,
+        0.9957,
+        0.9957
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 915,
+      "dims_xyz_blender": [
+        3.16,
+        2.28,
+        2.17
+      ],
+      "bbox_min": [
+        -1.58,
+        -1.14,
+        -0.0
+      ],
+      "bbox_max": [
+        1.58,
+        1.14,
+        2.17
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0925,
+        0.9957,
+        0.9957
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 915,
+      "dims_xyz_blender": [
+        3.16,
+        2.28,
+        2.17
+      ],
+      "bbox_min": [
+        -1.58,
+        -1.14,
+        0.0
+      ],
+      "bbox_max": [
+        1.58,
+        1.14,
+        2.17
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0925,
+        0.9957,
+        0.9957
+      ]
+    }
+  },
+  "Chest_Tomb": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1027,
+      "dims_xyz_blender": [
+        3.72,
+        2.56,
+        3.098
+      ],
+      "bbox_min": [
+        -1.86,
+        -1.28,
+        -0.0
+      ],
+      "bbox_max": [
+        1.86,
+        1.28,
+        3.098
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9969,
+        0.9964
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1027,
+      "dims_xyz_blender": [
+        3.72,
+        2.56,
+        3.098
+      ],
+      "bbox_min": [
+        -1.86,
+        -1.28,
+        -0.0
+      ],
+      "bbox_max": [
+        1.86,
+        1.28,
+        3.098
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9969,
+        0.9964
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1027,
+      "dims_xyz_blender": [
+        3.72,
+        2.56,
+        3.098
+      ],
+      "bbox_min": [
+        -1.86,
+        -1.28,
+        0.0
+      ],
+      "bbox_max": [
+        1.86,
+        1.28,
+        3.098
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9969,
+        0.9964
+      ]
+    }
+  },
+  "Sarcophagus": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1004,
+      "dims_xyz_blender": [
+        2.2,
+        1.713,
+        6.0
+      ],
+      "bbox_min": [
+        -1.1,
+        -0.857,
+        -0.0
+      ],
+      "bbox_max": [
+        1.1,
+        0.857,
+        6.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0358,
+        0.0025,
+        0.9974,
+        0.9939
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1004,
+      "dims_xyz_blender": [
+        2.2,
+        1.713,
+        6.0
+      ],
+      "bbox_min": [
+        -1.1,
+        -0.857,
+        -0.0
+      ],
+      "bbox_max": [
+        1.1,
+        0.857,
+        6.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0358,
+        0.0025,
+        0.9974,
+        0.9939
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1004,
+      "dims_xyz_blender": [
+        2.2,
+        1.713,
+        6.0
+      ],
+      "bbox_min": [
+        -1.1,
+        -0.857,
+        0.0
+      ],
+      "bbox_max": [
+        1.1,
+        0.857,
+        6.0
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0358,
+        0.0025,
+        0.9974,
+        0.9939
+      ]
+    }
+  },
+  "Scaffold_Wood": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1509,
+      "dims_xyz_blender": [
+        8.224,
+        4.575,
+        6.025
+      ],
+      "bbox_min": [
+        -4.112,
+        -2.288,
+        -0.0
+      ],
+      "bbox_max": [
+        4.112,
+        2.288,
+        6.025
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0167,
+        0.0025,
+        0.9975,
+        0.9963
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1509,
+      "dims_xyz_blender": [
+        8.224,
+        4.575,
+        6.025
+      ],
+      "bbox_min": [
+        -4.112,
+        -2.288,
+        -0.0
+      ],
+      "bbox_max": [
+        4.112,
+        2.288,
+        6.025
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0167,
+        0.0025,
+        0.9975,
+        0.9963
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1509,
+      "dims_xyz_blender": [
+        8.224,
+        4.575,
+        6.025
+      ],
+      "bbox_min": [
+        -4.112,
+        -2.288,
+        0.0
+      ],
+      "bbox_max": [
+        4.112,
+        2.288,
+        6.025
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0167,
+        0.0025,
+        0.9975,
+        0.9963
+      ]
+    }
+  },
+  "GoldPile_S": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 282,
+      "dims_xyz_blender": [
+        1.813,
+        1.598,
+        0.701
+      ],
+      "bbox_min": [
+        -0.906,
+        -0.799,
+        -0.0
+      ],
+      "bbox_max": [
+        0.906,
+        0.799,
+        0.701
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0467,
+        0.0025,
+        0.996,
+        0.9761
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 282,
+      "dims_xyz_blender": [
+        1.813,
+        1.598,
+        0.701
+      ],
+      "bbox_min": [
+        -0.906,
+        -0.799,
+        -0.0
+      ],
+      "bbox_max": [
+        0.906,
+        0.799,
+        0.701
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0467,
+        0.0025,
+        0.996,
+        0.9761
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 282,
+      "dims_xyz_blender": [
+        1.813,
+        1.598,
+        0.701
+      ],
+      "bbox_min": [
+        -0.906,
+        -0.799,
+        0.0
+      ],
+      "bbox_max": [
+        0.906,
+        0.799,
+        0.701
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0467,
+        0.0025,
+        0.996,
+        0.9761
+      ]
+    }
+  },
+  "GoldPile_M": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 578,
+      "dims_xyz_blender": [
+        2.444,
+        2.076,
+        0.917
+      ],
+      "bbox_min": [
+        -1.222,
+        -1.038,
+        0.0
+      ],
+      "bbox_max": [
+        1.222,
+        1.038,
+        0.917
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0164,
+        0.0025,
+        0.9967,
+        0.9952
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 578,
+      "dims_xyz_blender": [
+        2.444,
+        2.076,
+        0.917
+      ],
+      "bbox_min": [
+        -1.222,
+        -1.038,
+        0.0
+      ],
+      "bbox_max": [
+        1.222,
+        1.038,
+        0.917
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0164,
+        0.0025,
+        0.9967,
+        0.9952
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 578,
+      "dims_xyz_blender": [
+        2.444,
+        2.076,
+        0.917
+      ],
+      "bbox_min": [
+        -1.222,
+        -1.038,
+        0.0
+      ],
+      "bbox_max": [
+        1.222,
+        1.038,
+        0.917
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0164,
+        0.0025,
+        0.9967,
+        0.9952
+      ]
+    }
+  },
+  "GoldPile_L": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 936,
+      "dims_xyz_blender": [
+        3.916,
+        3.389,
+        1.391
+      ],
+      "bbox_min": [
+        -1.958,
+        -1.695,
+        -0.0
+      ],
+      "bbox_max": [
+        1.958,
+        1.695,
+        1.391
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1126,
+        0.0285,
+        0.9969,
+        0.995
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 936,
+      "dims_xyz_blender": [
+        3.916,
+        3.389,
+        1.391
+      ],
+      "bbox_min": [
+        -1.958,
+        -1.695,
+        -0.0
+      ],
+      "bbox_max": [
+        1.958,
+        1.695,
+        1.391
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1126,
+        0.0285,
+        0.9969,
+        0.995
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 936,
+      "dims_xyz_blender": [
+        3.916,
+        3.389,
+        1.391
+      ],
+      "bbox_min": [
+        -1.958,
+        -1.695,
+        0.0
+      ],
+      "bbox_max": [
+        1.958,
+        1.695,
+        1.391
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.1126,
+        0.0285,
+        0.9969,
+        0.995
+      ]
+    }
+  },
+  "MarketStall": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1562,
+      "dims_xyz_blender": [
+        6.0,
+        3.56,
+        5.4
+      ],
+      "bbox_min": [
+        -3.0,
+        -1.78,
+        -0.0
+      ],
+      "bbox_max": [
+        3.0,
+        1.78,
+        5.4
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9973,
+        0.9958
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1562,
+      "dims_xyz_blender": [
+        6.0,
+        3.56,
+        5.4
+      ],
+      "bbox_min": [
+        -3.0,
+        -1.78,
+        -0.0
+      ],
+      "bbox_max": [
+        3.0,
+        1.78,
+        5.4
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9973,
+        0.9958
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1562,
+      "dims_xyz_blender": [
+        6.0,
+        3.56,
+        5.4
+      ],
+      "bbox_min": [
+        -3.0,
+        -1.78,
+        0.0
+      ],
+      "bbox_max": [
+        3.0,
+        1.78,
+        5.4
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9973,
+        0.9958
+      ]
+    }
+  },
+  "Astrolabe": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1406,
+      "dims_xyz_blender": [
+        3.696,
+        3.696,
+        5.13
+      ],
+      "bbox_min": [
+        -1.848,
+        -1.848,
+        -0.0
+      ],
+      "bbox_max": [
+        1.848,
+        1.848,
+        5.13
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.997,
+        0.996
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1406,
+      "dims_xyz_blender": [
+        3.696,
+        3.696,
+        5.13
+      ],
+      "bbox_min": [
+        -1.848,
+        -1.848,
+        -0.0
+      ],
+      "bbox_max": [
+        1.848,
+        1.848,
+        5.13
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.997,
+        0.996
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1406,
+      "dims_xyz_blender": [
+        3.696,
+        3.696,
+        5.13
+      ],
+      "bbox_min": [
+        -1.848,
+        -1.848,
+        0.0
+      ],
+      "bbox_max": [
+        1.848,
+        1.848,
+        5.13
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.997,
+        0.996
+      ]
+    }
+  },
+  "GoldenDice_CardFan": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 440,
+      "dims_xyz_blender": [
+        3.095,
+        2.3,
+        2.67
+      ],
+      "bbox_min": [
+        -1.547,
+        -1.15,
+        -0.0
+      ],
+      "bbox_max": [
+        1.547,
+        1.15,
+        2.67
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9871,
+        0.9959
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 440,
+      "dims_xyz_blender": [
+        3.095,
+        2.3,
+        2.67
+      ],
+      "bbox_min": [
+        -1.547,
+        -1.15,
+        -0.0
+      ],
+      "bbox_max": [
+        1.547,
+        1.15,
+        2.67
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9871,
+        0.9959
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 440,
+      "dims_xyz_blender": [
+        3.095,
+        2.3,
+        2.67
+      ],
+      "bbox_min": [
+        -1.547,
+        -1.15,
+        0.0
+      ],
+      "bbox_max": [
+        1.547,
+        1.15,
+        2.67
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0025,
+        0.9871,
+        0.9959
+      ]
+    }
+  },
+  "Throne_Sun": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 1090,
+      "dims_xyz_blender": [
+        5.06,
+        4.07,
+        7.098
+      ],
+      "bbox_min": [
+        -2.53,
+        -2.035,
+        -0.0
+      ],
+      "bbox_max": [
+        2.53,
+        2.035,
+        7.098
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0115,
+        0.9963,
+        0.9964
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 1090,
+      "dims_xyz_blender": [
+        5.06,
+        4.07,
+        7.098
+      ],
+      "bbox_min": [
+        -2.53,
+        -2.035,
+        -0.0
+      ],
+      "bbox_max": [
+        2.53,
+        2.035,
+        7.098
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0115,
+        0.9963,
+        0.9964
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 1090,
+      "dims_xyz_blender": [
+        5.06,
+        4.07,
+        7.098
+      ],
+      "bbox_min": [
+        -2.53,
+        -2.035,
+        0.0
+      ],
+      "bbox_max": [
+        2.53,
+        2.035,
+        7.098
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.0115,
+        0.9963,
+        0.9964
+      ]
+    }
+  },
+  "Torch_Brass": {
+    "fbx": {
+      "format": "fbx",
+      "objects": 1,
+      "tris": 544,
+      "dims_xyz_blender": [
+        1.813,
+        1.86,
+        2.97
+      ],
+      "bbox_min": [
+        -0.907,
+        -0.93,
+        -0.0
+      ],
+      "bbox_max": [
+        0.907,
+        0.93,
+        2.97
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.2063,
+        0.9953,
+        0.9965
+      ]
+    },
+    "obj": {
+      "format": "obj",
+      "objects": 1,
+      "tris": 544,
+      "dims_xyz_blender": [
+        1.813,
+        1.86,
+        2.97
+      ],
+      "bbox_min": [
+        -0.907,
+        -0.93,
+        -0.0
+      ],
+      "bbox_max": [
+        0.907,
+        0.93,
+        2.97
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio.png",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.2063,
+        0.9953,
+        0.9965
+      ]
+    },
+    "glb": {
+      "format": "glb",
+      "objects": 1,
+      "tris": 544,
+      "dims_xyz_blender": [
+        1.813,
+        1.86,
+        2.97
+      ],
+      "bbox_min": [
+        -0.907,
+        -0.93,
+        0.0
+      ],
+      "bbox_max": [
+        0.907,
+        0.93,
+        2.97
+      ],
+      "pivot_ok": true,
+      "uv_layers": [
+        "UVMap"
+      ],
+      "materials": [
+        "M_HelionRooms"
+      ],
+      "images": [
+        {
+          "name": "HelionRooms_atlas_studio",
+          "size": [
+            1024,
+            1024
+          ],
+          "loaded": true
+        }
+      ],
+      "uv_overlap_faces": 0,
+      "uv_range": [
+        0.0025,
+        0.2063,
+        0.9953,
+        0.9965
+      ]
+    }
+  }
+}

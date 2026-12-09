@@ -1,0 +1,206 @@
+{
+  "Column_Papyrus": {
+    "tris": 856,
+    "coverage": 0.0669,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9655,
+      0.933
+    ]
+  },
+  "Column_Papyrus_Short": {
+    "tris": 856,
+    "coverage": 0.0501,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9655,
+      0.933
+    ]
+  },
+  "Banner_SunDisk": {
+    "tris": 902,
+    "coverage": 0.0666,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9826,
+      0.994
+    ]
+  },
+  "WallLantern_Brass": {
+    "tris": 616,
+    "coverage": 0.0271,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.1563,
+      0.006
+    ],
+    "uv_max": [
+      0.9819,
+      0.993
+    ]
+  },
+  "HangingLantern_Brass": {
+    "tris": 826,
+    "coverage": 0.031,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.1263
+    ],
+    "uv_max": [
+      0.91,
+      0.979
+    ]
+  },
+  "Jar_Clay_A": {
+    "tris": 708,
+    "coverage": 0.0172,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.5394
+    ],
+    "uv_max": [
+      0.7288,
+      0.9297
+    ]
+  },
+  "Jar_Clay_B": {
+    "tris": 412,
+    "coverage": 0.0107,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.5439,
+      0.5896
+    ],
+    "uv_max": [
+      0.7779,
+      0.9286
+    ]
+  },
+  "Jar_Clay_C": {
+    "tris": 376,
+    "coverage": 0.0112,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.5459
+    ],
+    "uv_max": [
+      0.5504,
+      0.9319
+    ]
+  },
+  "CatStatue": {
+    "tris": 916,
+    "coverage": 0.0323,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9827,
+      0.9937
+    ]
+  },
+  "ScarabRelief": {
+    "tris": 650,
+    "coverage": 0.0253,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0765,
+      0.006
+    ],
+    "uv_max": [
+      0.9828,
+      0.9787
+    ]
+  },
+  "WingedSunDisk": {
+    "tris": 538,
+    "coverage": 0.0268,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0219,
+      0.006
+    ],
+    "uv_max": [
+      0.982,
+      0.9586
+    ]
+  },
+  "WallNiche": {
+    "tris": 408,
+    "coverage": 0.0378,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.006
+    ],
+    "uv_max": [
+      0.9824,
+      0.9793
+    ]
+  },
+  "SandDrift": {
+    "tris": 178,
+    "coverage": 0.0038,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.2594,
+      0.379
+    ],
+    "uv_max": [
+      0.9819,
+      0.9782
+    ]
+  },
+  "SandTrickle": {
+    "tris": 226,
+    "coverage": 0.0043,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.006,
+      0.1529
+    ],
+    "uv_max": [
+      0.9809,
+      0.994
+    ]
+  },
+  "Cactus_Small": {
+    "tris": 255,
+    "coverage": 0.0061,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.248,
+      0.197
+    ],
+    "uv_max": [
+      0.941,
+      0.9312
+    ]
+  },
+  "_set": {
+    "coverage": 0.4172,
+    "cross_prop_overlap_px": 0,
+    "atlas": "HelionDecor_atlas_studio.png",
+    "size": [
+      1024,
+      1024
+    ]
+  }
+}

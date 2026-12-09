@@ -1,0 +1,35 @@
+00:04.453  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_lineup.png'
+FBX version: 7400
+LOADED WingedSunDisk bbox [-4.08, 0.0, -1.025] [4.08, 0.5, 1.025]
+FBX version: 7400
+LOADED ScarabRelief bbox [-1.5, 0.0, -1.5] [1.5, 0.49, 1.5]
+FBX version: 7400
+LOADED SandTrickle bbox [-0.621, 0.0, -1.545] [0.621, 0.769, 1.545]
+FBX version: 7400
+LOADED Jar_Clay_A bbox [-0.672, -0.571, 0.0] [0.672, 0.571, 1.87]
+FBX version: 7400
+LOADED Jar_Clay_B bbox [-0.5, -0.492, 0.0] [0.5, 0.492, 1.5]
+FBX version: 7400
+LOADED Jar_Clay_C bbox [-0.604, -0.595, 0.0] [0.604, 0.595, 1.188]
+FBX version: 7400
+LOADED SandDrift bbox [-1.3, -0.548, 0.0] [1.3, 0.548, 0.646]
+FBX version: 7400
+LOADED Cactus_Small bbox [-0.621, -0.471, 0.0] [0.621, 0.471, 1.08]
+FBX version: 7400
+LOADED Column_Papyrus bbox [-1.268, -1.268, 0.0] [1.268, 1.268, 12.0]
+FBX version: 7400
+LOADED Column_Papyrus_Short bbox [-1.268, -1.268, 0.0] [1.268, 1.268, 8.0]
+FBX version: 7400
+LOADED Banner_SunDisk bbox [-2.06, 0.0, -3.352] [2.06, 0.515, 3.352]
+FBX version: 7400
+LOADED WallNiche bbox [-1.66, 0.0, -2.0] [1.66, 1.52, 2.0]
+FBX version: 7400
+LOADED CatStatue bbox [-0.75, -0.65, 0.0] [0.75, 0.65, 2.877]
+FBX version: 7400
+LOADED WallLantern_Brass bbox [-0.661, 0.0, -1.276] [0.661, 1.422, 1.276]
+FBX version: 7400
+LOADED HangingLantern_Brass bbox [-0.706, -0.612, -3.955] [0.706, 0.612, 0.0]
+LINEUP_DONE C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\renders\_lineup.png
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

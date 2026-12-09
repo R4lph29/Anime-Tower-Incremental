@@ -1,0 +1,63 @@
+{
+  "name": "SandTrickle",
+  "pivot": "wall",
+  "tris": 226,
+  "budget": 300,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    1.243,
+    0.769,
+    3.09
+  ],
+  "target_dims_blender_xyz": [
+    1.2,
+    0.9,
+    3.0
+  ],
+  "dims_ratio": [
+    1.04,
+    0.85,
+    1.03
+  ],
+  "size_roblox_xyz": [
+    1.243,
+    3.09,
+    0.769
+  ],
+  "bbox_min_blender": [
+    -0.6213,
+    0.0,
+    -1.545
+  ],
+  "bbox_max_blender": [
+    0.6213,
+    0.7692,
+    1.545
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 44.1,
+  "atlas_texels": 4537,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 134,
+    "faces": 119,
+    "tris": 226,
+    "ngons": 1,
+    "non_manifold_edges": 36,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/SandTrickle.png",
+  "files": {
+    "fbx": "SandTrickle/SandTrickle.fbx",
+    "obj": "SandTrickle/SandTrickle.obj",
+    "glb": "SandTrickle/SandTrickle.glb"
+  },
+  "notes": "dark crack, a sand lip under it, a light streaked sand stream, a half cone of sand on the floor",
+  "what": "A thin fall of sand from a crack in a wall joint, with a small pile at its foot.",
+  "foot_note": "the bbox bottom is the pile's base: set it on the floor or a ledge"
+}

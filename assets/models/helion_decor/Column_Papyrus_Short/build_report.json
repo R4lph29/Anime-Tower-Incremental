@@ -1,0 +1,62 @@
+{
+  "name": "Column_Papyrus_Short",
+  "pivot": "floor",
+  "tris": 856,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.537,
+    2.537,
+    8.0
+  ],
+  "target_dims_blender_xyz": [
+    2.0,
+    2.0,
+    8.0
+  ],
+  "dims_ratio": [
+    1.27,
+    1.27,
+    1.0
+  ],
+  "size_roblox_xyz": [
+    2.537,
+    8.0,
+    2.537
+  ],
+  "bbox_min_blender": [
+    -1.2685,
+    -1.2685,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.2685,
+    1.2685,
+    8.0
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 29.1,
+  "atlas_texels": 53778,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 532,
+    "faces": 428,
+    "tris": 856,
+    "ngons": 1,
+    "non_manifold_edges": 200,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Column_Papyrus_Short.png",
+  "files": {
+    "fbx": "Column_Papyrus_Short/Column_Papyrus_Short.fbx",
+    "obj": "Column_Papyrus_Short/Column_Papyrus_Short.obj",
+    "glb": "Column_Papyrus_Short/Column_Papyrus_Short.glb"
+  },
+  "notes": "as Column_Papyrus, shorter shaft",
+  "what": "The same column 4 studs shorter (8 studs): low rooms, door frames, half levels."
+}

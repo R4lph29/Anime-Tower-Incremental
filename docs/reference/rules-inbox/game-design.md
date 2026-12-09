@@ -19,3 +19,7 @@ Format : `- AAAA-MM-JJ : la règle, en une ou deux phrases (source : message du 
 
 ---
 **Tout ce qui précède est reporté dans RULES.md (règles 124 à 137) le 2026-12-09.** Ajouter les nouvelles règles sous cette ligne.
+- 2026-12-09 : Zone 2 (Helion Sands) : une fois la réponse d'Économie reçue, Game design fait faire à Codex image un concept pour chaque salle et pour les escaliers, tel qu'il les imagine : escaliers, murs de la tour, décorations des murs, objets et assets, avec leurs textures. Ensuite, il les construit dans Blender avec les skills. Source : message du propriétaire.
+- 2026-12-09 : La plaque pour relancer un incubateur n'est pas un bouton : c'est une grande dalle ronde, plate, posée au sol. Le joueur marche dessus pour relancer la machine. Source : message du propriétaire.
+- 2026-12-09 : Le propriétaire valide les concepts de la zone 2 (ui/concepts/zone2/). La mécanique de la salle du palier 121 (Stèle du soleil) est à revoir avec Économie. Game design crée les objets et les textures dans Blender, avec les skills. Source : message du propriétaire.
+- 2026-12-09 : La Stèle du soleil (palier 121) est supprimée. Helion Sands a 6 salles (99, 110, 132, 154, 165, 176) ; les paliers 121 et 143 n'ont pas de salle. Source : décision du propriétaire, relayée par Économie.

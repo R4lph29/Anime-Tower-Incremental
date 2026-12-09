@@ -1,0 +1,63 @@
+{
+  "name": "GoldPile_L",
+  "pivot": "floor",
+  "tris": 936,
+  "budget": 1000,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.916,
+    3.389,
+    1.391
+  ],
+  "target_dims_blender_xyz": [
+    4.0,
+    4.0,
+    1.6
+  ],
+  "dims_ratio": [
+    0.98,
+    0.85,
+    0.87
+  ],
+  "size_roblox_xyz": [
+    3.916,
+    1.391,
+    3.389
+  ],
+  "bbox_min_blender": [
+    -1.9579,
+    -1.6947,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.9579,
+    1.6947,
+    1.391
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 43.4,
+  "atlas_texels": 49901,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 564,
+    "faces": 417,
+    "tris": 936,
+    "ngons": 47,
+    "non_manifold_edges": 86,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/GoldPile_L.png",
+  "files": {
+    "fbx": "GoldPile_L/GoldPile_L.fbx",
+    "obj": "GoldPile_L/GoldPile_L.obj",
+    "glb": "GoldPile_L/GoldPile_L.glb"
+  },
+  "notes": "three coin mounds, three stacks, loose coins on the slopes, three gems",
+  "what": "Large heap of gold coins (rooms 154, 176): a corner piece.",
+  "points_blender": {}
+}

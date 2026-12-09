@@ -1,0 +1,234 @@
+00:50.343  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:50.687  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:51.000  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:51.453  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:51.781  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:52.078  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:52.484  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:52.781  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:53.109  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:53.484  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:53.796  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:54.093  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:54.500  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:54.812  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:55.109  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:55.546  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:55.859  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:56.187  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:56.640  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:56.953  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:57.218  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:57.656  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:57.984  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:58.250  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:58.687  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:59.000  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:59.265  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+00:59.703  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:00.015  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:00.281  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:00.718  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:01.046  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:01.312  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:01.781  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:02.093  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+01:02.484  render           | Saved: 'C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\renders\_tmp_44672.png'
+BUILT Chest_Sand {'verts': 517, 'faces': 418, 'tris': 915, 'ngons': 9, 'non_manifold_edges': 85, 'loose_verts': 0}
+BUILT Chest_Tomb {'verts': 586, 'faces': 475, 'tris': 1027, 'ngons': 11, 'non_manifold_edges': 103, 'loose_verts': 0}
+BUILT Sarcophagus {'verts': 567, 'faces': 504, 'tris': 1004, 'ngons': 14, 'non_manifold_edges': 82, 'loose_verts': 0}
+BUILT Scaffold_Wood {'verts': 989, 'faces': 818, 'tris': 1509, 'ngons': 4, 'non_manifold_edges': 409, 'loose_verts': 0}
+BUILT GoldPile_S {'verts': 174, 'faces': 126, 'tris': 282, 'ngons': 13, 'non_manifold_edges': 36, 'loose_verts': 0}
+BUILT GoldPile_M {'verts': 350, 'faces': 260, 'tris': 578, 'ngons': 27, 'non_manifold_edges': 60, 'loose_verts': 0}
+BUILT GoldPile_L {'verts': 564, 'faces': 417, 'tris': 936, 'ngons': 47, 'non_manifold_edges': 86, 'loose_verts': 0}
+BUILT MarketStall {'verts': 865, 'faces': 839, 'tris': 1562, 'ngons': 1, 'non_manifold_edges': 124, 'loose_verts': 0}
+BUILT Astrolabe {'verts': 756, 'faces': 739, 'tris': 1406, 'ngons': 3, 'non_manifold_edges': 40, 'loose_verts': 0}
+BUILT GoldenDice_CardFan {'verts': 249, 'faces': 251, 'tris': 440, 'ngons': 1, 'non_manifold_edges': 26, 'loose_verts': 0}
+BUILT Throne_Sun {'verts': 622, 'faces': 623, 'tris': 1090, 'ngons': 6, 'non_manifold_edges': 56, 'loose_verts': 0}
+BUILT Torch_Brass {'verts': 309, 'faces': 281, 'tris': 544, 'ngons': 0, 'non_manifold_edges': 70, 'loose_verts': 0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Chest_Sand {'texels': 40689, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 26.2}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Chest_Tomb {'texels': 62769, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 26.7}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Sarcophagus {'texels': 24881, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 24.1}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Scaffold_Wood {'texels': 54535, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 17.2}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED GoldPile_S {'texels': 8318, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 42.0}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED GoldPile_M {'texels': 17172, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 41.6}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED GoldPile_L {'texels': 49901, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 43.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED MarketStall {'texels': 66110, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 20.9}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Astrolabe {'texels': 41206, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 23.1}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED GoldenDice_CardFan {'texels': 61373, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 37.4}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Throne_Sun {'texels': 77356, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 22.8}
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+PAINTED Torch_Brass {'texels': 9052, 'self_overlap_texels': 0, 'clash_texels': 0, 'density': 23.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\Chest_Sand\\Chest_Sand.fbx'
+export finished in 0.0077 sec.
+Info: File exported successfully
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: Chest_Sand
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.0741424560546875 s
+
+HELION_ROOMS_REPORT {"name": "Chest_Sand", "tris": 915, "budget": 1000, "dims": [3.16, 2.28, 2.17], "target": [3.0, 2.0, 2.2], "density": 26.2}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\Chest_Tomb\\Chest_Tomb.fbx'
+export finished in 0.0070 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: Chest_Tomb
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.009010076522827148 s
+
+HELION_ROOMS_REPORT {"name": "Chest_Tomb", "tris": 1027, "budget": 1200, "dims": [3.72, 2.56, 3.098], "target": [3.4, 2.2, 2.6], "density": 26.7}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\Sarcophagus\\Sarcophagus.fbx'
+export finished in 0.0065 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: Sarcophagus
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.010060548782348633 s
+
+HELION_ROOMS_REPORT {"name": "Sarcophagus", "tris": 1004, "budget": 1200, "dims": [2.2, 1.713, 6.0], "target": [2.0, 1.5, 6.0], "density": 24.1}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\Scaffold_Wood\\Scaffold_Wood.fbx'
+export finished in 0.0069 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: Scaffold_Wood
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.0091705322265625 s
+
+HELION_ROOMS_REPORT {"name": "Scaffold_Wood", "tris": 1509, "budget": 1600, "dims": [8.224, 4.575, 6.025], "target": [8.0, 3.5, 6.0], "density": 17.2}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\GoldPile_S\\GoldPile_S.fbx'
+export finished in 0.0093 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: GoldPile_S
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.006155252456665039 s
+
+HELION_ROOMS_REPORT {"name": "GoldPile_S", "tris": 282, "budget": 300, "dims": [1.813, 1.598, 0.701], "target": [1.7, 1.7, 0.7], "density": 42.0}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\GoldPile_M\\GoldPile_M.fbx'
+export finished in 0.0064 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: GoldPile_M
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.006771564483642578 s
+
+HELION_ROOMS_REPORT {"name": "GoldPile_M", "tris": 578, "budget": 600, "dims": [2.444, 2.076, 0.917], "target": [2.4, 2.4, 1.0], "density": 41.6}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\GoldPile_L\\GoldPile_L.fbx'
+export finished in 0.0061 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: GoldPile_L
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.0071294307708740234 s
+
+HELION_ROOMS_REPORT {"name": "GoldPile_L", "tris": 936, "budget": 1000, "dims": [3.916, 3.389, 1.391], "target": [4.0, 4.0, 1.6], "density": 43.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\MarketStall\\MarketStall.fbx'
+export finished in 0.0068 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: MarketStall
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.007722616195678711 s
+
+HELION_ROOMS_REPORT {"name": "MarketStall", "tris": 1562, "budget": 2000, "dims": [6.0, 3.56, 5.4], "target": [6.0, 3.6, 5.4], "density": 20.9}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\Astrolabe\\Astrolabe.fbx'
+export finished in 0.0077 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: Astrolabe
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.007729291915893555 s
+
+HELION_ROOMS_REPORT {"name": "Astrolabe", "tris": 1406, "budget": 1500, "dims": [3.696, 3.696, 5.13], "target": [4.0, 4.0, 5.0], "density": 23.1}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\GoldenDice_CardFan\\GoldenDice_CardFan.fbx'
+export finished in 0.0051 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: GoldenDice_CardFan
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.0060291290283203125 s
+
+HELION_ROOMS_REPORT {"name": "GoldenDice_CardFan", "tris": 440, "budget": 800, "dims": [3.095, 2.3, 2.67], "target": [3.0, 2.0, 2.6], "density": 37.4}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\Throne_Sun\\Throne_Sun.fbx'
+export finished in 0.0060 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: Throne_Sun
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.0066754817962646484 s
+
+HELION_ROOMS_REPORT {"name": "Throne_Sun", "tris": 1090, "budget": 2000, "dims": [5.06, 4.07, 7.098], "target": [5.0, 4.0, 7.0], "density": 22.8}
+
+FBX export starting... 'C:\\Users\\ralph\\Projects\\Roblox-Games\\Anime-Tower-Incremental\\assets\\models\\helion_rooms\\Torch_Brass\\Torch_Brass.fbx'
+export finished in 0.0057 sec.
+Info: File exported successfully
+12:19:34 | INFO: Starting glTF 2.0 export
+12:19:34 | INFO: Extracting primitive: Torch_Brass
+12:19:34 | INFO: Primitives created: 1
+12:19:34 | INFO: Finished glTF 2.0 export in 0.00610804557800293 s
+
+HELION_ROOMS_REPORT {"name": "Torch_Brass", "tris": 544, "budget": 700, "dims": [1.813, 1.86, 2.97], "target": [1.9, 1.9, 3.0], "density": 23.4}
+SET_DONE 61.1s coverage 0.490
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\Chest_Sand\Chest_Sand.obj
+OBJ export of 'Chest_Sand.obj' took 4.02 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\Chest_Tomb\Chest_Tomb.obj
+OBJ export of 'Chest_Tomb.obj' took 2.88 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\Sarcophagus\Sarcophagus.obj
+OBJ export of 'Sarcophagus.obj' took 2.59 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\Scaffold_Wood\Scaffold_Wood.obj
+OBJ export of 'Scaffold_Wood.obj' took 3.28 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\GoldPile_S\GoldPile_S.obj
+OBJ export of 'GoldPile_S.obj' took 1.25 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\GoldPile_M\GoldPile_M.obj
+OBJ export of 'GoldPile_M.obj' took 1.97 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\GoldPile_L\GoldPile_L.obj
+OBJ export of 'GoldPile_L.obj' took 2.06 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\MarketStall\MarketStall.obj
+OBJ export of 'MarketStall.obj' took 3.47 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\Astrolabe\Astrolabe.obj
+OBJ export of 'Astrolabe.obj' took 2.78 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\GoldenDice_CardFan\GoldenDice_CardFan.obj
+OBJ export of 'GoldenDice_CardFan.obj' took 1.50 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\Throne_Sun\Throne_Sun.obj
+OBJ export of 'Throne_Sun.obj' took 2.46 ms
+Writing to C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\Torch_Brass\Torch_Brass.obj
+OBJ export of 'Torch_Brass.obj' took 1.60 ms
+
+Blender quit

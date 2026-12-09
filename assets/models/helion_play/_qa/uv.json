@@ -1,0 +1,96 @@
+{
+  "Incubator": {
+    "group": "Incubator",
+    "tris": 2110,
+    "coverage": 0.1247,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.004,
+      0.0044
+    ],
+    "uv_max": [
+      0.9799,
+      0.991
+    ]
+  },
+  "Incubator_Glass": {
+    "group": "Incubator",
+    "tris": 256,
+    "coverage": 0.01083,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.004,
+      0.004
+    ],
+    "uv_max": [
+      0.9771,
+      0.9912
+    ]
+  },
+  "Incubator_Cover": {
+    "group": "Incubator_Cover",
+    "tris": 1266,
+    "coverage": 0.07477,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.004,
+      0.004
+    ],
+    "uv_max": [
+      0.9841,
+      0.9891
+    ]
+  },
+  "FloorPlate_Red": {
+    "group": "FloorPlate_Red",
+    "tris": 438,
+    "coverage": 0.03205,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0046,
+      0.0044
+    ],
+    "uv_max": [
+      0.5851,
+      0.7265
+    ]
+  },
+  "SandTornado": {
+    "group": "SandTornado",
+    "tris": 384,
+    "coverage": 0.03515,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0043,
+      0.4932
+    ],
+    "uv_max": [
+      0.487,
+      0.8256
+    ]
+  },
+  "UpgradeBoard_Sun": {
+    "group": "UpgradeBoard_Sun",
+    "tris": 758,
+    "coverage": 0.09098,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.004,
+      0.004
+    ],
+    "uv_max": [
+      0.9814,
+      0.9284
+    ]
+  },
+  "_set": {
+    "meshes": 6,
+    "coverage": 0.3685,
+    "cross_mesh_overlap_px": 0,
+    "atlas": "HelionPlay_atlas_studio.png",
+    "size": [
+      1024,
+      1024
+    ]
+  }
+}

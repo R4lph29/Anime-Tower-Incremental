@@ -1,0 +1,62 @@
+{
+  "name": "Column_Papyrus",
+  "pivot": "floor",
+  "tris": 856,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    2.537,
+    2.537,
+    12.0
+  ],
+  "target_dims_blender_xyz": [
+    2.0,
+    2.0,
+    12.0
+  ],
+  "dims_ratio": [
+    1.27,
+    1.27,
+    1.0
+  ],
+  "size_roblox_xyz": [
+    2.537,
+    12.0,
+    2.537
+  ],
+  "bbox_min_blender": [
+    -1.2685,
+    -1.2685,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.2685,
+    1.2685,
+    12.0
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 29.4,
+  "atlas_texels": 71586,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 532,
+    "faces": 428,
+    "tris": 856,
+    "ngons": 1,
+    "non_manifold_edges": 200,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/Column_Papyrus.png",
+  "files": {
+    "fbx": "Column_Papyrus/Column_Papyrus.fbx",
+    "obj": "Column_Papyrus/Column_Papyrus.obj",
+    "glb": "Column_Papyrus/Column_Papyrus.glb"
+  },
+  "notes": "sandstone plinth with a lapis triangle frieze, gold step ring, round shaft with a carved papyrus motif and a lapis triangle band at each end, gold-lapis-gold neck rings, bell capital with lapis petals outlined in gold, square abacus",
+  "what": "Papyrus column, 12 studs: room colonnades, both sides of a tower doorway (design section 3)."
+}

@@ -1,0 +1,77 @@
+{
+  "group": "Incubator_Cover",
+  "pivot": "floor",
+  "pivot_ref": [
+    "Incubator"
+  ],
+  "tris": 1266,
+  "budget": 1400,
+  "dims_blender_xyz": [
+    5.496,
+    5.548,
+    6.83
+  ],
+  "target_dims_blender_xyz": [
+    5.6,
+    5.6,
+    6.9
+  ],
+  "bbox_min_blender": [
+    -2.748,
+    -2.748,
+    1.36
+  ],
+  "bbox_max_blender": [
+    2.748,
+    2.8,
+    8.19
+  ],
+  "atlas": "atlas/HelionPlay_atlas_studio.png",
+  "atlas_render": "atlas/HelionPlay_atlas.png",
+  "atlas_size": 1024,
+  "meshes": [
+    {
+      "name": "Incubator_Cover",
+      "tris": 1266,
+      "budget": 1400,
+      "under_budget": true,
+      "bbox_min_blender": [
+        -2.748,
+        -2.748,
+        1.36
+      ],
+      "bbox_max_blender": [
+        2.748,
+        2.8,
+        8.19
+      ],
+      "dims_blender_xyz": [
+        5.496,
+        5.548,
+        6.83
+      ],
+      "texel_density_px_per_stud": 24.7,
+      "atlas_texels": 83702,
+      "uv_self_overlap_texels": 0,
+      "uv_clash_texels_with_other_meshes": 0,
+      "uv_in_range": true,
+      "mesh_report_quads": {
+        "verts": 665,
+        "faces": 651,
+        "tris": 1266,
+        "ngons": 0,
+        "non_manifold_edges": 64,
+        "loose_verts": 0
+      },
+      "lit_by_game": false
+    }
+  ],
+  "render": "renders/Incubator_Cover.png",
+  "files": {
+    "fbx": "Incubator_Cover/Incubator_Cover.fbx",
+    "obj": "Incubator_Cover/Incubator_Cover.obj",
+    "glb": "Incubator_Cover/Incubator_Cover.glb"
+  },
+  "what": "Canvas cover draped over a LOCKED incubator (same origin as Incubator: place it on the same CFrame).",
+  "style": "sand-beige canvas with 8 hanging folds (deepest over the posts), a pointed hem with a lapis stripe, a ridge over the cap and a bump over the knob, a rope tie under the cap and a brass padlock at the knot"
+}

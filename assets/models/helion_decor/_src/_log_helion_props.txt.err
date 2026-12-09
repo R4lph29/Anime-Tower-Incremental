@@ -1,0 +1,8 @@
+C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\_src\helion_props.py:1208: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\_src\helion_props.py:1290: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\_src\helion_props.py:1256: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_decor\_src\helion_props.py:1243: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True

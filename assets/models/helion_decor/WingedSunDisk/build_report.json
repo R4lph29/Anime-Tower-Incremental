@@ -1,0 +1,62 @@
+{
+  "name": "WingedSunDisk",
+  "pivot": "wall",
+  "tris": 538,
+  "budget": 1500,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    8.16,
+    0.5,
+    2.049
+  ],
+  "target_dims_blender_xyz": [
+    8.0,
+    0.6,
+    2.0
+  ],
+  "dims_ratio": [
+    1.02,
+    0.83,
+    1.02
+  ],
+  "size_roblox_xyz": [
+    8.16,
+    2.049,
+    0.5
+  ],
+  "bbox_min_blender": [
+    -4.08,
+    0.0,
+    -1.0247
+  ],
+  "bbox_max_blender": [
+    4.08,
+    0.5,
+    1.0247
+  ],
+  "atlas": "atlas/HelionDecor_atlas_studio.png",
+  "atlas_render": "atlas/HelionDecor_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 38.2,
+  "atlas_texels": 28471,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 311,
+    "faces": 254,
+    "tris": 538,
+    "ngons": 2,
+    "non_manifold_edges": 80,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/WingedSunDisk.png",
+  "files": {
+    "fbx": "WingedSunDisk/WingedSunDisk.fbx",
+    "obj": "WingedSunDisk/WingedSunDisk.obj",
+    "glb": "WingedSunDisk/WingedSunDisk.glb"
+  },
+  "notes": "domed gold disk in a gold ring, two wings with lapis feathers in three rows, gold coverts, gold separators and outline, feather tips scalloped, tips rising",
+  "what": "Winged sun disk over doorways and on board tops (design section 3: door frames)."
+}

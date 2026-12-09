@@ -1,0 +1,2 @@
+C:\Users\ralph\Projects\Roblox-Games\Anime-Tower-Incremental\assets\models\helion_rooms\_src\lineup_render.py:49: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True

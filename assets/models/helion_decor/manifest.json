@@ -1,0 +1,1930 @@
+{
+  "kit": "Helion Sands - wall and tower decor props (zone 2 decor pass, 2026-12-09)",
+  "units": "studs (1 Blender unit = 1 stud)",
+  "axes": "sizes and offsets in Roblox axes (X, Y up, Z). Blender (x, y, z) = Roblox (x, z, -y); the prop's front (Blender +Y) faces Roblox -Z.",
+  "import_how": "Import the .fbx (or the .obj) as a MeshPart, set MeshPart.Size to size_studs (the importer's FBX unit handling was not tested in Studio; the .obj is unitless studs), set PivotOffset = CFrame.new(pivot_offset_from_bbox_centre). Texture: MeshPart.TextureID (or SurfaceAppearance.ColorMap) = the ONE shared atlas, Material SmoothPlastic, Color white. Base colour only: the painted map carries the edge highlights, darker folds and AO.",
+  "atlas": {
+    "studio": "atlas/HelionDecor_atlas_studio.png",
+    "raw": "atlas/HelionDecor_atlas.png",
+    "grade_classes": "atlas/HelionDecor_gradeclass.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "texture_id": "rbxassetid://REPLACE_ME",
+    "set_coverage": 0.4172,
+    "cross_prop_overlap_px": 0,
+    "build_coverage": 0.4276,
+    "note": "ONE image for all 15 props (one upload). The _studio file is the one for Roblox: it is pre-graded for the place (rule 49) per material class: clay L x0.82 C x0.62, gold/brass/glass L x0.88 C x0.70, sandstone and sand L x0.95 C x0.80, lapis, teal gem, cactus and flower as painted. These factors are the zone 1 measures carried over: the zone 2 place grade is NOT measured yet, check a jar and a column in Studio before the upload. The raw file is what the Blender renders use. To re-grade after editing the raw atlas: python _src/studio_grade.py."
+  },
+  "uploads": "nothing uploaded; every id is rbxassetid://REPLACE_ME until the user approves the uploads in chat",
+  "assets": [
+    {
+      "name": "Column_Papyrus",
+      "role": "sandstone plinth with a lapis triangle frieze, gold step ring, round shaft with a carved papyrus motif and a lapis triangle band at each end, gold-lapis-gold neck rings, bell capital with lapis petals outlined in gold, square abacus",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 856,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        2.537,
+        12.0,
+        2.537
+      ],
+      "brief_size_studs": [
+        2.0,
+        12.0,
+        2.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        6.0,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -6.0,
+        0.0
+      ],
+      "files": {
+        "fbx": "Column_Papyrus/Column_Papyrus.fbx",
+        "obj": "Column_Papyrus/Column_Papyrus.obj",
+        "mtl": "Column_Papyrus/Column_Papyrus.mtl",
+        "glb": "Column_Papyrus/Column_Papyrus.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 29.4,
+      "uv_coverage_of_atlas": 0.0669,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9655,
+          0.933
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Column_Papyrus.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Free-standing papyrus column: colonnades, both sides of a doorway (design section 3). Solid decor: if players can walk into it, give it an invisible Anchored Part (cylinder about 1.6 wide) as the blocker; the MeshPart itself stays non-colliding.",
+        "Width 2.15 is the plinth and the capital flare; the shaft is about 1.5."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 856,
+          "dims_blender_xyz": [
+            2.537,
+            2.537,
+            12.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9655,
+            0.933
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 856,
+          "dims_blender_xyz": [
+            2.537,
+            2.537,
+            12.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9655,
+            0.933
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 856,
+          "dims_blender_xyz": [
+            2.537,
+            2.537,
+            12.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9655,
+            0.933
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Column_Papyrus_Short",
+      "role": "as Column_Papyrus, shorter shaft",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 856,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        2.537,
+        8.0,
+        2.537
+      ],
+      "brief_size_studs": [
+        2.0,
+        8.0,
+        2.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -4.0,
+        0.0
+      ],
+      "files": {
+        "fbx": "Column_Papyrus_Short/Column_Papyrus_Short.fbx",
+        "obj": "Column_Papyrus_Short/Column_Papyrus_Short.obj",
+        "mtl": "Column_Papyrus_Short/Column_Papyrus_Short.mtl",
+        "glb": "Column_Papyrus_Short/Column_Papyrus_Short.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 29.1,
+      "uv_coverage_of_atlas": 0.0501,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9655,
+          0.933
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Column_Papyrus_Short.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "The same column, shaft 4 studs shorter (8 tall): low rooms, half levels, beside a door frame. Same blocker note as Column_Papyrus."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 856,
+          "dims_blender_xyz": [
+            2.537,
+            2.537,
+            8.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9655,
+            0.933
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 856,
+          "dims_blender_xyz": [
+            2.537,
+            2.537,
+            8.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9655,
+            0.933
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 856,
+          "dims_blender_xyz": [
+            2.537,
+            2.537,
+            8.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9655,
+            0.933
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Banner_SunDisk",
+      "role": "lapis cloth with a slight wave, gold border and inner line, our own winged sun disk in gold, gold and lapis fringe teeth along the V, gold tassel, gold rod with spear finials on two hooks",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 902,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        4.12,
+        6.705,
+        0.515
+      ],
+      "brief_size_studs": [
+        3.0,
+        7.0,
+        0.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.258
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.258
+      ],
+      "files": {
+        "fbx": "Banner_SunDisk/Banner_SunDisk.fbx",
+        "obj": "Banner_SunDisk/Banner_SunDisk.obj",
+        "mtl": "Banner_SunDisk/Banner_SunDisk.mtl",
+        "glb": "Banner_SunDisk/Banner_SunDisk.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 43.0,
+      "uv_coverage_of_atlas": 0.0666,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9826,
+          0.994
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Banner_SunDisk.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "One story group per bay (decor-direction section 4): centre it between two pilasters, a WingedSunDisk above it and a WallLantern_Brass each side work as one group.",
+        "Width 3.84 includes the rod's gold finials; the cloth itself is 2.6 wide.",
+        "No text. The emblem is our own winged sun disk."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 902,
+          "dims_blender_xyz": [
+            4.12,
+            0.515,
+            6.705
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9827,
+            0.994
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 902,
+          "dims_blender_xyz": [
+            4.12,
+            0.515,
+            6.705
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9826,
+            0.994
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 902,
+          "dims_blender_xyz": [
+            4.12,
+            0.515,
+            6.705
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9827,
+            0.994
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "WallLantern_Brass",
+      "role": "brass back plate and a swan-neck arm with a curled tip, a wide hexagonal lantern, warm glass #FFCF82, gold dome knob and drop, darker brass frame",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 616,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        1.322,
+        2.552,
+        1.423
+      ],
+      "brief_size_studs": [
+        1.5,
+        2.5,
+        1.6
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.711
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.711
+      ],
+      "files": {
+        "fbx": "WallLantern_Brass/WallLantern_Brass.fbx",
+        "obj": "WallLantern_Brass/WallLantern_Brass.obj",
+        "mtl": "WallLantern_Brass/WallLantern_Brass.mtl",
+        "glb": "WallLantern_Brass/WallLantern_Brass.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 47.3,
+      "uv_coverage_of_atlas": 0.0271,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.1563,
+          0.006
+        ],
+        [
+          0.9819,
+          0.993
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/WallLantern_Brass.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Rule 41: lamps on both sides of a bay, same light. The glass is painted (warm #FFCF82 family), not emissive: put a warm PointLight (e.g. 255,190,110, Range 12-16, Brightness ~1) at LightPoint (an Attachment named LightPoint). A small Neon part inside the glass is optional and is a Studio choice."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 616,
+          "dims_blender_xyz": [
+            1.322,
+            1.422,
+            2.552
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1563,
+            0.006,
+            0.9819,
+            0.993
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 616,
+          "dims_blender_xyz": [
+            1.322,
+            1.422,
+            2.552
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1563,
+            0.006,
+            0.9819,
+            0.993
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 616,
+          "dims_blender_xyz": [
+            1.322,
+            1.422,
+            2.552
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.1563,
+            0.006,
+            0.9819,
+            0.993
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      },
+      "LightPoint": {
+        "name": "LightPoint",
+        "from_origin": [
+          0.0,
+          -0.25,
+          -0.85
+        ],
+        "from_bbox_centre": [
+          0.0,
+          -0.25,
+          -0.139
+        ],
+        "what": "centre of the lantern glass: put the PointLight here (MeshPart-local: use from_bbox_centre on an Attachment, or from_origin relative to the pivot once PivotOffset is set)"
+      }
+    },
+    {
+      "name": "HangingLantern_Brass",
+      "role": "gold ceiling rose, 4 brass chain links, the same hexagonal lantern a little bigger",
+      "pivot": "ceiling",
+      "model_origin": "top centre: the top face lies on the ceiling plane, the prop hangs toward Roblox -Y",
+      "triangles": 826,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        1.413,
+        3.955,
+        1.223
+      ],
+      "brief_size_studs": [
+        1.5,
+        4.0,
+        1.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        -1.978,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        1.978,
+        0.0
+      ],
+      "files": {
+        "fbx": "HangingLantern_Brass/HangingLantern_Brass.fbx",
+        "obj": "HangingLantern_Brass/HangingLantern_Brass.obj",
+        "mtl": "HangingLantern_Brass/HangingLantern_Brass.mtl",
+        "glb": "HangingLantern_Brass/HangingLantern_Brass.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 46.9,
+      "uv_coverage_of_atlas": 0.031,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.1263
+        ],
+        [
+          0.91,
+          0.979
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/HangingLantern_Brass.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "2 to 4 per room over the play zone. Same light note as WallLantern_Brass."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 826,
+          "dims_blender_xyz": [
+            1.413,
+            1.223,
+            3.955
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.1263,
+            0.91,
+            0.979
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 826,
+          "dims_blender_xyz": [
+            1.413,
+            1.223,
+            3.955
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.1263,
+            0.91,
+            0.979
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 826,
+          "dims_blender_xyz": [
+            1.413,
+            1.223,
+            3.955
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.1263,
+            0.91,
+            0.979
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      },
+      "LightPoint": {
+        "name": "LightPoint",
+        "from_origin": [
+          0.0,
+          -2.815,
+          0.0
+        ],
+        "from_bbox_centre": [
+          0.0,
+          -0.837,
+          0.0
+        ],
+        "what": "centre of the lantern glass: put the PointLight here (MeshPart-local: use from_bbox_centre on an Attachment, or from_origin relative to the pivot once PivotOffset is set)"
+      }
+    },
+    {
+      "name": "Jar_Clay_A",
+      "role": "terracotta #C8693A, gold band with lapis triangles on the shoulder, a lapis line low on the belly",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 708,
+      "budget": 800,
+      "under_budget": true,
+      "size_studs": [
+        1.343,
+        1.87,
+        1.142
+      ],
+      "brief_size_studs": [
+        1.3,
+        1.9,
+        1.2
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.935,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.935,
+        0.0
+      ],
+      "files": {
+        "fbx": "Jar_Clay_A/Jar_Clay_A.fbx",
+        "obj": "Jar_Clay_A/Jar_Clay_A.obj",
+        "mtl": "Jar_Clay_A/Jar_Clay_A.mtl",
+        "glb": "Jar_Clay_A/Jar_Clay_A.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 50.0,
+      "uv_coverage_of_atlas": 0.0172,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.5394
+        ],
+        [
+          0.7288,
+          0.9297
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Jar_Clay_A.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Scatter in clumps (decor-direction): mix A, B and C at a pilaster foot, in a corner or in a WallNiche (on niche_floor). Rotate each one about Roblox Y so the bands do not line up."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 708,
+          "dims_blender_xyz": [
+            1.343,
+            1.142,
+            1.87
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.5394,
+            0.7288,
+            0.9297
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 708,
+          "dims_blender_xyz": [
+            1.343,
+            1.142,
+            1.87
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.5394,
+            0.7288,
+            0.9297
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 708,
+          "dims_blender_xyz": [
+            1.343,
+            1.142,
+            1.87
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.5394,
+            0.7288,
+            0.9297
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Jar_Clay_B",
+      "role": "terracotta, gold band with lapis triangles under the shoulder, a gold line low",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 412,
+      "budget": 800,
+      "under_budget": true,
+      "size_studs": [
+        1.0,
+        1.5,
+        0.985
+      ],
+      "brief_size_studs": [
+        1.0,
+        1.5,
+        1.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.75,
+        0.0
+      ],
+      "files": {
+        "fbx": "Jar_Clay_B/Jar_Clay_B.fbx",
+        "obj": "Jar_Clay_B/Jar_Clay_B.obj",
+        "mtl": "Jar_Clay_B/Jar_Clay_B.mtl",
+        "glb": "Jar_Clay_B/Jar_Clay_B.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 49.1,
+      "uv_coverage_of_atlas": 0.0107,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.5439,
+          0.5896
+        ],
+        [
+          0.7779,
+          0.9286
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Jar_Clay_B.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "As Jar_Clay_A."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 412,
+          "dims_blender_xyz": [
+            1.0,
+            0.985,
+            1.5
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.5439,
+            0.5896,
+            0.7779,
+            0.9286
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 412,
+          "dims_blender_xyz": [
+            1.0,
+            0.985,
+            1.5
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.5439,
+            0.5896,
+            0.7779,
+            0.9286
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 412,
+          "dims_blender_xyz": [
+            1.0,
+            0.985,
+            1.5
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.5439,
+            0.5896,
+            0.7779,
+            0.9286
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Jar_Clay_C",
+      "role": "ochre clay, a wide gold band with lapis triangles round the belly, a lapis line under the neck",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 376,
+      "budget": 800,
+      "under_budget": true,
+      "size_studs": [
+        1.208,
+        1.188,
+        1.19
+      ],
+      "brief_size_studs": [
+        1.2,
+        1.2,
+        1.2
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.594,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.594,
+        0.0
+      ],
+      "files": {
+        "fbx": "Jar_Clay_C/Jar_Clay_C.fbx",
+        "obj": "Jar_Clay_C/Jar_Clay_C.obj",
+        "mtl": "Jar_Clay_C/Jar_Clay_C.mtl",
+        "glb": "Jar_Clay_C/Jar_Clay_C.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 49.3,
+      "uv_coverage_of_atlas": 0.0112,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.5459
+        ],
+        [
+          0.5504,
+          0.9319
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Jar_Clay_C.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "As Jar_Clay_A; the small one, fits beside a bigger jar or on a ledge."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 376,
+          "dims_blender_xyz": [
+            1.208,
+            1.19,
+            1.188
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.5459,
+            0.5504,
+            0.9319
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 376,
+          "dims_blender_xyz": [
+            1.208,
+            1.19,
+            1.188
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.5459,
+            0.5504,
+            0.9319
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 376,
+          "dims_blender_xyz": [
+            1.208,
+            1.19,
+            1.188
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.5459,
+            0.5504,
+            0.9319
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "CatStatue",
+      "role": "stylised, original: sandstone cat with tall ears and closed smiling eyes, gold collar with a teal gem, tail round the paws, plinth with a lapis triangle frieze",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 916,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        1.5,
+        2.877,
+        1.3
+      ],
+      "brief_size_studs": [
+        1.5,
+        3.0,
+        1.3
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        1.438,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -1.438,
+        0.0
+      ],
+      "files": {
+        "fbx": "CatStatue/CatStatue.fbx",
+        "obj": "CatStatue/CatStatue.obj",
+        "mtl": "CatStatue/CatStatue.mtl",
+        "glb": "CatStatue/CatStatue.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 47.8,
+      "uv_coverage_of_atlas": 0.0323,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9827,
+          0.9937
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/CatStatue.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Made for the WallNiche: set its pivot on the niche's niche_floor point. Also works on a plinth by a door or at a landing."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 916,
+          "dims_blender_xyz": [
+            1.5,
+            1.3,
+            2.877
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9827,
+            0.9937
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 916,
+          "dims_blender_xyz": [
+            1.5,
+            1.3,
+            2.877
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9827,
+            0.9937
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 916,
+          "dims_blender_xyz": [
+            1.5,
+            1.3,
+            2.877
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9827,
+            0.9937
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ScarabRelief",
+      "role": "sandstone octagon with a raised border and a recessed field, painted cracks; gold scarab with lapis feathered wings outlined in gold, six gold legs, the front pair curving up round the head",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 650,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        3.0,
+        3.0,
+        0.49
+      ],
+      "brief_size_studs": [
+        3.0,
+        3.0,
+        0.6
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.245
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.245
+      ],
+      "files": {
+        "fbx": "ScarabRelief/ScarabRelief.fbx",
+        "obj": "ScarabRelief/ScarabRelief.obj",
+        "mtl": "ScarabRelief/ScarabRelief.mtl",
+        "glb": "ScarabRelief/ScarabRelief.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 43.0,
+      "uv_coverage_of_atlas": 0.0253,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0765,
+          0.006
+        ],
+        [
+          0.9828,
+          0.9787
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/ScarabRelief.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Wall plaque between banners or above a door; one per wall, it is a focal piece."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 650,
+          "dims_blender_xyz": [
+            3.0,
+            0.49,
+            3.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0765,
+            0.006,
+            0.9828,
+            0.9787
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 650,
+          "dims_blender_xyz": [
+            3.0,
+            0.49,
+            3.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0765,
+            0.006,
+            0.9828,
+            0.9787
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 650,
+          "dims_blender_xyz": [
+            3.0,
+            0.49,
+            3.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0765,
+            0.006,
+            0.9828,
+            0.9787
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "WingedSunDisk",
+      "role": "domed gold disk in a gold ring, two wings with lapis feathers in three rows, gold coverts, gold separators and outline, feather tips scalloped, tips rising",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 538,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        8.16,
+        2.049,
+        0.5
+      ],
+      "brief_size_studs": [
+        8.0,
+        2.0,
+        0.6
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.25
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.25
+      ],
+      "files": {
+        "fbx": "WingedSunDisk/WingedSunDisk.fbx",
+        "obj": "WingedSunDisk/WingedSunDisk.obj",
+        "mtl": "WingedSunDisk/WingedSunDisk.mtl",
+        "glb": "WingedSunDisk/WingedSunDisk.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 38.2,
+      "uv_coverage_of_atlas": 0.0268,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.0219,
+          0.006
+        ],
+        [
+          0.982,
+          0.9586
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/WingedSunDisk.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Over a doorway (on the lintel), over a Banner_SunDisk, or on a board top (design section 3). 8 studs wide: it needs a wall at least 9 studs wide."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 538,
+          "dims_blender_xyz": [
+            8.16,
+            0.5,
+            2.049
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0219,
+            0.006,
+            0.982,
+            0.9586
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 538,
+          "dims_blender_xyz": [
+            8.16,
+            0.5,
+            2.049
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0219,
+            0.006,
+            0.982,
+            0.9586
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 538,
+          "dims_blender_xyz": [
+            8.16,
+            0.5,
+            2.049
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0219,
+            0.006,
+            0.982,
+            0.9586
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "WallNiche",
+      "role": "sandstone frame with a round arch, a ledge sill and a cornice with a lapis triangle frieze; the inside is warm and lit",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 408,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        3.32,
+        4.0,
+        1.52
+      ],
+      "brief_size_studs": [
+        3.0,
+        4.0,
+        1.5
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.76
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.76
+      ],
+      "files": {
+        "fbx": "WallNiche/WallNiche.fbx",
+        "obj": "WallNiche/WallNiche.obj",
+        "mtl": "WallNiche/WallNiche.mtl",
+        "glb": "WallNiche/WallNiche.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 27.7,
+      "uv_coverage_of_atlas": 0.0378,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.006
+        ],
+        [
+          0.9824,
+          0.9793
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/WallNiche.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Arched recess frame that sits proud of a wall (1.7 deep): hosts a CatStatue or a jar on niche_floor. The inside is painted warm and lit; a weak warm PointLight in it is optional."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 408,
+          "dims_blender_xyz": [
+            3.32,
+            1.52,
+            4.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9824,
+            0.9793
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 408,
+          "dims_blender_xyz": [
+            3.32,
+            1.52,
+            4.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9824,
+            0.9793
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 408,
+          "dims_blender_xyz": [
+            3.32,
+            1.52,
+            4.0
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.006,
+            0.9824,
+            0.9793
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      },
+      "niche_floor": {
+        "name": "niche_floor",
+        "from_origin": [
+          0.0,
+          -1.65,
+          -0.85
+        ],
+        "from_bbox_centre": [
+          0.0,
+          -1.65,
+          -0.09
+        ],
+        "what": "centre of the niche's floor (top of the sill inside the arch): put the CatStatue's or a jar's pivot here (an Attachment named niche_floor)"
+      }
+    },
+    {
+      "name": "SandDrift",
+      "role": "pale sand with ripples, heaped against the wall (back edge), two fallen sandstone chips",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 178,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        2.6,
+        0.646,
+        1.096
+      ],
+      "brief_size_studs": [
+        2.6,
+        0.55,
+        1.1
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.323,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.323,
+        0.0
+      ],
+      "files": {
+        "fbx": "SandDrift/SandDrift.fbx",
+        "obj": "SandDrift/SandDrift.obj",
+        "mtl": "SandDrift/SandDrift.mtl",
+        "glb": "SandDrift/SandDrift.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 32.4,
+      "uv_coverage_of_atlas": 0.0038,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.2594,
+          0.379
+        ],
+        [
+          0.9819,
+          0.9782
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/SandDrift.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Floor scatter at a wall foot or in a corner, the high edge flush against the wall (the prop's back, Roblox +Z). Can be mirrored and scaled 0.8-1.3."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 178,
+          "dims_blender_xyz": [
+            2.6,
+            1.096,
+            0.646
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2594,
+            0.379,
+            0.9819,
+            0.9782
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 178,
+          "dims_blender_xyz": [
+            2.6,
+            1.096,
+            0.646
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2594,
+            0.379,
+            0.9819,
+            0.9782
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 178,
+          "dims_blender_xyz": [
+            2.6,
+            1.096,
+            0.646
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.2594,
+            0.379,
+            0.9819,
+            0.9782
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      },
+      "wall_side": "back (Blender -Y, Roblox +Z): the high edge goes flush against the wall"
+    },
+    {
+      "name": "SandTrickle",
+      "role": "dark crack, a sand lip under it, a light streaked sand stream, a half cone of sand on the floor",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane, the prop's front faces Roblox -Z",
+      "triangles": 226,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.243,
+        3.09,
+        0.769
+      ],
+      "brief_size_studs": [
+        1.2,
+        3.0,
+        0.9
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.385
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.385
+      ],
+      "files": {
+        "fbx": "SandTrickle/SandTrickle.fbx",
+        "obj": "SandTrickle/SandTrickle.obj",
+        "mtl": "SandTrickle/SandTrickle.mtl",
+        "glb": "SandTrickle/SandTrickle.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 44.1,
+      "uv_coverage_of_atlas": 0.0043,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.006,
+          0.1529
+        ],
+        [
+          0.9809,
+          0.994
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/SandTrickle.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Wall scatter: a crack in a joint, a ribbon of sand falling from it, grains breaking up, a small pile. The bbox bottom is the pile's base: set it on the floor or a ledge. A ParticleEmitter of a few sand grains at the crack is an optional Studio touch."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 226,
+          "dims_blender_xyz": [
+            1.243,
+            0.769,
+            3.09
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.1529,
+            0.9809,
+            0.994
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 226,
+          "dims_blender_xyz": [
+            1.243,
+            0.769,
+            3.09
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.1529,
+            0.9809,
+            0.994
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 226,
+          "dims_blender_xyz": [
+            1.243,
+            0.769,
+            3.09
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.006,
+            0.1529,
+            0.9809,
+            0.994
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      },
+      "foot_note": "the bbox bottom is the pile's base: set it on the floor or a ledge"
+    },
+    {
+      "name": "Cactus_Small",
+      "role": "green ribbed cacti with pale spine dots, one with two arms, a barrel cactus with a pink bud, a tiny one; sand mound",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the prop's front faces Roblox -Z",
+      "triangles": 255,
+      "budget": 300,
+      "under_budget": true,
+      "size_studs": [
+        1.242,
+        1.08,
+        0.942
+      ],
+      "brief_size_studs": [
+        1.2,
+        1.15,
+        0.9
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.54,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.54,
+        0.0
+      ],
+      "files": {
+        "fbx": "Cactus_Small/Cactus_Small.fbx",
+        "obj": "Cactus_Small/Cactus_Small.obj",
+        "mtl": "Cactus_Small/Cactus_Small.mtl",
+        "glb": "Cactus_Small/Cactus_Small.glb"
+      },
+      "mesh_id": "rbxassetid://REPLACE_ME",
+      "texture": "atlas/HelionDecor_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "texel_density_px_per_stud": 47.3,
+      "uv_coverage_of_atlas": 0.0061,
+      "uv_self_overlap_px": 0,
+      "uv_range": [
+        [
+          0.248,
+          0.197
+        ],
+        [
+          0.941,
+          0.9312
+        ]
+      ],
+      "materials": 1,
+      "render": "renders/Cactus_Small.png",
+      "collision": {
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CollisionFidelity": "Box",
+        "RenderFidelity": "Automatic",
+        "CastShadow": true
+      },
+      "notes": [
+        "Floor scatter near corners, landings and wall feet, alone or beside a SandDrift. Keep it to one or two per room: it is the one green note."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 255,
+          "dims_blender_xyz": [
+            1.242,
+            0.942,
+            1.08
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.248,
+            0.197,
+            0.941,
+            0.9312
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 255,
+          "dims_blender_xyz": [
+            1.242,
+            0.942,
+            1.08
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.248,
+            0.197,
+            0.941,
+            0.9312
+          ],
+          "images": [
+            "HelionDecor_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 255,
+          "dims_blender_xyz": [
+            1.242,
+            0.942,
+            1.08
+          ],
+          "pivot_ok": true,
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.248,
+            0.197,
+            0.941,
+            0.9312
+          ],
+          "images": [
+            "HelionDecor_atlas_studio"
+          ]
+        }
+      }
+    }
+  ]
+}

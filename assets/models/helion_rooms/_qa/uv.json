@@ -1,0 +1,167 @@
+{
+  "Chest_Sand": {
+    "tris": 915,
+    "coverage": 0.0366,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0025,
+      0.0925
+    ],
+    "uv_max": [
+      0.9957,
+      0.9957
+    ]
+  },
+  "Chest_Tomb": {
+    "tris": 1027,
+    "coverage": 0.0572,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0025,
+      0.0025
+    ],
+    "uv_max": [
+      0.9969,
+      0.9964
+    ]
+  },
+  "Sarcophagus": {
+    "tris": 1004,
+    "coverage": 0.0231,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0358,
+      0.0025
+    ],
+    "uv_max": [
+      0.9974,
+      0.9939
+    ]
+  },
+  "Scaffold_Wood": {
+    "tris": 1509,
+    "coverage": 0.0484,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0167,
+      0.0025
+    ],
+    "uv_max": [
+      0.9975,
+      0.9963
+    ]
+  },
+  "GoldPile_S": {
+    "tris": 282,
+    "coverage": 0.0077,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0467,
+      0.0025
+    ],
+    "uv_max": [
+      0.996,
+      0.9761
+    ]
+  },
+  "GoldPile_M": {
+    "tris": 578,
+    "coverage": 0.016,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0164,
+      0.0025
+    ],
+    "uv_max": [
+      0.9967,
+      0.9952
+    ]
+  },
+  "GoldPile_L": {
+    "tris": 936,
+    "coverage": 0.0458,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.1126,
+      0.0285
+    ],
+    "uv_max": [
+      0.9969,
+      0.995
+    ]
+  },
+  "MarketStall": {
+    "tris": 1562,
+    "coverage": 0.0606,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0025,
+      0.0025
+    ],
+    "uv_max": [
+      0.9973,
+      0.9958
+    ]
+  },
+  "Astrolabe": {
+    "tris": 1406,
+    "coverage": 0.0379,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0025,
+      0.0025
+    ],
+    "uv_max": [
+      0.997,
+      0.996
+    ]
+  },
+  "GoldenDice_CardFan": {
+    "tris": 440,
+    "coverage": 0.0558,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0025,
+      0.0025
+    ],
+    "uv_max": [
+      0.9871,
+      0.9959
+    ]
+  },
+  "Throne_Sun": {
+    "tris": 1090,
+    "coverage": 0.0703,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0025,
+      0.0115
+    ],
+    "uv_max": [
+      0.9963,
+      0.9964
+    ]
+  },
+  "Torch_Brass": {
+    "tris": 544,
+    "coverage": 0.0086,
+    "self_overlap_px": 0,
+    "uv_min": [
+      0.0025,
+      0.2063
+    ],
+    "uv_max": [
+      0.9953,
+      0.9965
+    ]
+  },
+  "_set": {
+    "coverage": 0.468,
+    "cross_prop_overlap_px": 0,
+    "atlas": "HelionRooms_atlas_studio.png",
+    "size": [
+      1024,
+      1024
+    ]
+  }
+}

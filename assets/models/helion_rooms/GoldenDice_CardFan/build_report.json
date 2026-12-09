@@ -1,0 +1,63 @@
+{
+  "name": "GoldenDice_CardFan",
+  "pivot": "floor",
+  "tris": 440,
+  "budget": 800,
+  "under_budget": true,
+  "dims_blender_xyz": [
+    3.095,
+    2.3,
+    2.67
+  ],
+  "target_dims_blender_xyz": [
+    3.0,
+    2.0,
+    2.6
+  ],
+  "dims_ratio": [
+    1.03,
+    1.15,
+    1.03
+  ],
+  "size_roblox_xyz": [
+    3.095,
+    2.67,
+    2.3
+  ],
+  "bbox_min_blender": [
+    -1.5473,
+    -1.1499,
+    0.0
+  ],
+  "bbox_max_blender": [
+    1.5473,
+    1.1499,
+    2.6699
+  ],
+  "atlas": "atlas/HelionRooms_atlas_studio.png",
+  "atlas_render": "atlas/HelionRooms_atlas.png",
+  "atlas_size": 1024,
+  "texel_density_px_per_stud": 37.4,
+  "atlas_texels": 61373,
+  "uv_self_overlap_texels": 0,
+  "uv_clash_texels_with_other_props": 0,
+  "uv_in_range": true,
+  "mesh_report_quads": {
+    "verts": 249,
+    "faces": 251,
+    "tris": 440,
+    "ngons": 1,
+    "non_manifold_edges": 26,
+    "loose_verts": 0
+  },
+  "materials": 1,
+  "render": "renders/GoldenDice_CardFan.png",
+  "files": {
+    "fbx": "GoldenDice_CardFan/GoldenDice_CardFan.fbx",
+    "obj": "GoldenDice_CardFan/GoldenDice_CardFan.obj",
+    "glb": "GoldenDice_CardFan/GoldenDice_CardFan.glb"
+  },
+  "notes": "five gold cards with lapis-panel sun backs fanned in a sandstone stand, two gold dice with lapis pips, a short coin stack",
+  "what": "Decor of the smuggler's hall (room 176): two big golden dice and a fan of oversized golden cards. Decor only, not a game: no suits, no numbers, no stakes.",
+  "points_blender": {}
+}

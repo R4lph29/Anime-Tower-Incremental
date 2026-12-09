@@ -1,0 +1,1885 @@
+{
+  "kit": "Helion Sands - gameplay props (zone 2, rooms 110 and 121, 2026-12-09)",
+  "units": "studs (1 Blender unit = 1 stud)",
+  "axes": "sizes and offsets in Roblox axes (X, Y up, Z). Blender (x, y, z) = Roblox (x, z, -y); the prop's front (Blender +Y) faces Roblox -Z.",
+  "import_how": "Import the group's .fbx (or .obj) with the 3D Importer: each named mesh becomes its own MeshPart in one Model at its offset_from_origin (the importer's FBX unit handling was not tested in Studio; the .obj is plain studs). Check each MeshPart.Size against size_studs and set PivotOffset = CFrame.new(pivot_offset_from_bbox_centre). Texture: MeshPart.TextureID (or SurfaceAppearance.ColorMap) = the ONE shared atlas, Material SmoothPlastic, Color white. Base colour only: the painted map carries the edge highlights, the darker folds and the AO.",
+  "atlas": {
+    "studio": "atlas/HelionPlay_atlas_studio.png",
+    "raw": "atlas/HelionPlay_atlas.png",
+    "grade_classes": "atlas/HelionPlay_gradeclass.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "texture_id": "rbxassetid://REPLACE_ME",
+    "set_coverage": 0.3006,
+    "cross_mesh_overlap_px": 0,
+    "build_seconds": 51.8,
+    "note": "ONE image for all 26 meshes (one upload). The _studio file is the one for Roblox: it is pre-graded per material class for the place's colour correction (rule 49): wood/rope class 1, brass/red/gold class 2, canvas/glass class 3, sandstone/sand class 4; lapis, gems and the dark panels are kept as painted. Class 4 (sand) is a first guess (L x0.84, C x0.62), NOT measured in a zone 2 place: if the sandstone looks washed out or too grey in Play, re-grade it. The raw file is what the Blender renders use."
+  },
+  "uploads": "nothing uploaded; every id is rbxassetid://REPLACE_ME until the user approves the uploads in chat",
+  "groups": [
+    {
+      "name": "Incubator",
+      "what": "Sandstorm incubator, room 110 (6 per room, 3 each side of the aisle). The glass is its own mesh.",
+      "style": "octagonal sandstone base with lapis triangles and a gold ankh plaque in front, brass glass seat, four brass posts on the diagonals, brass cap with a cornice, a lapis band, a teal gem and a lapis dome with 8 brass ribs, stepped brass knob; a sand bed inside the glass for the tornado and the relic",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the front faces Roblox -Z",
+      "triangles": 2366,
+      "budget": 2500,
+      "under_budget": true,
+      "size_studs": [
+        5.0,
+        8.01,
+        5.04
+      ],
+      "brief_size_studs": [
+        5.0,
+        8.0,
+        5.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        4.005,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -4.005,
+        0.0
+      ],
+      "files": {
+        "fbx": "Incubator/Incubator.fbx",
+        "obj": "Incubator/Incubator.obj",
+        "mtl": "Incubator/Incubator.mtl",
+        "glb": "Incubator/Incubator.glb"
+      },
+      "meshes": [
+        {
+          "name": "Incubator",
+          "triangles": 2110,
+          "budget": 2500,
+          "under_budget": true,
+          "size_studs": [
+            5.0,
+            8.01,
+            5.04
+          ],
+          "offset_from_origin": [
+            0.0,
+            4.005,
+            0.0
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -4.005,
+            0.0
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 21.0,
+          "uv_coverage_of_atlas": 0.05758,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        },
+        {
+          "name": "Incubator_Glass",
+          "triangles": 256,
+          "budget": 400,
+          "under_budget": true,
+          "size_studs": [
+            3.941,
+            4.5,
+            3.941
+          ],
+          "offset_from_origin": [
+            0.0,
+            3.95,
+            0.02
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -3.95,
+            -0.02
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 6.7,
+          "uv_coverage_of_atlas": 0.00468,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/Incubator.png",
+      "collision": {
+        "Incubator": {
+          "CanCollide": true,
+          "CanTouch": false,
+          "CanQuery": true,
+          "CollisionFidelity": "Box",
+          "note": "a 5 x 8 x 5 box is the machine's footprint; players walk round it"
+        },
+        "Incubator_Glass": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "Transparency": 0.65,
+          "Material": "Glass or SmoothPlastic",
+          "note": "the body's box already blocks; the glass is painted pale with two thin highlights, Transparency 0.6-0.7 keeps the tornado and relic readable"
+        }
+      },
+      "notes": [
+        "Room 110: 6 per room, 3 each side of the aisle, each facing the aisle (rotate 90 / -90 about Y).",
+        "The glass is its own mesh (Incubator_Glass) so it can be transparent; keep both in one Model.",
+        "Inside the glass: a sand bed (top at 2.05) for the tornado, and room for the relic at RelicSpot.",
+        "Height 8.01 to the knob; the glass cylinder is 3.94 across and 4.5 tall (1.7 to 6.2)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 2366,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator",
+            "Incubator_Glass"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9943,
+            0.9928
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 2366,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator",
+            "Incubator_Glass"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9943,
+            0.9928
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 2366,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator",
+            "Incubator_Glass"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9943,
+            0.9928
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "spots": {
+        "TornadoSpot": {
+          "from_origin": [
+            0.0,
+            2.0,
+            0.02
+          ],
+          "what": "SandTornado's origin (its base centre) goes here, inside the glass, sunk 0.05 in the sand"
+        },
+        "RelicSpot": {
+          "from_origin": [
+            0.0,
+            3.7,
+            0.02
+          ],
+          "what": "centre of the revealed relic, mid glass"
+        },
+        "PriceTagSpot": {
+          "from_origin": [
+            0.0,
+            9.0,
+            0.02
+          ],
+          "what": "above the knob (and above the cover's top, 8.2): the locked price / lock BillboardGui"
+        },
+        "PlateHint": {
+          "from_origin": [
+            0.0,
+            0.0,
+            -5.58
+          ],
+          "what": "a suggestion only: FloorPlate_Red's centre 5.6 studs in front of the machine (the room layout decides)"
+        }
+      }
+    },
+    {
+      "name": "Incubator_Cover",
+      "what": "Canvas cover draped over a LOCKED incubator (same origin as Incubator: place it on the same CFrame).",
+      "style": "sand-beige canvas with 8 hanging folds (deepest over the posts), a pointed hem with a lapis stripe, a ridge over the cap and a bump over the knob, a rope tie under the cap and a brass padlock at the knot",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the front faces Roblox -Z",
+      "triangles": 1266,
+      "budget": 1400,
+      "under_budget": true,
+      "size_studs": [
+        5.496,
+        6.83,
+        5.548
+      ],
+      "brief_size_studs": [
+        5.6,
+        6.9,
+        5.6
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        4.775,
+        -0.026
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -4.775,
+        0.026
+      ],
+      "files": {
+        "fbx": "Incubator_Cover/Incubator_Cover.fbx",
+        "obj": "Incubator_Cover/Incubator_Cover.obj",
+        "mtl": "Incubator_Cover/Incubator_Cover.mtl",
+        "glb": "Incubator_Cover/Incubator_Cover.glb"
+      },
+      "meshes": [
+        {
+          "name": "Incubator_Cover",
+          "triangles": 1266,
+          "budget": 1400,
+          "under_budget": true,
+          "size_studs": [
+            5.496,
+            6.83,
+            5.548
+          ],
+          "offset_from_origin": [
+            0.0,
+            4.775,
+            -0.026
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -4.775,
+            0.026
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 16.8,
+          "uv_coverage_of_atlas": 0.03449,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/Incubator_Cover.png",
+      "collision": {
+        "Incubator_Cover": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "note": "shown only while the machine is locked; same CFrame as the Incubator (it shares its origin)"
+        }
+      },
+      "notes": [
+        "Put it on the SAME CFrame as the Incubator it covers (identical origin): it drapes the cap, the glass and the posts and stops on the base, leaving the ankh plaque and the base frieze visible.",
+        "Locked state: the padlock hangs at the rope knot on the front; show PriceTagSpot's BillboardGui above it.",
+        "Remove (or tween away) the cover when the machine is unlocked."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 1266,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator_Cover"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9928,
+            0.9929
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 1266,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator_Cover"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9928,
+            0.9929
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 1266,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "Incubator_Cover"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9928,
+            0.9929
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "shares_origin_with": "Incubator"
+    },
+    {
+      "name": "FloorPlate_Red",
+      "what": "OWNER RULE: not a button. A big flat round floor slab the player walks onto to collect the relics and relaunch the incubator.",
+      "style": "red #E0322B face, flush, very low bevel, subtle engraved 8-ray sun, brass rim ring, nothing raised",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the front faces Roblox -Z",
+      "triangles": 438,
+      "budget": 600,
+      "under_budget": true,
+      "size_studs": [
+        5.982,
+        0.2,
+        5.982
+      ],
+      "brief_size_studs": [
+        6.0,
+        0.3,
+        6.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -0.1,
+        0.0
+      ],
+      "files": {
+        "fbx": "FloorPlate_Red/FloorPlate_Red.fbx",
+        "obj": "FloorPlate_Red/FloorPlate_Red.obj",
+        "mtl": "FloorPlate_Red/FloorPlate_Red.mtl",
+        "glb": "FloorPlate_Red/FloorPlate_Red.glb"
+      },
+      "meshes": [
+        {
+          "name": "FloorPlate_Red",
+          "triangles": 438,
+          "budget": 600,
+          "under_budget": true,
+          "size_studs": [
+            5.982,
+            0.2,
+            5.982
+          ],
+          "offset_from_origin": [
+            0.0,
+            0.1,
+            0.0
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -0.1,
+            0.0
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.01506,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/FloorPlate_Red.png",
+      "collision": {
+        "FloorPlate_Red": {
+          "CanCollide": true,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "note": "0.2 thick, walked onto. Detect the step with a separate invisible, CanCollide=false cylinder (diameter 5.3, height ~2) centred on StepZone, not with the round mesh's box"
+        }
+      },
+      "notes": [
+        "OWNER RULE: it is NOT a button. Flat slab, 0.2 thick, nothing raised: the player walks onto it to collect the relics and relaunch the incubator.",
+        "One per incubator, in front of it (PlateHint on the Incubator is only a suggestion)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 438,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "FloorPlate_Red"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0041,
+            0.051,
+            0.398,
+            0.6788
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 438,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "FloorPlate_Red"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0041,
+            0.051,
+            0.398,
+            0.6788
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 438,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "FloorPlate_Red"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0041,
+            0.051,
+            0.398,
+            0.6788
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "spots": {
+        "StepZone": {
+          "from_origin": [
+            0.0,
+            0.2,
+            0.0
+          ],
+          "what": "top centre of the red face; the touch zone is the whole 5.3-stud red disk (radius 2.66)"
+        }
+      }
+    },
+    {
+      "name": "SandTornado",
+      "what": "Twisted sand funnel that runs inside the incubator glass (Studio may spin it about its Y axis).",
+      "style": "one continuous funnel with two spiral ridges, an S-bent axis, a ragged flared lip, a swirling dark eye, a low uneven dust skirt and two loose sand ribbons; light sand #FFCF82 / #FFD45A with white wind lines",
+      "pivot": "axis",
+      "model_origin": "on the spin axis at the foot: X = Z = 0 is the axis the funnel turns about, Y = 0 is its base",
+      "triangles": 384,
+      "budget": 600,
+      "under_budget": true,
+      "size_studs": [
+        3.001,
+        3.976,
+        2.882
+      ],
+      "brief_size_studs": [
+        3.0,
+        4.0,
+        3.0
+      ],
+      "bbox_centre_from_origin": [
+        0.347,
+        1.988,
+        -0.068
+      ],
+      "pivot_offset_from_bbox_centre": [
+        -0.347,
+        -1.988,
+        0.068
+      ],
+      "files": {
+        "fbx": "SandTornado/SandTornado.fbx",
+        "obj": "SandTornado/SandTornado.obj",
+        "mtl": "SandTornado/SandTornado.mtl",
+        "glb": "SandTornado/SandTornado.glb"
+      },
+      "meshes": [
+        {
+          "name": "SandTornado",
+          "triangles": 384,
+          "budget": 600,
+          "under_budget": true,
+          "size_studs": [
+            3.001,
+            3.976,
+            2.882
+          ],
+          "offset_from_origin": [
+            0.347,
+            1.988,
+            -0.068
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -0.347,
+            -1.988,
+            0.068
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 23.6,
+          "uv_coverage_of_atlas": 0.01609,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/SandTornado.png",
+      "collision": {
+        "SandTornado": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "Anchored": true,
+          "note": "spin it about its own Y (origin on the axis), e.g. 90-180 deg/s; it clears the glass by 0.07 at its widest when spun"
+        }
+      },
+      "notes": [
+        "Lives inside the Incubator glass: its origin goes on the Incubator's TornadoSpot.",
+        "Height 3.98 (not 5): that is what fits in the 4.5-stud glass over the sand bed.",
+        "The axis bends (S-curve) and the mouth leans 0.4 to one side, so a spin reads as a wobble."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 384,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SandTornado"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0563,
+            0.4078,
+            0.6361,
+            0.7654
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 384,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SandTornado"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0563,
+            0.4078,
+            0.6361,
+            0.7654
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 384,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SandTornado"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0563,
+            0.4078,
+            0.6361,
+            0.7654
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      }
+    },
+    {
+      "name": "UpgradeBoard_Sun",
+      "what": "The room 110 upgrades board on the back wall, facing the entrance (rule 50): three EMPTY panels, the UI goes on top in Roblox.",
+      "style": "brass frame with clipped corners, brass rim and dividers, teal gems, dark lapis-green panels, a winged sun disk on top with tiered teal feathers outlined in gold",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane (centred in width and height), the front faces Roblox -Z",
+      "triangles": 758,
+      "budget": 1500,
+      "under_budget": true,
+      "size_studs": [
+        16.112,
+        6.9,
+        0.94
+      ],
+      "brief_size_studs": [
+        16.0,
+        7.0,
+        1.0
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.47
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.47
+      ],
+      "files": {
+        "fbx": "UpgradeBoard_Sun/UpgradeBoard_Sun.fbx",
+        "obj": "UpgradeBoard_Sun/UpgradeBoard_Sun.obj",
+        "mtl": "UpgradeBoard_Sun/UpgradeBoard_Sun.mtl",
+        "glb": "UpgradeBoard_Sun/UpgradeBoard_Sun.glb"
+      },
+      "meshes": [
+        {
+          "name": "UpgradeBoard_Sun",
+          "triangles": 758,
+          "budget": 1500,
+          "under_budget": true,
+          "size_studs": [
+            16.112,
+            6.9,
+            0.94
+          ],
+          "offset_from_origin": [
+            0.0,
+            0.0,
+            -0.47
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            0.0,
+            0.47
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 16.9,
+          "uv_coverage_of_atlas": 0.0415,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/UpgradeBoard_Sun.png",
+      "collision": {
+        "UpgradeBoard_Sun": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box",
+          "note": "the wall behind it blocks; the UI goes on the three panels (see panels)"
+        }
+      },
+      "notes": [
+        "Room 110 back wall, facing the entrance (rule 50). The three dark panels are EMPTY: the upgrade UI goes on them in Roblox (SurfaceGuis).",
+        "Brass frame, teal gems, winged sun disk on top (the wings reach 6.9 above the origin)."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 758,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "UpgradeBoard_Sun"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.005,
+            0.9719,
+            0.9387
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 758,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "UpgradeBoard_Sun"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.005,
+            0.9719,
+            0.9387
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 758,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "UpgradeBoard_Sun"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.005,
+            0.9719,
+            0.9387
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "panels": {
+        "what": "the three EMPTY UI panels, left to right as the player faces the board. For each, a thin invisible part (Transparency 1, CanCollide false) of size_studs at centre_from_origin, with a SurfaceGui on its Front face (-Z), is the easiest host for the upgrade UI.",
+        "panel_face_depth_studs": 0.5,
+        "list": [
+          {
+            "index": 1,
+            "centre_from_origin": [
+              -4.84,
+              -0.75,
+              -0.5
+            ],
+            "size_studs": [
+              4.62,
+              3.84,
+              0.05
+            ]
+          },
+          {
+            "index": 2,
+            "centre_from_origin": [
+              0.0,
+              -0.75,
+              -0.5
+            ],
+            "size_studs": [
+              4.62,
+              3.84,
+              0.05
+            ]
+          },
+          {
+            "index": 3,
+            "centre_from_origin": [
+              4.84,
+              -0.75,
+              -0.5
+            ],
+            "size_studs": [
+              4.62,
+              3.84,
+              0.05
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "SunStele",
+      "what": "Room 121 centrepiece: a carved stele with a 3 x 3 grid of glyph slots on a round stepped dais. Each glyph is its own mesh, lit by the game when bought.",
+      "style": "sandstone, dark recessed slots with raised light glyphs (ankh scarab lotus / wing sun hourglass / waves pyramids eye), winged sun disk in the arch, lapis and gold triangle frieze on the plinth and the dais, a 4-step stair cut into the dais between two side blocks",
+      "pivot": "floor",
+      "model_origin": "bottom centre: the base lies on the floor, the front faces Roblox -Z",
+      "triangles": 2915,
+      "budget": 3000,
+      "under_budget": true,
+      "size_studs": [
+        8.559,
+        11.95,
+        9.329
+      ],
+      "brief_size_studs": [
+        8.6,
+        12.0,
+        9.3
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        5.975,
+        0.0
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        -5.975,
+        0.0
+      ],
+      "files": {
+        "fbx": "SunStele/SunStele.fbx",
+        "obj": "SunStele/SunStele.obj",
+        "mtl": "SunStele/SunStele.mtl",
+        "glb": "SunStele/SunStele.glb"
+      },
+      "meshes": [
+        {
+          "name": "SunStele",
+          "triangles": 1380,
+          "budget": 1800,
+          "under_budget": true,
+          "size_studs": [
+            8.559,
+            11.95,
+            9.329
+          ],
+          "offset_from_origin": [
+            0.0,
+            5.975,
+            0.0
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -5.975,
+            0.0
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 17.6,
+          "uv_coverage_of_atlas": 0.08568,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        },
+        {
+          "name": "SunStele_Glyph1",
+          "triangles": 132,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            0.689,
+            0.978,
+            0.15
+          ],
+          "offset_from_origin": [
+            1.58,
+            7.22,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -1.58,
+            -7.22,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 21.1,
+          "uv_coverage_of_atlas": 0.0004,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 1,
+            "symbol": "ankh",
+            "row": 1,
+            "column": 1,
+            "pairs_with": "SunRay1"
+          }
+        },
+        {
+          "name": "SunStele_Glyph2",
+          "triangles": 244,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            0.937,
+            1.031,
+            0.15
+          ],
+          "offset_from_origin": [
+            0.0,
+            7.251,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -7.251,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 21.7,
+          "uv_coverage_of_atlas": 0.00064,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 2,
+            "symbol": "scarab",
+            "row": 1,
+            "column": 2,
+            "pairs_with": "SunRay2"
+          }
+        },
+        {
+          "name": "SunStele_Glyph3",
+          "triangles": 185,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            0.962,
+            0.915,
+            0.15
+          ],
+          "offset_from_origin": [
+            -1.58,
+            7.171,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            1.58,
+            -7.171,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 21.5,
+          "uv_coverage_of_atlas": 0.0005,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 3,
+            "symbol": "lotus",
+            "row": 1,
+            "column": 3,
+            "pairs_with": "SunRay3"
+          }
+        },
+        {
+          "name": "SunStele_Glyph4",
+          "triangles": 127,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            1.064,
+            0.883,
+            0.15
+          ],
+          "offset_from_origin": [
+            1.559,
+            5.59,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -1.559,
+            -5.59,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 19.8,
+          "uv_coverage_of_atlas": 0.00054,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 4,
+            "symbol": "wing",
+            "row": 2,
+            "column": 1,
+            "pairs_with": "SunRay4"
+          }
+        },
+        {
+          "name": "SunStele_Glyph5",
+          "triangles": 120,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            1.048,
+            1.048,
+            0.15
+          ],
+          "offset_from_origin": [
+            0.0,
+            5.65,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -5.65,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.1,
+          "uv_coverage_of_atlas": 0.00056,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 5,
+            "symbol": "sun",
+            "row": 2,
+            "column": 2,
+            "pairs_with": "SunRay5"
+          }
+        },
+        {
+          "name": "SunStele_Glyph6",
+          "triangles": 64,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            0.594,
+            0.974,
+            0.15
+          ],
+          "offset_from_origin": [
+            -1.58,
+            5.65,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            1.58,
+            -5.65,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 21.1,
+          "uv_coverage_of_atlas": 0.00036,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 6,
+            "symbol": "hourglass",
+            "row": 2,
+            "column": 3,
+            "pairs_with": "SunRay6"
+          }
+        },
+        {
+          "name": "SunStele_Glyph7",
+          "triangles": 360,
+          "budget": 300,
+          "under_budget": false,
+          "size_studs": [
+            0.992,
+            0.837,
+            0.15
+          ],
+          "offset_from_origin": [
+            1.58,
+            4.07,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -1.58,
+            -4.07,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 21.8,
+          "uv_coverage_of_atlas": 0.00074,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 7,
+            "symbol": "waves",
+            "row": 3,
+            "column": 1,
+            "pairs_with": "SunRay7"
+          }
+        },
+        {
+          "name": "SunStele_Glyph8",
+          "triangles": 73,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            1.022,
+            0.867,
+            0.15
+          ],
+          "offset_from_origin": [
+            0.0,
+            4.07,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -4.07,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 20.5,
+          "uv_coverage_of_atlas": 0.00045,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 8,
+            "symbol": "pyramids",
+            "row": 3,
+            "column": 2,
+            "pairs_with": "SunRay8"
+          }
+        },
+        {
+          "name": "SunStele_Glyph9",
+          "triangles": 230,
+          "budget": 300,
+          "under_budget": true,
+          "size_studs": [
+            0.967,
+            0.863,
+            0.15
+          ],
+          "offset_from_origin": [
+            -1.589,
+            4.036,
+            -0.14
+          ],
+          "pivot_offset_from_bbox_centre": [
+            1.589,
+            -4.036,
+            0.14
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 20.4,
+          "uv_coverage_of_atlas": 0.00062,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "glyph": {
+            "index": 9,
+            "symbol": "eye",
+            "row": 3,
+            "column": 3,
+            "pairs_with": "SunRay9"
+          }
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/SunStele.png",
+      "collision": {
+        "SunStele": {
+          "CanCollide": true,
+          "CanTouch": false,
+          "CanQuery": true,
+          "CollisionFidelity": "Default",
+          "note": "Default (convex decomposition) keeps the dais and the front stair walkable; Box would make the stele a 8.6 x 12 x 9.3 block"
+        },
+        "glyphs": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box"
+        }
+      },
+      "notes": [
+        "Room 121 centrepiece, standing in front of the wall that carries SunRays_Wall.",
+        "Glyph order is row-major from the top-left as the player faces the stele: 1 ankh, 2 scarab, 3 lotus, 4 wing, 5 sun, 6 hourglass, 7 waves, 8 pyramids, 9 eye.",
+        "The dais is 8.6 wide (round, two tiers) with a 4-step stair cut into its front."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 2915,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SunStele",
+            "SunStele_Glyph1",
+            "SunStele_Glyph2",
+            "SunStele_Glyph3",
+            "SunStele_Glyph4",
+            "SunStele_Glyph5",
+            "SunStele_Glyph6",
+            "SunStele_Glyph7",
+            "SunStele_Glyph8",
+            "SunStele_Glyph9"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9941,
+            0.9931
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 2915,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SunStele",
+            "SunStele_Glyph1",
+            "SunStele_Glyph2",
+            "SunStele_Glyph3",
+            "SunStele_Glyph4",
+            "SunStele_Glyph5",
+            "SunStele_Glyph6",
+            "SunStele_Glyph7",
+            "SunStele_Glyph8",
+            "SunStele_Glyph9"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9941,
+            0.9931
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 2915,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SunStele",
+            "SunStele_Glyph1",
+            "SunStele_Glyph2",
+            "SunStele_Glyph3",
+            "SunStele_Glyph4",
+            "SunStele_Glyph5",
+            "SunStele_Glyph6",
+            "SunStele_Glyph7",
+            "SunStele_Glyph8",
+            "SunStele_Glyph9"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.004,
+            0.004,
+            0.9941,
+            0.9931
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "lit_by_game": {
+        "meshes": [
+          "SunStele_Glyph1",
+          "SunStele_Glyph2",
+          "SunStele_Glyph3",
+          "SunStele_Glyph4",
+          "SunStele_Glyph5",
+          "SunStele_Glyph6",
+          "SunStele_Glyph7",
+          "SunStele_Glyph8",
+          "SunStele_Glyph9"
+        ],
+        "lit": {
+          "Material": "Neon",
+          "Color": [
+            255,
+            212,
+            90
+          ],
+          "Color_hex": "#FFD45A",
+          "TextureID": "",
+          "note": "clear TextureID (or hide a textured copy) so the Neon colour shows"
+        },
+        "unlit": {
+          "Material": "SmoothPlastic",
+          "Color": [
+            255,
+            255,
+            255
+          ],
+          "TextureID": "the shared atlas (texture_id)",
+          "note": "the atlas paints the unlit glyph (raised light sandstone) / ray (shaded sandstone #B9783F)"
+        },
+        "how": "switch one mesh at a time: SunStele_GlyphK and SunRayK light together (K = 1..9), a short TweenService flash on Color/Transparency sells the moment"
+      }
+    },
+    {
+      "name": "SunRays_Wall",
+      "what": "The sculpted rising sun on the wall above the stele; its nine rays are their own meshes, lit one by one with the glyphs (SunRayK with SunStele_GlyphK).",
+      "style": "domed gold half disk in a smooth brass bevel ring, its flat base on the horizon line; nine broad bevelled wedge rays evenly fanned (the upright ones a little longer), unlit rays shaded sandstone #B9783F",
+      "pivot": "wall",
+      "model_origin": "back centre: the back face lies on the wall plane (centred in width and height), the front faces Roblox -Z",
+      "triangles": 586,
+      "budget": 900,
+      "under_budget": true,
+      "size_studs": [
+        13.319,
+        7.58,
+        0.74
+      ],
+      "brief_size_studs": [
+        13.2,
+        7.6,
+        0.8
+      ],
+      "bbox_centre_from_origin": [
+        0.0,
+        0.0,
+        -0.37
+      ],
+      "pivot_offset_from_bbox_centre": [
+        0.0,
+        0.0,
+        0.37
+      ],
+      "files": {
+        "fbx": "SunRays_Wall/SunRays_Wall.fbx",
+        "obj": "SunRays_Wall/SunRays_Wall.obj",
+        "mtl": "SunRays_Wall/SunRays_Wall.mtl",
+        "glb": "SunRays_Wall/SunRays_Wall.glb"
+      },
+      "meshes": [
+        {
+          "name": "SunRays_Wall",
+          "triangles": 496,
+          "budget": 520,
+          "under_budget": true,
+          "size_studs": [
+            6.84,
+            3.42,
+            0.74
+          ],
+          "offset_from_origin": [
+            0.0,
+            -1.88,
+            -0.37
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            1.88,
+            0.37
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 23.6,
+          "uv_coverage_of_atlas": 0.01367,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": false
+        },
+        {
+          "name": "SunRay1",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            3.765,
+            1.603,
+            0.46
+          ],
+          "offset_from_origin": [
+            4.777,
+            -2.988,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -4.777,
+            2.988,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00288,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 1,
+            "angle_deg_from_viewer_left": 10,
+            "length_studs": 3.3,
+            "pairs_with": "SunStele_Glyph1"
+          }
+        },
+        {
+          "name": "SunRay2",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            3.655,
+            2.678,
+            0.46
+          ],
+          "offset_from_origin": [
+            4.114,
+            -1.36,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -4.114,
+            1.36,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00286,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 2,
+            "angle_deg_from_viewer_left": 30,
+            "length_studs": 3.303,
+            "pairs_with": "SunStele_Glyph2"
+          }
+        },
+        {
+          "name": "SunRay3",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            3.15,
+            3.489,
+            0.46
+          ],
+          "offset_from_origin": [
+            2.979,
+            0.028,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -2.979,
+            -0.028,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00293,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 3,
+            "angle_deg_from_viewer_left": 50,
+            "length_studs": 3.378,
+            "pairs_with": "SunStele_Glyph3"
+          }
+        },
+        {
+          "name": "SunRay4",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            2.31,
+            4.143,
+            0.46
+          ],
+          "offset_from_origin": [
+            1.506,
+            1.112,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            -1.506,
+            -1.112,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00317,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 4,
+            "angle_deg_from_viewer_left": 70,
+            "length_studs": 3.701,
+            "pairs_with": "SunStele_Glyph4"
+          }
+        },
+        {
+          "name": "SunRay5",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            1.488,
+            4.31,
+            0.46
+          ],
+          "offset_from_origin": [
+            0.0,
+            1.635,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            0.0,
+            -1.635,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00342,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 5,
+            "angle_deg_from_viewer_left": 90,
+            "length_studs": 3.96,
+            "pairs_with": "SunStele_Glyph5"
+          }
+        },
+        {
+          "name": "SunRay6",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            2.31,
+            4.143,
+            0.46
+          ],
+          "offset_from_origin": [
+            -1.506,
+            1.112,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            1.506,
+            -1.112,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00317,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 6,
+            "angle_deg_from_viewer_left": 110,
+            "length_studs": 3.701,
+            "pairs_with": "SunStele_Glyph6"
+          }
+        },
+        {
+          "name": "SunRay7",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            3.15,
+            3.489,
+            0.46
+          ],
+          "offset_from_origin": [
+            -2.979,
+            0.028,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            2.979,
+            -0.028,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00293,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 7,
+            "angle_deg_from_viewer_left": 130,
+            "length_studs": 3.378,
+            "pairs_with": "SunStele_Glyph7"
+          }
+        },
+        {
+          "name": "SunRay8",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            3.655,
+            2.678,
+            0.46
+          ],
+          "offset_from_origin": [
+            -4.114,
+            -1.36,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            4.114,
+            1.36,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.0029,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 8,
+            "angle_deg_from_viewer_left": 150,
+            "length_studs": 3.303,
+            "pairs_with": "SunStele_Glyph8"
+          }
+        },
+        {
+          "name": "SunRay9",
+          "triangles": 10,
+          "budget": 40,
+          "under_budget": true,
+          "size_studs": [
+            3.765,
+            1.603,
+            0.46
+          ],
+          "offset_from_origin": [
+            -4.777,
+            -2.988,
+            -0.23
+          ],
+          "pivot_offset_from_bbox_centre": [
+            4.777,
+            2.988,
+            0.23
+          ],
+          "mesh_id": "rbxassetid://REPLACE_ME",
+          "texel_density_px_per_stud": 22.4,
+          "uv_coverage_of_atlas": 0.00284,
+          "uv_self_overlap_px": 0,
+          "lit_by_game": true,
+          "ray": {
+            "index": 9,
+            "angle_deg_from_viewer_left": 170,
+            "length_studs": 3.3,
+            "pairs_with": "SunStele_Glyph9"
+          }
+        }
+      ],
+      "texture": "atlas/HelionPlay_atlas_studio.png",
+      "texture_id": "rbxassetid://REPLACE_ME",
+      "texture_size": 1024,
+      "materials": 1,
+      "render": "renders/SunRays_Wall.png",
+      "collision": {
+        "SunRays_Wall": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box"
+        },
+        "rays": {
+          "CanCollide": false,
+          "CanTouch": false,
+          "CanQuery": false,
+          "CollisionFidelity": "Box"
+        }
+      },
+      "notes": [
+        "Wall prop above the stele: in the context render the wall origin sits 11.2 above the floor, the disk's flat base on that horizon line and the rays fanning up above the stele's top.",
+        "SunRay1 is the viewer's leftmost (10 deg from the horizon), SunRay9 the rightmost (170 deg); SunRayK lights with SunStele_GlyphK."
+      ],
+      "reimport_check": {
+        "fbx": {
+          "tris": 586,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SunRay1",
+            "SunRay2",
+            "SunRay3",
+            "SunRay4",
+            "SunRay5",
+            "SunRay6",
+            "SunRay7",
+            "SunRay8",
+            "SunRay9",
+            "SunRays_Wall"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0052,
+            0.1102,
+            0.7631,
+            0.9198
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "obj": {
+          "tris": 586,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SunRay1",
+            "SunRay2",
+            "SunRay3",
+            "SunRay4",
+            "SunRay5",
+            "SunRay6",
+            "SunRay7",
+            "SunRay8",
+            "SunRay9",
+            "SunRays_Wall"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0052,
+            0.1102,
+            0.7631,
+            0.9198
+          ],
+          "images": [
+            "HelionPlay_atlas_studio.png"
+          ]
+        },
+        "glb": {
+          "tris": 586,
+          "tris_match_build": true,
+          "bbox_matches_build": true,
+          "pivot_ok": true,
+          "meshes": [
+            "SunRay1",
+            "SunRay2",
+            "SunRay3",
+            "SunRay4",
+            "SunRay5",
+            "SunRay6",
+            "SunRay7",
+            "SunRay8",
+            "SunRay9",
+            "SunRays_Wall"
+          ],
+          "missing": [],
+          "uv_overlap_faces": 0,
+          "uv_range": [
+            0.0052,
+            0.1102,
+            0.7631,
+            0.9198
+          ],
+          "images": [
+            "HelionPlay_atlas_studio"
+          ]
+        }
+      },
+      "lit_by_game": {
+        "meshes": [
+          "SunRay1",
+          "SunRay2",
+          "SunRay3",
+          "SunRay4",
+          "SunRay5",
+          "SunRay6",
+          "SunRay7",
+          "SunRay8",
+          "SunRay9"
+        ],
+        "lit": {
+          "Material": "Neon",
+          "Color": [
+            255,
+            212,
+            90
+          ],
+          "Color_hex": "#FFD45A",
+          "TextureID": "",
+          "note": "clear TextureID (or hide a textured copy) so the Neon colour shows"
+        },
+        "unlit": {
+          "Material": "SmoothPlastic",
+          "Color": [
+            255,
+            255,
+            255
+          ],
+          "TextureID": "the shared atlas (texture_id)",
+          "note": "the atlas paints the unlit glyph (raised light sandstone) / ray (shaded sandstone #B9783F)"
+        },
+        "how": "switch one mesh at a time: SunStele_GlyphK and SunRayK light together (K = 1..9), a short TweenService flash on Color/Transparency sells the moment"
+      }
+    }
+  ]
+}
