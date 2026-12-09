@@ -622,4 +622,49 @@ function Zone2View.rebirth2(snap: any): Rebirth2View
 	}
 end
 
+-- Tree annex ------------------------------------------------------------------------
+
+export type PlateView = {
+	id: string,
+	title: string, -- what it gives: "Money x1.5"
+	price: string, -- "$500B", "300 relics", or "Owned" / "Locked"
+	state: "owned" | "buy" | "poor" | "locked",
+}
+
+--- The tree annex's plates, in tuning order: what each gives, its price in
+--- money or relics, and its state: owned, buyable now ("buy"), needed
+--- plate owned but too poor ("poor"), or still locked behind another.
+function Zone2View.tree2(snap: any): { PlateView }
+	local B = T.tree2
+	local s = tbl(snap)
+	local money = bigOf(s.money) or BigNum.ZERO
+	local relics = num(tbl(s.incubators).relics, 0)
+	local out: { PlateView } = {}
+	for _, node in tbl(s.arbre2) do
+		if type(node) ~= "table" or type(node.id) ~= "string" then
+			continue
+		end
+		local cost = num(node.cost, 0)
+		local effect = (B.effects :: any)[node.key]
+		local title = if effect then string.format(effect, decimal(num(node.value, 1))) else node.id
+		local price = if node.currency == "reliques"
+			then string.format(B.relics, short(cost))
+			else string.format(B.money, short(cost))
+		local state: "owned" | "buy" | "poor" | "locked" = "locked"
+		if node.owned == true then
+			state = "owned"
+			price = B.owned
+		elseif node.canBuy == true then
+			local pays = if node.currency == "reliques"
+				then relics + EPS >= cost
+				else BigNum.gte(money, BigNum.new(cost))
+			state = if pays then "buy" else "poor"
+		else
+			price = B.locked
+		end
+		table.insert(out, { id = node.id, title = title, price = price, state = state })
+	end
+	return out
+end
+
 return Zone2View

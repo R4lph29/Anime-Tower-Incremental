@@ -404,6 +404,7 @@ local QuaisText = {
 		zone_done = "Already done", -- this zone's rebirth is already made
 		out_of_stock = "Out of stock",
 		not_enough_relics = "Not enough relics",
+		rebirth = "Rebirth first", -- the zone 2 tree opens after the first rebirth
 	},
 
 	-- the fixed words of the interface (buttons, headers, empty states)
@@ -602,6 +603,22 @@ local QuaisText = {
 			name = "Dune Sovereign",
 			won = "The Dune Sovereign is defeated!",
 			lost = "Fight lost",
+		},
+		-- the tree annex's plates (zone 2's upgrade tree, behind the cards room)
+		tree2 = {
+			effects = {
+				moneyMult = "Money x%s",
+				relicsMult = "Relics x%s",
+				spinSpeed = "Storm speed x%s",
+				strikeLuck = "Chest luck x%s",
+				strikeSpeed = "Chest speed x%s",
+			},
+			money = "$%s",
+			relics = "%s relics",
+			owned = "Owned",
+			locked = "Locked",
+			buy = "Buy",
+			prompt = "Tree plate",
 		},
 		-- rebirth 2 at the Sovereign's throne (landing 176): its board and prompt
 		rebirth2 = {

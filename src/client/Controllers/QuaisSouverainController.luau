@@ -6,8 +6,10 @@
 --    .Zone_02_Helion.Salles."E16 - Palais du soleil".Jeu.BossSpot_Souverain)
 --    is moved LOCALLY to `snap.world.souverain` (eased between snapshots,
 --    turned to where he faces), hidden while he is under the sand (`hidden`)
---    and once he is beaten; out of a fight it goes back to its spot. His clips
---    are not on Roblox yet: the model does not play them.
+--    and once he is beaten; out of a fight it goes back to its spot. He plays
+--    the clips baked in SouverainClips (arret, marche, lame_des_dunes,
+--    sables_mouvants, plongee, oeil_du_cyclone) as `snap.world.souverain.clip`
+--    and `.clipTime` name them.
 --  * his zones: `snap.world.souverain.zones`, red on the palace floor until
 --    they land (landsIn 0), then orange while they hit (`lasts`): a disc for
 --    a circle, tiles round a ring, a fan for a cone (Zone2View.zonePieces).
@@ -23,6 +25,8 @@ local Workspace = game:GetService("Workspace")
 local Knit = require(ReplicatedStorage.Packages.Knit)
 local QuaisWorld = require(ReplicatedStorage.Shared.Core.QuaisWorld)
 local Zone2View = require(ReplicatedStorage.Shared.Core.Zone2View)
+local RonceAnim = require(ReplicatedStorage.Shared.Core.RonceAnim)
+local SouverainClips = require(ReplicatedStorage.Shared.Config.SouverainClips)
 
 local MODEL_PATH = {
 	"Piece carree",
@@ -33,6 +37,7 @@ local MODEL_PATH = {
 	"BossSpot_Souverain",
 	"Souverain des Dunes (placeholder)",
 }
+local DRAW_DISTANCE = 220 -- studs: farther, he is not animated
 local FOLLOW = 12 -- easing rate towards the snapshot's spot, per second
 local ZONE_LIFT = 0.12 -- studs over the floor
 local ZONE_THICK = 0.1
@@ -110,12 +115,19 @@ function QuaisSouverainController:KnitStart()
 	veil.CFrame = CFrame.lookAlong(veilAt, axis)
 
 	-- the Sovereign ------------------------------------------------------------------
+	-- The placeholder's 153 parts follow the bones of the clip baked in
+	-- SouverainClips (as Ronce, rule 66): part = spot * bone delta(t) * the
+	-- part's rest offset from the model's pivot (at his feet, facing -Z),
+	-- moved in one BulkMoveTo a frame, only while the camera is near.
 
 	local model: Model? = nil
 	local home: CFrame? = nil
-	local turn = CFrame.identity -- the model's own turn relative to "facing the door"
 	local parts: { BasePart } = {}
+	local rest: { CFrame } = {}
+	local bones: { number } = {}
+	local frames: { CFrame } = {}
 	local shown = true
+	local clock = RonceAnim.newClock(RonceAnim.IDLE, 0, os.clock())
 	local anchor = flatPart(folder, "SouverainAncre")
 	anchor.Size = Vector3.new(1, 1, 1)
 	anchor.Transparency = 1
@@ -133,11 +145,20 @@ function QuaisSouverainController:KnitStart()
 		model = found
 		local pivot = found:GetPivot()
 		home = pivot
-		turn = CFrame.lookAlong(Vector3.zero, toDoor):ToObjectSpace(pivot.Rotation)
 		table.clear(parts)
+		table.clear(rest)
+		table.clear(bones)
+		table.clear(frames)
 		for _, d in found:GetDescendants() do
 			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanTouch = false
+				d.CanQuery = false
 				table.insert(parts, d)
+				table.insert(rest, pivot:ToObjectSpace(d.CFrame))
+				table.insert(bones, (SouverainClips.parts :: any)[d.Name] or 1)
+				table.insert(frames, d.CFrame)
 			end
 		end
 		shown = true
@@ -154,6 +175,50 @@ function QuaisSouverainController:KnitStart()
 		end
 	end
 
+	-- the bone deltas of the clip at clip time `t`
+	local boneFrames: { [number]: CFrame } = {}
+	local STRIDE = RonceAnim.STRIDE
+	local function poseBones(clip: RonceAnim.Clip, t: number)
+		table.clear(boneFrames)
+		local j, k = RonceAnim.sample(clip, t)
+		for bone, flat in clip.tracks do
+			local a, b = j * STRIDE, (j + 1) * STRIDE
+			local from = CFrame.new(
+				flat[a + 1],
+				flat[a + 2],
+				flat[a + 3],
+				flat[a + 4],
+				flat[a + 5],
+				flat[a + 6],
+				flat[a + 7]
+			)
+			local to = CFrame.new(
+				flat[b + 1],
+				flat[b + 2],
+				flat[b + 3],
+				flat[b + 4],
+				flat[b + 5],
+				flat[b + 6],
+				flat[b + 7]
+			)
+			boneFrames[bone] = from:Lerp(to, k)
+		end
+	end
+
+	local function draw(spot: CFrame)
+		local camera = Workspace.CurrentCamera
+		if camera and (camera.CFrame.Position - spot.Position).Magnitude > DRAW_DISTANCE then
+			return -- too far to see him move
+		end
+		local clips = SouverainClips.clips
+		local clip = clips[clock.clip] or clips[RonceAnim.IDLE]
+		poseBones(clip, RonceAnim.time(clock, os.clock()))
+		for i = 1, #parts do
+			frames[i] = spot * (boneFrames[bones[i]] or CFrame.identity) * rest[i]
+		end
+		Workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+
 	local target: Vector3? = nil -- where the fight puts him (nil: at home)
 	local facing = toDoor
 	local hidden = false
@@ -161,26 +226,27 @@ function QuaisSouverainController:KnitStart()
 	local current: Vector3? = nil
 
 	trove:Connect(RunService.RenderStepped, function(dt: number)
-		local m = grab()
-		if m == nil or home == nil then
+		if grab() == nil or home == nil then
 			return
 		end
 		local base = home :: CFrame
 		if target == nil then
-			if current ~= nil then
-				current = nil
-				m:PivotTo(base)
-			end
+			current = nil
 			setShown(not beaten)
 			anchor.CFrame = base + Vector3.new(0, 4, 0)
+			if not beaten then
+				draw(base)
+			end
 			return
 		end
 		local goal = Vector3.new(target.X, base.Y, target.Z)
 		local now = if current then current:Lerp(goal, 1 - math.exp(-FOLLOW * dt)) else goal
 		current = now
-		m:PivotTo(CFrame.lookAlong(now, facing) * turn)
 		setShown(not hidden)
 		anchor.CFrame = CFrame.new(now + Vector3.new(0, 4, 0))
+		if not hidden then
+			draw(CFrame.lookAlong(now, facing))
+		end
 	end)
 
 	-- the zones ------------------------------------------------------------------------
@@ -231,6 +297,9 @@ function QuaisSouverainController:KnitStart()
 		local sv = world.souverain
 		if type(sv) ~= "table" or type(sv.x) ~= "number" or type(sv.z) ~= "number" then
 			target = nil
+			if clock.clip ~= RonceAnim.IDLE then
+				clock = RonceAnim.newClock(RonceAnim.IDLE, 0, os.clock())
+			end
 			for id, zone in zones do
 				zone.model:Destroy()
 				zones[id] = nil
@@ -239,6 +308,9 @@ function QuaisSouverainController:KnitStart()
 		end
 		target = Vector3.new(sv.x, floorY, sv.z)
 		hidden = sv.hidden == true
+		if type(sv.clip) == "string" and type(sv.clipTime) == "number" then
+			RonceAnim.sync(clock, sv.clip, sv.clipTime, os.clock())
+		end
 		if type(sv.dirX) == "number" and type(sv.dirZ) == "number" then
 			local d = Vector3.new(sv.dirX, 0, sv.dirZ)
 			if d.Magnitude > 1e-3 then

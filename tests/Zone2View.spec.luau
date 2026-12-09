@@ -276,4 +276,64 @@ return {
 		local done = Zone2View.rebirth2(base)
 		assert(done.state == "done" and done.portalLit and done.promptText == "Done")
 	end,
+
+	["tree2: effect, price, owned / buy / poor / locked"] = function()
+		local snap = {
+			money = { m = 6, e = 11 },
+			incubators = { relics = 100 },
+			arbre2 = {
+				{
+					id = "depart",
+					cost = 5e11,
+					currency = "argent",
+					key = "moneyMult",
+					value = 1.5,
+					owned = true,
+					canBuy = false,
+				},
+				{
+					id = "r1",
+					needs = "depart",
+					cost = 300,
+					currency = "reliques",
+					key = "relicsMult",
+					value = 1.5,
+					owned = false,
+					canBuy = true,
+				},
+				{
+					id = "c1",
+					needs = "depart",
+					cost = 50,
+					currency = "reliques",
+					key = "strikeLuck",
+					value = 1.5,
+					owned = false,
+					canBuy = true,
+				},
+				{
+					id = "r2",
+					needs = "r1",
+					cost = 3e12,
+					currency = "argent",
+					key = "spinSpeed",
+					value = 1.2,
+					owned = false,
+					canBuy = false,
+				},
+			},
+		}
+		local v = Zone2View.tree2(snap)
+		assert(#v == 4)
+		assert(
+			v[1].state == "owned" and v[1].price == "Owned" and v[1].title == "Money x1.5",
+			v[1].title
+		)
+		assert(v[2].state == "poor" and v[2].price == "300 relics", v[2].price)
+		assert(v[3].state == "buy" and v[3].title == "Chest luck x1.5")
+		assert(
+			v[4].state == "locked" and v[4].price == "Locked" and v[4].title == "Storm speed x1.2"
+		)
+		assert(#Zone2View.tree2({}) == 0)
+	end,
 }
